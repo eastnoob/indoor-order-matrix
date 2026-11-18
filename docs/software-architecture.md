@@ -1,5 +1,203 @@
 # 软件架构
 
+**Grid 当前增量 `.6b.3`（2026-11-19，已完成）：**在现有包入口补齐通用生命周期的
+`status/cache_status/cache_key`，复用 `field_core.evaluate_evidence_package_freshness`，
+由现有 IFC runner 留存状态；不改计算内核、raw 配方或加工规则。指定 IFC 冷启动、重复命中
+和失效回归已记录在 Grid 设计笔记；Form＋Scale 独立暂缓，整体 `.6b` 仍开放。
+
+## Frame target and existing grid seam — clarified 2026-11-18
+
+**Current code map (2026-11-19):** `features/group_grid_alignment.py` owns finite
+source-cell topology, full-Body overlap, reconstructible U/V axis positions and
+same-PCA paired-direction deviations. `features/group_grid_alignment_evidence_package.py`
+owns six independent raw channels, selected-plane binding, source/member/query checks
+before cache lookup and the existing raw-storage contract; processing is off.
+`scripts/design/group_level/run_group_grid_alignment_ifc.py` authenticates retained
+Body/PCA against the designated IFC and publishes package output plus overview/focus
+plots. No new scene type, manager, PCA or room-model export is introduced. Algorithm
+`/2` partitions Body using admitted original-cell unions, preserving true partial
+coverage without repeated-clip numerical gaps. The following paragraphs preserve
+design history; the maintained note records current execution and acceptance.
+The designated-IFC v2 runner verified 37 groups, 222 outputs and 74 retained sources
+against 9 finite axes / 10 cells; every channel is computed, unchanged inputs reuse
+identical raw cache, and the IFC hash is unchanged. Core: 4 passed; package: 6 plus
+1 added regression passed. Actual numerical methods are 22 direct-area and 15
+approximate triangle-round results (4096 budget), not certified error bounds.
+See [the maintained result/checklist](project/group-grid-alignment-design-note.md)
+and `outputs/design/group_grid_alignment_ifc/run_20261119_frame_v2/manifest.json`.
+User accepted the displayed designated-IFC v2 overview/focus plots on 2026-11-19;
+curved/materially nonorthogonal grids, automatic multi-Grid choice and live UI remain
+unvalidated. Overall `.6b` stays open; this feedback is not universal algorithm validation.
+
+The `.6b` Frame package under implementation concerns whole-group alignment to an authored
+IFC structural grid/net, including nonorthogonal nets. The existing furniture group
+remains the smallest analysis/output subject; cell pieces
+and locations remain evidence bound to that group, without new analysis entities
+or independent scores. Whole-group directions remain fixed across these pieces.
+Direction observations use actual IFC axis curves; constructing interior directions from bay boundaries is
+a separate design, outside the current scope. It is not the existing
+member-direction `group_frame` consensus. `_native_grid_records` in
+`adapters/ifc_bonsai.py` already reads explicit grid/axis identities, U/V/W lists,
+ordered curves and world-SI placement; the designated IFC readback found 1 Grid
+and 9 axes. Existing `features/column_grid.py` includes orthogonal-frame and
+straight-line bay assumptions, so its scores are not an approved general-net
+algorithm. This is a business-target/readback clarification only; no executable
+package or interface has changed. The [maintained design note](project/group-grid-alignment-design-note.md)
+separates direction/position coordination, native placement from derived geometry,
+and records 10 verified bays in the current straight rectangular net. Initial
+source extraction remains in the [readback record](project/evidence/group-frame-package-preflight-v1.md#current-business-target--user-clarification-2026-11-18).
+
+The follow-up design discussion now treats the group's main and perpendicular
+auxiliary directions as one coupled pair. Existing `overall_group_axis` still
+exports only the main angle and clarity; recovering the perpendicular companion
+expands that same PCA pair without another PCA or independent strength. The user has accepted the
+local rules for established two-U/two-V cells: both sides participate, each
+occupied piece keeps its local references, and relative-distance weights combine
+angular deviations within each family. Original-axis identity prevents split
+segments from becoming extra votes. Raw gaps and both complete U/V correspondences
+remain available. The maintained note now proposes complete Body-union occupied
+locations and uniform area means of explicitly paired local deviations. For
+weighted main-to-family gaps a/b, the orthogonal auxiliary gives A=(a,90-b) and
+B=(b,90-a); one complete row is no worse in either component, yielding local
+min(a,b) and 90-max(a,b), with both rows and correspondence changes retained.
+This local unlabeled-pair rule explicitly refines the earlier blanket ban on
+local selection. Follow-up discussion confirmed area as an averaging weight
+and kept directional deviation separate from bay-position ratios. Whole-group
+means require complete geometry and reliable area coverage; partial coverage
+publishes covered means and coverage only. General cell completeness and
+numerical integration remain open; cross-cell pointwise continuity is not
+guaranteed. The first-release scope is reliable source-proven finite-straight
+two-U/two-V cells; other cases retain raw facts and coverage states. Acceptance
+obligations are listed separately from unexecuted numerical/IFC checks, allowing
+item 3 position design to continue. No interface or implementation has changed.
+The latest user constraint makes Frame quantities descriptive only, without
+invented thresholds, quality/support conversion or assignment. Section 12 now
+proposes per-cell, source-identified finite-axis distances and the existing
+distance ratio, retaining their occupied-area distribution and spatial relations.
+U/V position validity is independent of group-direction validity; equal distance
+does not establish centering, and ratios across different reference pairs are
+not averaged into a group position. The user accepted the complementary purposes:
+bay shares describe distribution among cells; axis distances describe placement
+within them. These remain separate observations, with neither quality nor
+assignment inferred. Section 12.4 records that acceptance; detailed ratio,
+distribution and output choices remain open. Checklist item 5 concerns
+dimensional/dimensionless expression, not support.
+Section 12.5 proposes a complete footprint/grid overview with per-cell area shares
+and spatially bound local distance readings. Retained geometry, validity and rules
+allow reconstruction; CDF curves remain an optional derived view, not a required
+new output. The user accepted the two-level view and reiterated the furniture
+group as the smallest unit; numerical/interface details remain open, with no UI change.
+Section 12.6 reconfirms both position observations. The user corrected section 13:
+first establish the Grid applicable to the whole group's location, using that one
+when known; do not default to every model Grid. Genuine cross-grid applicability
+is distinct from an unknown reference. Remainders without established cells are
+not automatically classified as outside versus missing data; retain their known
+reasons, with explicit finite-reference evidence required for outside claims.
+No nearest-axis/grid fallback is added. SourceObject contains level/containment facts,
+but AuthoredGrid does not directly certify applicability. Read-only inspection found
+no native grid-placement binding; PackageAnalysisContext carries planes, not Grids.
+On 2026-11-19 the user accepted the designated IFC's unique Grid as this analysis's
+comparison reference. This supersedes the earlier section 13.1 requirement for a
+separate local-applicability declaration: no IfcGridPlacement or per-group binding
+is needed for the geometric comparison. Record the analysis choice separately from
+native placement/ownership, without generalizing to multi-Grid automatic selection.
+Section 13.2 keeps groups and known facts but
+skips Frame direction/local-position readings without reliable local references;
+known zero coverage and valid partial readings survive. Separate near-term and
+far-future checklists record implementation authorization versus deferred fully
+automatic multi-Grid applicability. The implemented group-level Frame producer
+owns this gate; keep it separate from the old region/4-theta column-grid code
+or an unused standalone helper. Multi-Grid automation is a later redesign, does
+not require human selection and does not block the near-term release; no invented
+distance threshold or mandatory separation assumption is added. Section 14 proposes parallel
+area/share, finite-axis metres/distance ratio and mean angular-deviation readings
+with their own validity/coverage; no new score. Its numerical expression remains
+a candidate pending contract closure; item 4's near-term design is confirmed,
+with 4.1 recording policy/implementation authorization, not executed work.
+This documentation update makes no interface or executable change.
+Sections 15/16 propose direct geometry-area computation and constant-gap area
+weights, with deterministic triangle-centroid quadrature/midpoint refinement for
+varying gaps. Complete-domain rounds publish approximate means and work/termination
+diagnostics, not certified error or convergence; numerical limits do not reduce
+geometric coverage. Original-group descriptive raw channels carry independent
+statuses, with processing off by default and existing cache/freshness dependencies
+including the numerical recipe. Do not use the legacy FieldSample projection to
+erase valid channels when another reading is unavailable. These are candidates,
+without interface changes, implementation or numerical/IFC acceptance.
+`_native_grid_records` now retains original curve type and direct-polyline versus
+tessellated extraction provenance in existing Grid/Axis provenance; sampled
+points alone still cannot certify generic straightness. Existing Shapely noding and
+polygonization helpers are patterns only, not a Frame producer.
+The 2026-11-19 checklist audit closes item 4 only for the accepted near-term
+temporary design and separates engineering-contract gaps from execution checks.
+Next specify source/cell admission, then consolidate sections 14–16 into the
+numerical publication and independent observation/status/dependency contract.
+Business purposes and formulas are already discussed; unrun tests, budget tuning
+or field naming alone do not mean those business questions remain unanswered.
+Dangling-axis influence is assessed for the candidate cell and proven affected
+scope, not just intersection with the occupied furniture piece; isolated contact
+does not automatically invalidate a cell. No code or interface changes were made.
+Section 17 adds a temporary, source-relative cell-admission contract candidate:
+retain the full declared axis inventory and read failures; require exact finite
+straight geometry, reliable transforms and original-axis lineage; node actual
+intersections and retain all face rings. Positive-length internal residual axes
+prevent treating an outer loop as a complete local reference. Proven external
+tails/isolated contacts do not; uncertain influence is localized only with source
+proof, otherwise relevant Grid admission stays unknown. Keep area, per-family
+position and paired-direction validity separate. Successful axis_refs still omit
+failed extractions, while Grid provenance now preserves the complete declared U/V/W
+inventory, per-axis read result/curve source/type/method/scale, world transform and
+placement reliability. Existing uncertainty behavior is retained. Old snapshots
+do not acquire these facts automatically. No feature-layer IFC bypass or new neutral type is added.
+This closure-based policy is a workaround, with separate far-future G1–G5 for
+automatic open-grid/local-axis relations and verifiable source/topology semantics.
+These do not block release, invent axes or require human resolution.
+Section 18 consolidates the existing evidence-package responsibility map and the
+sections 14–17 publication contract: one channel per original-group/address with
+structured Grid/cell entries, independent reference/area/U/V-position/direction-
+coverage/paired-deviation channels, explicit field units/statuses and method metadata.
+Physical coverage and numerical completion stay separate; recipe/domain/budget facts
+enter actual cache checks. No new manager, global status or cache framework is planned.
+Verified direction seam: `group_trend_alignment_field` supplies `overall_group_axis`
+with angle/strength/direction_status/basis/center; potential reads and retains it in
+raw `source_envelopes`. Frame uses that same current typed source and
+`EvidenceChannelReference`, deriving S=(M+90) mod 180. There is no explicit group
+auxiliary-angle output or potential `overall_group_axis` output to resolve through
+`EvidencePackageChannelReference`; aggregate/support directions cannot replace it.
+Potential activation and another PCA are unnecessary. The source record belongs
+to potential raw_output.source_envelopes, one of its raw/processed output ports;
+absence from derived outputs does not mean absence from the raw result. Frame
+directly reuses this existing PCA source and leaves processing off.
+Section 19 now completes the near-term design-draft/static-review handoff; no
+material business-formula or publication gap remains within the stated first-release
+scope. Whole-contract user freeze and runtime acceptance are still separate. First
+validate input applicability/axis inventory/type/extraction provenance and complete
+Body facts; then finite topology and local area/position, existing-PCA directional
+calculation, source-envelope publication and existing cache/storage, followed by
+targeted/IFC verification. No new neutral type, manager, unused selector, output
+port or PCA producer is required. component_shape can skip invalid polygons, so
+its surviving geometry alone cannot certify whole-group completeness. This run's
+Grid reference is explicitly established by the corrected section 13.1; local
+source/cell admission and coverage remain independently checked. No executable change.
+Actual-input audit (2026-11-19, maintained note section 20) verified the unchanged
+IFC, all nine exact finite straight axes, 37-group/95-member PCA source reuse,
+and authenticated Body projections with compatible XY. No native Grid binding was
+found, but its absence no longer blocks the user-confirmed comparison. The narrow
+adapter source-provenance patch is implemented (note section 21):
+`test/test_ifc_grid_source_provenance.py` passed two designated-IFC tests for
+declaration/coordinate roundtrip and a read failure on one real axis; source hash
+is unchanged. Curved-axis/placement-failure acceptance and old-snapshot upgrades
+are not claimed. Next build finite local references/readings, consume the selected
+Grid in the real Frame producer and retain unknowns where local geometry is
+insufficient. This patch does not establish Frame or IFC visual acceptance.
+
+Finite-reference/local-relation implementation is recorded in note section 22.
+GEOS pairwise finite intersections share crossing coordinates; split edges inherit
+original-axis IDs and polygonize reuses the same labelled nodes, avoiding post-hoc
+long-axis intersection mismatches. This is IEEE floating geometry, not rational
+arithmetic; no snapping, extension or geometric threshold is added. User visual
+acceptance and actual curved/general multi-Grid validation remain separate.
+
 ## AnalysisContext ancestor and package snapshots — locally verified 2026-11-18
 
 The scene `AnalysisContext` is the single ancestor for package plane selection
@@ -1550,8 +1748,10 @@ the current overlapping reference-support views: the user replied
 This acceptance does not establish reality calibration, hierarchy approval or
 browser interaction acceptance; see the [visual review record](project/evidence/group-axis-source-axis-visual-preview-v1.md). See
 [`2026-10-30-group-axis-potential-field-identity-and-generation-protocol.md`](superpowers/specs/2026-10-30-group-axis-potential-field-identity-and-generation-protocol.md).
-Geometry, Frame, Form+Scale, and arrangement packages remain deferred. Hierarchy
-spec .14 is frozen and plan .15 is written; `.16.1-.16.3` are implemented and
+At the time of this axis-only record, Geometry, Frame, Form+Scale, and arrangement
+packages remained deferred. The later Grid/Frame slice `.6b.3` is now complete
+for its recorded scope; Form+Scale and arrangement remain deferred, while broader
+Frame cases stay open. Hierarchy spec .14 is frozen and plan .15 is written; `.16.1-.16.3` are implemented and
 retained-replay validated. The owner accepted `.16.4` and parent `.16` on
 2026-11-01 within the frozen axis-only scope; both are complete. See the
 [hierarchy evidence record](project/evidence/group-axis-field-hierarchy-v1.md).

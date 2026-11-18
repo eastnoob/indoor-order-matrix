@@ -1,0 +1,527 @@
+"""Describe whole furniture groups against source-proven finite IFC grid axes.
+
+This kernel consumes facts already supplied by adapters and package callers. It
+does not load IFC, extract furniture, recompute PCA, select a Grid, or cache data.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+import math
+from itertools import combinations, pairwise
+
+from shapely import constrained_delaunay_triangles
+from shapely.errors import GEOSException
+from shapely.geometry import LineString, Point, Polygon, mapping, shape
+from shapely.ops import polygonize_full, unary_union
+
+from .field_core import EvidenceChannelReference, FieldResultEnvelope, _json_value, fingerprint_evidence_dependency
+from .geometry_views import _project_to_plane
+from .group_distance import GroupProjection, _shape
+from .scene_contract import AnalysisPlane, AuthoredGrid, AuthoredGridAxis
+
+
+ALGORITHM_VERSION = "group-grid-alignment/2"
+INTEGRATION_MAX_TRIANGLES = 4096
+CHANNELS = ("grid_reference", "bay_overlap", "axis_position_u", "axis_position_v",
+            "direction_coverage", "direction_deviation")
+
+
+def calculate_group_grid_alignment(
+    grid: AuthoredGrid,
+    axes: Iterable[AuthoredGridAxis],
+    groups: Iterable[GroupProjection],
+    axis_envelopes: Iterable[FieldResultEnvelope] = (),
+    *,
+    analysis_plane: AnalysisPlane,
+    origin_offset: tuple[float, float] = (0.0, 0.0),
+    integration_max_triangles: int = INTEGRATION_MAX_TRIANGLES,
+    reference_provenance: Mapping | None = None,
+    group_completeness: Mapping[str, bool] | None = None,
+) -> dict:
+    """Return source-relative cells and six independent readings per original group.
+
+    Group components are in ``analysis_plane`` coordinates plus ``origin_offset``;
+    axis world coordinates receive that same projection and translation. Explicit
+    ``group_completeness`` is required for whole-group denominators and means.
+    Source freshness/registration authentication belongs to the package caller.
+    """
+    if not isinstance(grid, AuthoredGrid) or not isinstance(analysis_plane, AnalysisPlane):
+        raise TypeError("grid and analysis_plane must be authored typed facts")
+    if (len(origin_offset) != 2 or any(not _finite(value) for value in origin_offset)
+            or type(integration_max_triangles) is not int or integration_max_triangles < 1):
+        raise ValueError("a finite XY offset and positive integer integration budget are required")
+    groups, sources = tuple(groups), tuple(axis_envelopes)
+    if any(not isinstance(group, GroupProjection) for group in groups):
+        raise TypeError("groups must contain GroupProjection facts")
+    if len({group.group_id for group in groups}) != len(groups):
+        raise ValueError("each original group must appear once")
+    if any(not isinstance(source, FieldResultEnvelope) for source in sources):
+        raise TypeError("axis_envelopes must contain FieldResultEnvelope values")
+    completeness = dict(group_completeness or {})
+    if any(type(value) is not bool for value in completeness.values()):
+        raise ValueError("group completeness declarations must be boolean")
+    reference, local_axes, cells = _grid_reference(grid, tuple(axes), analysis_plane, origin_offset)
+    reference["selection_provenance"] = dict(reference_provenance or {})
+    reference["analysis_plane"] = analysis_plane.to_dict()
+    reference["origin_offset"] = list(origin_offset)
+    results = {}
+    for group in sorted(groups, key=lambda item: item.group_id):
+        group_sources = tuple(source for source in sources if source.target.get("id") == group.group_id)
+        results[group.group_id] = _group_relations(
+            group, group_sources, completeness.get(group.group_id, False), reference,
+            local_axes, cells, analysis_plane, integration_max_triangles)
+    return _json_value({"algorithm_version": ALGORITHM_VERSION, "reference": reference,
+                        "integration_max_triangles": integration_max_triangles, "groups": results})
+
+
+def read_axis_position(position_entry: Mapping, point: tuple[float, float]) -> dict:
+    """Read finite-axis distances at an occupied position from a published domain."""
+    if len(point) != 2 or any(not _finite(value) for value in point):
+        raise ValueError("point must contain two finite coordinates")
+    location = Point(point)
+    if not shape(position_entry["domain"]).covers(location):
+        return _reading("not_available", "point_is_outside_this_occupied_position_domain")
+    records = position_entry.get("axes", ())
+    distances = [{"axis_id": axis["axis_id"], "distance_m": location.distance(shape(axis["geometry"]))}
+                 for axis in records]
+    if position_entry.get("status") != "computed" or len(distances) != 2:
+        return _reading("not_available", "a_reliable_named_axis_pair_is_not_established",
+                        distances=distances, ratio=None)
+    first, second = (item["distance_m"] for item in distances)
+    return _reading("computed" if first + second > 0 else "partial",
+                    "" if first + second > 0 else "both_axis_distances_are_zero",
+                    distances=distances, ratio=first / (first + second) if first + second else None,
+                    ratio_definition="d1/(d1+d2)", point=list(point))
+
+
+def _finite(value: object) -> bool:
+    """Reject boolean and nonfinite scalar facts before geometry or arithmetic."""
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def _reading(status: str, reason: str = "", **values: object) -> dict:
+    """Keep known structured facts alongside each reading's own availability."""
+    return {"status": status, "reason": reason, **values}
+
+
+def _parts(geometry: object) -> tuple:
+    """Flatten collection geometry without discarding polygon holes."""
+    if geometry.is_empty:
+        return ()
+    return tuple(geometry.geoms) if hasattr(geometry, "geoms") else (geometry,)
+
+
+def _line_fact(axis: AuthoredGridAxis, declaration: Mapping, plane: AnalysisPlane, offset: tuple) -> tuple:
+    """Admit only source-proven finite straight axes, never straight-looking samples."""
+    provenance = axis.provenance
+    for name in ("curve_source_id", "curve_type", "curve_extraction_method", "curve_coordinate_scale_to_m"):
+        if name not in declaration or declaration[name] != provenance.get(name):
+            raise ValueError("axis_curve_provenance_does_not_match_declaration")
+    if (provenance.get("curve_type") != "IfcPolyline"
+            or provenance.get("curve_extraction_method") != "direct_ifc_polyline"
+            or not isinstance(provenance.get("curve_source_id"), str)
+            or not provenance["curve_source_id"]
+            or not _finite(provenance.get("curve_coordinate_scale_to_m"))
+            or provenance["curve_coordinate_scale_to_m"] <= 0):
+        raise ValueError("source_does_not_prove_an_exact_finite_polyline")
+    points = tuple(_project_to_plane(point, plane) for point in axis.curve_points)
+    start = points[0]
+    second = next((point for point in points[1:] if point != start), None)
+    if second is None:
+        raise ValueError("axis_has_zero_length")
+    vector = tuple(second[index] - start[index] for index in range(3))
+    for point in points:
+        delta = tuple(point[index] - start[index] for index in range(3))
+        if any(vector[(index + 1) % 3] * delta[(index + 2) % 3]
+               != vector[(index + 2) % 3] * delta[(index + 1) % 3] for index in range(3)):
+            raise ValueError("exact_polyline_is_not_straight")
+    if any(point[2] != start[2] for point in points):
+        raise ValueError("axis_is_not_parallel_to_the_analysis_plane")
+    planar = [(point[0] + offset[0], point[1] + offset[1]) for point in points]
+    # Collinear redundant vertices do not create new axes or change their finite extent.
+    endpoints = min(planar), max(planar)
+    line = LineString(endpoints)
+    if line.length == 0:
+        raise ValueError("axis_projection_has_zero_length")
+    dx, dy = endpoints[1][0] - endpoints[0][0], endpoints[1][1] - endpoints[0][1]
+    return ({"axis_id": axis.id, "source_id": axis.source_id, "family": axis.list_identifier,
+             "geometry": mapping(line), "angle_degrees": math.degrees(math.atan2(dy, dx)) % 180,
+             "source_provenance": dict(provenance)}, line, start[2])
+
+
+def _grid_reference(grid: AuthoredGrid, axes: tuple, plane: AnalysisPlane, offset: tuple) -> tuple:
+    """Node only actual finite axes and retain every atomic face and boundary source."""
+    reasons, local, identities = [], [], {}
+    provenance = grid.provenance
+    declared = provenance.get("declared_axes")
+    if (provenance.get("placement_reliable") is not True or provenance.get("length_unit") != "m"
+            or not isinstance(declared, Mapping) or set(declared) != {"UAxes", "VAxes", "WAxes"}):
+        reasons.append("complete_axis_inventory_or_reliable_world_metre_placement_is_missing")
+    declarations = []
+    if isinstance(declared, Mapping):
+        for family in ("UAxes", "VAxes", "WAxes"):
+            for row in declared.get(family, ()):
+                if not isinstance(row, Mapping) or row.get("list_identifier") != family:
+                    reasons.append("axis_declaration_family_is_invalid")
+                else:
+                    declarations.append(row)
+    for axis in axes:
+        if not isinstance(axis, AuthoredGridAxis):
+            raise TypeError("axes must contain AuthoredGridAxis facts")
+        if axis.id in identities and identities[axis.id] != axis:
+            reasons.append("duplicate_axis_identity_has_conflicting_facts")
+        identities[axis.id] = axis
+    successful = {row.get("axis_id") for row in declarations if row.get("extraction_status") == "computed"}
+    if successful != set(grid.axis_refs) or len({row.get("axis_id") for row in declarations}) != len(declarations):
+        reasons.append("declared_and_successful_axis_inventory_does_not_reconcile")
+    for declaration in declarations:
+        axis_id = declaration.get("axis_id")
+        axis = identities.get(axis_id)
+        if declaration.get("extraction_status") != "computed" or axis is None:
+            reasons.append("unlocated_failed_or_missing_axis_keeps_grid_admission_unknown")
+            continue
+        if (axis.source_id != declaration.get("source_id")
+                or axis.list_identifier != declaration.get("list_identifier")):
+            reasons.append("axis_identity_or_family_conflicts_with_source_declaration")
+            continue
+        try:
+            local.append(_line_fact(axis, declaration, plane, offset))
+        except ValueError as error:
+            reasons.append(str(error))
+    if len({depth for _, _, depth in local}) > 1:
+        reasons.append("axes_at_different_depths_cannot_form_one_projected_grid")
+    edges = _source_edges(local)
+    faces, cuts, dangles, invalid = polygonize_full([LineString(edge) for edge in edges])
+    if not invalid.is_empty:
+        reasons.append("invalid_finite_axis_rings")
+    cells = []
+    for face in sorted(_parts(faces), key=lambda item: item.normalize().wkb_hex):
+        ring_edges = {tuple(sorted((tuple(first), tuple(second))))
+                      for ring in (face.exterior, *face.interiors) for first, second in pairwise(ring.coords)}
+        boundary_ids = set().union(*(edges.get(edge, set()) for edge in ring_edges))
+        boundary_axes = [record for record, _, _ in local if record["axis_id"] in boundary_ids]
+        # Use the same labelled noded graph as polygonization. Comparing rounded
+        # crossings against unsplit source lines can falsely create interior tails.
+        residual = sorted(set().union(*(ids for edge, ids in edges.items()
+            if edge not in ring_edges and face.contains(LineString(edge).interpolate(.5, normalized=True)))))
+        cell_reasons = list(dict.fromkeys(reasons))
+        if residual:
+            cell_reasons.append("positive_length_internal_axis_residual")
+        if any(edge not in edges for edge in ring_edges):
+            cell_reasons.append("cell_boundary_has_unreconciled_axis_lineage")
+        cell_id = grid.id + ":cell:" + fingerprint_evidence_dependency(face.normalize().wkb_hex)[:20]
+        families = {family: [axis["axis_id"] for axis in boundary_axes if axis["family"] == family]
+                    for family in ("UAxes", "VAxes", "WAxes")}
+        cell = {"cell_id": cell_id, "geometry": mapping(face), "area_m2": face.area,
+                "status": "computed" if not cell_reasons else "not_available",
+                "reasons": cell_reasons, "boundary_axes": boundary_axes, "axis_families": families,
+                "internal_residual_axis_ids": residual}
+        cells.append((cell, face))
+    reference = {"grid_id": grid.id, "source_id": grid.source_id,
+                 "status": "computed" if not reasons else "partial" if local else "not_available",
+                 "reasons": list(dict.fromkeys(reasons)), "source_provenance": dict(provenance),
+                 "axes": [record for record, _, _ in local], "cells": [cell for cell, _ in cells],
+                 "source_relative_complete": not reasons,
+                 "topology": {"cuts": mapping(cuts), "dangles": mapping(dangles), "invalid_rings": mapping(invalid),
+                              "method": "pairwise GEOS finite intersections; shared crossing nodes; inherited original-axis segment IDs",
+                              "numeric_note": "IEEE intersection coordinates; no snapping, extension or geometric threshold"},
+                 "admission_rule": "source-proven finite lines; all rings and positive-length internal residuals"}
+    return reference, local, cells
+
+
+def _source_edges(local_axes: list) -> dict:
+    """Carry original-axis labels through one shared finite-intersection graph."""
+    points = {record["axis_id"]: set(tuple(point) for point in line.coords) for record, line, _ in local_axes}
+    for (first, line_a, _), (second, line_b, _) in combinations(local_axes, 2):
+        intersection = line_a.intersection(line_b)
+        for part in _parts(intersection):
+            coordinates = tuple(part.coords) if part.geom_type in {"Point", "LineString"} else ()
+            points[first["axis_id"]].update(coordinates)
+            points[second["axis_id"]].update(coordinates)
+    edges = {}
+    for record, line, _ in local_axes:
+        start, end = tuple(line.coords)
+        dx, dy = end[0] - start[0], end[1] - start[1]
+        ordered = sorted(points[record["axis_id"]], key=lambda point: (point[0] - start[0]) * dx + (point[1] - start[1]) * dy)
+        for first, second in pairwise(ordered):
+            if first != second:
+                edges.setdefault(tuple(sorted((first, second))), set()).add(record["axis_id"])
+    return edges
+
+
+def _group_axis(sources: tuple, plane: AnalysisPlane) -> dict:
+    """Reuse one whole-group PCA pair and rotate it only between parallel plane bases."""
+    if len(sources) != 1:
+        return _reading("ambiguous" if sources else "not_available", "one_original_group_axis_source_is_required")
+    source = sources[0]
+    records = [record for record in (source.value or {}).get("channels", ())
+               if record.channel == "overall_group_axis"]
+    if len(records) != 1:
+        return _reading("not_available", "one_overall_group_axis_channel_is_required")
+    record = records[0]
+    descriptor = record.observation.get("descriptor") if isinstance(record.observation, Mapping) else None
+    retained = {"source_reference": _json_value(EvidenceChannelReference.from_envelope(source, "overall_group_axis")),
+                "source_query": _json_value(source.query), "descriptor": _json_value(descriptor)}
+    if (record.status.value != "computed" or not isinstance(descriptor, Mapping)
+            or descriptor.get("direction_status") != "computed"
+            or not _finite(descriptor.get("angle")) or not _finite(descriptor.get("strength"))
+            or not 0 <= descriptor["strength"] <= 1):
+        return _reading("not_available", "original_group_direction_is_not_defined", **retained)
+    source_plane = source.query.plane
+    basis = source_plane.basis if isinstance(source_plane, AnalysisPlane) else (
+        source_plane.get("basis") if isinstance(source_plane, Mapping) else None)
+    if basis is None or len(basis) != 3:
+        return _reading("not_available", "source_direction_plane_basis_is_missing", **retained)
+    normal, target_normal = basis[2], plane.basis[2]
+    if any(normal[(index + 1) % 3] * target_normal[(index + 2) % 3]
+           != normal[(index + 2) % 3] * target_normal[(index + 1) % 3] for index in range(3)):
+        return _reading("not_available", "nonparallel_planes_do_not_preserve_the_same_PCA_pair", **retained)
+    theta = math.radians(descriptor["angle"])
+    world = tuple(math.cos(theta) * basis[0][i] + math.sin(theta) * basis[1][i] for i in range(3))
+    x, y = (sum(world[i] * direction[i] for i in range(3)) for direction in plane.basis[:2])
+    angle = math.degrees(math.atan2(y, x)) % 180
+    return _reading("computed", main_angle_degrees=angle, companion_angle_degrees=(angle + 90) % 180,
+                    clarity=descriptor["strength"], companion_rule="(main+90) mod 180; same PCA pair",
+                    **retained)
+
+
+def _position_entry(cell: Mapping, domain: object, family: str) -> dict:
+    """Publish the occupied domain and named finite axes without inventing a position mean."""
+    records = [axis for axis in cell["boundary_axes"] if axis["family"] == family]
+    valid = cell["status"] == "computed" and len(records) == 2
+    return _reading("computed" if valid else "not_available",
+                    "" if valid else "exactly_two_reliable_original_family_axes_are_required",
+                    cell_id=cell["cell_id"], family=family, axes=records,
+                    domain=mapping(domain), area_m2=domain.area,
+                    rule="finite original-axis distance; ratio=d1/(d1+d2)")
+
+
+def _direction_values(point: tuple, u_entry: Mapping, v_entry: Mapping, angle: float) -> dict:
+    """Evaluate both complete U/V correspondences using the same local distance weights."""
+    values, gaps, weights = {}, {}, {}
+    location = Point(point)
+    for family, entry in (("u", u_entry), ("v", v_entry)):
+        distances = [location.distance(shape(axis["geometry"])) for axis in entry["axes"]]
+        denominator = sum(distances)
+        if denominator == 0:
+            raise ValueError("both_finite_axis_distances_are_zero")
+        weights[family] = [distances[1] / denominator, distances[0] / denominator]
+        gaps[family] = [_angle_gap(angle, axis["angle_degrees"]) for axis in entry["axes"]]
+        values[family] = sum(weight * gap for weight, gap in zip(weights[family], gaps[family], strict=True))
+    a, b = values["u"], values["v"]
+    return {"main_deviation_degrees": min(a, b), "companion_deviation_degrees": 90 - max(a, b),
+            "A": [a, 90 - b], "B": [b, 90 - a],
+            "correspondence": "A" if a < b else "B" if b < a else "ambiguous",
+            "main_axis_gaps_degrees": gaps, "weights": weights}
+
+
+def _angle_gap(first: float, second: float) -> float:
+    """Return the unsigned axis gap with zero and 180 degrees equivalent."""
+    gap = abs(first - second) % 180
+    return min(gap, 180 - gap)
+
+
+def _triangle_children(triangle: tuple) -> tuple:
+    """Refine a true domain triangle deterministically without changing its support."""
+    a, b, c = triangle
+    ab, bc, ca = (tuple((first[i] + second[i]) / 2 for i in range(2))
+                  for first, second in ((a, b), (b, c), (c, a)))
+    return (a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)
+
+
+def _integrate_direction(pieces: list, angle: float, budget: int) -> dict:
+    """Use direct area weights when proven constant, otherwise complete triangle rounds."""
+    fixed, triangles, local_records = [0.0, 0.0], [], []
+    total_area = sum(domain.area for _, domain, _, _ in pieces)
+    for cell, domain, u_entry, v_entry in pieces:
+        gaps = {family: [_angle_gap(angle, axis["angle_degrees"]) for axis in entry["axes"]]
+                for family, entry in (("u", u_entry), ("v", v_entry))}
+        local = {"cell_id": cell["cell_id"], "domain": mapping(domain), "area_m2": domain.area,
+                 "axis_position_u": u_entry, "axis_position_v": v_entry,
+                 "main_axis_gaps_degrees": gaps,
+                 "correspondence_rule": "A=(a,90-b); B=(b,90-a); select the same complete row by a versus b"}
+        if gaps["u"][0] == gaps["u"][1] and gaps["v"][0] == gaps["v"][1]:
+            a, b = gaps["u"][0], gaps["v"][0]
+            values = [min(a, b), 90 - max(a, b)]
+            fixed = [fixed[i] + domain.area * values[i] for i in range(2)]
+            local.update(method="constant_exact_area_weight", covered_mean_degrees=values,
+                         A=[a, 90 - b], B=[b, 90 - a],
+                         correspondence="A" if a < b else "B" if b < a else "ambiguous")
+        else:
+            initial = tuple(constrained_delaunay_triangles(domain).geoms)
+            union = unary_union(initial)
+            if union.symmetric_difference(domain).area != 0:
+                return _reading("not_available", "triangle_partition_does_not_certify_the_complete_domain",
+                                local_relations=local_records + [local])
+            for triangle in sorted(initial, key=lambda item: item.normalize().wkb_hex):
+                triangles.append((tuple(triangle.exterior.coords)[:3], u_entry, v_entry))
+            local.update(method="deterministic_triangle_centroid_rounds")
+        local_records.append(local)
+    metadata = {"method": "constant_exact_area_weight" if not triangles else "deterministic_triangle_centroid_rounds",
+                "triangle_budget": budget, "completed_rounds": 0, "evaluation_count": 0,
+                "refinement_difference_degrees": None, "local_relations": local_records,
+                "initial_partition_identity": fingerprint_evidence_dependency(
+                    [(triangle, u["cell_id"], v["cell_id"]) for triangle, u, v in triangles])}
+    if not triangles:
+        return _reading("computed", covered_mean_degrees=[value / total_area for value in fixed],
+                        termination_reason="constant_field_direct_area_weight", approximate=False, **metadata)
+    last = None
+    try:
+        while metadata["evaluation_count"] + len(triangles) <= budget:
+            integral = list(fixed)
+            for triangle, u_entry, v_entry in triangles:
+                center = tuple(sum(point[i] for point in triangle) / 3 for i in range(2))
+                value = _direction_values(center, u_entry, v_entry, angle)
+                area = Polygon(triangle).area
+                integral[0] += area * value["main_deviation_degrees"]
+                integral[1] += area * value["companion_deviation_degrees"]
+            current = [value / total_area for value in integral]
+            metadata["evaluation_count"] += len(triangles)
+            metadata["completed_rounds"] += 1
+            if last is not None:
+                metadata["refinement_difference_degrees"] = [abs(current[i] - last[i]) for i in range(2)]
+            last = current
+            # Budget controls precision only; a partial round must never become a whole-domain mean.
+            if metadata["evaluation_count"] + 4 * len(triangles) > budget:
+                break
+            triangles = [(child, u, v) for triangle, u, v in triangles for child in _triangle_children(triangle)]
+    except ValueError as error:
+        return _reading("not_available", str(error), covered_mean_degrees=None, approximate=True, **metadata)
+    return _reading("computed" if last is not None else "not_available",
+                    "" if last is not None else "budget_cannot_complete_the_initial_whole_domain_round",
+                    covered_mean_degrees=last, approximate=True, termination_reason="triangle_evaluation_budget",
+                    **metadata)
+
+
+def _covered_domain(geometry: object, reference_cells: list) -> tuple:
+    """Partition the original Body against admitted cells before clipping pieces."""
+    reference = unary_union(reference_cells)
+    remaining = geometry.difference(reference)
+    # Re-unioning rounded clipped pieces can invent gaps inside a complete reference.
+    covered = geometry if remaining.area == 0 else geometry.intersection(reference)
+    return covered, remaining
+
+
+def _group_relations(group: GroupProjection, sources: tuple, complete: bool, reference: dict,
+                     axes: list, cells: list, plane: AnalysisPlane, budget: int) -> dict:
+    """Keep each original group's area, position and direction availability independent."""
+    channels = {"grid_reference": _reading(reference["status"], ";".join(reference["reasons"]),
+                                           grid_id=reference["grid_id"], reference=reference)}
+    base = {"group_id": group.group_id, "source_ids": list(group.source_refs),
+            "body_complete": complete, "channels": channels}
+    if group.components is None or group.status in {"missing", "not_available"}:
+        for channel in CHANNELS[1:]:
+            channels[channel] = _reading("not_available", group.explanation or "group_body_projection_is_missing")
+        return base
+    if group.status not in {"available", "computed", "established", "partial"}:
+        for channel in CHANNELS[1:]:
+            channels[channel] = _reading("invalid", group.explanation or "group_body_projection_is_invalid")
+        return base
+    complete = complete and group.status != "partial"
+    base["body_complete"] = complete
+    try:
+        geometry = _shape(group.components)
+    except (ValueError, TypeError, IndexError) as error:
+        for channel in CHANNELS[1:]:
+            channels[channel] = _reading("invalid", str(error))
+        return base
+    base["geometry"] = mapping(geometry)
+    group_area = geometry.area if complete else None
+    entries, candidate_entries, u_entries, v_entries, direction_pieces = [], [], [], [], []
+    reliable_cells, direction_cells = [], []
+    position_cells = {"UAxes": [], "VAxes": []}
+    for cell, polygon in cells:
+        domain = geometry.intersection(polygon)
+        if domain.is_empty:
+            continue
+        entry = {"cell_id": cell["cell_id"], "intersection": mapping(domain), "area_m2": domain.area,
+                 "group_share": domain.area / group_area if group_area else None,
+                 "axis_families": cell["axis_families"], "status": cell["status"], "reasons": cell["reasons"]}
+        if cell["status"] != "computed":
+            candidate_entries.append(entry)
+            continue
+        entries.append(entry)
+        if domain.area == 0:
+            continue
+        reliable_cells.append(polygon)
+        u_entry, v_entry = _position_entry(cell, domain, "UAxes"), _position_entry(cell, domain, "VAxes")
+        u_entries.append(u_entry)
+        v_entries.append(v_entry)
+        for family, entry in (("UAxes", u_entry), ("VAxes", v_entry)):
+            if entry["status"] == "computed":
+                position_cells[family].append(polygon)
+        # W or coincident sources remain in lineage; they cannot silently become a two-family frame.
+        paired = (u_entry["status"] == v_entry["status"] == "computed"
+                  and not cell["axis_families"]["WAxes"]
+                  and len(cell["boundary_axes"]) == 4)
+        if paired:
+            direction_pieces.append((cell, domain, u_entry, v_entry))
+            direction_cells.append(polygon)
+    reliable_union, uncovered = _covered_domain(geometry, reliable_cells)
+    coverage_complete = complete and uncovered.area == 0
+    coverage = ((1.0 if coverage_complete else reliable_union.area / group_area)
+                if group_area and reference["source_relative_complete"] else None)
+    area_reasons = []
+    if not complete or not reference["source_relative_complete"]:
+        area_reasons.append("body_or_source_relative_reference_is_incomplete")
+    # A known axis inventory does not certify every local cell's admission.
+    # Zero-area contacts do not leave any occupied area distribution unknown.
+    if any(entry["area_m2"] > 0 for entry in candidate_entries):
+        area_reasons.append("local_cell_admission_is_incomplete")
+    area_status = "partial" if area_reasons else "computed"
+    channels["bay_overlap"] = _reading(area_status,
+        ";".join(area_reasons),
+        group_area_m2=group_area, known_geometry_area_m2=geometry.area, entries=entries,
+        candidate_intersections=candidate_entries, covered_area_m2=reliable_union.area,
+        coverage=coverage, coverage_complete=coverage_complete, unestablished_geometry=mapping(uncovered),
+        remainder_meaning="local_reference_not_established; not automatically outside_the_building_grid",
+        maximum_bay_share=max((entry["group_share"] for entry in entries), default=None)
+            if group_area and area_status == "computed" else None)
+    for channel, family, position_entries in (("axis_position_u", "UAxes", u_entries),
+                                               ("axis_position_v", "VAxes", v_entries)):
+        position_union, remaining = _covered_domain(geometry, position_cells[family])
+        valid = not position_union.is_empty
+        status = "computed" if complete and remaining.area == 0 else "partial" if valid else "not_available"
+        channels[channel] = _reading(status, "" if status == "computed" else "paired_position_reference_is_not_complete",
+            entries=position_entries, group_area_m2=group_area, covered_area_m2=position_union.area,
+            coverage=(1.0 if remaining.area == 0 else position_union.area / group_area) if group_area else None,
+            unestablished_geometry=mapping(remaining))
+    axis = _group_axis(sources, plane)
+    direction_union, direction_remainder = _covered_domain(geometry, direction_cells)
+    if axis["status"] != "computed":
+        channels["direction_coverage"] = _reading("not_available", axis["reason"], coverage=None, domain=None,
+                                                 geometric_paired_domain=mapping(direction_union))
+        channels["direction_deviation"] = _reading(axis["status"], axis["reason"], axis=axis,
+            covered_mean_degrees=None, whole_group_mean_degrees=None)
+        return base
+    direction_complete = complete and direction_remainder.area == 0
+    direction_coverage = (1.0 if direction_complete else direction_union.area / group_area) if group_area else None
+    channels["direction_coverage"] = _reading("computed" if direction_complete else "partial" if direction_pieces else "not_available",
+        "" if direction_complete else "paired_direction_domain_does_not_cover_the_complete_group",
+        domain=mapping(direction_union) if reference["source_relative_complete"] else None,
+        known_paired_domain=mapping(direction_union), covered_area_m2=direction_union.area,
+        group_area_m2=group_area,
+        coverage=direction_coverage if reference["source_relative_complete"] else None,
+        coverage_complete=direction_complete,
+        unestablished_geometry=mapping(direction_remainder))
+    if not direction_pieces:
+        channels["direction_deviation"] = _reading("not_available", "no_reliable_positive_area_direction_domain",
+            axis=axis, covered_mean_degrees=None, whole_group_mean_degrees=None)
+        return base
+    try:
+        result = _integrate_direction(direction_pieces, axis["main_angle_degrees"], budget)
+    except (GEOSException, ArithmeticError, ValueError) as error:
+        # A numerical integration failure must not erase known area/position evidence.
+        result = _reading("not_available", "direction_integration_failed:" + str(error),
+                          covered_mean_degrees=None)
+    result["axis"] = axis
+    result["whole_group_mean_degrees"] = result.get("covered_mean_degrees") if direction_complete else None
+    if result["status"] == "computed" and not direction_complete:
+        result["status"], result["reason"] = "partial", "mean_refers_only_to_the_covered_occupied_domain"
+    channels["direction_deviation"] = result
+    return base
+
+
+__all__ = ["ALGORITHM_VERSION", "CHANNELS", "INTEGRATION_MAX_TRIANGLES",
+           "calculate_group_grid_alignment", "read_axis_position"]

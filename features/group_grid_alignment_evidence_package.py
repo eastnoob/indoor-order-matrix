@@ -1,0 +1,241 @@
+"""Publish whole-group IFC-grid relationships through the shared package contract."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from pathlib import Path
+
+from .evidence_package_parameters import ParameterSchema, ParameterSpec
+from .evidence_package_storage import load_raw_entry, save_raw_output
+from .field_core import (
+    EvidenceChannelRecord, EvidenceChannelReference, EvidenceOutputChannel,
+    EvidenceOutputScale, EvidencePackage, FieldQuery,
+    FieldResultEnvelope, FieldResultStatus, _json_value,
+    build_evidence_package_contract, build_field_result_cache_identity,
+    evaluate_evidence_package_freshness, fingerprint_evidence_dependency,
+)
+from . import group_grid_alignment as kernel
+from .group_distance import GroupProjection
+from .package_analysis_context import resolve_package_analysis_context
+from .scene_contract import AnalysisPlane, AuthoredGrid, AuthoredGridAxis
+
+
+PACKAGE_ID = "group-grid-alignment"
+PACKAGE_SCHEMA = "group-grid-alignment-package/v1"
+OUTPUT_FUNCTION_ID = "whole_group_finite_grid_relations"
+OUTPUT_FUNCTION_VERSION = "whole-group-finite-grid-relations/1"
+SOURCE_CHANNEL = "frame_geometry_input"
+PARAMETER_SCHEMA = ParameterSchema(
+    PACKAGE_ID, "group-grid-alignment-parameters/1",
+    (ParameterSpec("integration_max_triangles", int, kernel.INTEGRATION_MAX_TRIANGLES, minimum=1),),
+)
+
+
+def _geometry_inputs(source_envelopes: tuple[FieldResultEnvelope, ...]) -> tuple:
+    """Find this producer's facts while keeping supplied PCA envelopes untouched."""
+    records = []
+    for source in source_envelopes:
+        matching = tuple(record for record in (source.value or {}).get("channels", ()) if record.channel == SOURCE_CHANNEL)
+        if matching:
+            if len(matching) != 1:
+                raise ValueError("each group needs one Frame geometry input")
+            records.append((source, matching[0].observation))
+    if not records:
+        raise ValueError("Frame geometry inputs are required")
+    return tuple(records)
+
+
+def _output_records(source_envelopes: tuple[FieldResultEnvelope, ...]) -> tuple[EvidenceOutputChannel, ...]:
+    """Calculate six independent descriptive channels without replacing any input."""
+    inputs = _geometry_inputs(source_envelopes)
+    common = inputs[0][1]["context"]
+    if any(observation["context"] != common for _, observation in inputs):
+        raise ValueError("Frame groups must share the supplied reference and geometry context")
+    plane = AnalysisPlane.from_dict(_json_value(common["analysis_plane"]))
+    pca_sources = tuple(source for source in source_envelopes if "overall_group_axis" in source.channel_set)
+    result = kernel.calculate_group_grid_alignment(
+        AuthoredGrid.from_dict(_json_value(common["grid"])),
+        tuple(AuthoredGridAxis.from_dict(_json_value(axis)) for axis in common["axes"]),
+        tuple(GroupProjection(**_json_value(observation["group"])) for _, observation in inputs),
+        pca_sources, analysis_plane=plane, origin_offset=tuple(common["origin_offset"]),
+        reference_provenance=common["reference_provenance"],
+        group_completeness={source.target["id"]: observation["body_complete"] for source, observation in inputs},
+        integration_max_triangles=common["integration_max_triangles"],
+    )
+    outputs = []
+    for source, observation in inputs:
+        group = result["groups"][source.target["id"]]
+        geometry_ref = EvidenceChannelReference.from_envelope(source, SOURCE_CHANNEL)
+        direction_refs = tuple(EvidenceChannelReference.from_envelope(item, "overall_group_axis")
+                               for item in pca_sources if item.target["id"] == source.target["id"])
+        for channel in kernel.CHANNELS:
+            reading = group["channels"][channel]
+            status = FieldResultStatus(reading["status"])
+            outputs.append(EvidenceOutputChannel(
+                target=source.target, channel=channel, observation=reading, status=status,
+                scale=EvidenceOutputScale(
+                    meaning="Descriptive whole-group relationship; fields retain their own units and reference domains",
+                ),
+                derived_from=(geometry_ref,) + (direction_refs if channel.startswith("direction_") else ()),
+                source_ids=tuple(sorted(set(source.source_ids + tuple(
+                    ref for item in pca_sources if item.target["id"] == source.target["id"] for ref in item.source_ids
+                )))),
+                provenance={"algorithm_version": kernel.ALGORITHM_VERSION, "schema_version": PACKAGE_SCHEMA,
+                            "analysis_plane": plane.to_dict(), "query": _json_value(source.query),
+                            "body_provenance": common["body_provenance"],
+                            "units": {"area": "m2", "distance": "m", "angle": "degree",
+                                      "share_coverage_ratio": "dimensionless"},
+                            "descriptive_only": True, "processing_enabled": False},
+                explanation=reading.get("reason", "") if status is not FieldResultStatus.COMPUTED else "",
+            ))
+    return tuple(outputs)
+
+
+def build_group_grid_alignment_evidence_package() -> EvidencePackage:
+    """Return the common raw-output template with no configured processing rule."""
+    return EvidencePackage(
+        package_id=PACKAGE_ID, output_function_id=OUTPUT_FUNCTION_ID,
+        output_function_version=OUTPUT_FUNCTION_VERSION, output_function=_output_records,
+    )
+
+
+def _validate_axis_sources(axis_envelopes, groups, source_identity, query) -> None:
+    """Reject stale/same-ID directions before they can be cached as current evidence."""
+    if not axis_envelopes:
+        return
+    original = source_identity.get("original_ifc", source_identity)
+    source_hash = original.get("sha256") if isinstance(original, Mapping) else None
+    if not isinstance(source_hash, str) or not source_hash:
+        raise ValueError("supplied PCA requires the current original IFC sha256 identity")
+    members = {group.group_id: set(group.source_refs) for group in groups}
+    for source in axis_envelopes:
+        # Matching target IDs establishes no version/currentness relationship.
+        # Keep the existing envelopes intact; caller-authenticated source identity
+        # and accepted typed member bindings establish the reuse boundary.
+        if any(source.cache_identity.get(key) != source_hash
+               for key in ("source_fingerprint", "input_fingerprint")):
+            raise ValueError("PCA source fingerprint differs from the current original IFC")
+        if (source.target["kind"] != "furniture_group" or source.target["identity"] != source.target["id"]
+                or source.query.domain_id is not None or source.query.height_band is not None
+                or source.query.frame != query.frame):
+            raise ValueError("PCA target/query is not registered for full-height Frame input")
+        records = tuple(record for record in (source.value or {}).get("channels", ())
+                        if record.channel == "overall_group_axis")
+        for record in records:
+            if record.status is not FieldResultStatus.COMPUTED:
+                continue
+            bindings = record.observation.get("member_bindings", ()) if isinstance(record.observation, Mapping) else ()
+            if (not bindings or any(binding.get("status") != "accepted" for binding in bindings)
+                    or {binding.get("original_source_id") for binding in bindings} != members[source.target["id"]]):
+                raise ValueError("PCA original member bindings differ from the current Body group")
+
+
+def _source_envelopes(grid, axes, groups, axis_envelopes, *, query, plane, source_identity,
+                      reference_provenance, body_provenance, origin_offset, group_completeness,
+                      integration_max_triangles) -> tuple[FieldResultEnvelope, ...]:
+    """Bind original geometry and extraction facts into reusable immutable inputs."""
+    if not isinstance(grid, AuthoredGrid) or any(not isinstance(axis, AuthoredGridAxis) for axis in axes):
+        raise TypeError("grid and axes must be authored source records")
+    if not isinstance(query, FieldQuery) or _json_value(query.plane) != _json_value(plane.to_dict()):
+        # The selected plane is an actual numerical dependency, not display metadata.
+        raise ValueError("Frame query must identify the selected analysis plane exactly")
+    if not groups or any(not isinstance(group, GroupProjection) for group in groups):
+        raise ValueError("Frame requires original whole-group projection facts")
+    ids = {group.group_id for group in groups}
+    if len(ids) != len(groups):
+        raise ValueError("Frame group identities cannot be duplicated")
+    if any(not isinstance(source, FieldResultEnvelope) or source.target["id"] not in ids for source in axis_envelopes):
+        raise ValueError("PCA sources must belong to the declared group scope")
+    _validate_axis_sources(axis_envelopes, groups, source_identity, query)
+    if set(group_completeness) != ids or any(type(value) is not bool for value in group_completeness.values()):
+        raise ValueError("every supplied group's Body completeness must be explicit")
+    common = {"grid": grid.to_dict(), "axes": [axis.to_dict() for axis in axes],
+              "analysis_plane": plane.to_dict(), "source_identity": _json_value(source_identity),
+              "reference_provenance": _json_value(reference_provenance),
+              "body_provenance": _json_value(body_provenance), "origin_offset": list(origin_offset),
+              "integration_max_triangles": integration_max_triangles}
+    sources = []
+    for group in sorted(groups, key=lambda item: item.group_id):
+        target = {"kind": "furniture_group", "id": group.group_id, "identity": group.group_id}
+        observation = {"context": common, "group": _json_value(group),
+                       "body_complete": group_completeness[group.group_id]}
+        identity = build_field_result_cache_identity(
+            target=target, query=query,
+            channel_declarations=({"channel": SOURCE_CHANNEL, "polarity": "descriptive"},),
+            input_fingerprint=fingerprint_evidence_dependency(observation),
+            source_fingerprint=fingerprint_evidence_dependency(source_identity),
+            recipe_fingerprint=fingerprint_evidence_dependency({"kernel": kernel.ALGORITHM_VERSION,
+                                                                "budget": integration_max_triangles}),
+            algorithm_version=kernel.ALGORITHM_VERSION, schema_version=PACKAGE_SCHEMA,
+        )
+        source_ids = tuple(sorted(set((group.group_id, grid.id, *group.source_refs, *grid.axis_refs))))
+        sources.append(FieldResultEnvelope(
+            target=target, query=query, raw_status=FieldResultStatus.COMPUTED,
+            channel_set=(SOURCE_CHANNEL,), value={"channels": (EvidenceChannelRecord(
+                channel=SOURCE_CHANNEL, required=True, polarity="descriptive", observation=observation,
+                source_ids=source_ids,
+                provenance={"algorithm_version": kernel.ALGORITHM_VERSION, "schema_version": PACKAGE_SCHEMA},
+            ),)}, source_ids=source_ids, cache_identity=identity,
+            provenance={"algorithm_version": kernel.ALGORITHM_VERSION, "schema_version": PACKAGE_SCHEMA},
+        ))
+    return tuple(sources) + axis_envelopes
+
+
+def run_group_grid_alignment_package(
+    grid: AuthoredGrid, axes: Iterable[AuthoredGridAxis], groups: Iterable[GroupProjection],
+    axis_envelopes: Iterable[FieldResultEnvelope] = (), *, query: FieldQuery,
+    source_identity: Mapping, reference_provenance: Mapping, body_provenance: Mapping,
+    group_completeness: Mapping[str, bool], origin_offset=(0.0, 0.0),
+    integration_max_triangles=kernel.INTEGRATION_MAX_TRIANGLES,
+    analysis_context=None, package_planes=None, cache_path: Path | None = None,
+) -> dict:
+    """Reuse or calculate the raw package and retain its lifecycle status receipts."""
+    context = resolve_package_analysis_context((), analysis_context=analysis_context, package_planes=package_planes)
+    plane = context.primary_plane
+    parameters = PARAMETER_SCHEMA.resolve({"integration_max_triangles": integration_max_triangles})
+    sources = _source_envelopes(
+        grid, tuple(axes), tuple(groups), tuple(axis_envelopes), query=query, plane=plane,
+        source_identity=source_identity, reference_provenance=reference_provenance,
+        body_provenance=body_provenance, origin_offset=origin_offset,
+        group_completeness=group_completeness,
+        integration_max_triangles=parameters.effective_parameters["integration_max_triangles"],
+    )
+    package = build_group_grid_alignment_evidence_package()
+    recipe = {"kernel": kernel.ALGORITHM_VERSION, "publication": OUTPUT_FUNCTION_VERSION,
+              "channels": kernel.CHANNELS, "parameters": parameters.identity_payload()}
+    contract = build_evidence_package_contract(
+        package_id=PACKAGE_ID, package_schema=PACKAGE_SCHEMA, producer=__name__,
+        target_ids=tuple(source.target["identity"] for source in sources if SOURCE_CHANNEL in source.channel_set),
+        dependencies={"scene": fingerprint_evidence_dependency(source_identity),
+                      "model": fingerprint_evidence_dependency([_json_value(source) for source in sources]),
+                      "source": fingerprint_evidence_dependency([source.cache_identity for source in sources]),
+                      "plane": fingerprint_evidence_dependency(plane.to_dict()),
+                      "query": fingerprint_evidence_dependency(query),
+                      "recipe": fingerprint_evidence_dependency(recipe),
+                      "channels": fingerprint_evidence_dependency(kernel.CHANNELS)},
+        algorithm_version=OUTPUT_FUNCTION_VERSION, schema_version=PACKAGE_SCHEMA,
+        parameter_snapshot=parameters,
+    )
+    cache_key = contract["package_identity"]
+    cached = (load_raw_entry(cache_path, cache_key=cache_key, contract=contract, package=package)
+              if cache_path is not None else None)
+    expected_sources = tuple(sorted(sources, key=lambda source: source.cache_identity["identity"]))
+    cache_hit = cached is not None and cached.raw_output.source_envelopes == expected_sources
+    # The reuse decision remains distinct from the fresh publication after recomputation.
+    cache_status = evaluate_evidence_package_freshness(
+        cached_contract=cached.cached_contract if cache_hit else None, current_contract=contract,
+    )
+    if cache_hit:
+        cache_status["parameter_status"] = dict(cached.parameter_status)
+        cache_status["reuse_origin"] = dict(cached.reuse_origin)
+    raw_output = cached.raw_output if cache_hit else package.evaluate(sources, analysis_context=context)
+    if cache_path is not None and not cache_hit:
+        save_raw_output(cache_path, cache_key=cache_key, contract=contract, raw_output=raw_output)
+    return {"raw_output": raw_output, "processed_output": None, "contract": contract,
+            "status": evaluate_evidence_package_freshness(cached_contract=contract, current_contract=contract),
+            "cache_key": cache_key, "cache_hit": cache_hit, "cache_status": cache_status,
+            "package_freshness": "fresh", "analysis_context": context}
+
+
+__all__ = ["PACKAGE_ID", "PACKAGE_SCHEMA", "SOURCE_CHANNEL", "PARAMETER_SCHEMA",
+           "build_group_grid_alignment_evidence_package", "run_group_grid_alignment_package"]

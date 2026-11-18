@@ -1,5 +1,52 @@
 # Group Frame package preflight v1
 
+## Current business target — user clarification 2026-11-18
+
+The user means **whole furniture group alignment to the IFC's authored structural
+grid/net** by the next "Frame" package. The net need not be orthogonal. This
+supersedes the orthogonal furniture-group-frame target in the historical preflight
+below; existing `group_frame`/4θ code retains its original meaning and is not the
+approved algorithm for this new target. Whole furniture groups remain the units.
+
+The user's follow-up confirms that Frame denotes the grid's net as the building
+reference, and the evidence concerns a furniture group's alignment to that net.
+The user explicitly retains two independent dimensions: direction coordination
+and position coordination (axis/intersection/bay offsets or centering). Their
+specific references, observations and output rules still require design.
+Preserve the actual net/axis-family structure; a nearest-axis match alone must not
+silently stand for the whole system. No overall score or design-quality judgment
+is frozen by this semantic clarification.
+
+Read-only inspection of the designated IFC (SHA-256
+`1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`)
+found `IfcGrid #17`, GlobalId `3SfDJ3y2TTRf8uUxI9YjK7`, name `VisualARQ Grid`:
+3 U axes tagged 1–3, 6 V axes tagged A–F, no W axes. All 9 curves are explicit
+two-point `IfcPolyline`s. The existing `_native_grid_records` adapter extracted
+all 9 with no uncertainties, including placement and millimetre-to-metre
+conversion; the IFC hash was unchanged after inspection. On the retained
+`ifc-world-plan`, these axes have 18 geometric crossings and this particular net
+is orthogonal. That observation does not limit future supported nets to 90°.
+
+Exact world/projected coordinates, source identity and image hashes:
+`outputs/design/ifc_grid_readback/run_20261118T123350531727Z/readback.json`;
+the adjacent `ifc_grid.png`/`.svg` show the actual net without inferred axes.
+Existing `features/column_grid.py` is reusable context, but its current four-angle
+frame scoring and straight-line bay assumptions are not general nonorthogonal
+grid alignment. Inputs/outputs, alignment rules and visualization of group-to-net
+relations still require design. No new package, score or fusion rule is approved
+or implemented by this inspection. Historical-file cleanup is separately owned
+by chat `01a1eea3-cdc6-7851-801e-bf86567a2db0`; its first phase is a read-only
+deletion-candidate report.
+
+The maintained [grid-alignment design note](../group-grid-alignment-design-note.md)
+owns subsequent decisions. IFC4 schema and the actual source were checked:
+`IfcGridPlacement` is an independent placement entity, not a Grid-specific
+attribute; this model uses `IfcLocalPlacement` and has no grid placements.
+Existing bay geometry yields 10 validated 5×6 m bays with corners/centers/area.
+Those are derived geometry, not IFC room entities or a completed alignment package.
+
+## Historical preflight — 2026-10-29
+
 Date: 2026-10-29
 
 This is a read-only design preflight for the next furniture-group evidence

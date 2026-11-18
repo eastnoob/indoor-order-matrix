@@ -1,5 +1,12 @@
 # 家具组归属证据场实施计划
 
+**2026-11-19 当前执行顺序（用户明确，优先于下方历史进度）：**Grid（原称 Frame，`.6b`）与形态／尺寸（Form + Scale，`.6c`）是两个独立证据包；当前只推进 Grid。形态／尺寸不是 Grid 的组成部分或前置依赖。
+
+- [x] **确认两包独立及当前优先级。**依据用户本次指令“先更新大 checklist……现在我们只先做 grid”；此前建议转入 `.6c` 预审不再作为下一步。
+- [ ] **当前仅推进 `.6b` Grid。**保留 `.6b.2` 已完成的实现、缓存、指定 IFC 验证及图面认可；整体 `.6b` 仍未完成。后续 Grid 增量继续在现有设计笔记与本清单中维护，不重复已完成验收，也不因本次顺序确认自动启动超远期多网、开放网或 live UI。
+  **当前增量 `.6b.3` 已完成：**Grid 包已补齐通用生命周期状态出口，核验原始输出不变，并完成指定 IFC 冷启动／重复命中／失效状态回归与结果收口。
+- [ ] **暂缓 `.6c` 形态／尺寸包。**保留待办，本轮不启动其预审、设计或实现。`.6d` 排列包继续保留为后续规划，不纳入本轮推进。
+
 **2026-11-02 当前执行前置（用户新增授权，距离实现暂停）：**所有分析先采用“选定墙体围合区域 → 在选定相机分析平面上的投影”。指定 IFC 的相机 → AnalysisPlane → S4 墙域投影与显式确认已在[前置实施计划](2026-11-02-wall-domain-camera-prerequisite.md)的 S4 产物中完成。本授权仅覆盖相机/选墙/确认及真实 IFC 验证所需 UI 接线，不扩展分组 UI 或提前执行距离算法；下文 `.17` 距离设计/readiness 门已于 2026-11-03 通过；独立实施计划随后执行。
 
 - [x] **.17.P0 定位前置缺口与复用源：**独立审计确认指定 IFC 无 drawing camera / IfcSpace，主树缺工作流闭包，Spec008 实际磁盘实现可复用；已有 WORLD SI domain mesh → camera-plane 投影接缝，不另写变换器。
@@ -194,10 +201,11 @@
 
 ### Distance-to-potential continuation — 2026-11-15
 
-The lifecycle prerequisite is accepted and reusable: `105passed1deselected` with
-one deselected check, carried through the accepted handoff. This continuation
-does not close parent `.18`, `.18.10`, or `.18.C4`, and does not claim lifecycle
-merge, business integration, formula selection, or fresh live-scene state.
+At the start of this continuation on 2026-11-15, the lifecycle prerequisite was
+accepted and reusable: `105passed1deselected`, with one deselected check. That
+handoff did not close parent `.18`, `.18.10`, or `.18.C4`; their subsequent
+2026-11-17 visual acceptance is recorded above. Neither acceptance freezes a
+production formula or establishes fresh live-scene state.
 
 - [x] Prove source/group/plane/scope compatibility before consumption. Accepted
   coordinate-registration evidence only: 37 groups/95 members match; descriptor/
@@ -241,14 +249,55 @@ cells/1,332 computed non-self cells/37 `NOT_AVAILABLE` self cells. All five
 artifact hashes match, and every computed cell satisfies `M_d=S×p`. The broader
 isolated-worktree regression has 11 missing unrelated historical fixtures; this
 is recorded as an environment gap and does not invalidate the focused verdict.
-No user visual acceptance or production formula freeze is claimed.
+At that 2026-11-15 checkpoint, user visual acceptance was still pending and no
+production formula was frozen.
+
+**Current-architecture replay and user visual acceptance (2026-11-18):**
+The current-root runner used a fresh temporary cache and authenticated retained
+IFC inputs: 37 groups, 95 members, 666 pairs, 1,369 directed cells, 1,332 computed
+modulation cells and 37 unavailable self cells. S, raw distance, processed p and
+M each have maximum absolute difference 0 against the accepted baseline; all
+status/reason pairs and five artifact hashes match, and the PNG is byte-identical.
+Five focused checks passed (no failures/errors/skips), including the semantic
+output ports, cache reuse and missing-upstream redaction. Report:
+`D:/temp/oa-current-modulation-20261118-d21ae16f/comparison.json`; JUnit SHA-256:
+`efb7a5f85fc282b08c565814c85f1d4bd2098be4017437d2ad2cc78a76435bee`.
+The user accepted this comparison and explicitly reconfirmed both distance
+implementation diagrams. This closes the displayed-result review, not production
+calibration, fresh IFC/PCA extraction or live Blender/UI lifecycle acceptance.
+Details: [maintained evidence](../../project/evidence/distance-potential-integration-2026-11-15.md#current-architecture-replay-and-user-acceptance--2026-11-18).
 
 Progress/evidence updates are required before ticks. No new IFC extraction,
 synthetic scene, dependency, config, or room-model export is authorized by this
 continuation.
 - [x] **阶段 2B.6b.0：完成 Frame 包只读预审。**确认当前没有 active 的家具组级 Frame 包；`infer_furniture_frame` 仍是单体家具层并保持 suppressed/audit；可复用的组级输入为 support area、center、within/between/total covariance、分析平面、状态和来源。历史上 `group_axis`（2θ）与 `group_frame`（4θ）语义分离。未运行 IFC，未冻结规则，未写实现。证据：[`group-frame-package-preflight-v1.md`](../../project/evidence/group-frame-package-preflight-v1.md)。
-- [ ] **阶段 2B.6b：家具组级 Frame 包。**保持 deferred；只有势包 `g→k` 支持层完成审阅和指定 IFC 验证后才恢复。Frame 独立于 axis-only 势以及 form/scale，不从单体家具 frame 推导。
-- [ ] **阶段 2B.6c：家具组 Form + Scale 几何特征证据包。**Form 与 Scale 作为一个独立包，输入、观察、状态、来源和同一 IFC 平面可视化须单独讨论；其相对排列包的先后保持未决。
+- [ ] **阶段 2B.6b：家具组—IFC 轴网对齐证据包（用户称 Frame）。**2026-11-18 用户纠正目标：考察家具组与显式 IFC 柱网/轴网 net 的 alignment，net 不保证正交；不是家具组之间的正交 frame 共识。此前 `.6b.0` 为历史预审，不冻结当前算法。前置势包与距离图面已审阅；已只读提取指定 IFC 的 1 个 Grid、9 条轴并出图，坐标/来源见[读取记录](../../project/evidence/group-frame-package-preflight-v1.md#current-business-target--user-clarification-2026-11-18)。历史文件清理由独立 chat 盘点；用户随后授权先维护[设计笔记](../../project/group-grid-alignment-design-note.md)，明确方向协调与位置协调两个维度，完成下列 `.6b.1` 调查。近期规则、包实现/缓存及指定 IFC 技术验证已完成，用户于 2026-11-19 认可所展示 v2 总览/放大图（第 23 节）；曲轴、明显非正交变化网、通用多网自动选择及 live UI 仍未验收，整体 `.6b` 保留这些未完成范围；不得直接沿用旧 4θ 评分或从单体家具 frame 推导。
+- [x] **阶段 2B.6b.1：方向/位置维度及 IFC 轴网能力调查。**2026-11-18 确认方向协调与位置协调独立保留，具体读数仍待设计；核对 IFC4 schema 与指定 IFC，查明 `IfcGridPlacement` 的独立实体关系，复用现有几何得到 10 个 5×6 m 开间，角点/有效性/不重叠和源文件未改检查通过。证据与代码定位见[持续设计笔记](../../project/group-grid-alignment-design-note.md)。这是设计调查完成，不代表 `.6b` 证据包或评分实现完成。
+- [x] **阶段 2B.6b.2：方向/位置测量的近期工作基线。**按已讨论的整组 Body、真实有限轴、当地双边参照及同源 PCA 主附轴规则执行；工程合同见[持续笔记第 18—23 节及 checklist](../../project/group-grid-alignment-design-note.md)。既有实施授权覆盖当前工作，不增加逐字段审批门，也不声称用户单独冻结了每项工程细节。代码、缓存及指定 IFC 技术验证已完成，v2 总览/放大图于 2026-11-19 获用户认可；通用网现实验证及 live UI 仍保留，整体 `.6b` 未完成。以下为按时间保留的历史讨论/实施记录。
+  **`.6b.2` 范围澄清（2026-11-18）：**方向参照只取自 IFC 实际轴线；用户明确由开间边界推导内部方向是另一设计，Coons/双线性内部方向插值已移出当前路线。当前首版讨论有限直轴，曲线保持适用性状态；既有开间面积等位置观察继续保留。本项仍未完成。
+  **`.6b.2` 最新设计进度（2026-11-18，checklist 复核）：**用户已接受普通两 U／两 V 单元的局部双侧参照、跨单元逐片关联、原轴身份去重和同族距离归一权重；各处复用整组同一套主附方向，U/V 分别加权角差，不生成虚拟方向。图例涉及五条原轴、七段边界，每处仍用当地四轴。持续笔记已拆出完成的设计子项 2.1–2.4；Body 方向观察域、一般边界完整性、A/B 整体处理、覆盖分母及跨单元切换仍待设计，二轴公式不自动推广到 W／多边界／曲线。不强制跨区锁定 U/V 字母，不隐式拼接局部赢家。下一步进入整组偏离汇总设计；第 2 项及 `.6b.2` 整项保持未勾选，不能进入实现。未实现、未运行新测试或重新验收 IFC。
+  **`.6b.2` 整组汇总候选（2026-11-18，用户授权设计，尚待审阅）：**笔记第 10 节推荐完整 Body 实占并集、共同有效域及均匀面积平均。主轴对 U/V 的距离加权角差 `a/b` 给出成套 `A=(a,90-b)`、`B=(b,90-a)`；推荐逐位置显式选同一完整行，得到 `e_M=min(a,b)`、`e_S=90-max(a,b)` 后再做面积平均，保留两行及对应变化。这是对此前禁止局部拼接表述的明确调整，不是强锁全组字母，也不是分别挑单轴。完整几何及面积覆盖才发布整组两个均值，部分覆盖仅报告有效部分均值、覆盖率与原因；缺失 Body 的全组分母未知，不补零或按覆盖率缩小偏离。三位 subagent 复核及数学自查支持代数一致性；不保证普遍跨单元逐点连续，数值积分与一般边界适用性未验收。2.5／2.6 形成待审候选，第 2 项、第 3—5 项及 `.6b.2` 未勾完成；未实现或重算 IFC。
+  **`.6b.2` 后续口径确认及下一步（2026-11-18）：**用户在汇总方案后回复“可以”，核对面积仅作偏离汇总权重、方向与开间位置读数分别保留，以及两类公式已写入笔记，随后要求下一步。笔记 2.6 据此标记设计讨论完成；第 11 节列明首版仅对可靠有限直轴两 U／两 V 发布汇总，其他范围保留原始关系与覆盖状态，并区分验收要求和未执行的实现／数值／IFC 检查。2.5／2.7 及第 2 项整项仍未结项，下一步进入第 3 项位置协调设计；不因实现验收未执行而阻止后续设计。未新增代码或运行 IFC。
+  **`.6b.2` 量化约束与位置候选（2026-11-18）：**用户重申不人为设置任何阈值，数字只作关系表达；第 5 项据此从默认支持映射改为有量纲/无量纲表达。笔记第 12 节经两位 subagent 复核，提出按组—Grid—单元—原轴对保留 U/V 原始米数、`r=d1/(d1+d2)` 及实占面积分布，复用已有距离关系，不新增好坏分。位置有效域独立于方向域；等距不称整组居中，不跨不同参照对平均，不用均值掩盖两端分布。新公式和首版位置渠道范围尚待用户讨论，第 3—5 项及 `.6b.2` 保持未完成；未实现、未重算或验收 IFC。
+  **`.6b.2` 两类位置命题确认（2026-11-18）：**用户在通俗解释后回复“有意思，可以，计入笔记”。笔记 12.4 据此确认：开间面积比例表达整组分布在哪些开间、各占多少；轴线距离表达在开间内部相对实际轴线的位置。两类观察分别保留，轴距不修补面积读数，也不自动给出好坏或归属。第 3 项更新为用途已确认、数值/分布/输出细节待收束，整项及 `.6b.2` 仍未完成；未实现或重新验收 IFC。
+  **`.6b.2` 位置输出续议（2026-11-18）：**用户要求继续。经两位 subagent 复核，笔记 12.5 提出“整组总览＋当地读数”：完整组占地与实际轴网叠图、逐单元面积份额，以及绑定真实占据位置和 U/V 原轴对的米数/比例。由几何、有效域和规则保留可重建的各处关系；CDF 不列首版必需，不新增均值、分箱、等级或判定线。该输出安排仍是候选，第 3 项及 `.6b.2` 未勾完成，未修改接口、实现或运行 IFC。
+  **`.6b.2` 家具组最小单元重申（2026-11-18）：**用户在通俗说明后认可上述两层查看方式，并提醒“最小的单元是家具组”。笔记开头及 12.5 明记：全部当地关系绑定原组及参照来源；单元内片区/位置仅作原组计算证据，不创建新组、独立分析或评分对象，也不重算局部主附方向。组级主体允许保留多条位置关系，不强压一个数值。数值/接口细节及第 3 项、`.6b.2` 整项仍未完成，未修改实现或运行 IFC。
+  **`.6b.2` 两项位置设计再次确认及续议（2026-11-18）：**用户逐项确认“放在哪些开间、各占多少”和“在各开间里相对周围轴线的位置”，要求记笔记后继续（12.6）。第 13 节续议参照适用范围、跨开间/多 Grid 分别记账，以及已知有限单元范围外与未知/未建立的区别；不自动择网、不跨网合比例、不借最近轴或延长线补完整参照。SourceObject 已有容纳/楼层事实，AuthoredGrid 不直接证明适用性，来源关联仍待核。第 13 节为候选，第 3—5 项及 `.6b.2` 整项未完成；未新增接口、实现或 IFC 计算。
+  **`.6b.2` 所在地参照与不可自动分类的纠正（2026-11-18）：**用户认为应参照物体所在地的那张网，并明确第 2 点为“无法自动划分范围外和资料不足”，认同未知处不补最近轴/延长线。第 13 节据此改为先确定覆盖整组所在地的适用网，明确一张就用该张，不默认并列模型全部网；实际跨网/多适用与参照网未知分别保留，不能按组中心选网。残余默认未建立参照并保留已知原因，只有明确有限参照证据才附记相对该范围在外。家具组身份不变；适用网识别及数值细节仍待设计，未实现或重算 IFC。
+  **`.6b.2` 适用前提与量纲表达候选（2026-11-18）：**继续经 subagent 复核，13.1 提出以可追溯的所在地适用关系或明确当地适用声明为分析前提；来源身份/单纯指定 Grid 只证明来源或比较对象，未知/冲突保留，不自动择网。只读代码确认当前无原生 GridPlacement 读取绑定，PackageAnalysisContext 仅含平面；未增接口。第 14 节并列交叠面积/整组占比、当地 U/V 原轴米数/已有距离比、主附偏离度数及各自有效覆盖，不新增分数或阈值。两节仍为续议候选，第 3—5 项及 `.6b.2` 未勾完成；未实现或重算 IFC。
+  **`.6b.2` 近期权宜方案接受与超远期拆分（2026-11-18）：**用户授权“先这样实现”，接受 13.1 的参照前提作为权宜之计，最终目标为人不参与的全自动判断。近期自动沿用已有可靠适用关系/上游明确范围，无依据或冲突保留未知，不新增逐组人工选网；13.2 明确未建立网内参照时保留组及原因并跳过 Frame 方向/当地位置计算，已知零覆盖与部分可靠读数保留，不影响其他包。笔记新增独立近期实现 checklist 与超远期多轴网自动判断 checklist，4.1 仅勾规则/实现授权；通用自动择网延后精细设计，不以远近阈值或“两网必然相距很远”为规则，也不阻塞近期首版。当前无新组级 Frame producer，后续门控须接入该包真实入口，不修改旧 region/4θ 评分冒充实现；未新增代码或运行 IFC，其余未定设计未随本次确认冻结。
+  **`.6b.2` 数值与发布衔接候选（2026-11-18）：**用户要求继续，笔记第 15 节将数值路径具体化为真实面域面积、有限原轴距离、恒定角差片区直接加权，以及变化片区三角重心求积/中点确定性细分；只发布完成全有效域整轮的近似均值，保留预算、停止原因与细化差，后者不称严格误差或已证收敛。第 16 节沿用既有包/渠道/缓存类型，原组各读数分别保留状态，raw 描述性发布且 processor 默认关闭，计算预算不改变几何覆盖，缺方向不删除已知面积/位置。算法路径与状态衔接仍为候选，预算及实际接口/验收待落实；未实现、运行数值测试或重算 IFC，第 3—5 项及 `.6b.2` 未勾完成。
+  **`.6b.2` 五项设计清单审计（2026-11-19）：**五大业务问题均已讨论到；第 1 项及第 4 项近期权宜设计已确认，第 2 项比较规则已明确，第 3/5 项已有具体候选。第 4 项按近期设计勾选，实现与远期自动多网仍分别未完。剩余设计是 2.5 的来源/单元准入合同，以及第 14—16 节统一的数值发布、独立观察/状态/依赖合同；预算试跑、字段命名或未执行验收不能单独充当业务设计缺口，不要求用户逐项审批。审计修正早期悬挂轴只看是否接触家具的表述，按候选单元及可证影响范围处理，单点接触不一律否定。下一步先收口 2.5；`.6b.2` 仍未完成，本次未改代码或运行 IFC。
+  **`.6b.2` 当地单元权宜准入设计（2026-11-19）：**用户要求设计并同样注明权宜性质、另记超远期。笔记第 17 节给出可执行候选：对账原始声明轴清单及读取失败，要求精确有限直轴/可靠变换，真实交点分段保留原子面与全部边界环；内部正长度残留影响整个候选单元，已证明外侧尾段/单点接触不连带否定。未读轴影响只按可证范围局部限制，未知则相关 Grid 准入未知。面积、逐族位置、方向分别核验，完整性只相对声明来源，不声称建筑实际无未建模轴。现有成功 axis_refs 省略失败轴、成功来源缺精确/曲线类型，需后续适配器补证，不冒称现成能力。第 17 节是另一权宜候选，G1—G5 专列开放网/局部轴/来源及拓扑自动解释的超远期规划，独立于多网 F1—F5，均不阻塞近期。2.5 已成文待整体收口；下一步统一 14—17 的读数/状态/依赖，`.6b.2` 仍未完成。未改代码或运行 IFC。
+  **`.6b.2` 既有结构与方向来源核对（2026-11-19）：**用户要求按已有证据包结构设计，追问主附轴能否直接来自势包。笔记第 18 节现统一 14—17 的原组独立 raw 渠道、逐字段单位/状态、物理覆盖与数值完成、真实来源/域/配方/预算缓存合同，processor 默认关闭，不新建管理器/状态/缓存框架。实际代码确认组 `overall_group_axis` 已为势包所用并保留于 source_envelopes，含 angle/strength/direction_status/basis/center；没有显式组附轴。Frame 复用同一当前 typed 来源，使用 EvidenceChannelReference，附轴按 `(M+90°) mod 180°` 派生，不重算 PCA/势、不要求先启用势包。不能用 EvidencePackageChannelReference 伪造同名势包 output，也不能借 aggregate/support/layout 或单家具方向补上。全组均值须完整 G 且真实 c=1；单轴事实、未知覆盖与未完成求积分别保留，直接面积计算不受求积轮次约束。2.5/2.7 及第 3/5 项已有连贯合同候选，下一步整体检查近期方案并编排最小实现/验证；`.6b.2` 保持未勾，不冒称用户确认新细节、producer 已实现或 IFC 已验收。
+  **`.6b.2` 原始口 PCA 复用确认与整体交接（2026-11-19）：**用户进一步明确，问题是当前势包输出是否够复用 PCA，并确认所属输出口后要求记笔记继续。18.1 明记该数据属于两个口之一的 raw_output，路径为 source_envelopes 中原组 overall_group_axis；不在派生 outputs 另列同名渠道不等于不属于原始口。现成结果足够直接使用主角并恢复同一正交副方向，不重提几何/协方差/PCA，不经过加工口或新增输出口。两位 subagent 完成9—18节及真实代码接缝静态审计，无本期实质规则/发布缺口。第19节记录五大项设计稿齐备，修正清单仍暗示缺工程方案的旧措辞，区分已确认业务、整套冻结与实现验收。交接顺序为输入/适用及adapter来源核验→有限参照与当地关系→同源PCA方向及既有包/cache→针对性与指定IFC图面验证。当前Grid/平面事实不单独证明适用范围，须核验已有可追溯依据/声明，若无留未知；不得凭只有一网/投影相交补事实或要求逐组人工选择。这是输入就绪项，不是新增公式。未写代码、提取IFC或执行数值/模型验收，`.6b.2` 整套冻结仍未记录。
+  **`.6b.2` 实际输入核验（2026-11-19）：**[笔记第 20 节](../../project/group-grid-alignment-design-note.md)记录三个只读审计：指定 IFC 指纹未变，1 Grid/9 条原轴完整且为精确双点直线；37 组/95 成员的现成 PCA source envelope 与当前缓存完全对齐，严格 Body 校验保留 53 分量/761 孔洞；全高投影与 PCA 平面 XY 对应已核实，平面/查询及 Analysis/Body 来源仍分别保留。未找到可靠当地适用声明，按 13.1 留 unknown；同层/单网/相交不能补事实。近期 checklist 仅勾“输入核验”，不勾输入就绪或实现。下一步在既有 adapter 补原轴来源持久化并在真实 Frame 入口接入适用未知门控，再接当地关系、现成 PCA、包/缓存和 IFC 验证；未重提几何、重算 PCA、实现 Frame 或验收新图。
+  **`.6b.2` 参照前提纠正（2026-11-19，用户已接受）：**当前指定 IFC 的唯一 Grid #17 作为本次分析比较参照，不要求家具具有 `IfcGridPlacement`、逐组绑定或额外当地适用声明；此前因缺绑定/声明阻止本次计算的前提由此取代，原核验事实保留。记录该分析选择，不冒称 IFC 原生定位/归属，不推广成所有 IFC 必有唯一网或多网自动择网。局部真实轴线/单元不足、冲突或覆盖未建立仍按各渠道留未知。下一步补 adapter 来源持久化并建立有限参照/当地关系，复用现成 PCA 及既有包/缓存；此项仅纠正文档及 checklist，未完成 Frame 实现或 IFC 验收。
+  **`.6b.2` 原轴来源持久化完成（2026-11-19）：**[笔记第 21 节](../../project/group-grid-alignment-design-note.md)记录 `adapters/ifc_bonsai.py:_native_grid_records` 已在现有 provenance 保留完整 U/V/W 声明（含失败轴）、逐轴读取/曲线来源/类型/方法/换算、Grid 变换可靠性及单位；成功 `axis_refs`、几何与既有 uncertainty 行为不变。`test/test_ifc_grid_source_provenance.py` 仅用指定真实 IFC，验证来源/坐标及 JSON 往返、单条实际轴读取失败后的完整声明；**2 passed**，原 IFC 指纹未变。近期 checklist 仅新增勾选来源记录；旧缓存不自动升级，实际曲轴/placement 失败未验收。下一步有限参照/当地关系及真实 Frame producer，随后复用 PCA、包/缓存和 IFC 图面；`.6b/.6b.2` 整项仍未完成。
+  **`.6b.2` 有限参照与当地关系实施中（2026-11-19）：**用户同意继续，第 22 节记录原轴血缘随精确有限段交点/分段传递，再 polygonize 的实施路径，避免浮点回映误报，不加吸附阈值。当前并行实现真实组级计算、既有包接入及指定 IFC 图面；近期 checklist 标记实施中而不提前勾验收，不新增组、分数或 PCA。10 面/45 原子边/约 18 m 尾段仅为只读试验对照，新代码测试及运行证据尚待交回。
+  **近期实现技术验证与图面认可（2026-11-19）：**`group_grid_alignment.py` 与既有证据包入口已实现；GEOS 共享交点/原轴血缘、原始单元并集覆盖（算法 `/2`）、独立渠道及缓存前 PCA 来源/成员/查询校验均已落地。Core **4 passed**，包 **6 passed＋新增单项 1 passed**；指定 IFC v2 得到 **37 原组／9 轴／10 单元／222 raw 输出／74 来源**，六渠道均为 37 computed，首次计算后原样重复命中，原 IFC 不变。22 组直接面积加权、15 组整轮三角重心求积（预算 4096）；不是通用非正交/曲轴误差证明。[笔记第 23 节与图面](../../project/group-grid-alignment-design-note.md)记录用户认可所展示 v2 结果及 checklist 同步；`user_visual_review=accepted`，整体 `.6b` 未勾完成。
+- [x] **阶段 2B.6b.3：Grid 包状态接口与首版收口（已完成，2026-11-19）。**沿用既有 `evaluate_evidence_package_freshness`，为真实入口补 `status`、`cache_status`、`cache_key`，分别表达返回结果的当前状态与读取缓存时的重算决定；其中保留 `recompute_required`、原因和受影响组。不实现 UI、不新增加工公式或缓存框架。指定 IFC 重放验证首次计算、原样命中、输入声明变化失效，且预算不足不抹掉独立覆盖读数；37 组、222 条 raw 输出、10 个单元与 74 个来源保持与 v2 一致。定向测试 `14 passed`，Python 编译检查通过；结果目录为 `outputs/design/group_grid_alignment_ifc/run_20261119_grid_lifecycle_v1/`，并与已验收 v2 图面／raw 对照一致。持续记录见[设计笔记第 24 节](../../project/group-grid-alignment-design-note.md)。
+- [ ] **阶段 2B.6c：家具组 Form + Scale 形态／尺寸证据包（暂缓）。**独立于 `.6b` Grid；依据 2026-11-19 用户指令，当前不启动预审、设计或实现，也不作为 Grid 的前置依赖。输入、观察、状态、来源和同一 IFC 平面可视化留待该包启动时单独讨论；其相对排列包的先后保持未决。
 - [ ] **阶段 2B.6d：指定 IFC 全空间排列模式包实现。**仅在 axis-only 势所需方向输入完成审阅后恢复；全部合格家具组共享同一比较规则，方向来自已审阅的组轴势。依最终契约输出独立模式 hypotheses、状态、来源、cache identity、完整平面可视化和 manifest，不生成 membership、potential、strength 或 winner。Frame 与 form/scale 不自动成为排列输入。
 - [ ] **BLOCKED — 资料和规则不足：**对指定 IFC 中可观测的三种对照读法做数值比较：全部当前证据同时使用；暂时移除用于提出候选的证据后再读归属；以及使用独立或留出的证据（若真实 IFC 中存在）。当前仍没有批准的唯一候选提议 recipe、归属读数映射或独立/留出归属证据，因此不能产生可辩护的数值比较；强度 `M` 保持未决。并行 geometry-only 候选诊断已完成，但它只比较提议形状，不构成 recipe 选择或归属读数。已完成可行性与来源重合审阅，证据见 [`group-attribution-readout-comparison-preflight-v1.md`](../../project/evidence/group-attribution-readout-comparison-preflight-v1.md) 和 [`group-candidate-recipe-diagnostic-v1.md`](../../project/evidence/group-candidate-recipe-diagnostic-v1.md)。不得使用合成预置读数估计膨胀效应。依赖此项的 recipe 决策、搜索成本和 profile 决策停止，直到规则或证据边界经用户审阅。
 - [ ] 仅用指定 IFC 选择未参与规则设计、来源可追且可遮蔽 authored-group 名称的真实场景进行盲审；审阅材料及记录都由该 IFC 的平面图呈现，并记录证据链是否可理解、异议、缺失和冲突。场景不合适或无法盲化时，记录原因并保持现实解释性未决，不换用或构造其他场景。
@@ -362,7 +411,7 @@ owner 已亲看最终 report/status/metadata/code/test changes 和三张离线 P
 | 每个证据包都有最小声明模板，且复用现有 envelope/output/freshness 类型 | 通过（阶段 2B.0） | [`2026-10-30-evidence-package-minimal-standard.md`](../specs/2026-10-30-evidence-package-minimal-standard.md)；架构图与设计索引已同步 |
 | 包内必需输出函数经共享结构契约校验；原始渠道/状态/来源完整保留；未审阅量尺不进入跨包融合 | 通过（阶段 2B.6a.4a–4b） | [`evidence-package-output-contract.md`](../specs/2026-10-28-evidence-package-output-contract.md)、35 项相关回归、指定 IFC 两组样本输出验证及 4 张同源 SVG 解析 |
 | 组间 axis-relation 诊断覆盖完整 authored-group scope，关系只作查阅地址且不生成配组/总分 | 通过（阶段 2B.6a.7） | [`group-axis-relation-diagnostic-v1`](../../project/evidence/group-axis-relation-diagnostic-v1.md)、`../../outputs/design/group_axis_relation_diagnostic/run_20261029T131057Z/report.json`、666 对、对称矩阵、3 张 SVG |
-| 当前只推进势包；`g→k` 支持映射完成审阅和指定 IFC 验证前，几何/Frame/Form+Scale/排列包不启动 | 通过（计划已更新） | 阶段 2B.6a.10–.12；设计索引当前 priority |
+| **历史记录：**当时只推进势包；`g→k` 支持映射完成审阅和指定 IFC 验证前，几何/Frame/Form+Scale/排列包不启动 | 通过（历史计划门） | 阶段 2B.6a.10–.12；后续 Grid/Frame 状态见 `.6b` |
 | source-axis 参考、完整 scope 支持、non-self profile 与只读软视图方向分开；无固定 K/区域/winner，不替代 E/M 或声称真实簇 | 通过（owner 接受当前实现；用户于 2026-10-31 理解并认可所展示结果） | 阶段 2B.6a.11a/.12.6；identity/generation protocol、可视化记录 |
 | 逻辑身份与规范化内容指纹分开，edit/undo 复用；source/anchor lineage 复用现有 envelope/output；不造 extent 或重复 clarity/票数 | 通过（保留来源回放与聚焦检查；未覆盖状态仍保留限制） | 阶段 2B.6a.12.1–.12.6；来源、self/non-self、缓存和图面子检查 |
 | 基础场不会被大场简单吞并；保留小场、重叠家族、max union、P\F residual 和父场非新 anchor 规则 | 通过（owner frozen spec） | 阶段 2B.6a.14；[`2026-11-01-group-axis-field-hierarchy-design.md`](../specs/2026-11-01-group-axis-field-hierarchy-design.md) |

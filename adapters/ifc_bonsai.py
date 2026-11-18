@@ -749,7 +749,7 @@ def _native_grid_records(
     tuple[AuthoredGridAxis, ...],
     tuple[UncertaintyRecord, ...],
 ]:
-    """Map IFC grid axes only when their authored curve is explicit."""
+    """Map explicit IFC grid axes and retain the full source extraction inventory."""
     grids: list[AuthoredGrid] = []
     axes: list[AuthoredGridAxis] = []
     uncertainties: list[UncertaintyRecord] = []
@@ -763,14 +763,45 @@ def _native_grid_records(
         if grid_placement_uncertainty is not None:
             uncertainties.append(grid_placement_uncertainty)
         axis_refs: list[str] = []
+        declared_axes: dict[str, list[dict[str, object]]] = {}
         for collection_name in ("UAxes", "VAxes", "WAxes"):
+            declared_axes[collection_name] = []
             for axis in getattr(grid, collection_name, ()) or ():
+                step_id = axis.id()
+                axis_id = f"ifc-grid-axis:{grid_id}:{step_id}"
+                curve = getattr(axis, "AxisCurve", None)
+                curve_type = curve.is_a() if callable(getattr(curve, "is_a", None)) else None
+                curve_source = {
+                    "curve_source_id": (
+                        f"ifc-step:{curve.id()}"
+                        if callable(getattr(curve, "id", None)) else None
+                    ),
+                    "curve_type": curve_type,
+                    "curve_extraction_method": (
+                        "direct_ifc_polyline" if curve_type == "IfcPolyline"
+                        else "ifcopenshell_tessellation" if curve_type else None
+                    ),
+                    "curve_coordinate_scale_to_m": (
+                        length_scale if curve_type == "IfcPolyline" else 1.0
+                    ),
+                }
+                # Record declarations before extraction so a failed axis cannot
+                # make an incomplete source grid look complete downstream.
+                declared_axis = {
+                    "axis_id": axis_id,
+                    "source_id": f"ifc-step:{step_id}",
+                    "list_identifier": collection_name,
+                    **curve_source,
+                }
+                declared_axes[collection_name].append(declared_axis)
                 points, curve_error = _native_curve_points(
-                    getattr(axis, "AxisCurve", None),
+                    curve,
                     length_scale,
                     ifc_module,
                 )
+                declared_axis["extraction_status"] = "computed" if points else "not_available"
                 if not points:
+                    declared_axis["failure_details"] = dict(curve_error or {})
                     uncertainties.append(
                         UncertaintyRecord(
                             code="unsupported_grid_axis_curve",
@@ -789,8 +820,6 @@ def _native_grid_records(
                 same_sense = bool(getattr(axis, "SameSense", True))
                 if not same_sense:
                     points = tuple(reversed(points))
-                step_id = axis.id()
-                axis_id = f"ifc-grid-axis:{grid_id}:{step_id}"
                 axis_refs.append(axis_id)
                 axes.append(
                     AuthoredGridAxis(
@@ -804,6 +833,7 @@ def _native_grid_records(
                             "method": "ifc4_grid_axis_curve",
                             "schema": "IFC4",
                             "axis_tag": getattr(axis, "AxisTag", None),
+                            **curve_source,
                         },
                     )
                 )
@@ -812,7 +842,16 @@ def _native_grid_records(
                 id=f"ifc-grid:{grid_id}",
                 source_id=grid_id,
                 axis_refs=tuple(axis_refs),
-                provenance={"method": "ifc4_grid", "schema": "IFC4"},
+                provenance={
+                    "method": "ifc4_grid",
+                    "schema": "IFC4",
+                    "declared_axes": declared_axes,
+                    "world_transform": grid_transform,
+                    # Identity on extraction failure preserves source facts but
+                    # must not certify their world-coordinate placement.
+                    "placement_reliable": grid_placement_uncertainty is None,
+                    "length_unit": "m",
+                },
             )
         )
     return tuple(grids), tuple(axes), tuple(uncertainties)

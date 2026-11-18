@@ -71,6 +71,34 @@ Independent acceptance is complete: SPEC PASS / QUALITY Approved. The verifier
 passed the focused opt-in test, independent artifact checks, fixed runner
 replay, and PNG review. The broader isolated-worktree regression remains partly
 uncovered because 11 failures are missing unrelated historical fixtures; this
-does not change the focused result. User visual judgment remains separate. The
+does not change the focused result. User visual acceptance followed on
+2026-11-18, as recorded below. The
 preserved runner failure history is
 `.superpowers/sdd/distance-potential-integration-20261115/implementer/failed-run-history.md`.
+
+## Current-architecture replay and user acceptance — 2026-11-18
+
+The current-root runner resolved `PackageAnalysisContext` and recomputed distance
+processing and potential output with a fresh temporary cache, using authenticated
+retained IFC geometry. The combined runner facade was complemented by focused
+semantic-output-port checks. The replay retained 37 groups, 95 members, 666 pairs,
+1,369 directed cells, 1,332 computed modulation cells and 37 unavailable self cells.
+Against the preceding baseline, S, raw distance, processed p and M each have
+maximum absolute difference 0; all status/reason pairs, source/processing/output
+identities and five artifact hashes match. The new PNG is byte-identical, SHA-256
+`d62cf9d1ff27e557bf1cb6574b6e958d5349ac019212c3e918caf0970402204f`.
+
+Five focused tests passed with no failures, errors or skips: actual full-scope
+preservation, cache reuse/stale redaction, semantic-port value preservation, and
+missing raw/processed upstream rejection. Verification files are in
+`D:/temp/oa-current-modulation-20261118-d21ae16f/`: `comparison.json`,
+`focused-tests.xml` and `focused-tests.log`. JUnit SHA-256:
+`efb7a5f85fc282b08c565814c85f1d4bd2098be4017437d2ad2cc78a76435bee`.
+The displayed PNG is `visual/distance-modulation_m1lw0jyo/same_source_contrast.png`.
+
+The user accepted the comparison and explicitly reconfirmed both distance
+implementation diagrams. The accepted display remains pure-axis S / processed
+Euclidean proximity p / experimental M=S×p, with no size weight or 0.6 factor.
+Production calibration, fresh IFC tessellation/PCA extraction and live Blender/UI
+lifecycle acceptance remain outside this result. The next master-checklist item
+is `2B.6b`: discuss and review the whole-group Frame contract before implementation.

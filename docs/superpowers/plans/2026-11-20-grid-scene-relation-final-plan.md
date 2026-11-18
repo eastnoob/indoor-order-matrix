@@ -1,0 +1,85 @@
+# Grid scene relation — final implementation plan
+
+Date: 2026-11-20 (Europe/Berlin)
+
+Status: **design accepted after architecture, statistics, geometry, implementation and acceptance grill; implementation not started in this record.**
+
+## Goal
+
+Publish a replayable scene-level raw relation describing one explicit collection of complete furniture groups against one authenticated finite structural Grid. The relation must retain each group's Grid-relative evidence and the relationships among groups. It must not claim design intent, quality, independence, or a calibrated 0–1 position score.
+
+## Package boundary
+
+Create a separate package rather than changing `group-grid-alignment`:
+
+- target: `{"kind": "layout_scene", "identity": ...}`;
+- raw channel: `scene_grid_relation`;
+- scope: the runner's declared `group_role=furniture_group` inventory, with sorted group IDs and member IDs;
+- estimand scope: `structural_descriptive`;
+- `domain_binding`: explicit `authenticated` or `absent`. `absent` is valid for this raw structural relation and never means outside-room or zero opportunity;
+- processing: off in the first slice. If the shared output contract exposes `space_grid_position_association`, its observation is `null` with `not_evaluated` or `not_available` and the exact missing reference/domain/estimand reason.
+
+The existing group-level package remains unchanged. Its six raw channels and accepted PCA envelope are inputs to the scene relation, not targets to be re-published or merged.
+
+## Raw observation schema
+
+The single scene observation contains:
+
+1. `source_scope`: original IFC identity, analysis plane, query, Grid identity, sorted group/member manifest and recipe/version.
+2. `grid_reference`: finite source axes, cells, topology/status, axis identities and their lineage.
+3. `groups`: one record per complete group containing Body fingerprint, area, centroid anchor, Body completeness, and nested references to `grid_reference`, `bay_overlap`, `axis_position_u`, `axis_position_v`, coverage and unknown reasons. A group crossing cells remains one group; intersections are evidence attached to it.
+4. `edges`: one canonical record for every unordered pair. Each record contains sorted `group_ids`, both endpoint centroids, `delta_xy` in the analysis-plane frame, Euclidean distance in metres, the reused group-distance source-channel reference, and `measurement_scope={"centroid_anchor": true, "full_body_relation": false}`. The vector is required because a distance scalar cannot reconstruct orientation or layout order. `path_distance` is excluded.
+5. `domain_binding`: the structural-only binding status and, when available, authenticated independent-domain identity. The current slice may leave the identity absent.
+6. `lineage`: source IDs, plane/query identity, Grid/axis/cell fingerprints, member scope, upstream channel references, algorithm/schema versions and cache dependencies.
+
+The pair table is one scene relation object. Its `N choose 2` rows are dependent edges, not independent observations and never votes for a scene score.
+
+## Reuse and implementation order
+
+1. Add a pure scene relation kernel that consumes existing `GroupProjection` facts and the existing group-level Grid raw outputs. Reuse `GroupProjection` Body unions, area/centroid audits, finite Grid/cell topology, bay shares and U/V readings. Supplement the existing Euclidean pair scalar with the canonical centroid displacement vector; do not alter `group_distance._shape` or its public output.
+2. Add a scene evidence-package adapter using `field_core`'s existing target mapping, raw/processed separation, lineage and cache contracts. The cache identity must bind sorted membership, Grid/axes/cells, plane, query, source/PCA facts, Body fingerprints, domain-binding status and recipe version.
+3. Add the scene runner/manifest. It must prove source preservation, deterministic group/edge ordering, cold calculation versus identical cache hit, and invalidation after source, Grid, plane, query, scope/member or recipe changes.
+4. Add two independent renderers. Reuse existing Frame drawing primitives but do not change the historical `frame_overview`/`frame_focus` meaning.
+
+## Visual contract
+
+**Position scene view** shows finite U/V axes and cells, all complete Body footprints with holes retained, bay-share encoding, named local U/V position annotations, and all centroid displacement edges. Edges may use low alpha or a focus mode for legibility, but the raw manifest retains every edge. No good/bad color and no scene value painted onto groups.
+
+**Direction scene view** reuses the accepted original PCA/paired-direction deviation semantics and renders them separately from position. It does not apply a new weight or produce a combined quality score.
+
+Both views must include a legend/manifest stating units, scope, missing/partial/unknown conventions, and that centroid anchors are descriptive displacement anchors rather than preferred locations.
+
+## Acceptance matrix
+
+### Raw relation
+
+- one group and zero groups;
+- one effective cell with two distant groups (must remain non-identifiable, never become a low score);
+- same-cell versus multi-cell groups;
+- multimodal/opposite-side/repeated bay shares;
+- cross-cell whole groups;
+- holed and disconnected Bodies;
+- unequal-width and skew finite cells;
+- failed/unresolved axes and partial/unknown coverage;
+- missing, duplicate or conflicting members;
+- deterministic `N choose 2` edge count and endpoint/delta orientation;
+- `path_distance` absent;
+- unchanged raw bytes and lineage on cache hit;
+- cache miss after source, Grid, plane, query, scope/member, domain-binding or recipe change;
+- joint rigid transform policy and groups-only translation policy are explicit in the manifest.
+
+### Processed placeholder
+
+For the current slice, assert `observation is None`, a non-computed status, and a blocker naming the absent source reference, independent domain, estimand or null. Assert no NaN, Inf, fabricated zero, fabricated one, `1-p`, or partial-as-complete scalar. Do not add expected numeric fixture values until a future estimator is separately frozen.
+
+### Regression
+
+Run the existing group Grid/Frame package tests and designated IFC replay unchanged. The new scene package must not alter the existing `37 × 6` group-level output contract, historical B/D replay, PCA source envelope, or IFC bytes.
+
+## Future scalar gate
+
+A numeric `space_grid_position_association` value requires all of the following in a later design record: source-defined structural references (or an explicitly versioned derivation), an independent finite furniture-free domain, one estimand and null/reference model, finite/nonorthogonal/multimodal/cross-bay rules, endpoint semantics, dependence handling and an agreed normalization. The preferred null candidate is a joint rigid translation of the complete furniture collection against a fixed Grid/domain; null rank must remain separate from any effect descriptor and must never be mapped with `1-p`.
+
+## Explicitly skipped in this slice
+
+No new scalar formula, automatic multi-Grid chooser, inferred room domain, causal/design-intent claim, live UI integration, Form+Scale work, or dependency installation is included.
