@@ -4,6 +4,9 @@
 both PCA member-binding spellings retain original sources; conflicts reject;
 Frame domain/height crops reject before cache/kernel. Remaining package/geometry
 work follows the existing Grid implementation/reuse plan, not a new framework.
+Task B independently accepted (47 tests): Grid runner separates full container
+authentication/audit from actual numerical dependencies, retaining trusted original
+source, members, full-height Body and coordinate-registration gates before reuse.
 
 **Current priority (2026-11-19):** Grid only; Form + Scale is independent and deferred.
 Slice `.6b.3` is complete: the Grid package now exposes the existing lifecycle

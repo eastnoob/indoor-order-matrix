@@ -21,13 +21,13 @@ from features.field_core import (
 )
 from features.group_distance import _shape
 from features.group_grid_alignment import read_axis_position
-from features.group_grid_alignment_evidence_package import run_group_grid_alignment_package
+from features.group_grid_alignment_evidence_package import _validate_axis_sources, run_group_grid_alignment_package
 from features.scene_contract import AnalysisPlane
-from scripts.design.group_level.run_group_distance_ifc import retained_input, source_identity
+from scripts.design.group_level.run_group_distance_ifc import PINNED_SOURCE, retained_input, source_identity
 
 
 ROOT = Path(__file__).resolve().parents[3]
-IFC = ROOT / "outputs/full-rhino-ifc-2026-09-23/live-rhino-10500-furniture-groups.ifc"
+IFC = PINNED_SOURCE
 BUNDLE = ROOT.parent / ("order_analyzer_free_space_distance_bridge/outputs/design/"
                       "group_distance_ifc/run_v4_eight_neighbor/input_bundle.json")
 BUNDLE_HASH = "28e5304317ef52519d4c6d8c37ff17495032ec331f63e8333d7f15df72a1f93d"
@@ -83,6 +83,10 @@ def load_frame_inputs() -> dict:
             or group_ids != {item.target["id"] for item in sources}):
         raise ValueError("source, Body and original PCA group inventories must agree")
 
+    query = FieldQuery(frame="ifc-world-plan", plane=plane.to_dict(),
+        height_band=None, domain_id=None, revision="group-grid-alignment-full-body-v1",
+        demand={"projection": "full_height_body_union", "reference_grid_id": grids[0].id})
+    _validate_axis_sources(sources, bundle.groups, {"original_ifc": source}, query)
     source_by_group = {item.target["id"]: item for item in sources}
     unique_members = set()
     for group in bundle.groups:
@@ -90,44 +94,61 @@ def load_frame_inputs() -> dict:
         records = [item for item in pca.value["channels"] if item.channel == "overall_group_axis"]
         if len(records) != 1 or records[0].status.value != "computed":
             raise ValueError("each real group must retain its one computed original axis")
-        bindings = records[0].observation["member_bindings"]
         members = set(group.source_refs)
         if (members != set(native_groups[group.group_id].member_refs)
-                or members != {item["original_source_id"] for item in bindings}
-                or any(item["status"] != "accepted" for item in bindings)
-                or group.status != "available"
-                or pca.cache_identity["source_fingerprint"] != source["sha256"]
-                or pca.cache_identity["input_fingerprint"] != source["sha256"]):
+                or group.status != "available"):
             raise ValueError("original member identities, Body completeness or PCA source differ")
         _shape(group.components)
         unique_members.update(members)
         # Only normal translation is accepted for these full-height XY projections.
         original_plane = pca.query.plane
         if (_json_value(original_plane["basis"]) != _json_value(plane.basis)
+                or _json_value(original_plane) != registration["coordinate_mapping"]["old_axis_plane"]
                 or any(sum((plane.origin[i] - original_plane["origin"][i]) * direction[i]
                            for i in range(3)) != 0 for direction in plane.basis[:2])
                 or pca.query.domain_id is not None or pca.query.height_band is not None):
             raise ValueError("retained PCA plane/query cannot be registered as the same XY projection")
     mapping = registration["coordinate_mapping"]
+    authentication = registration["authentication"]
+    binding = authentication["distance_source_binding"]
+    body_source = bundle.source_identity
+    projects = model.by_type("IfcProject")
+    full_height = "full-height plan projections only; not finite-band occupancy equivalence"
+    body_semantics = ("Whole-height projected canonical-capture Body meshes, flattened per group then unioned for centroid; "
+                      "adapter _group_projections passes no height band and does not clip groups to S3.")
     if (len(unique_members) != 95 or tuple(bundle.origin_offset) != (0, 0)
             or mapping["origin_delta_in_plane_m"] != [0, 0]
             or mapping["distance_plane"] != _json_value(bundle.analysis_plane)
-            or registration["authentication"]["axis_source_sha256"] != source["sha256"]):
+            or mapping["distance_origin_offset"] != _json_value(bundle.origin_offset)
+            or mapping["origin_delta_world_m"] != [plane.origin[i] - original_plane["origin"][i] for i in range(3)]
+            or mapping["applies_to"] != full_height
+            or registration["geometry_semantics"]["distance_groups"] != body_semantics
+            or authentication["axis_source_sha256"] != source["sha256"]
+            or binding["original_ifc"]["sha256"] != source["sha256"]
+            or Path(body_source["ifc_source_identity"]).resolve() != Path(binding["retained_geometry_ifc"]["path"]).resolve()
+            or binding["raw_step_entity_comparison"]["status"] != "verified"
+            or body_source["frame"] != "world" or len(projects) != 1
+            or body_source["project_global_id"] != projects[0].GlobalId):
         raise ValueError("accepted Body/Analysis registration no longer applies")
 
-    query = FieldQuery(frame="ifc-world-plan", plane=plane.to_dict(),
-        height_band=None, domain_id=None, revision="group-grid-alignment-full-body-v1",
-        demand={"projection": "full_height_body_union", "reference_grid_id": grids[0].id})
+    # Authenticate whole containers above, but hash only the facts Grid consumes.
+    # Capture-wide fingerprints also cover unrelated occupancy/inventory changes.
+    original_content = {"sha256": source["sha256"]}
+    registration_facts = {"original_ifc_sha256": source["sha256"],
+        "original_entities_preserved": binding["raw_step_entity_comparison"]["status"],
+        "distance_plane": mapping["distance_plane"], "old_axis_plane": mapping["old_axis_plane"],
+        "distance_origin_offset": mapping["distance_origin_offset"],
+        "origin_delta_in_plane_m": mapping["origin_delta_in_plane_m"],
+        "origin_delta_world_m": mapping["origin_delta_world_m"], "applies_to": full_height}
     return {"grid": grids[0], "axes": axes, "groups": bundle.groups,
         "axis_envelopes": sources, "query": query, "package_planes": (plane,),
-        "source_identity": {"original_ifc": source, "body_capture": _json_value(bundle.source_identity),
-                            "body_bundle_sha256": BUNDLE_HASH, "pca_receipt_sha256": PCA_HASH},
+        "source_identity": {"original_ifc": original_content,
+            "body_capture": {key: body_source[key] for key in ("frame", "project_global_id")}},
         "reference_provenance": {"selection": "user_confirmed_unique_source_grid_for_this_analysis",
-            "native_furniture_grid_ownership_claimed": False, "source_ifc": source},
-        "body_provenance": {"path": str(BUNDLE), "sha256": BUNDLE_HASH,
-            "query_at_capture": _json_value(bundle.query), "estimand": "full_height_body_projection_union",
+            "native_furniture_grid_ownership_claimed": False, "source_ifc": original_content},
+        "body_provenance": {"estimand": "full_height_body_projection_union",
             "clipped_to_occupancy_band_or_analysis_domain": False,
-            "registration_report": str(REGISTRATION), "registration_sha256": REGISTRATION_HASH,
+            "registration": registration_facts,
             "analysis_and_body_representations_identical": False},
         "group_completeness": {group_id: True for group_id in group_ids},
         "origin_offset": bundle.origin_offset}
@@ -339,6 +360,7 @@ def main() -> None:
                  datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ")).resolve()
     directory.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
+    source_before = source_identity(IFC)
     inputs = load_frame_inputs()
     print("Authenticated designated IFC, 37 original groups and same-source Body/PCA inputs", flush=True)
     cache_path = directory / "frame_raw_cache.json"
@@ -351,10 +373,11 @@ def main() -> None:
     _write_json(directory / "package_contract.json", first["contract"])
     visuals = visualize_frame(inputs, raw, directory)
     source_after = source_identity(IFC)
-    if source_after != inputs["source_identity"]["original_ifc"]:
+    if source_after != source_before or source_after["sha256"] != inputs["source_identity"]["original_ifc"]["sha256"]:
         raise AssertionError("IFC source changed during Frame analysis")
     readings = _channels(raw)
     reference = next(iter(readings.values()))["grid_reference"]["reference"]
+    body_audit = _read_authenticated(BUNDLE, BUNDLE_HASH)
     summary = {"groups": len(readings), "channels": len(raw.outputs), "sources": len(raw.source_envelopes),
         "kernel_algorithm_version": raw.outputs[0].provenance["algorithm_version"],
         "finite_axes": len(reference["axes"]), "cells": len(reference["cells"]),
@@ -372,7 +395,8 @@ def main() -> None:
         "repeat_cache_hit": second["cache_hit"], "source_before_after_equal": True,
         "package_lifecycle": {name: {key: result[key] for key in ("status", "cache_status", "cache_key", "cache_hit")}
                               for name, result in (("first", first), ("repeat", second))},
-        "source": source_after, "inputs": {"body_bundle": {"path": str(BUNDLE), "sha256": BUNDLE_HASH},
+        "source": source_after, "inputs": {"body_bundle": {"path": str(BUNDLE), "sha256": BUNDLE_HASH,
+            "source_identity": body_audit["source_identity"], "query_at_capture": body_audit["query"]},
             "pca_receipt": {"path": str(PCA_RECEIPT), "sha256": PCA_HASH},
             "registration": {"path": str(REGISTRATION), "sha256": REGISTRATION_HASH}},
         "elapsed_seconds": time.perf_counter() - started, "visuals": visuals,

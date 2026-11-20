@@ -5,6 +5,9 @@ package preflight accepts original/current PCA member-binding schemas without
 rewriting sources, rejects conflicts, and requires uncropped full-height Frame
 queries before cache/kernel. Independent lightweight acceptance: 23 passed.
 Remaining work is tracked in the 2026-11-20 Grid implementation/reuse plan.
+Task B is independently accepted (47 tests): the designated runner authenticates
+full containers and source/coordinate registration before reuse, while numerical
+identity includes consumed facts only; container hashes/paths remain manifest audit.
 
 **Grid 当前增量 `.6b.3`（2026-11-19，已完成）：**在现有包入口补齐通用生命周期的
 `status/cache_status/cache_key`，复用 `field_core.evaluate_evidence_package_freshness`，
