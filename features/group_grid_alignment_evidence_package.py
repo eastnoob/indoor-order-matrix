@@ -124,8 +124,16 @@ def _validate_axis_sources(axis_envelopes, groups, source_identity, query) -> No
         for record in records:
             if record.status is not FieldResultStatus.COMPUTED:
                 continue
-            bindings = record.observation.get("member_bindings", ()) if isinstance(record.observation, Mapping) else ()
-            if (not bindings or any(binding.get("status") != "accepted" for binding in bindings)
+            observation = record.observation if isinstance(record.observation, Mapping) else {}
+            # Support both producer schemas without rewriting the retained source
+            # or silently choosing between conflicting membership declarations.
+            if ("member_bindings" in observation and "member_bindings_audit" in observation
+                    and _json_value(observation["member_bindings"]) != _json_value(observation["member_bindings_audit"])):
+                raise ValueError("PCA original member binding records conflict")
+            bindings = observation.get("member_bindings", observation.get("member_bindings_audit", ()))
+            if (not isinstance(bindings, (tuple, list)) or not bindings
+                    or any(not isinstance(binding, Mapping) or binding.get("status") != "accepted"
+                           or not isinstance(binding.get("original_source_id"), str) for binding in bindings)
                     or {binding.get("original_source_id") for binding in bindings} != members[source.target["id"]]):
                 raise ValueError("PCA original member bindings differ from the current Body group")
 
@@ -139,6 +147,8 @@ def _source_envelopes(grid, axes, groups, axis_envelopes, *, query, plane, sourc
     if not isinstance(query, FieldQuery) or _json_value(query.plane) != _json_value(plane.to_dict()):
         # The selected plane is an actual numerical dependency, not display metadata.
         raise ValueError("Frame query must identify the selected analysis plane exactly")
+    if query.domain_id is not None or query.height_band is not None:
+        raise ValueError("Frame query must request full-height whole-group Body without a cropped domain")
     if not groups or any(not isinstance(group, GroupProjection) for group in groups):
         raise ValueError("Frame requires original whole-group projection facts")
     ids = {group.group_id for group in groups}

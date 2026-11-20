@@ -1,5 +1,11 @@
 # 软件架构
 
+**2026-11-20 Grid contract execution:** Task A is independently accepted: the
+package preflight accepts original/current PCA member-binding schemas without
+rewriting sources, rejects conflicts, and requires uncropped full-height Frame
+queries before cache/kernel. Independent lightweight acceptance: 23 passed.
+Remaining work is tracked in the 2026-11-20 Grid implementation/reuse plan.
+
 **Grid 当前增量 `.6b.3`（2026-11-19，已完成）：**在现有包入口补齐通用生命周期的
 `status/cache_status/cache_key`，复用 `field_core.evaluate_evidence_package_freshness`，
 由现有 IFC runner 留存状态；不改计算内核、raw 配方或加工规则。指定 IFC 冷启动、重复命中

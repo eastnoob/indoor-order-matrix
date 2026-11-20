@@ -1,5 +1,10 @@
 # Indoor Layout Matrix Architecture Memory
 
+**2026-11-20 Grid execution update:** Task A independently accepted (23 tests):
+both PCA member-binding spellings retain original sources; conflicts reject;
+Frame domain/height crops reject before cache/kernel. Remaining package/geometry
+work follows the existing Grid implementation/reuse plan, not a new framework.
+
 **Current priority (2026-11-19):** Grid only; Form + Scale is independent and deferred.
 Slice `.6b.3` is complete: the Grid package now exposes the existing lifecycle
 status handoff, reusing shared freshness functions without a new scoring rule,
