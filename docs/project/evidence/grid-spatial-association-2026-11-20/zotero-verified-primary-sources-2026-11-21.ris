@@ -1,0 +1,28 @@
+TY  - RPRT
+TI  - Government Workplace Design Guide
+AU  - Government Property Agency,
+PB  - Government Property Agency
+LA  - en
+UR  - https://gpa.gov.uk/wp-content/uploads/2023/09/Government-Workplace-Design-Guide_V3.0.pdf
+Y2  - 2026/11/21
+KW  - Grid证据包
+KW  - 已核验原文
+KW  - 家具模数与结构开间
+N1  - <h2>Grid 证据包：家具模数、规划网格与结构开间</h2><p>核验日期：2026-11-21。所引页面可见 Version 3.0；出版日期未确认，不从 URL 上传目录推断年份，也不声称这是最新版本。PDF 内部题名残留 draft v1.0，以实际页面版本标识区分。</p><p><strong>精确位置：</strong>pp.17–18。p.17 的 Modularity 原句：<q>Space will be designed around furniture modules</q>。p.18 要求项目采用一致的规划网格，通常为 1.5 m × 1.5 m，常与 7.5 m 或 9 m 结构网格协调，并用于房间放样与交通规划；既有建筑网格不同则需逐项目协调。</p><p><strong>建筑学含义：</strong>家具／工作单元模数、规划网格和结构开间是不同层次。上述例子中，结构开间一个方向可协调五或六个规划模块。它支持模块尺寸、室内分隔与交通的协调，不把每个规划单元等同于当前模型中的家具组。</p><p><strong>对本项目的用途：</strong>保留完整家具组作为最小观测单位，在场景层同时记录所有组相对真实 Grid 的位置、开间份额及组间位移。只有项目或源明确声明规划模数与注册关系时，才可通过 placement_rule_profile 记录相应规则及来源。</p><p><strong>适用边界：</strong>这是英国政府办公项目指导，不是任意建筑的通则。不能据此要求任意家具组质心贴近结构轴或位于开间中心；不能给当前 IFC 自动添加 1.5 m 网格、理想相位、距离阈值或 0–1 得分。此资料没有提供通用位置评分公式。</p><p><strong>当前设计影响：</strong>支持场景整体关系方案，纠正“越靠轴线越好”的解释；位置新标量仍为 null/not_evaluated，方向沿用原 PCA/paired-direction 输出，两出口保持独立。本次仅记录研究和设计影响，未改生产算法。</p><p><strong>核验凭据：</strong>官方 PDF 共 102 页，43,206,194 bytes；SHA-256: 12564e8e821bd2b2ef58f522b9cc82bd2c257f2b03a06af53a9442a8de6f0411。项目原文笔记：docs/project/evidence/grid-spatial-association-2026-11-20/verified-primary-placement-rules-2026-11-21.md。</p>
+ER  -
+
+TY  - BOOK
+TI  - Laboratory Design, Construction, and Renovation: Participants, Process, and Product
+AU  - National Research Council,
+PY  - 2000
+PB  - The National Academies Press
+CY  - Washington, DC
+DO  - 10.17226/9799
+LA  - en
+UR  - https://www.nationalacademies.org/read/9799/chapter/5
+Y2  - 2026/11/21
+KW  - Grid证据包
+KW  - 已核验原文
+KW  - 家具模数与结构开间
+N1  - <h2>Grid 证据包：实验室模数与结构网格的共同规划</h2><p>核验日期：2026-11-21。National Research Council (2000), Laboratory Design, Construction, and Renovation: Participants, Process, and Product. DOI: 10.17226/9799。已读取出版社官方章节正文，并核对印刷页码。</p><p><strong>精确位置：</strong>Chapter 3 “Technical Issues”，印刷 p.81，Modular Approach to Laboratory Floor Layout：实验室模块尺寸与结构网格需共同设计、相互影响。示例将 24 ft × 30 ft 的结构网格协调为 12 ft × 30 ft 的实验室模块；设置 6 ft 周边走廊后，模块深度变为 24 ft。Chapter 2，印刷 p.42，讨论包括实验台、通风柜、书桌、设备与储物在内的小尺度布置。</p><p><strong>建筑学含义：</strong>一个结构开间可以对应多个功能模块；结构、活动单元和交通共同影响室内布局。模块协调不能简化为家具质心到最近结构轴线的距离。</p><p><strong>对本项目的用途：</strong>检查完整家具组集合与真实 Grid 的关系，同时保留各组完整位置和组间位移。将真实结构 Grid、项目声明的规划／活动模数、观察到的家具组明确区分。若存在认证的项目模数与注册规则，才记录相应 placement_rule_profile，不从书中的示例反推当前 IFC 的规则。</p><p><strong>适用边界：</strong>资料适用于实验室规划。实验室模块不自动等同于当前 furniture group，其尺寸与交通规则不能推广为所有可移动家具组的默认值。资料不规定任意组质心的统一理想位置，不给出本项目的权重、阈值、归一化或 0–1 评分公式。</p><p><strong>当前设计影响：</strong>继续采用场景 raw relation，记录完整组、开间份额、U/V 局部位置、组间 delta_xy 和欧氏距离以及来源链；位置新标量仍为 null/not_evaluated，方向通道保持独立。未来验收须包含“一个开间多个规划单元”“组局部位置不同但整体协调”“组间重复却与开间不匹配”和“整体平移保持组间关系但改变 Grid 注册”。</p><p><strong>原文入口：</strong><a href="https://www.nationalacademies.org/read/9799/chapter/5">Chapter 3 / p.81</a>；<a href="https://www.nationalacademies.org/read/9799/chapter/4">Chapter 2 / p.42</a>。项目核验笔记：docs/project/evidence/grid-spatial-association-2026-11-20/verified-primary-placement-rules-2026-11-21.md。</p>
+ER  -

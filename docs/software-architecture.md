@@ -1,5 +1,11 @@
 # 软件架构
 
+## Scene Grid relation — implementation in progress, 2026-11-21
+
+The current implementation work is isolated on jj bookmark `codex/grid-scene-position`, based on the prior two-channel Grid delivery `5d61453f`. The frozen computational contract is maintained in [the scene design](project/group-grid-spatial-association-design.md#executable-relation-algorithm-v1--frozen-2026-11-21).
+
+Planned owners are `features/scene_grid_relation.py` for the pure scene relation and `features/scene_grid_relation_evidence_package.py` for source-bound raw publication/cache/status. They consume existing complete group Bodies, Grid raw outputs and original-PCA lineage. A separate scene runner will render the new descriptive position view and retain the accepted direction image byte-for-byte. The existing Grid kernel, B/D processor and runner are baseline inputs, not redesign targets. This slice adds no scene score or exported room-model field. Implementation and replay status will be updated after verification.
+
 **Grid two-channel processing (2026-11-20, implemented and independently accepted):**
 The accepted raw producer stays unchanged. The package-owned
 `features/group_grid_alignment_processing.py` processor now publishes position

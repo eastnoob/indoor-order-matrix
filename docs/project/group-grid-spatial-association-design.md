@@ -1,7 +1,20 @@
 # Grid spatial-association redesign — research and decision record
 
 Date: 2026-11-20 (Europe/Berlin).
-Status: **DESIGN FROZEN AFTER GRILL — scene raw relation slice approved; production scalar intentionally blocked.**
+Status: **Raw scene relation v1 frozen and implementable; numeric position estimator unresolved.** Last consolidation: 2026-11-21.
+
+## Executable relation algorithm v1 — frozen 2026-11-21
+
+This is the final computational contract for the approved **descriptive relation slice**. It is not a completed estimator of how strongly the whole layout follows structural bays. The latter question remains unresolved; two requested visualizations do not imply two defined scene-level scalar scores.
+
+1. **Authenticate inputs.** Require one explicit furniture-group/member inventory, one selected real finite Grid, one common IFC/source identity, analysis plane and query, plus current usable upstream evidence. Reject conflicting identities or duplicate group/member declarations according to the existing input contract. Preserve declared groups with missing observations and their reasons. Do not infer a room domain, infinite grid, planning module or preferred placement from the observed furniture.
+2. **Retain each complete group and its Grid-relative facts.** Reuse the existing `GroupProjection` Body-union semantics, including holes and disconnected components, and the existing group Grid channels. For an authenticated complete Body `B_i`, retain area `A_i=area(B_i)` and each admitted cell `C_k` intersection. Its geometric share is `s_ik=area(B_i intersect C_k)/A_i`; this is the existing `bay_overlap.group_share`, not a score. Do not renormalize the covered shares to sum to one. Retain candidate/unestablished intersections, coverage and reasons. If the full Body area is unknown, the whole-group share is unknown rather than a ratio over the available fragments. Preserve U/V source-axis identities and the occupied domains on which the existing finite-axis readings are defined: `r(p)=d1(p)/(d1(p)+d2(p))` when valid. These are reconstructible local readings, not one averaged group position; do not merge readings across different reference pairs or substitute the centroid for the complete occupied domain.
+3. **Retain relations between all group pairs.** Reuse current saved Euclidean evidence only when its source, plane, members and Body/centroid fingerprints match. Otherwise use the existing `group_distance.calculate_euclidean_pairs` path; it does not build routes. For sorted group IDs `i<j`, use the same Body-union centroid anchors `c_i,c_j` and record both endpoints, `delta_xy=c_j-c_i` and `d_ij=||delta_xy||_2` in metres. Add the displacement vector from those authenticated endpoints; do not recompute PCA or introduce a different centroid convention. Record exactly `N(N-1)/2` pair identities, including unavailable pairs with null measurements and reasons. The scope is `centroid_anchor=true, full_body_relation=false`; these edges do not describe every boundary-to-boundary relation. A centroid may fall outside a holed or disconnected Body. `path_distance` is excluded.
+4. **Publish one coherent raw object.** Publish `layout_scene/scene_grid_relation` with the finite Grid reference, the complete sorted group manifest, nested upstream Grid evidence, the canonical edge table and full lineage. Nodes and edges together retain group-to-grid and group-to-group facts; there is no averaging, voting or new scalar aggregation. Bind cache identity to source, Grid/axes/cells, plane/query, sorted members, Body/PCA facts, domain-binding status and recipe/schema versions. An absent independent placement domain is valid for `structural_descriptive`; it is not an outside-room claim.
+5. **Keep processing and views separate.** The raw-only slice does not evaluate `space_grid_position_association`. If exposed through the shared processed contract, that observation is `null`, with a non-computed status and the exact missing estimand/reference conditions. The position view renders whole Bodies, bay shares, named local U/V readings and centroid displacement edges. The direction view reuses each group's accepted original-PCA/paired-direction evidence and coverage. It does not define a new whole-scene direction average. There are two separate views/output purposes, not a new position/direction combined score. Any later dimensionless output conversion belongs to the processing/output layer and cannot supply the missing position estimand.
+6. **Accept the relation slice against observable invariants.** Use the final plan's geometry/source/cache matrix and the four literature-informed cases. With the Grid fixed, translating every group by the same vector preserves all pair displacements/distances while changing Grid-relative placement. Jointly transforming groups and Grid must preserve their geometric relationship under the declared frame policy; vector components must transform with the frame rather than be incorrectly asserted identical after a rotation. Test missing/partial Bodies and references, cross-bay/holed groups, deterministic edge ordering, exact cache reuse and dependency invalidation, then replay the designated IFC and verify source bytes remain unchanged. Acceptance of this slice does not validate a numerical position score.
+
+A project-authenticated planning module may be retained through the already described `placement_rule_profile` metadata, with scale, registration, source and applicability. This v1 neither infers a planning module nor calculates a new module-conformance score. Architecture literature informs the interpretation and counterexamples; it does not provide the unresolved estimator. The [implementation plan](../superpowers/plans/2026-11-20-grid-scene-relation-final-plan.md) remains the execution checklist, and the [verified-source record](evidence/grid-spatial-association-2026-11-20/verified-primary-placement-rules-2026-11-21.md) remains the research authority.
 
 ## Authority and corrected question
 
@@ -17,7 +30,7 @@ The earlier processed B (`axis_distance_imbalance`) executes its published formu
 4. [x] Specify the approved raw relation estimand, blocked scalar gates, reuse/source dependencies, state gates, visualization, and acceptance plan.
 5. [x] Independently review the written design, resolve or explicitly bound objections, and synchronize the maintained Grid notes and architecture status.
 
-Root is the sole version writer. Three independent reviews cover architectural sources, quantitative methods, and implementation/acceptance contracts. Their reports live in `evidence/grid-spatial-association-2026-11-20/`. No implementation, dependency installation, IFC/Blender edit, merge, or push is included.
+Root is the sole version writer. Independent architecture, statistics, geometry, scope, implementation and acceptance reviews cover the design; their reports live in `evidence/grid-spatial-association-2026-11-20/`. The grill used the repository's `grill-me`/`grilling`, scientific-critical-thinking, statistical-analysis, experimental-design and scientific-visualization workflows. No implementation, dependency installation, IFC/Blender edit, merge, or push is included in this design turn.
 
 ## Settled constraints
 
@@ -44,9 +57,9 @@ Root is the sole version writer. Three independent reviews cover architectural s
 
 ## Research ledger
 
-- Consensus Deep research dispatched with the entire architectural/statistical question. The returned document will be saved verbatim, with its citations preserved, as a research artifact rather than silently rewritten into our decision.
-- ScanSci PDF skill loaded. No ScanSci MCP actions are exposed in this client; an already installed local `scansci-pdf` command exists and will be checked for equivalent legal-only access. No login, cookie import, configuration change, or gray-source access is authorized or needed.
-- Architectural claims, standard mathematical properties, and our engineering choices will be labeled separately below after source verification.
+- Consensus Deep research completed; the returned document was saved verbatim with its citation markers preserved. Its synthesis is a research artifact; the separately checked official originals are the architectural authority.
+- ScanSci PDF skill was loaded. No ScanSci MCP actions were exposed, and the installed launcher failed with `ModuleNotFoundError: scansci_pdf`. Official public originals were retrieved directly with existing tools; no login, cookie import, package installation or access configuration change was performed.
+- Verified architectural claims, mathematical properties and project engineering decisions are distinguished in the source audit and the decisions below; unread originals do not supply substantive conclusions.
 
 ## Current decision status
 
@@ -78,10 +91,10 @@ Add one `layout_scene` raw relation object, reusing existing facts and publishin
 - every group's complete Body identity/fingerprint, area and centroid (centroid only for displacement anchoring);
 - all positive-area Body/cell intersections and shares, with holes, disconnected pieces, partial and unknown coverage preserved;
 - named U/V axis-position facts with their original source and status lineage;
-- one canonical edge record per group pair containing existing Body-union Euclidean displacement/distance and only independently authenticated boundary relations; `path_distance` stays out;
+- one canonical edge record per group pair containing complete-Body centroid-anchor displacement and Euclidean distance, with `centroid_anchor=true, full_body_relation=false`; `path_distance` stays out, and a full boundary-relation algorithm is not part of this slice;
 - a dependency/lineage manifest proving one common source, plane, Grid and scope.
 
-The edge table is one scene relation object. Its `N²` rows are not independent observations and must not become votes.
+The edge table is one scene relation object. Its `N(N-1)/2` unordered-pair rows are not independent observations and must not become votes.
 
 ### Processed output and visual contract
 
@@ -116,3 +129,28 @@ The final minimal package boundary is consequently:
 - no numeric position score in the first slice, and no conversion of pair rows into independent samples.
 
 This addendum is the final design decision after the 2026-11-20 grill. It authorizes a separate scene package and two scene renderers as the next implementation slice; it does not authorize changes to the existing group-level Frame package or to the historical B/D outputs.
+
+## Second literature pass — historical leads, not verified authority
+
+The initial follow-up recorded placement-rule leads. The 2026-11-21 original-source audit found that this list did not establish complete bibliographic identities and page-located originals. The following paragraphs retain those leads as history; they must not be cited as verified authority. The primary-source addendum below supersedes their evidential status.
+
+- A modular-coordination study states that modular elements may be centered on grid crossings, restricted to centerline grids, or placed within the bands between adjacent grid lines (a “tartan” grid). This is a rule for modular building elements and coordination geometry, not evidence that loose furniture should be centered in every structural bay.
+- Modular-coordination guidance also distinguishes centerline, face and edge reference systems. These are alternative placement references selected for construction and assembly; they do not define a single preferred furniture point.
+- Furniture/equipment modular-system studies use a fixed interior module and test whether furniture dimensions, circulation and room division fit the module. The explicit rule is dimensional compatibility and repeatability, not a universal bay phase.
+- Office-layout algorithms and technical guidance explicitly use wall/axis alignment, clearance, access, daylight and circulation constraints. These produce permissible zones or relations; they do not establish one architectural optimum for a free-standing furniture group.
+
+The engineering consequence is now explicit: the package may report whether a group is registered to a source centerline, face/edge reference, grid band or repeated module **when that rule is declared by the source or project profile**. It must not silently convert “centerline/grid-band compatible” into a general quality score, and it must keep fixed/embedded furniture rules separate from movable furniture-group evidence. The new sources and their scope notes are recorded in the accompanying research artifact and the final plan remains unchanged.
+
+## Verified fresh literature pass — 2026-11-21
+
+The first fresh-pass note overstated UKMA furniture-module claims, gave an incorrect handbook edition year, and used an unattributed Arup excerpt and unread BOHS page. Those assertions are withdrawn as evidence; the corrected [`fresh-literature-pass.md`](evidence/grid-spatial-association-2026-11-20/fresh-literature-pass.md) preserves the audit and unreliable initial record. The earlier Tucson link/quotation is also excluded because the candidate URL returned 404. Discovery records and agent summaries alone cannot establish architectural placement rules.
+
+Two official originals were actually retrieved and read. The Government Property Agency's *Government Workplace Design Guide*, visible Version 3.0, pp. 17–18, calls for furniture-module planning coordinated through a consistent planning grid; its 1.5 m planning module commonly relates to 7.5 m or 9 m structural bays. National Research Council (2000), DOI `10.17226/9799`, printed p. 81, coordinates laboratory-module and structural-grid design and illustrates a 24 ft × 30 ft structural grid with a 12 ft × 30 ft laboratory module. Both support coordinated planning/module systems within structural bays, with building-type-specific scope; neither assigns arbitrary furniture-group centroids to a universal preferred bay location. Bibliographic metadata for Wong and Tanner (1966) was verified, but its unread original supplies no substantive conclusion.
+
+The interpretation remains: distinguish structural geometry, a declared planning/furniture module and the actual complete group collection. A project's authenticated placement rule can support a corresponding evaluation; literature examples must not inject a 1.5 m grid or preferred phase into the current IFC. No new formula or production score is frozen. Original-source locations, applicability, retrieval/hash receipts and corrections are maintained in [`verified-primary-placement-rules-2026-11-21.md`](evidence/grid-spatial-association-2026-11-20/verified-primary-placement-rules-2026-11-21.md).
+
+### Design impact and saved references — 2026-11-21
+
+Independent design review confirms the existing scene relation boundary: the complete furniture-group collection remains the target and the actual structural Grid remains its reference. A project-declared planning module is a separate reference context, with explicit scale, registration, provenance and applicability; it neither creates new groups nor replaces the structural Grid. The new architectural evidence strengthens this distinction but supplies no universal preferred centroid or numeric association formula. Keep the new position scalar non-evaluated and the accepted direction output separate.
+
+The final plan now includes four related raw-relation acceptance cases: multiple planning units in one bay; different local positions within a coordinated planning system; internally repeated furniture that is not registered with the actual Grid; and groups-only translation that preserves pair displacement while changing Grid-relative placement. These checks do not assert expected quality scores. Both verified references and Chinese page-located scope/design notes have been saved and read back in Zotero `❤️_Project → 证据包与室内order → axis network`; item/note keys and the import receipt are in the primary-source note above. This records design implications, not a production algorithm change.

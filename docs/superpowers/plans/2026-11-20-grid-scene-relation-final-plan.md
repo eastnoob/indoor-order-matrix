@@ -2,7 +2,7 @@
 
 Date: 2026-11-20 (Europe/Berlin)
 
-Status: **design accepted after architecture, statistics, geometry, implementation and acceptance grill; implementation not started in this record.**
+Status: **descriptive scene relation v1 frozen and implementable; numeric position estimator unresolved; implementation not started in this record.** Computational contract consolidated on 2026-11-21 in the [owning design record](../../project/group-grid-spatial-association-design.md#executable-relation-algorithm-v1--frozen-2026-11-21).
 
 ## Goal
 
@@ -32,6 +32,10 @@ The single scene observation contains:
 5. `domain_binding`: the structural-only binding status and, when available, authenticated independent-domain identity. The current slice may leave the identity absent.
 6. `lineage`: source IDs, plane/query identity, Grid/axis/cell fingerprints, member scope, upstream channel references, algorithm/schema versions and cache dependencies.
 
+When a source or project profile explicitly declares a modular placement rule, the raw object may also carry `placement_rule_profile` with a scoped class such as `centerline`, `grid_crossing`, `face`, `edge`, `grid_band`, `module_fit` or `functional_zone`, plus its source reference and applicability (`fixed_or_embedded` versus `movable_group`). This field is descriptive metadata; an absent profile means no placement preference is asserted, and it never becomes a generic distance score.
+
+The verified 2026-11-21 literature review distinguishes the structural Grid, a project-declared planning/furniture module and the actual complete groups. Keep all three separate. A declared module needs explicit scale and registration (origin/orientation or equivalent), provenance and applicability before a corresponding conformance evaluation can be designed; the publications do not authenticate these facts for the current IFC. This clarifies the existing optional metadata boundary and does not add a module inference algorithm or change the current raw-only slice. See the [primary-source and Zotero record](../../project/evidence/grid-spatial-association-2026-11-20/verified-primary-placement-rules-2026-11-21.md).
+
 The pair table is one scene relation object. Its `N choose 2` rows are dependent edges, not independent observations and never votes for a scene score.
 
 ## Reuse and implementation order
@@ -46,6 +50,8 @@ The pair table is one scene relation object. Its `N choose 2` rows are dependent
 **Position scene view** shows finite U/V axes and cells, all complete Body footprints with holes retained, bay-share encoding, named local U/V position annotations, and all centroid displacement edges. Edges may use low alpha or a focus mode for legibility, but the raw manifest retains every edge. No good/bad color and no scene value painted onto groups.
 
 **Direction scene view** reuses the accepted original PCA/paired-direction deviation semantics and renders them separately from position. It does not apply a new weight or produce a combined quality score.
+
+Two scene views do not establish two scene-level numeric scores. The direction view shows existing group-level observations in scene context; no new whole-scene directional scalar is defined here. Output normalization remains separate from the relation kernel and cannot define the unresolved position estimand.
 
 Both views must include a legend/manifest stating units, scope, missing/partial/unknown conventions, and that centroid anchors are descriptive displacement anchors rather than preferred locations.
 
@@ -67,6 +73,15 @@ Both views must include a legend/manifest stating units, scope, missing/partial/
 - unchanged raw bytes and lineage on cache hit;
 - cache miss after source, Grid, plane, query, scope/member, domain-binding or recipe change;
 - joint rigid transform policy and groups-only translation policy are explicit in the manifest.
+
+### Literature-informed semantic cases — added 2026-11-21
+
+- One structural bay may contain several source-declared planning units: keep the finite bay, complete furniture groups and planning references distinct; do not split groups to fit the units.
+- Different local U/V positions may participate in one declared coordinated planning system: preserve their coordinates without assigning a preference to one location.
+- Internally repeated groups may be unregistered with the actual Grid/project rule: preserve both intergroup regularity and Grid-relative offsets; the first must not stand in for the second.
+- A joint translation of all groups against a fixed Grid preserves pair displacement/distance while changing Grid-relative placement. Assert both facts without freezing a null distribution or numeric score.
+
+These are raw geometry, lineage and interpretation obligations. No fixture may turn a literature example into a default project module, ideal phase or expected 0–1 result.
 
 ### Processed placeholder
 

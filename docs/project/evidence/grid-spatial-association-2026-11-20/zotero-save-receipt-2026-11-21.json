@@ -1,0 +1,134 @@
+{
+  "verified_date": "2026-11-21",
+  "collection": {
+    "libraryID": 1,
+    "id": 425,
+    "key": "S689V4MD",
+    "path": [
+      "❤️_Project",
+      "证据包与室内order",
+      "axis network"
+    ]
+  },
+  "session": "codex-grid-primary-d2f5fcde1e7042a09ab9e0c016635d34",
+  "import_http_status": 201,
+  "import_response": [
+    {
+      "key": "ETM524C2",
+      "version": 0,
+      "itemType": "report",
+      "title": "Government Workplace Design Guide",
+      "citationKey": "governmentpropertyagencyGovernmentWorkplaceDesign",
+      "url": "https://gpa.gov.uk/wp-content/uploads/2023/09/Government-Workplace-Design-Guide_V3.0.pdf",
+      "accessDate": "2026-11-20",
+      "language": "en",
+      "institution": "Government Property Agency",
+      "creators": [
+        {
+          "name": "Government Property Agency",
+          "creatorType": "author"
+        }
+      ],
+      "tags": [
+        {
+          "tag": "Grid证据包",
+          "type": 1
+        },
+        {
+          "tag": "家具模数与结构开间",
+          "type": 1
+        },
+        {
+          "tag": "已核验原文",
+          "type": 1
+        }
+      ],
+      "collections": [
+        "S689V4MD"
+      ],
+      "relations": {},
+      "dateAdded": "2026-11-20T23:41:04Z",
+      "dateModified": "2026-11-20T23:41:04Z"
+    },
+    {
+      "key": "Y7HUHMXE",
+      "version": 0,
+      "itemType": "book",
+      "title": "Laboratory Design, Construction, and Renovation: Participants, Process, and Product",
+      "date": "2000",
+      "DOI": "10.17226/9799",
+      "citationKey": "nationalresearchcouncilLaboratoryDesignConstruction2000",
+      "url": "https://www.nationalacademies.org/read/9799/chapter/5",
+      "accessDate": "2026-11-20",
+      "language": "en",
+      "publisher": "The National Academies Press",
+      "place": "Washington, DC",
+      "creators": [
+        {
+          "name": "National Research Council",
+          "creatorType": "author"
+        }
+      ],
+      "tags": [
+        {
+          "tag": "Grid证据包",
+          "type": 1
+        },
+        {
+          "tag": "家具模数与结构开间",
+          "type": 1
+        },
+        {
+          "tag": "已核验原文",
+          "type": 1
+        }
+      ],
+      "collections": [
+        "S689V4MD"
+      ],
+      "relations": {},
+      "dateAdded": "2026-11-20T23:41:05Z",
+      "dateModified": "2026-11-20T23:41:05Z"
+    }
+  ],
+  "readback_verified": true,
+  "items": [
+    {
+      "key": "ETM524C2",
+      "item_type": "report",
+      "title": "Government Workplace Design Guide",
+      "DOI": null,
+      "url": "https://gpa.gov.uk/wp-content/uploads/2023/09/Government-Workplace-Design-Guide_V3.0.pdf",
+      "collection_key": "S689V4MD",
+      "note_key": "YBVH53EM",
+      "note_chars": 1132,
+      "markers_verified": [
+        "pp.17",
+        "pp.17–18",
+        "null/not_evaluated",
+        "1.5 m"
+      ],
+      "access_date_api": "2026-11-20"
+    },
+    {
+      "key": "Y7HUHMXE",
+      "item_type": "book",
+      "title": "Laboratory Design, Construction, and Renovation: Participants, Process, and Product",
+      "DOI": "10.17226/9799",
+      "url": "https://www.nationalacademies.org/read/9799/chapter/5",
+      "collection_key": "S689V4MD",
+      "note_key": "MKYC9HJ6",
+      "note_chars": 1384,
+      "markers_verified": [
+        "p.81",
+        "p.42",
+        "10.17226/9799",
+        "null/not_evaluated"
+      ],
+      "access_date_api": "2026-11-20"
+    }
+  ],
+  "note_count": 2,
+  "verification_method": "Read-only local API item/children readback; exact collection membership and source/note marker assertions",
+  "access_date_caveat": "RIS Y2 2026/11/21 is exposed by local API as 2026-11-20; the import date conversion was not separately audited. Child notes explicitly preserve verified date 2026-11-21 Europe/Berlin."
+}
