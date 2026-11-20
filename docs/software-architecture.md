@@ -19,6 +19,10 @@ Task D is independently accepted (71 tests and separate mathematical probes).
 triangle coordinates before partition identity. The finite straight skew/nonparallel,
 source-lineage, holes and whole-round budget contracts now have durable mathematical
 tests; real nonorthogonal IFC acceptance remains separate.
+Task E is independently accepted (199 package/shared/kernel tests, no skips).
+No production layer was added: existing context/contract/cache/storage preserves
+exact-hit skips, consumed-fact invalidation, six states and complete original sources.
+Existing generic readback gates numerical use on independent current sources/contract.
 
 **Grid 当前增量 `.6b.3`（2026-11-19，已完成）：**在现有包入口补齐通用生命周期的
 `status/cache_status/cache_key`，复用 `field_core.evaluate_evidence_package_freshness`，

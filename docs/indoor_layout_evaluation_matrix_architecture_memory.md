@@ -19,6 +19,10 @@ probes): finite straight skew/nonparallel cells, source lineage, holed-domain ar
 and complete-round integration are covered mathematically. Equivalent domain/ring
 serialization is canonicalized before CDT and triangle coordinates before recipe
 identity; 32 equivalent variants agree. This is not real nonorthogonal IFC coverage.
+Task E independently accepted (199 package/shared/kernel tests, no skips): existing
+composition needs no production change. Exact hits skip kernel/save; actual consumed
+facts invalidate; retained sources and six independent states survive persistence;
+generic readback requires independently current sources and contract for numerical use.
 
 **Current priority (2026-11-19):** Grid only; Form + Scale is independent and deferred.
 Slice `.6b.3` is complete: the Grid package now exposes the existing lifecycle
