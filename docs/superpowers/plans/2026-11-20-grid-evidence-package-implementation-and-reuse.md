@@ -1,5 +1,8 @@
 # Grid Evidence Package Implementation Plan
 
+> **执行状态（2026-11-20）：** A–F 的实现与独立运行验收已完成；有限直轴交付见 §8。
+> 第 1/4/7 节的初查叙述保留为历史；当前工作线见 §4.1 和本计划的 `progress.md`。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 由当前 agent 负责完成 Grid/Frame 证据包：把已接受的关系定义落实为可追源、可重放、独立状态的六个 raw 渠道，并用数学合同测试和指定 IFC 分别验收。
@@ -77,6 +80,25 @@
 | R9 / P1 条件项 | §17.1 失败影响有可信范围时局部限制 | 当前 adapter **没有可信保守影响范围事实**；无定位时相关 Grid 保持未知符合合同。尚无消费可信范围的实现/验收 | 无定位必须未知；禁止拿采样 bbox 当证明。有真实保守范围事实后实现远端单元不连坐并补 adapter-to-package 测试；该项保持未覆盖，不冒称当前已支持（Task 4 的条件项）。 |
 | R10 / P0 | §§22–24 真 IFC、持久化与可查看交付 | 有历史指定 IFC 成果，不能覆盖所有异常 | 最终候选冷算/命中/失效、完整 raw/contract/cache/CSV/图/manifest 一致；IFC 前后 hash 不变；实际没有的异常明确未覆盖（Task 6）。 |
 
+### 4.1 结构硬验收与执行工作流（2026-11-20）
+
+用户已要求当前 agent 连续实施到完成。执行工作区为 `grid-evidence-20261120`，绝对路径
+`D:/PROJECTS/understandOtherPackage/order_analyzer_grid_evidence_20261120`；root 是唯一版本写入人。
+项目 `skills/verified-agent-workflow/SKILL.md` 与 Superpowers 子代理开发、TDD、独立复核、完成前验证共同约束执行。
+复用本计划，按 A=0A+1、B=0B、C=2+3、D=4、E=5、F=6 顺序执行；每批冻结实际字节，由不同代理实跑验收和 SPEC/QUALITY review。
+任务证据见本计划专属 `.superpowers/sdd/2026-11-20-grid-evidence-package-implementation-and-reuse/`。
+
+结构验收要求：现有入口负责事实、门控、上下文、参数、合同、缓存和存储；纯内核只计算关系；
+每个原组六个唯一渠道，保留完整原始来源和精确引用；raw 与可选 processed 分离，processing 继续关闭；
+复用现有组合模板和 combined cache，不新增 manager、共享几何层或势/距离计算依赖。
+未知不填零，单个方向/轴族不可用不删除独立已知事实；内容身份不能替代独立当前性核验。
+
+Ruling：整 receipt/bundle/report 的认证 hash、路径、距离专用 query/occupancy/domain 以及不被 Grid 消费的
+capture 摘要留在 manifest 审计，不进入数值 common/model 指纹。认证仍先于复用；原始 IFC、实际 Body/PCA/Grid、
+成员、完整性、坐标注册的消费事实和配方继续参与合同。仅移动 PCA hash 不足以关闭该项。
+
+指定 IFC 的既有 14 项测试已在隔离工作区重新通过（132.68 s）；这是实施前基线，不是新功能完成。
+
 ## 5. GitHub 检索与直接复用决定（2026-11-20）
 
 会话没有可调用的 GitHub 插件搜索 action，因此实际使用 GitHub 公开 repository-search API 和官方仓库源码；没有改用随机博客实现。API 搜索包括 `shapely in:name`、`IfcOpenShell in:name`、`triangle user:drufat`、`cgal in:name user:CGAL`，并检查了 `"IfcGrid" "shapely" in:readme` 与 `"grid alignment" IFC in:readme`。后两项只返回少量候选，不能据此证明不存在别的完整实现，也不把名称命中当成本项目合同匹配。
@@ -150,8 +172,8 @@
 
 **Execution slices:** 0A 先完成下列新旧来源兼容、认证和原始引用保留测试；0B 再完成 runner 的 receipt 认证/数值依赖分离及缓存验收。每片独立回归，不以处理上游势包设计作为前置条件。
 
-- [ ] 先写旧 `member_bindings` 与新 `member_bindings_audit` 两条真实等价来源的接入红测。两者需要相同的accepted原成员核验；不接受只有角度/ID的裸dict，不把audit里的未accepted记录升级为依据。
-- [ ] 采用最小兼容读取，两个字段同时存在却不一致时拒绝；之后保留现有source hash、query/frame、原组与成员全集核验。示意改法中的observation须先通过现有Mapping检查：
+- [x] 先写旧 `member_bindings` 与新 `member_bindings_audit` 两条真实等价来源的接入红测。两者需要相同的accepted原成员核验；不接受只有角度/ID的裸dict，不把audit里的未accepted记录升级为依据。
+- [x] 采用最小兼容读取，两个字段同时存在却不一致时拒绝；之后保留现有source hash、query/frame、原组与成员全集核验。示意改法中的observation须先通过现有Mapping检查：
 
 ```python
 old = observation.get("member_bindings")
@@ -161,13 +183,13 @@ if old is not None and current is not None and _json_value(old) != _json_value(c
 bindings = old if old is not None else (current or ())
 ```
 
-- [ ] 运行时patch现有 `_covariance_axis` 为sentinel，两个受支持来源均不得再做PCA；保留原source envelope，比较方向数值而不要求两种包装的source identity相同。缺方向时依旧保留独立几何渠道。调用方只送每组一条已认证overall来源，不叠加重复副本。
-- [ ] 序列化回读后，逐组核对完整原始PCA envelope和 `derived_from` 的原 `result_identity / target_identity / channel`，每条方向PCA引用必须解析到原记录；没有对应原记录的引用必须被现有包合同拒绝。不伪造原趋势包的 published output 地址，也不新增文件定位协议。
-- [ ] 不改变 `_read_authenticated` 的完整文件认证。把无关势输出的整receipt SHA从Grid数值 `source_identity` 中移除，单独保留在manifest；完整PCA typed sources仍参与现有model/source指纹。只改manifest不能假装已经消除仍被common/model hash的依赖。
-- [ ] 三个独立断言：①新receipt经可信期望SHA认证，只有aggregate/支持输出改变且PCA/Body/Grid相同，Grid仍命中、kernel不运行；②receipt被篡改而可信期望SHA未更新，必须在提取来源前拒绝；③原PCA descriptor/strength/member/query/source改变时旧Grid结果不能复用。processed仅改加工配方而raw原PCA未变，同样不构成Grid必需依赖。
-- [ ] 完整Body继续复用现有bundle数据及注册/完整性证明；有缓存不能跳过这些核验，也不为取得Body要求先计算路径距离/自由空间支持。已有union_area仅作同义标量/对照，不增加666组对计算。
-- [ ] 未来若实际消费某包additive output，使用现有完整package/output/target/channel/port引用和freshness；本轮PCA来源接线不伪装成包级published dependency。visual omitted：源值相等、身份、sentinel和cache命中可直接证明。
-- [ ] 不同agent执行轻量package测试并做SPEC/QUALITY review；核验两种schema来源的所有原始记录均未被改写。
+- [x] 运行时patch现有 `_covariance_axis` 为sentinel，两个受支持来源均不得再做PCA；保留原source envelope，比较方向数值而不要求两种包装的source identity相同。缺方向时依旧保留独立几何渠道。调用方只送每组一条已认证overall来源，不叠加重复副本。
+- [x] 序列化回读后，逐组核对完整原始PCA envelope和 `derived_from` 的原 `result_identity / target_identity / channel`，每条方向PCA引用必须解析到原记录；没有对应原记录的引用必须被现有包合同拒绝。不伪造原趋势包的 published output 地址，也不新增文件定位协议。
+- [x] 不改变 `_read_authenticated` 的完整文件认证。把无关势输出的整receipt SHA从Grid数值 `source_identity` 中移除，单独保留在manifest；完整PCA typed sources仍参与现有model/source指纹。只改manifest不能假装已经消除仍被common/model hash的依赖。
+- [x] 三个独立断言：①新receipt经可信期望SHA认证，只有aggregate/支持输出改变且PCA/Body/Grid相同，Grid仍命中、kernel不运行；②receipt被篡改而可信期望SHA未更新，必须在提取来源前拒绝；③原PCA descriptor/strength/member/query/source改变时旧Grid结果不能复用。processed仅改加工配方而raw原PCA未变，同样不构成Grid必需依赖。
+- [x] 完整Body继续复用现有bundle数据及注册/完整性证明；有缓存不能跳过这些核验，也不为取得Body要求先计算路径距离/自由空间支持。已有union_area仅作同义标量/对照，不增加666组对计算。
+- [x] 未来若实际消费某包additive output，使用现有完整package/output/target/channel/port引用和freshness；本轮PCA来源接线不伪装成包级published dependency。visual omitted：源值相等、身份、sentinel和cache命中可直接证明。
+- [x] 不同agent执行轻量package测试并做SPEC/QUALITY review；核验两种schema来源的所有原始记录均未被改写。
 
 ### Task 1（P0）：完整 Frame 请求范围门控
 
@@ -175,16 +197,16 @@ bindings = old if old is not None else (current or ())
 
 **Interfaces:** 消费 `run_group_grid_alignment_package(..., query: FieldQuery, ...)`；输出类型不变。沿用现有 plane/source/member 核验。
 
-- [ ] 为小型有效四轴/1m²组 fixture 参数化测试 `domain_id="cropped-domain"` 与 `height_band=(0,1)`；patch `load_raw_entry` 和 kernel 为一旦调用就抛 `AssertionError`，要求首先抛 `ValueError`。
-- [ ] 先观察红测，再在 plane 核验之后、构造 sources/cache 之前增加以下局部门控：
+- [x] 为小型有效四轴/1m²组 fixture 参数化测试 `domain_id="cropped-domain"` 与 `height_band=(0,1)`；patch `load_raw_entry` 和 kernel 为一旦调用就抛 `AssertionError`，要求首先抛 `ValueError`。
+- [x] 先观察红测，再在 plane 核验之后、构造 sources/cache 之前增加以下局部门控：
 
 ```python
 if query.domain_id is not None or query.height_band is not None:
     raise ValueError("Frame query must request full-height whole-group Body without a cropped domain")
 ```
 
-- [ ] 正常 None/None 请求仍产生六渠道；拒绝请求不创建缓存文件。运行 `pixi run pytest test/test_group_grid_alignment_package_contract.py -q`。
-- [ ] 独立 reviewer 实跑并核对 SPEC/QUALITY；同步架构中的入口范围说明。visual omitted：异常发生顺序由 sentinel 和无文件写入直接证明。
+- [x] 正常 None/None 请求仍产生六渠道；拒绝请求不创建缓存文件。运行 `pixi run pytest test/test_group_grid_alignment_package_contract.py -q`。
+- [x] 独立 reviewer 实跑并核对 SPEC/QUALITY；同步架构中的入口范围说明。visual omitted：异常发生顺序由 sentinel 和无文件写入直接证明。
 
 ### Task 2（P0）：候选/开口区的具名单轴事实
 
@@ -192,11 +214,11 @@ if query.domain_id is not None or query.height_band is not None:
 
 **Interfaces:** 复用 `read_axis_position(entry, point)` 现有非成对支路：返回 `distances` 和 `ratio=None`。具名原轴仍用现有 `axis_id / geometry / family`；没有面时 `cell_id=None`，不能伪造闭合单元。
 
-- [ ] 红测 A：10×10 四边网删除右轴，家具 `[1,2]×[1,2]`；没有闭合单元，仍能查询所选 Grid 已知 U/V 原轴距离。
-- [ ] 红测 B：同四边网加内部 `(5,5)→(7,5)` 断头轴，家具仍在 `[1,2]×[1,2]`；候选面拒绝且保留单轴距离，包括已知内部轴身份，不能因不碰家具忽略它。
-- [ ] 对候选交叠及尚未建立参照的 Body 部分发布 facts-only entry；原轴仅表示已知所选 Grid 来源，不从中选“最近两条”或断言当地成对关系。完整可靠轴对仍走原路径。
-- [ ] 数值距离另核验可靠 world/SI、投影 plane、原轴几何与 Body 坐标注册。不能仅因 `_line_fact` 成功或轴进入 `local` 就信任坐标：Grid 的 placement/单位不可靠时，它仍可能有 local 点列。对此保留 ID/原事实和原因，但不发布可用米数。增加 placement=false、单位未知、plane/来源冲突的负测；无定位失败轴使拓扑未知时，其他已核可靠轴的独立距离仍可保留。
-- [ ] 保持下列核心断言；`entry` 由上述实际结果取出，不能只手造一个 entry 测 reader：
+- [x] 红测 A：10×10 四边网删除右轴，家具 `[1,2]×[1,2]`；没有闭合单元，仍能查询所选 Grid 已知 U/V 原轴距离。
+- [x] 红测 B：同四边网加内部 `(5,5)→(7,5)` 断头轴，家具仍在 `[1,2]×[1,2]`；候选面拒绝且保留单轴距离，包括已知内部轴身份，不能因不碰家具忽略它。
+- [x] 对候选交叠及尚未建立参照的 Body 部分发布 facts-only entry；原轴仅表示已知所选 Grid 来源，不从中选“最近两条”或断言当地成对关系。完整可靠轴对仍走原路径。
+- [x] 数值距离另核验可靠 world/SI、投影 plane、原轴几何与 Body 坐标注册。不能仅因 `_line_fact` 成功或轴进入 `local` 就信任坐标：Grid 的 placement/单位不可靠时，它仍可能有 local 点列。对此保留 ID/原事实和原因，但不发布可用米数。增加 placement=false、单位未知、plane/来源冲突的负测；无定位失败轴使拓扑未知时，其他已核可靠轴的独立距离仍可保留。
+- [x] 保持下列核心断言；`entry` 由上述实际结果取出，不能只手造一个 entry 测 reader：
 
 ```python
 reading = read_axis_position(entry, (1.5, 1.5))
@@ -206,8 +228,8 @@ assert all(item["distance_m"] >= 0 for item in reading["distances"])
 assert result["channels"]["direction_deviation"]["whole_group_mean_degrees"] is None
 ```
 
-- [ ] 区分 facts-only 和可靠位置覆盖；真实域外查询仍拒绝。可靠 V 不因 U 不可用而删除。新事实改变 raw 内容，递增 `ALGORITHM_VERSION` 以使旧缓存失效，包结构版本仅在实际破坏兼容时变更。
-- [ ] 跑轻量内核、包序列化及当前 IFC 位置回归；独立验收。visual reuse/required：若 runner 对 facts-only 不再假画轴对、数学域有歧义，生成一张带轴 ID 的最小数学图，否则数值断言即可。
+- [x] 区分 facts-only 和可靠位置覆盖；真实域外查询仍拒绝。可靠 V 不因 U 不可用而删除。新事实改变 raw 内容，递增 `ALGORITHM_VERSION` 以使旧缓存失效，包结构版本仅在实际破坏兼容时变更。
+- [x] 跑轻量内核、包序列化及当前 IFC 位置回归；独立验收。visual reuse/required：若 runner 对 facts-only 不再假画轴对、数学域有歧义，生成一张带轴 ID 的最小数学图，否则数值断言即可。
 
 ### Task 3（P0）：退化 Body 保留独立非面积事实
 
@@ -215,9 +237,9 @@ assert result["channels"]["direction_deviation"]["whole_group_mean_degrees"] is 
 
 **Interfaces:** 沿用 `GroupProjection.components` 原有限坐标；保留原输入与可证明的退化几何。复用 Task 2 的 facts-only 位置及 `read_axis_position`。
 
-- [ ] 三类红测：有限共线 ring `[(1,1),(2,1),(3,1)]`；全部顶点 `(1,1)`；非退化自交 bow-tie。前两者与自交输入不能同样归为“全部事实无效”。
-- [ ] 在 Frame 局部区分可证明为点/线的零面积输入与损坏的面。退化只保存可由有限原坐标证明的几何和接触；不 `buffer(0)` 修面、不丢坏部件后宣称完整 Body。存在孔洞或混合坏输入时不能用任意 hull 猜解释。
-- [ ] 已知完整零面积时 `group_area_m2=0`，比例/面积覆盖/方向均值为 null 并给原因；保留点/线碰轴或碰候选面的事实以及已知具名距离。缺失 Body 则面积仍未知，不能改成 0。距离沿用 Task 2 的坐标可靠性门控；线 case 查 `(1.5,1)`，点 case 查 `(1,1)`，不能把域外查询失败误认成退化事实的验证。
+- [x] 三类红测：有限共线 ring `[(1,1),(2,1),(3,1)]`；全部顶点 `(1,1)`；非退化自交 bow-tie。前两者与自交输入不能同样归为“全部事实无效”。
+- [x] 在 Frame 局部区分可证明为点/线的零面积输入与损坏的面。退化只保存可由有限原坐标证明的几何和接触；不 `buffer(0)` 修面、不丢坏部件后宣称完整 Body。存在孔洞或混合坏输入时不能用任意 hull 猜解释。
+- [x] 已知完整零面积时 `group_area_m2=0`，比例/面积覆盖/方向均值为 null 并给原因；保留点/线碰轴或碰候选面的事实以及已知具名距离。缺失 Body 则面积仍未知，不能改成 0。距离沿用 Task 2 的坐标可靠性门控；线 case 查 `(1.5,1)`，点 case 查 `(1,1)`，不能把域外查询失败误认成退化事实的验证。
 
 ```python
 assert channels["bay_overlap"]["group_area_m2"] == 0
@@ -229,8 +251,8 @@ assert domain.covers(Point(point))
 assert read_axis_position(entry, point)["ratio"] is None
 ```
 
-- [ ] 对双零距离单独断言：两个已知值都是 0、`ratio=None`、有原因，不加 epsilon。非有限坐标/非退化自交保持 invalid；所有 JSON 通过 `json.dumps(..., allow_nan=False)`。
-- [ ] 运行 Task 2 的轻量回归及共享距离测试的相关 `_shape` 用例，证明未放宽其他调用者。visual omitted，有限坐标和接触可直接核验。
+- [x] 对双零距离单独断言：两个已知值都是 0、`ratio=None`、有原因，不加 epsilon。非有限坐标/非退化自交保持 invalid；所有 JSON 通过 `json.dumps(..., allow_nan=False)`。
+- [x] 运行 Task 2 的轻量回归及共享距离测试的相关 `_shape` 用例，证明未放宽其他调用者。visual omitted，有限坐标和接触可直接核验。
 
 ### Task 4（P0）：有限直轴数学与求积合同
 
@@ -238,10 +260,10 @@ assert read_axis_position(entry, point)["ratio"] is None
 
 **Interfaces:** `calculate_group_grid_alignment(...)` 为主要被测入口；点值和积分内核补充检查 `_direction_values / _integrate_direction`，不以私有函数单测替代整个 producer。
 
-- [ ] 10×10 基线的外尾和单点触不改变可靠面；图 A 开口不补轴；图 B 内部断头不触家具也拒绝候选；接触面积保持 0。
-- [ ] 重复共线顶点/反向端点/轴输入重排不增加原轴数。不同 ID 同线不去身份：可靠面积可留，U 多源导致 U pair 不可用时 V 仍可用；U/V 冲突不得伪成四轴。
-- [ ] W 对角切分和 W 边界不删除 W；所有 boundary ring 有来源。嵌套环与带孔 Body 的面积由几何并集独立核对，不用文件 docstring 声称已测孔洞。
-- [ ] 非平行同族、斜交四边界属于本期：对四轴实际距离逐点手算，再测 U/V 换名和 M+90。权重/成套公式断言如下；这些是代数测试，不是新业务阈值：
+- [x] 10×10 基线的外尾和单点触不改变可靠面；图 A 开口不补轴；图 B 内部断头不触家具也拒绝候选；接触面积保持 0。
+- [x] 重复共线顶点/反向端点/轴输入重排不增加原轴数。不同 ID 同线不去身份：可靠面积可留，U 多源导致 U pair 不可用时 V 仍可用；U/V 冲突不得伪成四轴。
+- [x] W 对角切分和 W 边界不删除 W；所有 boundary ring 有来源。嵌套环与带孔 Body 的面积由几何并集独立核对，不用文件 docstring 声称已测孔洞。
+- [x] 非平行同族、斜交四边界属于本期：对四轴实际距离逐点手算，再测 U/V 换名和 M+90。权重/成套公式断言如下；这些是代数测试，不是新业务阈值：
 
 ```python
 d1, d2 = 1.0, 4.0
@@ -252,13 +274,13 @@ assert [min(a, b), 90 - max(a, b)] == [6.0, 20.0]
 assert [a, 90 - b] == [6.0, 20.0]  # A is one complete correspondence.
 ```
 
-- [ ] 保留 A/B 平手身份，角值不失效；clarity 改变不改变偏离；同源平面旋转正确变换、不同深度投影不得拼网。
-- [ ] 三角面并集与真实带孔域差面积为 0，三角面积和等于域面积。使用边长4、中心边长2孔的数学域：真面积12、初始8三角；变化场预算 `7/8/39/40` 分别为无整轮/1轮8次/1轮8次/2轮40次；预算变化不改变面积或物理覆盖。
-- [ ] 恒定场用已知角值的直接面积加权精确对照。变化场增加独立解析对称检查：方域 `[1,2]²` 上令有限轴距离为 `x,y`，U 角差为 `90,0`、V 角差均0，则成对域均值为 `(0,45)`；这些 prescribed entries 只验积分器，不宣称它们来自一个真实 cell。孔洞/非对称域另外使用独立密集 midpoint 参考报告数值差；差值是测试精度诊断，不是生产严格误差证书。
-- [ ] 输入顺序、ring 起点/方向与组件顺序变化核对 domain/canonical partition/结果；同场重新分片核对守恒和数值差，不强求不同有限剖分逐位相等。
-- [ ] 失败来源无定位保持相关 Grid 未知。**可信局部影响范围条件项仍开放**：现有 adapter 不提供证明范围，不新增一个靠 bbox 猜影响的机制；以后来源确实提供可靠保守范围时，补“远端单元不连坐”端到端实现/验收。真实曲轴、叠层、局部失败 IFC 缺例照实记未覆盖。
-- [ ] 修正 `_grid_reference` 的 `topology.numeric_note`，撤掉无证明的绝对 `no snapping`，改为 `IEEE finite GEOS operations; no application-level snapping, extension or threshold; GEOS robust overlay may snap on numerical failure; exact topology is not guaranteed`；新增 provenance 断言，保持旧产物原样并让新候选进入新配方身份。严格“内核从未吸附”仍未验收，不能用这条元数据修正声称合同已经满足。
-- [ ] 独立 agent 实跑 `pixi run pytest test/test_group_grid_alignment_contract.py -q` 并对照 §17.4；只修失败点，不重写几何引擎。
+- [x] 保留 A/B 平手身份，角值不失效；clarity 改变不改变偏离；同源平面旋转正确变换、不同深度投影不得拼网。
+- [x] 三角面并集与真实带孔域差面积为 0，三角面积和等于域面积。使用边长4、中心边长2孔的数学域：真面积12、初始8三角；变化场预算 `7/8/39/40` 分别为无整轮/1轮8次/1轮8次/2轮40次；预算变化不改变面积或物理覆盖。
+- [x] 恒定场用已知角值的直接面积加权精确对照。变化场增加独立解析对称检查：方域 `[1,2]²` 上令有限轴距离为 `x,y`，U 角差为 `90,0`、V 角差均0，则成对域均值为 `(0,45)`；这些 prescribed entries 只验积分器，不宣称它们来自一个真实 cell。孔洞/非对称域另外使用独立密集 midpoint 参考报告数值差；差值是测试精度诊断，不是生产严格误差证书。
+- [x] 输入顺序、ring 起点/方向与组件顺序变化核对 domain/canonical partition/结果；同场重新分片核对守恒和数值差，不强求不同有限剖分逐位相等。
+- [x] 失败来源无定位保持相关 Grid 未知。**可信局部影响范围条件项仍开放**：现有 adapter 不提供证明范围，不新增一个靠 bbox 猜影响的机制；以后来源确实提供可靠保守范围时，补“远端单元不连坐”端到端实现/验收。真实曲轴、叠层、局部失败 IFC 缺例照实记未覆盖。
+- [x] 修正 `_grid_reference` 的 `topology.numeric_note`，撤掉无证明的绝对 `no snapping`，改为 `IEEE finite GEOS operations; no application-level snapping, extension or threshold; GEOS robust overlay may snap on numerical failure; exact topology is not guaranteed`；新增 provenance 断言，保持旧产物原样并让新候选进入新配方身份。严格“内核从未吸附”仍未验收，不能用这条元数据修正声称合同已经满足。
+- [x] 独立 agent 实跑 `pixi run pytest test/test_group_grid_alignment_contract.py -q` 并对照 §17.4；只修失败点，不重写几何引擎。
 
 ### Task 5（P0）：六渠道、身份、缓存和状态组合
 
@@ -266,17 +288,17 @@ assert [a, 90 - b] == [6.0, 20.0]  # A is one complete correspondence.
 
 **Interfaces:** 现有 `run_group_grid_alignment_package` 返回 raw/processed/contract/status/cache_key/cache_hit/cache_status；只读重放保留原来源。
 
-- [ ] 参数化依赖变化：原轴声明失败→恢复、提取 provenance、placement、Body completeness、PCA descriptor 内容、plane revision、预算。每次从同一基线建立 cache，修改一项后不得复用原 raw。
-- [ ] 相同输入第二次调用 patch kernel 和 save 为 sentinel，必须命中且 raw 相等；返回 `status=fresh` 与此前 `cache_status` 的决策分别核验。
-- [ ] 原组×六渠道唯一；非 computed 的 explanation 非空；raw 来源未改；partial 只提供 covered mean；U不可用/V可用/缺方向/预算不足组合互不抹除事实。加工口仍 None。
-- [ ] 运行以下共享输出/缓存回归，命令显式使根目录可导入：
+- [x] 参数化依赖变化：原轴声明失败→恢复、提取 provenance、placement、Body completeness、PCA descriptor 内容、plane revision、预算。每次从同一基线建立 cache，修改一项后不得复用原 raw。
+- [x] 相同输入第二次调用 patch kernel 和 save 为 sentinel，必须命中且 raw 相等；返回 `status=fresh` 与此前 `cache_status` 的决策分别核验。
+- [x] 原组×六渠道唯一；非 computed 的 explanation 非空；raw 来源未改；partial 只提供 covered mean；U不可用/V可用/缺方向/预算不足组合互不抹除事实。加工口仍 None。
+- [x] 运行以下共享输出/缓存回归，命令显式使根目录可导入：
 
 ```powershell
 $env:PYTHONPATH='.'
 pixi run pytest test/test_group_grid_alignment_package_contract.py test/test_evidence_package_output.py test/test_evidence_package_freshness.py test/test_evidence_package_readback.py -q
 ```
 
-- [ ] 独立 SPEC/QUALITY review；冻结文件哈希和实际命令/退出码。visual omitted：图片不能证明当前性或 cache 命中。
+- [x] 独立 SPEC/QUALITY review；冻结文件哈希和实际命令/退出码。visual omitted：图片不能证明当前性或 cache 命中。
 
 ### Task 6（P0）：最终指定 IFC 交付
 
@@ -284,7 +306,7 @@ pixi run pytest test/test_group_grid_alignment_package_contract.py test/test_evi
 
 **Interfaces:** 沿用 `load_frame_inputs()` 认证的原 IFC、完整 Body、原 PCA receipt 和 registration；输出原有 package/cache/contract/CSV/overview/focus/manifest。
 
-- [ ] 先跑实际输入测试；缺输入或 skip 不是实际 IFC PASS。现存外部 Body/PCA 路径需认证内容 hash，不凭“文件存在”或旧 fresh 字样使用。
+- [x] 先跑实际输入测试；缺输入或 skip 不是实际 IFC PASS。现存外部 Body/PCA 路径需认证内容 hash，不凭“文件存在”或旧 fresh 字样使用。
 
 ```powershell
 pixi run pytest test/test_group_grid_alignment.py test/test_group_grid_alignment_evidence_package.py test/test_ifc_grid_source_provenance.py -q
@@ -292,11 +314,11 @@ $env:PYTHONPATH='.'
 pixi run python scripts/design/group_level/run_group_grid_alignment_ifc.py --output outputs/design/group_grid_alignment_ifc/run_20261120_contract_acceptance
 ```
 
-- [ ] 在该指定 IFC 的既有范围核验 37 原组、9 有限轴、10 单元、222 渠道、74 source envelopes；如数量变化先追源，不修改期望以掩盖丢失。新算法 identity 必须实际进入 contract。
-- [ ] 第一遍冷算、第二遍 cache 命中且 raw 完全相同；序列化回读与 saved cache/contract 一致；CSV逐项核对；manifest记录产物 byte/hash、输入 hash、版本、预算和生命周期状态；源 IFC 前后 hash 相同。
-- [ ] visual required（若几何/数值输出改变）：检查完整原组/孔洞/跨单元、finite axes、焦点 query 的 ID/距离/单位和原 PCA。仅入口拒绝或状态元数据改变且真实几何字节未变时可复用已接受图，记录复用依据；不重复索取同一区域确认。
-- [ ] 最终区分三栏：数学合同 PASS、指定 IFC PASS、尚无真实 IFC 案例。不能用矩形网的 PASS 关闭非正交实际 IFC、可定位失败或一般曲线的未覆盖项。
-- [ ] 同步 Grid 设计笔记和两份架构当前说明，由另一 agent 核对最终字节和验收记录；只按现有授权建立 task-owned jj 接受点，不自动 push/merge/cleanup。
+- [x] 在该指定 IFC 的既有范围核验 37 原组、9 有限轴、10 单元、222 渠道、74 source envelopes；如数量变化先追源，不修改期望以掩盖丢失。新算法 identity 必须实际进入 contract。
+- [x] 第一遍冷算、第二遍 cache 命中且 raw 完全相同；序列化回读与 saved cache/contract 一致；CSV逐项核对；manifest记录产物 byte/hash、输入 hash、版本、预算和生命周期状态；源 IFC 前后 hash 相同。
+- [x] visual required（若几何/数值输出改变）：检查完整原组/孔洞/跨单元、finite axes、焦点 query 的 ID/距离/单位和原 PCA。仅入口拒绝或状态元数据改变且真实几何字节未变时可复用已接受图，记录复用依据；不重复索取同一区域确认。
+- [x] 最终区分三栏：数学合同 PASS、指定 IFC PASS、尚无真实 IFC 案例。不能用矩形网的 PASS 关闭非正交实际 IFC、可定位失败或一般曲线的未覆盖项。
+- [x] 同步 Grid 设计笔记和两份架构当前说明，由另一 agent 核对最终字节和验收记录；只按现有授权建立 task-owned jj 接受点，不自动 push/merge/cleanup。
 
 ## 7. 本轮已执行证据与实施完成的区别
 
@@ -308,8 +330,46 @@ pixi run python scripts/design/group_level/run_group_grid_alignment_ifc.py --out
 - [x] 只读数学探针复现 Frame 裁剪请求未拒绝、候选/开口位置 entries 为空。探针没有改输入文件或历史 IFC。
 - [x] 不同 agent 复核计划：需求复核 SPEC PASS（仅计划级）；复用核查确认核心选择，并补齐 CGAL exact-kernel 前提、数值 provenance 修正任务与 SciPy 许可。两个初版验收问题——不可靠坐标误算距离、点域用错查询点——已修正；这些结论不替代后续实现验收。
 - [x] 原始引用只读实接比对：37份完整PCA envelope在Grid v2、势receipt和原始留存来源中一致，74条PCA引用全部可解析；已记录正式包地址/首次文件不可由此保证的边界。用户确认势包设计暂不动；独立readiness复核确认无开工前用户决策或上游重构阻塞。
-- [ ] Tasks 0–6 的实现与候选独立验收。本文件中的代码片段是执行断言/拟定改法，不是已落入生产的修复。
+- [x] Tasks 0–6 的实现与候选独立验收已执行，实际接受点、命令与证据见 §8 和执行台账。代码片段保留最初计划语境，以实际代码/验收为准。
 
 历史记录：三份实际 Grid 测试合计14 passed、共享输出/freshness/readback合计97 passed；指定 IFC 历史 run 为37组/9轴/10单元/222输出/74来源。它们支持现有正常路径，**不是本轮重跑，也不证明 §11/17 全部边界**。
 
-完成标准是上述交付链有实际运行证据和显式剩余限制，不是读完文档、列完文件、测试名字提到孔洞，或把未覆盖改称远期。当前先处理 Task 0 的共同来源接线及依赖边界，再处理 Task 1、独立单轴事实和退化分支；所需标准几何算法直接复用现装开源实现。
+完成标准是上述交付链有实际运行证据和显式剩余限制，不是读完文档、列完文件、测试名字提到孔洞，或把未覆盖改称远期。以上保存原实施顺序；实际执行结果如下。
+
+## 8. 有限直轴交付与验收（2026-11-20）
+
+工作区为 `grid-evidence-20261120`，绝对路径
+`D:/PROJECTS/understandOtherPackage/order_analyzer_grid_evidence_20261120`。
+采用项目 verified-agent-workflow 与 Superpowers 子代理开发/TDD/独立复核/完成前验证；
+本计划的执行台账为 `.superpowers/sdd/2026-11-20-grid-evidence-package-implementation-and-reuse/progress.md`。
+
+| 批次 | 独立验收 | 本地 jj 接受点 |
+| --- | --- | --- |
+| A（0A+1）来源兼容及完整范围门控 | 23 passed，SPEC/QUALITY PASS | `229ffcae3086` |
+| B（0B）认证与实际数值依赖分离 | 47 passed，SPEC/QUALITY PASS | `bd77a13306b1` |
+| C（2+3）可信单轴及点/线事实 | 45 passed，另有独立坐标/域探针 | `dbe7dfc924fe` |
+| D（4）拓扑/数学/求积分区规范化 | 71 passed，另有梯形/32 环变体/预算探针 | `99a435179b31` |
+| E（5）包生命周期及通用回读 | 199 passed，无跳过，SPEC/QUALITY PASS | `15c880db374e` |
+| F（6）最终受影响回归及指定 IFC | 237 passed，无跳过，真实产物对账 | 由最终文档检查点和执行台账记录 |
+
+各行是阶段验收，不能把重复包含的测试数相加声称总覆盖。
+最终指定 IFC 产物为
+`outputs/design/group_grid_alignment_ifc/run_20261120_contract_acceptance/`：
+37 组、9 轴、10 单元、222 输出、74 来源；冷算 miss 后重复 hit、raw 相同。
+74 原始 PCA 引用、37 行 CSV、8 份 manifest 产物 byte/hash 及 raw/cache/contract 全部对账；
+原 IFC 与原工作区相关 15 份既有文件不变，18 份冻结运行代码/测试/配置不变。
+新总览/焦点图已技术核对；不把代理检查记为新的用户认可。
+
+与 v2 共享 observation 的面积、覆盖、轴和单元逐值相同；19 处方向均值或细化差的浮点变化
+最大为 `7.105427357601002e-15` 度。规范化分区身份与新的事实/数值说明字段按配方变化保留，
+不以容差掩盖差异，也不据此声称严格积分误差界。
+
+保留的执行取舍：jj 工作区隔离、root 单一版本写入人，原工作区与历史证据不清理；
+A–F 是一次未发布的 `/3` 候选，最终在新冷目录验收，不复用开发中间态 `/3` 缓存。
+若违反该缓存边界，可能读到旧分区身份/有限预算均值。未推送、合并或删除工作区。
+
+- [ ] 条件项 R9：上游提供可信保守失败影响范围后，补局部限制的端到端实现与真实验收；当前不支持。
+- [ ] 严格禁止 GEOS 内部吸附/精确拓扑及严格求积误差界：当前未证明，不以无业务 epsilon 替代。
+- [ ] 明显非正交、叠层或局部失败的真实 IFC，曲轴、多 Grid 自动选择和 live UI：当前没有覆盖证明。
+
+数学合同与指定 IFC 分别 PASS；本轮已接受的有限直轴证据包范围完成，通用 `.6b` 不因此关闭。

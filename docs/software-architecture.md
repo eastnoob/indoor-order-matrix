@@ -23,6 +23,12 @@ Task E is independently accepted (199 package/shared/kernel tests, no skips).
 No production layer was added: existing context/contract/cache/storage preserves
 exact-hit skips, consumed-fact invalidation, six states and complete original sources.
 Existing generic readback gates numerical use on independent current sources/contract.
+Final runtime F (2026-11-20): independent 237 tests passed without skips. New cold
+`outputs/design/group_grid_alignment_ifc/run_20261120_contract_acceptance/`
+verifies 37 groups/9 axes/10 cells/222 outputs/74 sources, identical repeat-hit raw,
+74 original PCA references, all 37 CSV rows and 8 artifact hashes/byte counts.
+New overview/focus were technically inspected; original IFC/workspace bytes are
+unchanged. This completes the accepted finite-straight package scope, not general `.6b`.
 
 **Grid 当前增量 `.6b.3`（2026-11-19，已完成）：**在现有包入口补齐通用生命周期的
 `status/cache_status/cache_key`，复用 `field_core.evaluate_evidence_package_freshness`，

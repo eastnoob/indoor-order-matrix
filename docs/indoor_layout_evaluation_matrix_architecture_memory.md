@@ -23,8 +23,14 @@ Task E independently accepted (199 package/shared/kernel tests, no skips): exist
 composition needs no production change. Exact hits skip kernel/save; actual consumed
 facts invalidate; retained sources and six independent states survive persistence;
 generic readback requires independently current sources and contract for numerical use.
+Final runtime F (2026-11-20): independent 237 tests passed, no skips. New cold
+`run_20261120_contract_acceptance` confirms 37 groups/9 axes/10 cells/222 outputs/
+74 sources, repeat cache hit with identical raw, 74 original PCA references,
+all 37 CSV rows and 8 artifact hashes/bytes. IFC and original workspace bytes are
+unchanged. Both new images were technically inspected; no new user approval is
+inferred. The finite-straight package scope is implemented; general `.6b` remains open.
 
-**Current priority (2026-11-19):** Grid only; Form + Scale is independent and deferred.
+**Current priority (2026-11-20):** Grid only; Form + Scale is independent and deferred.
 Slice `.6b.3` is complete: the Grid package now exposes the existing lifecycle
 status handoff, reusing shared freshness functions without a new scoring rule,
 geometry kernel or UI. Its designated-IFC lifecycle replay is recorded in the
