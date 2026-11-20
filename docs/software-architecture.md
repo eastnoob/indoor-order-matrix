@@ -14,6 +14,11 @@ domains without increasing coverage, gates metre readings on source/placement/pl
 trust, and preserves exact point/line Body facts with null area ratios/means.
 The strict shared distance parser is unchanged. GEOS robust overlay may snap on
 numerical failure; no exact-topology/no-internal-snapping guarantee is claimed.
+Task D is independently accepted (71 tests and separate mathematical probes).
+`_integrate_direction` canonicalizes the domain before existing Shapely CDT and
+triangle coordinates before partition identity. The finite straight skew/nonparallel,
+source-lineage, holes and whole-round budget contracts now have durable mathematical
+tests; real nonorthogonal IFC acceptance remains separate.
 
 **Grid 当前增量 `.6b.3`（2026-11-19，已完成）：**在现有包入口补齐通用生命周期的
 `status/cache_status/cache_key`，复用 `field_core.evaluate_evidence_package_freshness`，

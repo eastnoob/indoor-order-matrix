@@ -14,6 +14,11 @@ distances while area ratios and direction means remain null. Untrusted coordinat
 retain original identities/reasons without metre readings; shared distance parsing
 is unchanged. GEOS robust overlay may snap internally on failure, so strict exact
 topology/no-internal-snapping is not certified.
+Task D independently accepted (71 tests plus separate trapezoid/ring/budget
+probes): finite straight skew/nonparallel cells, source lineage, holed-domain area
+and complete-round integration are covered mathematically. Equivalent domain/ring
+serialization is canonicalized before CDT and triangle coordinates before recipe
+identity; 32 equivalent variants agree. This is not real nonorthogonal IFC coverage.
 
 **Current priority (2026-11-19):** Grid only; Form + Scale is independent and deferred.
 Slice `.6b.3` is complete: the Grid package now exposes the existing lifecycle

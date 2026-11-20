@@ -371,13 +371,14 @@ def _integrate_direction(pieces: list, angle: float, budget: int) -> dict:
                          A=[a, 90 - b], B=[b, 90 - a],
                          correspondence="A" if a < b else "B" if b < a else "ambiguous")
         else:
-            initial = tuple(constrained_delaunay_triangles(domain).geoms)
+            # Canonical ring and triangle ordering keeps equivalent source serialization out of recipe identity.
+            initial = tuple(constrained_delaunay_triangles(domain.normalize()).geoms)
             union = unary_union(initial)
             if union.symmetric_difference(domain).area != 0:
                 return _reading("not_available", "triangle_partition_does_not_certify_the_complete_domain",
                                 local_relations=local_records + [local])
             for triangle in sorted(initial, key=lambda item: item.normalize().wkb_hex):
-                triangles.append((tuple(triangle.exterior.coords)[:3], u_entry, v_entry))
+                triangles.append((tuple(triangle.normalize().exterior.coords)[:3], u_entry, v_entry))
             local.update(method="deterministic_triangle_centroid_rounds")
         local_records.append(local)
     metadata = {"method": "constant_exact_area_weight" if not triangles else "deterministic_triangle_centroid_rounds",
