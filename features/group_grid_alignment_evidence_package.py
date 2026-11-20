@@ -6,10 +6,12 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 from .evidence_package_parameters import ParameterSchema, ParameterSpec
-from .evidence_package_storage import load_raw_entry, save_raw_output
+from .evidence_package_storage import (
+    load_processed_entry, load_raw_entry, processed_cache_key, save_processed_output, save_raw_output,
+)
 from .field_core import (
     EvidenceChannelRecord, EvidenceChannelReference, EvidenceOutputChannel,
-    EvidenceOutputScale, EvidencePackage, FieldQuery,
+    EvidenceOutputProcessor, EvidenceOutputScale, EvidencePackage, FieldQuery,
     FieldResultEnvelope, FieldResultStatus, _json_value,
     build_evidence_package_contract, build_field_result_cache_identity,
     evaluate_evidence_package_freshness, fingerprint_evidence_dependency,
@@ -91,11 +93,14 @@ def _output_records(source_envelopes: tuple[FieldResultEnvelope, ...]) -> tuple[
     return tuple(outputs)
 
 
-def build_group_grid_alignment_evidence_package() -> EvidencePackage:
-    """Return the common raw-output template with no configured processing rule."""
+def build_group_grid_alignment_evidence_package(
+    *, output_processor: EvidenceOutputProcessor | None = None,
+) -> EvidencePackage:
+    """Return raw Grid publication with explicitly optional runtime processing."""
     return EvidencePackage(
         package_id=PACKAGE_ID, output_function_id=OUTPUT_FUNCTION_ID,
         output_function_version=OUTPUT_FUNCTION_VERSION, output_function=_output_records,
+        output_processor=output_processor,
     )
 
 
@@ -198,8 +203,9 @@ def run_group_grid_alignment_package(
     group_completeness: Mapping[str, bool], origin_offset=(0.0, 0.0),
     integration_max_triangles=kernel.INTEGRATION_MAX_TRIANGLES,
     analysis_context=None, package_planes=None, cache_path: Path | None = None,
+    output_processor: EvidenceOutputProcessor | None = None, require_raw_cache_hit: bool = False,
 ) -> dict:
-    """Reuse or calculate the raw package and retain its lifecycle status receipts."""
+    """Own raw reuse, strict replay and independently cached optional processing."""
     context = resolve_package_analysis_context((), analysis_context=analysis_context, package_planes=package_planes)
     plane = context.primary_plane
     parameters = PARAMETER_SCHEMA.resolve({"integration_max_triangles": integration_max_triangles})
@@ -210,7 +216,7 @@ def run_group_grid_alignment_package(
         group_completeness=group_completeness,
         integration_max_triangles=parameters.effective_parameters["integration_max_triangles"],
     )
-    package = build_group_grid_alignment_evidence_package()
+    package = build_group_grid_alignment_evidence_package(output_processor=output_processor)
     recipe = {"kernel": kernel.ALGORITHM_VERSION, "publication": OUTPUT_FUNCTION_VERSION,
               "channels": kernel.CHANNELS, "parameters": parameters.identity_payload()}
     contract = build_evidence_package_contract(
@@ -231,6 +237,9 @@ def run_group_grid_alignment_package(
               if cache_path is not None else None)
     expected_sources = tuple(sorted(sources, key=lambda source: source.cache_identity["identity"]))
     cache_hit = cached is not None and cached.raw_output.source_envelopes == expected_sources
+    if require_raw_cache_hit and not cache_hit:
+        # Strict replay cannot calculate or publish replacement evidence for a rejected receipt.
+        raise ValueError("Grid replay requires a current raw cache hit")
     # The reuse decision remains distinct from the fresh publication after recomputation.
     cache_status = evaluate_evidence_package_freshness(
         cached_contract=cached.cached_contract if cache_hit else None, current_contract=contract,
@@ -241,10 +250,27 @@ def run_group_grid_alignment_package(
     raw_output = cached.raw_output if cache_hit else package.evaluate(sources, analysis_context=context)
     if cache_path is not None and not cache_hit:
         save_raw_output(cache_path, cache_key=cache_key, contract=contract, raw_output=raw_output)
-    return {"raw_output": raw_output, "processed_output": None, "contract": contract,
-            "status": evaluate_evidence_package_freshness(cached_contract=contract, current_contract=contract),
+    status = evaluate_evidence_package_freshness(cached_contract=contract, current_contract=contract)
+    processed_output, processed_lookup = None, None
+    if output_processor is not None:
+        processed_path = (None if cache_path is None else Path(cache_path).parent / (
+            "processed-" + processed_cache_key(raw_output, output_processor) + ".json"))
+        processed_lookup = (load_processed_entry(processed_path, raw_output=raw_output, processor=output_processor)
+                            if processed_path is not None and status["freshness"] == "fresh" else None)
+        # Current publication freshness admits processing even after a cold raw-cache miss.
+        processed_output = (processed_lookup.processed_output if processed_lookup is not None else
+                            package.process_output(raw_output, package_freshness=status["freshness"],
+                                                   analysis_context=context))
+        if processed_path is not None and processed_lookup is None and processed_output.error_code is None:
+            save_processed_output(processed_path, processed_output)
+        if processed_lookup is not None:
+            cache_status["processed_parameter_status"] = (
+                None if processed_lookup.parameter_status is None else dict(processed_lookup.parameter_status))
+            cache_status["processed_reuse_origin"] = dict(processed_lookup.reuse_origin)
+    return {"raw_output": raw_output, "processed_output": processed_output, "contract": contract,
+            "status": status, "processed_cache_hit": processed_lookup is not None,
             "cache_key": cache_key, "cache_hit": cache_hit, "cache_status": cache_status,
-            "package_freshness": "fresh", "analysis_context": context}
+            "package_freshness": status["freshness"], "analysis_context": context}
 
 
 __all__ = ["PACKAGE_ID", "PACKAGE_SCHEMA", "SOURCE_CHANNEL", "PARAMETER_SCHEMA",
