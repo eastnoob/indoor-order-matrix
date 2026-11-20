@@ -1484,9 +1484,9 @@ v2 的 G19/G23 全覆盖，覆盖读数均在 `[0,1]`。图面不为好坏或新
 严格禁止 GEOS 内部数值吸附没有证明；当前仅保证本项目不主动加吸附阈值或补轴，
 GEOS robust overlay 在失败时可能内部吸附。可信失败影响范围因上游没有证明事实而保持未覆盖。
 
-#### 26. 两个描述性主值的输出处理设计（2026-11-20，grill 后提案，未实现）
+#### 26. 两个描述性主值的输出处理设计（2026-11-20；实现及实际结果见 26.2）
 
-用户要求把归并方案与 subagent 质询到具体新设计。本节推荐每个原家具组在 processed 口
+用户要求把归并方案与 subagent 质询到具体新设计。本节确定每个原家具组在 processed 口
 提供两个标量渠道：位置摘要 `axis_distance_imbalance`（B）和方向摘要
 `paired_direction_deviation`（D），均在 `[0,1]`。它们描述关系，不表示好坏或支持强度；
 等权归并是本轮新定义，不是既有算法天然已经输出的两个分数。用户在 2026-11-20 授权先核对笔记，
@@ -1549,20 +1549,20 @@ B 是新增的空间聚合计算，不能说只给现有两个标量换单位。
 实现触及包内加工计算、Grid factory/runner 的已有处理口接入、对应测试、IFC runner 导出及本笔记/架构图；
 共享合同和原始生产者没有新业务职责，不改上游势包。
 
-**已执行的设计验证与待实施验收。** 三位 subagent 完成独立攻击及交叉质询。
+**早期设计验证（历史；生产验收见 26.2）。** 三位 subagent 完成独立攻击及交叉质询。
 Pixi 精确有理数核对单位正交开间中的完整正方形占地：`[.4,.6]^2 -> .1`、`[0,.2]^2 -> .8`、
 `[.25,.75]^2 -> .25`、`[0,.5]^2 -> .5`、整个开间 `-> .5`；镜像保持值，
 共享轴两侧等面积区间 `[.9,1]` 与 `[0,.1]` 的该族平均不均衡为 .9；两族均有此均值时 B=.9，
 不是 0，也不额外乘 .5。
-这些算例验证公式，不是已完成的 production processor 测试。
+这些早期算例仅验证公式；后续 production processor 的 60 项测试已独立验收，见 26.2。
 
 另在内存读取第 25 节留存 raw，对 37 组做有限轴距离及整轮三角质心近似试算，没有重新提取 IFC 或写新结果包。
 4096 次采样预算下 B 范围约 `[.13136,.66394]`；例如 G25 的候选 B 约 .55231、D 约 .84671。
 G25 只完成初始一轮，未获得细化差；有细化差的组最大约 .00735，这不是误差上界，不能称精度已通过。
-正式实现验收仍须覆盖上述手算例、换名/变换/同参照片区规范化、共同域与 partial/null、数值预算不足、
+当时列出的正式实现验收要求为：上述手算例、换名/变换/同参照片区规范化、共同域与 partial/null、数值预算不足、
 无 epsilon/截断补值、raw/processed 独立缓存及精确来源引用，再输出实际 37 组的新加工产物。
 
-**26.1 正式输出合同与跨包可比边界（2026-11-20，设计约定，未实现）。**
+**26.1 正式输出合同与跨包可比边界（2026-11-20；公共输出已接入，见 26.2）。**
 
 用户要求各证据包输出标准统一并考虑可比性。本设计直接采用通用
 `EvidenceOutputChannel` / `EvidenceOutputScale` / `EvidenceProcessedOutput`，
@@ -1573,7 +1573,7 @@ G25 只完成初始一轮，未获得细化差；有细化差的组最大约 .00
 Grid 的 processed 成功执行时，每个原家具组固定两条具名记录，observation 各为一个有限标量或 null。
 两个值不合成第三个总分，raw 六渠道继续保存；每渠使用自己的有效域和状态。
 
-| 渠道 | 版本化量尺（拟定） | 数值及增大方向 | 0 / 1 的含义 |
+| 渠道 | 版本化量尺 | 数值及增大方向 | 0 / 1 的含义 |
 | --- | --- | --- | --- |
 | `axis_distance_imbalance` | `grid-axis-distance-imbalance/1` | B；越大表示面积平均的双族轴距越不均衡 | 两族当地双侧均等距 / 两族当地双侧均达到单侧零距极端；通常正面积组的两端为极限 |
 | `paired_direction_deviation` | `grid-paired-direction-deviation/1` | D；越大表示主附成套总角偏差越大 | 面积平均的主附偏差总和为 0° / 90° |
@@ -1592,7 +1592,7 @@ Grid 的 processed 成功执行时，每个原家具组固定两条具名记录�
 不能据此声称已有统一的 processed 归一化函数。势包另保留 `axis_angle_gap` 的 `[0,90]` 度量，
 不要求原始角度也变成 0–1。Grid 两个主值与上述支持渠道的数值范围相同，
 但 Grid 保留“越大偏差越大”的描述语义；当前未建立共同支持量尺。
-势包历史无量纲单位字符串为 `unitless`，Grid 拟沿用距离包的 `dimensionless`；
+势包历史无量纲单位字符串为 `unitless`，Grid 沿用距离包的 `dimensionless`；
 两者物理上均无量纲，当前并未实施全项目单位标签迁移或自动单位别名转换。
 
 | 合同内容 | 现有承载位置及本包要求 |
@@ -1625,10 +1625,75 @@ Grid 的 processed 成功执行时，每个原家具组固定两条具名记录�
 不能从相同函数版本推断相同绝对量尺。没有共同支持量尺时，各包仍可按标准发布并列描述值。
 当前共享层已有结构、来源、范围和身份验证，尚无自动证明语义可比或通用融合的执行器。
 
-本增量验收还须验证：每组恰好两条 scalar/null 记录及完整量尺；整组/partial/null 与近似诊断独立；
+本增量的验收要求：每组恰好两条 scalar/null 记录及完整量尺；整组/partial/null 与近似诊断独立；
 两渠精确血缘及加工身份可保存复读；相同量尺且参照相容的结果可比较；
 不同被测量的两个 .8、不同归一化基准、反向语义和 whole/covered 不被误认同量；
 共同 PCA 依赖可追溯，不能隐式独立计票。比较/融合合同的这些反例不等于本轮新增公共融合器。
+
+**26.2 实现、严格 raw 复用与指定 IFC 加工交付（2026-11-20；最终独立审查通过）。**
+
+Task 1 包内 processor 在 `ef2301e7` 独立验收：60 项数学/合同测试、实际留存 raw 复读；
+Task 2 在 `b4472484b9f1` 独立验收：682 项测试、四项独立探针，另一次历史 runner 文件重跑 26 项通过。
+本次 IFC runner 扩展的实现者验证为 165 项通过，覆盖真实小 fixture 的成图孔洞像素、有限轴端点、
+所有主体、固定 Normalize(0,1)、同一范围、partial/null hatch、精确 CSV、严格失败和默认冷算兼容。
+独立审查发现断开 Body 分量重复 SVG ID 后已修复：各分量保留组身份前缀且 ID 唯一；
+真实 SVG 回归先失败后通过。仅由留存 raw/processed 重生成交付两图，PNG 像素文件、数值 JSON/CSV 及原输入字节未变，
+实际两张 SVG 已无重复 ID，manifest 只更新两 SVG 的 artifact hash/bytes。
+独立 Task 3 审查为 **SPEC PASS / QUALITY PASS**：32 项 delta 测试通过，实际两张 SVG 的 315/315 与 311/311 ID 均唯一，PNG、数值发布物和原始输入字节保持不变。用户视觉认可仍单独记为 pending。
+
+交付配方对应的 CLI 调用如下；实际验证通过 Pixi harness 调用同一个 `main()` 和这些参数：
+
+```powershell
+pixi run python -m scripts.design.group_level.run_group_grid_alignment_ifc --output outputs/design/group_grid_alignment_ifc/run_20261120_two_channel_budget16384 --reuse-raw-cache outputs/design/group_grid_alignment_ifc/run_20261120_contract_acceptance/frame_raw_cache.json --processing-integration-max-triangles 16384
+```
+
+实际验收 harness 另行禁止 raw 数值 kernel、raw 保存及 PCA 核函数，确认每次只调用一次完整当前输入认证，
+再由现有包的严格门控执行两次。源 receipt 精确字节拷入新目录；两个 raw hit 均为 true，
+第一次 processed hit=false、第二次=true。损坏或与当前来源不符的 receipt 抛错，不静默冷算；
+已有输出目录拒绝。CLI 的加工预算默认仍为 4096；包入口默认 `output_processor=None` 保持原始调用兼容。
+生产代码不以 monkeypatch 建立正确性，也未复制 raw 合同或新建缓存框架。
+
+三次实际诊断均使用 raw identity
+`692126c7951fd257f3a5f4c6cdb3dd93cd92d6140b80a005653cc3c0c8847c30`：
+
+| 加工预算 | 35 个 numeric B 的完整轮次 | 最大可用 successive-refinement difference | processing identity |
+| --- | --- | --- | --- |
+| 4096（默认，对照） | 28 组两轮、7 组一轮 | 0.007347673592730974 | `03a6bd8494a2c4c31a49877cf39aa9da5a3a633c9b2976b527cb515999ffa148` |
+| **16384（本次交付）** | 28 组三轮、7 组两轮 | 0.0028683926071508825 | `10f78e1b3cdbd87cf663ddb90d65f3f804b4a45872d61d484c85cfeaca24845a` |
+| 65536（额外诊断，非交付配方） | 28 组四轮、7 组三轮 | 0.00044102543882001966 | `2c7f6845cb4f5f331b04f91247ff07a963816bf1dbb70ff0f1cda2d8bdfae1c2` |
+
+对照目录分别为 `outputs/design/group_grid_alignment_ifc/run_20261120_two_channel_budget4096/`
+和 `run_20261120_two_channel_budget65536/`；交付目录为同级 `run_20261120_two_channel_budget16384/`。
+4096→16384 的最大 B 值变化为 0.0028683926071508825，16384→65536 为 0.00044102543882001966；
+D 未变。这些变化不是误差上界，也不证明收敛。65536 仅保留已启动的额外诊断，不改变交付配方或 CLI 默认。
+例如 G25 的 B 在交付预算为 0.5523547609774075（两轮、5795 次评价，细化差约 0.0000441201），
+D=0.846713827164878。D 的归一化没有把原来 15 组近似方向结果变成精确值；原始方法、预算与细化诊断继续保留。
+
+交付共有 37 个原组 / 74 条 processed 记录：B 为 **31 computed/whole、4 partial/covered numeric、2 invalid/null**；
+D 为 **37 computed/whole**。交付 B numeric 范围 `[0.1317295645373962, 0.648525194497026]`，
+D 范围 `[0.00004741585398215848, 0.8502070153611544]`；两量均声明 `[0,1]`、dimensionless，越大分别表示更不均衡/更偏离。
+B 的 G07/G15/G19/G25 因 GEOS 面域重构与原 Body 存在严格正面积微差而未证明 whole；
+不能从 covered 标签推断家具确实越界，即使其面积比接近或等于 1。
+G23/G34 保留 invalid/null，原因为 `common_domain_exceeds_the_explicit_complete_body_area`，不截断、不补零。
+提高积分预算不改变这些几何事实。
+
+`package_processed.json` 保存全部标量/null、状态、scope/coverage、原始渠道地址、量尺及加工身份；
+`group_processed_readings.csv` 有 74 行，列为 `label, group_id, channel, value, status, scope, coverage,
+scale_id, units, raw_output_identity, processing_identity, derived_from, source_ids, explanation`。
+`value` 直接保存 Python float 的 CSV 表达，null 为空，不为显示而截断精度；G01–G37 和原 IFC group ID 的映射同时保存。
+manifest 绑定 15 项 artifact 的 SHA/字节、receipt 来源/拷贝审计、两层 hit、实际配方、37 组原 PCA 身份及逐渠数值诊断。
+旧 `frame_overview`、`frame_focus` 和 `group_readings.csv` 继续导出。
+
+最终两个独立视图为该目录的 `grid_position_imbalance.png/svg` 与 `grid_direction_deviation.png/svg`。
+两图采用相同全场景 extent 和固定 0–1 色标，保留全部 37 个组、真实 Body 分量/孔洞及 9 条有限轴；
+null 为中性底色交叉 hatch，covered 为斜 hatch，整组为实色。图例仅表示 scope，不宣称好坏阈值。
+没有重新提取墙体/家具几何，现有输入不含墙体上下文。
+
+源及拷贝 raw receipt SHA 均为 `f3ab0036b20f51d39e4d0d4a05b07f7b8620f1963058967cbc410f9c3080889a`
+（12,135,169 bytes）；确定性导出的 `package_raw.json` 与已验收文件字节一致，SHA
+`c0ac9f9d9628ec2904d6fabf55f0b6508c94d91af62c65200b87876e104c06ad`。
+IFC、Body bundle、PCA receipt、注册报告及已验收 raw/manifest 在实际 harness 前后七项 SHA/字节检查中均未变。
+这只覆盖指定有限直轴 IFC；曲轴、一般自动多网、真实非正交场景、严格误差界、跨包校准/融合及 live UI 仍未认证。
 
 ## 代码定位与下一步
 
@@ -1639,13 +1704,14 @@ Grid 的 processed 成功执行时，每个原家具组固定两条具名记录�
 | 有限单元、原轴分段血缘和局部准入 | `features/group_grid_alignment.py:_grid_reference/_source_edges` | GEOS 共享交点；不补轴，不推断开放网 |
 | 完整 Body 面域、开间份额及独立覆盖 | `features/group_grid_alignment.py:_group_relations/_covered_domain`；`features/group_distance.py:_shape` | 保留真实孔洞/分量；完整性须上游明示 |
 | 原组双轴偏离与当地位置复读 | `features/group_grid_alignment.py:_group_axis/_integrate_direction/read_axis_position` | 复用原 PCA；近似方法与覆盖分别记账 |
-| 真实包入口、来源门控、依赖与 raw 缓存 | `features/group_grid_alignment_evidence_package.py:run_group_grid_alignment_package` | 处理口未配置，不生成好坏总分 |
-| 指定 IFC 验证与平面图 | `scripts/design/group_level/run_group_grid_alignment_ifc.py` | 使用认证留存 Body/PCA；不重提家具几何 |
+| 真实包入口、来源门控、raw/processed 缓存与严格复用 | `features/group_grid_alignment_evidence_package.py:run_group_grid_alignment_package` | 处理口默认未配置；显式配置保持独立身份及 freshness |
+| B/D 描述性加工 | `features/group_grid_alignment_processing.py:build_group_grid_alignment_processor` | 固定两条 scalar/null；不新增好坏/支持总分 |
+| 指定 IFC 验证、两层导出及两张主值平面图 | `scripts/design/group_level/run_group_grid_alignment_ifc.py` | 使用认证留存 Body/PCA；严格 raw replay；不重提家具几何 |
 
 第 22/23 节已完成近期实现、指定 IFC 技术验证及所展示 v2 图面的用户认可。
 用户授权实施覆盖当前工作基线，不新增逐字段批准门，不冒称其单独冻结了每个工程细节。
 `.6b.2` 设计与下方近期 checklist 已完成；整体 `.6b`、通用轴网验证及超远期 F/G 项仍分别保留，live UI 未实现。
-新增两标量加工设计见第 26 节，目前只完成方案质询和只读试算，生产处理口仍未配置。
+新增两标量加工见第 26–26.2 节：processor 与生命周期已独立验收，实际 37 组加工及两图已导出；Task 3 已完成独立 SPEC/QUALITY 与实际图面审查。
 
 ## 讨论 checklist（持续维护）
 
@@ -1668,7 +1734,7 @@ Grid 的 processed 成功执行时，每个原家具组固定两条具名记录�
 - [x] **4. 跨开间、多个轴网怎么办？（近期参照已确认）**第 13 节按整组范围保留跨开间关系；同网不重复面积、多网不合比例。2026-11-19 用户接受当前 IFC 唯一 Grid 为本次比较参照，13.1 不再要求家具原生绑定或额外适用声明；多网未知/冲突仍保留，不新增逐组人工选择。13.2 对无可靠当地参照保留未知和已知事实，部分覆盖保留可靠部分。多网自动判断另见超远期 checklist；当地单元准入在 2.5 收口。本勾选不代表实现或远期自动判断完成。
 - [x] **4.1 近期参照与未知处理已确认。**2026-11-19 纠正：本次唯一 Grid 已确定，无需家具按网绑定；只对参照不明、局部来源/覆盖不足或冲突保留未知，不新增人工选网步骤。本勾选仅代表规则/授权已记录，不代表代码或 IFC 验收完成。
 - [x] **5. 有量纲/无量纲读数怎样并列表达关系？（设计稿及静态复核完成）**原题已改为量化仅作表达，不默认转好坏、支持或归属。第 14 节并列交叠面积/整组占比、当地原轴米数/已有距离比，以及以度表达的两个偏离均值/有效覆盖；第 18 节将单位、分母、参照、空间位置与状态落实到 raw 口的原组渠道及内部字段。第 19 节整体复核无实质缺口，无需额外映射或总分；第 22/23 节已实现并技术验证，不设逐字段审批门。
-- [ ] **6. 两个描述性主值的加工输出（2026-11-20 新提案）。**用户要求归并并与 subagent grill 后，第 26 节提出位置 B（平均双族轴距不均衡）及方向 D（成套总偏差/90）；明确有损含义、共同域、独立状态/加工缓存和数值验收。26.1 补齐公共类型、两条量尺、元数据及结构互通/数值比较/跨性质融合的边界，已与合同和数学代理复核。三位代理审查及留存 37 组 raw 的内存试算已做；production processor、正式导出和验收均未完成，不影响前五项原始证据的已执行状态；不另设逐字段批准门。
+- [x] **6. 两个描述性主值的加工输出（2026-11-20，已实现并通过独立验收）。**第 26/26.1 节的 B/D 公式、公共量尺及可比边界已实现；processor 和 opt-in 生命周期分别在 `ef2301e7` / `b4472484b9f1` 独立验收。26.2 记录严格复用原 raw 的 37 组 / 74 条实际加工、三预算诊断及交付两图，B 的 4 covered/2 null 如实保留；实现者 165 项通过，含断开分量 SVG ID 修复回归。独立 Task 3 审查为 SPEC PASS / QUALITY PASS，另有 32 项 delta 测试通过并核对实际图面与最终字节；用户新图认可仍独立记账，不新增逐字段批准门。
 
 **当前进度（2026-11-19）：五大项形成已执行的近期工作基线，`.6b.2` 设计完成；第 22/23 节记录代码、定向测试和指定 IFC 技术验证。**
 第 17 节给出权宜准入，18 节统一包合同并确认 PCA 属势包 raw 口、可直接复用，

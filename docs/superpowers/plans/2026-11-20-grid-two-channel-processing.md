@@ -47,7 +47,7 @@ def build_group_grid_alignment_processor(*, integration_max_triangles: int = 409
 
 Processor id `grid_two_channel_summary`, version `grid-two-channel-summary/1`. The immutable parameters contain the positive integer integration budget. Validate booleans/nonpositive/noninteger budgets before execution. This is a separate budget from the raw direction budget.
 
-- [ ] Write tests using public raw processing; first fail for the missing builder, then run the intended assertions through the real processor.
+- [x] Write tests using public raw processing; first fail for the missing builder, then run the intended assertions through the real processor.
 
 ```python
 processor = build_group_grid_alignment_processor()
@@ -63,7 +63,7 @@ assert {item.channel for item in processed.outputs} == {
 
 Before Task 2 use the existing EvidencePackage constructor or `replace` to configure the callback; do not modify the package factory in Task 1. Mathematically controlled domain changes are fixtures, not claims about actual IFC extraction.
 
-- [ ] Implement the minimal processor and test the independent numerical oracles:
+- [x] Implement the minimal processor and test the independent numerical oracles:
 
 ```text
 b_f(p) = abs(d_f1-d_f2)/(d_f1+d_f2)
@@ -79,14 +79,14 @@ Whole B requires explicit complete positive Body area, compatible complete U/V f
 
 Each record has exact raw derived_from refs, source_ids, scale meaning/formula/endpoints and descriptive provenance including query/plane/reference, scope/domain/coverage and numerical diagnostics. D inherits actual raw integration diagnostics. Every original furniture_group receives two slots including unavailable cases. Non-computed states carry explanations. Do not turn ambiguity into a winner or downgrade invalid to a numeric partial.
 
-- [ ] Test mirrored/U-V-swapped/axis-reordered and same-reference split/merged domain variants; holes, differing family coverage, incompatible overlap, zero area, missing PCA (B survives), insufficient budget, malformed D and finite-segment endpoint distances.
-- [ ] Verify serialization roundtrip with exact processed lineage and two scale declarations. Verify stale raw prevents callback through existing process_output. Run:
+- [x] Test mirrored/U-V-swapped/axis-reordered and same-reference split/merged domain variants; holes, differing family coverage, incompatible overlap, zero area, missing PCA (B survives), insufficient budget, malformed D and finite-segment endpoint distances.
+- [x] Verify serialization roundtrip with exact processed lineage and two scale declarations. Verify stale raw prevents callback through existing process_output. Run:
 
 ```powershell
 pixi run pytest test/test_group_grid_alignment_processing.py -q
 ```
 
-- [ ] Write the task report with failing/passing commands and counts; root checkpoints with jj and dispatches independent spec/quality review.
+- [x] Write the task report with failing/passing commands and counts; root checkpoints with jj and dispatches independent spec/quality review.
 
 ### Task 2: Opt-in package and processed-cache handoff
 
@@ -98,8 +98,9 @@ pixi run pytest test/test_group_grid_alignment_processing.py -q
 **Interfaces:**
 - Consumes: Task 1 builder and existing validated raw publication.
 - Produces: keyword-only `output_processor: EvidenceOutputProcessor | None = None` on Grid factory and runner; new `processed_cache_hit` receipt when processing is configured (may consistently be False without it).
+- Strict replay seam: keyword-only `require_raw_cache_hit=False` on the runner rejects a missing or incompatible raw receipt after current sources/contract checks and before evaluation, saving or processing. This preserves default behavior and lets Task 3 avoid duplicating the raw contract or cold-computing a comparison result.
 
-- [ ] First write failing integration tests for the new keyword and observe failure.
+- [x] First write failing integration tests for the new keyword and observe failure.
 
 ```python
 processor = build_group_grid_alignment_processor()
@@ -110,9 +111,9 @@ assert second["cache_hit"] and second["processed_cache_hit"]
 assert second["processed_output"] == first["processed_output"]
 ```
 
-- [ ] Implement opt-in factory wiring and runner handoff using `processed_cache_key`, `load_processed_entry`, `save_processed_output` and `package.process_output(..., package_freshness=...)`. Use current raw lifecycle receipt for freshness. Use sibling `processed-<identity>.json` path, matching existing packages. Do not change raw recipe, contract or defaults. Errors are not cached. No implicit raw fallback if processing fails.
-- [ ] Prove no-processor backwards compatibility; exact repeat skips kernel/callback/save; changing only processed budget skips raw kernel and leaves raw bytes/identity unchanged; changed actual raw dependencies invalidate both appropriately; corrupted processed cache recomputes processing only. Exercise a JSON readback bound to raw and exact original PCA.
-- [ ] Run new tests and existing Grid/package/shared output/storage/freshness tests with Pixi; report red/green evidence, root jj checkpoint, independent review.
+- [x] Implement opt-in factory wiring and runner handoff using `processed_cache_key`, `load_processed_entry`, `save_processed_output` and `package.process_output(..., package_freshness=...)`. Use current raw lifecycle receipt for freshness. Use sibling `processed-<identity>.json` path, matching existing packages. Do not change raw recipe, contract or defaults. Errors are not cached. No implicit raw fallback if processing fails.
+- [x] Prove no-processor backwards compatibility; exact repeat skips kernel/callback/save; changing only processed budget skips raw kernel and leaves raw bytes/identity unchanged; changed actual raw dependencies invalidate both appropriately; corrupted processed cache recomputes processing only. Exercise a JSON readback bound to raw and exact original PCA.
+- [x] Run new tests and existing Grid/package/shared output/storage/freshness tests with Pixi; report red/green evidence, root jj checkpoint, independent review.
 
 ### Task 3: Full designated IFC export and the two final views
 
@@ -125,13 +126,13 @@ assert second["processed_output"] == first["processed_output"]
 - Consumes: Task 1 processor and Task 2 opt-in run receipt.
 - Produces: `package_processed.json`, processed readings CSV, `grid_position_imbalance.png/svg`, `grid_direction_deviation.png/svg`, and manifest with raw/processed identities, status counts, cache-hit checks, artifacts and numeric diagnostics.
 
-- [ ] First write a failing test against a real rendered small fixture: two separate images, all targets represented, fixed Normalize(0,1), explicit null/partial presentation and meaningful labels. Test exports by running the helper against real package results, not source-text checks.
-- [ ] Extend the existing runner to explicitly configure processing; retain existing raw views and CSV as compatibility artifacts. New views use the same full-scene extent, original Body geometry (including holes), all group labels and the actual finite grid axes; separate colorbars state each metric and increasing meaning. Missing stays neutral/hatch, partial is visibly distinct; never color null as zero. No scene min/max rescaling or good/bad thresholds. Existing wall/context geometry is reused if available rather than re-extracted.
-- [ ] Add explicit `--reuse-raw-cache PATH` replay: authenticate current inputs and require the supplied accepted raw receipt to match before processing; a mismatch must reject rather than silently cold-compute. Copy an authenticated raw receipt to the new output directory for processed siblings, preserving source bytes and audit provenance. The default cold runner remains compatible. During acceptance forbid the raw numerical kernel in replay mode and prove identical raw payloads.
-- [ ] Add optional `--processing-integration-max-triangles` with default 4096, independent of raw budget. Keep numerical diagnostics in processed JSON and manifest. On actual 37-group replay, evaluate higher budgets as a diagnostic if baseline only completes one round or shows material refinement differences; publish the actual chosen recipe. A refinement difference is not a certified error bound.
-- [ ] Run the designated existing IFC via Pixi into a NEW output directory, prove repeat raw and processed cache hits, raw equality with the accepted publication, all 37 groups/74 processed slots, [0,1]/null/status semantics, source/PCA lineage and unchanged IFC hash. Generate exactly two final metric views (PNG/SVG formats are the same two views).
-- [ ] Root independently reads processed JSON, CSV, manifest/hash bindings, runs targeted suites, and inspects both actual PNGs. Fix clipping/holes/labels/colorbar or state mistakes in the helper and regenerate; do not claim user visual approval.
-- [ ] Synchronize note checklist/current status and both architecture maps with actual implementation and verification, retaining limitations. Root checkpoints with jj and requests whole-change review. No merge/push/workspace deletion.
+- [x] First write a failing test against a real rendered small fixture: two separate images, all targets represented, fixed Normalize(0,1), explicit null/partial presentation and meaningful labels. Test exports by running the helper against real package results, not source-text checks.
+- [x] Extend the existing runner to explicitly configure processing; retain existing raw views and CSV as compatibility artifacts. New views use the same full-scene extent, original Body geometry (including holes), all group labels and the actual finite grid axes; separate colorbars state each metric and increasing meaning. Missing stays neutral/hatch, partial is visibly distinct; never color null as zero. No scene min/max rescaling or good/bad thresholds. Existing wall/context geometry is reused if available rather than re-extracted.
+- [x] Add explicit `--reuse-raw-cache PATH` replay: authenticate current inputs and require the supplied accepted raw receipt to match before processing; a mismatch must reject rather than silently cold-compute. Copy an authenticated raw receipt to the new output directory for processed siblings, preserving source bytes and audit provenance. The default cold runner remains compatible. During acceptance forbid the raw numerical kernel in replay mode and prove identical raw payloads.
+- [x] Add optional `--processing-integration-max-triangles` with default 4096, independent of raw budget. Keep numerical diagnostics in processed JSON and manifest. On actual 37-group replay, evaluate higher budgets as a diagnostic if baseline only completes one round or shows material refinement differences; publish the actual chosen recipe. A refinement difference is not a certified error bound.
+- [x] Run the designated existing IFC via Pixi into a NEW output directory, prove repeat raw and processed cache hits, raw equality with the accepted publication, all 37 groups/74 processed slots, [0,1]/null/status semantics, source/PCA lineage and unchanged IFC hash. Generate exactly two final metric views (PNG/SVG formats are the same two views).
+- [x] Root independently reads processed JSON, CSV, manifest/hash bindings, runs targeted suites, and inspects both actual PNGs. Fix clipping/holes/labels/colorbar or state mistakes in the helper and regenerate; do not claim user visual approval.
+- [x] Synchronize note checklist/current status and both architecture maps with actual implementation and verification, retaining limitations. Independent Task 3 review is SPEC PASS / QUALITY PASS; the 32-test SVG delta review and final artifact/source hash checks passed. Root checkpoints with jj. No merge/push/workspace deletion.
 
 ## Completion evidence
 

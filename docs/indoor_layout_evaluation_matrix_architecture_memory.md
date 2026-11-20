@@ -1,5 +1,27 @@
 # Indoor Layout Matrix Architecture Memory
 
+**2026-11-20 B/D increment — implemented and independently accepted:** The design-note
+section 26 processor is independently accepted at `ef2301e7` (60 focused tests
+plus retained-raw replay), and opt-in package lifecycle wiring at `b4472484b9f1`
+(682 independent tests/four probes; separately 26 historical-runner passes).
+The existing IFC runner now strictly replays copied raw receipt bytes in a NEW
+directory, requiring current sources/contract on both calls and preserving
+default raw-only package callers. Processing budget defaults to 4096 independently
+of raw. Selected delivery:
+`outputs/design/group_grid_alignment_ifc/run_20261120_two_channel_budget16384/`.
+It contains 37 targets / 74 processed slots and two separate full-scene fixed-0–1
+B/D maps with all original group labels, Body holes and finite source axes.
+B has 31 whole/computed, four covered/partial numeric and two invalid/null records;
+covered scope reflects failed strict geometry proof, not proven furniture outside.
+D has 37 whole/computed records while retaining 15 raw approximate groups.
+The 4096/16384 and optional 65536 probes keep one unchanged raw identity/byte hash
+and distinct processing identities; differences are diagnostics, not error bounds.
+Implementer verification passed 165 focused tests, including disconnected-Body
+SVG ID uniqueness; independent final Task 3 review is complete with SPEC PASS and QUALITY PASS, including the 32-test SVG delta review. Follow the
+`2026-11-20-grid-two-channel-processing` execution plan, preserving existing
+raw/PCA/IFC and default raw-only callers. This does not add calibrated support
+or cross-package fusion. Root remains the sole jj writer.
+
 **2026-11-20 Grid execution update:** Task A independently accepted (23 tests):
 both PCA member-binding spellings retain original sources; conflicts reject;
 Frame domain/height crops reject before cache/kernel. Remaining package/geometry
@@ -38,11 +60,17 @@ maintained Grid design note; overall `.6b` remains open for broader grid cases.
 
 ## Frame business target — user clarification 2026-11-18
 
-**Current implementation (2026-11-19):** `features/group_grid_alignment.py`
+**Current implementation (2026-11-20):** `features/group_grid_alignment.py`
 computes finite-source cells and independent whole-group area, U/V position and
 paired-direction readings. `features/group_grid_alignment_evidence_package.py`
 publishes six descriptive raw channels through the existing context/contract/cache;
-processing stays off. It rejects mismatched PCA source/member/query facts before
+processing stays off by default. Its optional `output_processor` uses shared
+processed persistence/freshness; strict `require_raw_cache_hit=True` rejects
+missing/current-source-incompatible receipts before evaluation/save/processing.
+`features/group_grid_alignment_processing.py` publishes independent scalar/null
+B/D records and their exact raw addresses. The existing IFC runner exports both
+publications, exact CSV rows and two processed maps beside legacy raw visuals.
+It rejects mismatched PCA source/member/query facts before
 cache lookup and retains the original PCA envelope. Algorithm `/3` retains `/2` coverage
 from admitted original-cell unions, avoiding repeated-clip numerical slivers without
 an epsilon. Positive-area unadmitted cells remain partial, with no complete maximum.

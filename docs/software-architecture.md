@@ -1,5 +1,32 @@
 # 软件架构
 
+**Grid two-channel processing (2026-11-20, implemented and independently accepted):**
+The accepted raw producer stays unchanged. The package-owned
+`features/group_grid_alignment_processing.py` processor now publishes position
+imbalance B and paired-direction deviation D as separate `[0,1]` scalar/null
+records. Opt-in package wiring reuses shared processed storage and freshness;
+the designated IFC runner publishes two full-scene metric views. Task 1 was
+independently accepted at `ef2301e7` (60 focused tests and retained-raw replay);
+Task 2 at `b4472484b9f1` (682 independent tests and four probes; a separate
+historical-runner rerun passed 26). Default package callers remain raw-only.
+The runner's explicit `--reuse-raw-cache` copies receipt bytes into a new run,
+authenticates current inputs once and requires the existing strict package gate
+on both calls; a mismatch cannot cold-compute. Its independent processing-budget
+flag defaults to 4096. The selected actual delivery is
+`outputs/design/group_grid_alignment_ifc/run_20261120_two_channel_budget16384/`:
+37 targets / 74 processed slots; B has 31 whole, four covered and two invalid/null
+records, D has 37 whole records. Both fixed-0–1 maps retain the same full Body
+geometry/holes, finite source axes and all group labels. The four covered B records
+did not pass strict whole-domain geometry proof; they do not prove furniture outside
+the Grid. D retains the raw 15 approximate groups. The 4096/16384 diagnostic
+comparison and optional 65536 probe retain separate processed identities and
+unchanged raw bytes; refinement differences are not error bounds. Implementer
+verification passed 165 focused tests, including unique disconnected-Body SVG IDs;
+independent final Task 3 review is complete: SPEC PASS and QUALITY PASS, with 32 delta tests and final artifact/source hash checks.
+Evidence is tracked in
+`docs/superpowers/plans/2026-11-20-grid-two-channel-processing.md` and design
+note sections 26–26.2. No upstream potential or exported room-model change.
+
 **2026-11-20 Grid contract execution:** Task A is independently accepted: the
 package preflight accepts original/current PCA member-binding schemas without
 rewriting sources, rejects conflicts, and requires uncropped full-height Frame
@@ -37,14 +64,21 @@ unchanged. This completes the accepted finite-straight package scope, not genera
 
 ## Frame target and existing grid seam — clarified 2026-11-18
 
-**Current code map (2026-11-19):** `features/group_grid_alignment.py` owns finite
+**Current code map (2026-11-20):** `features/group_grid_alignment.py` owns finite
 source-cell topology, full-Body overlap, reconstructible U/V axis positions and
 same-PCA paired-direction deviations. `features/group_grid_alignment_evidence_package.py`
 owns six independent raw channels, selected-plane binding, source/member/query checks
-before cache lookup and the existing raw-storage contract; processing is off.
+before cache lookup and the existing raw-storage contract; processing is off by
+default. Explicit `output_processor` configuration adds shared processed-cache
+reuse without changing the raw contract; `require_raw_cache_hit=True` rejects
+before evaluation/save/processing when current sources or the receipt do not match.
+`features/group_grid_alignment_processing.py` owns the B common-domain finite-axis
+integration and D raw-pair normalization, with independent scope/status/lineage.
 `scripts/design/group_level/run_group_grid_alignment_ifc.py` authenticates retained
-Body/PCA against the designated IFC and publishes package output plus overview/focus
-plots. No new scene type, manager, PCA or room-model export is introduced. Algorithm
+Body/PCA against the designated IFC and publishes raw/processed JSON, raw/processed
+CSV, legacy overview/focus and two independent processed metric maps. Its manifest
+binds source/copied receipt bytes, lifecycle hits, recipes and numerical diagnostics.
+No new scene type, manager, PCA or room-model export is introduced. Algorithm
 `/3` retains `/2` Body partitioning using admitted original-cell unions, preserving true partial
 coverage without repeated-clip numerical gaps. The following paragraphs preserve
 design history; the maintained note records current execution and acceptance.

@@ -17,11 +17,12 @@ from shapely.geometry import box, shape
 from adapters import ifc_bonsai
 from features.field_core import (
     FieldQuery, _json_value, deserialize_evidence_package_output,
-    serialize_evidence_package_output,
+    serialize_evidence_package_output, serialize_evidence_processed_output,
 )
 from features.group_distance import _shape
 from features.group_grid_alignment import read_axis_position
 from features.group_grid_alignment_evidence_package import _validate_axis_sources, run_group_grid_alignment_package
+from features.group_grid_alignment_processing import build_group_grid_alignment_processor
 from features.scene_contract import AnalysisPlane
 from scripts.design.group_level.run_group_distance_ifc import PINNED_SOURCE, retained_input, source_identity
 
@@ -171,19 +172,22 @@ def _parts(geometry):
             yield from _parts(part)
 
 
-def _draw_area(ax, geometry, *, facecolor, edgecolor, alpha=1, linewidth=.6, zorder=2):
+def _draw_area(ax, geometry, *, facecolor, edgecolor, alpha=1, linewidth=.6, zorder=2,
+               hatch=None, gid=None):
     """Draw compound polygon paths with actual holes instead of filling an envelope."""
     from matplotlib.path import Path as PlotPath
     from matplotlib.patches import PathPatch
     from shapely.geometry.polygon import orient
 
-    for polygon in _parts(geometry):
+    for component_index, polygon in enumerate(_parts(geometry)):
         polygon = orient(polygon, sign=1)
+        # SVG IDs address one component; preserve the group prefix across disconnected Bodies.
+        component_gid = gid if gid is None or component_index == 0 else f"{gid}-component-{component_index + 1}"
         paths = [PlotPath(list(ring.coords), [PlotPath.MOVETO] +
                           [PlotPath.LINETO] * (len(ring.coords) - 2) + [PlotPath.CLOSEPOLY])
                  for ring in (polygon.exterior, *polygon.interiors)]
         ax.add_patch(PathPatch(PlotPath.make_compound_path(*paths), facecolor=facecolor,
-            edgecolor=edgecolor, alpha=alpha, linewidth=linewidth, zorder=zorder))
+            edgecolor=edgecolor, alpha=alpha, linewidth=linewidth, zorder=zorder, hatch=hatch, gid=component_gid))
 
 
 def _draw_axes(ax, reference, *, labels=True):
@@ -351,30 +355,150 @@ def visualize_frame(inputs: dict, raw_output, directory: Path) -> dict:
             "overview": str(directory / "frame_overview.png"), "focus": str(directory / "frame_focus.png")}
 
 
+def _plot_processed_channel(inputs, raw_output, processed_output, channel):
+    """Color original Bodies on a fixed ruler while keeping null and covered scope visible."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+    from matplotlib.cm import ScalarMappable
+    from matplotlib.colors import Normalize
+    from matplotlib.patches import Patch
+
+    titles = {
+        "axis_distance_imbalance": ("Position B: mean dual-family axis-distance imbalance", "B", "imbalance"),
+        "paired_direction_deviation": ("Direction D: paired total angular deviation / 90", "D", "deviation"),
+    }
+    title, symbol, meaning = titles[channel]
+    geometry = {group.group_id: _shape(group.components) for group in inputs["groups"]}
+    records = {record.target["id"]: record for record in processed_output.outputs if record.channel == channel}
+    if set(records) != set(geometry):
+        raise ValueError("processed view must represent every original Body group")
+    ids = sorted(geometry)
+    reference = _channels(raw_output)[ids[0]]["grid_reference"]["reference"]
+    fig, ax = plt.subplots(figsize=(16, 9), layout="constrained")
+    _draw_axes(ax, reference)
+    norm, cmap = Normalize(vmin=0, vmax=1), plt.get_cmap("viridis")
+    for index, group_id in enumerate(ids, 1):
+        record = records[group_id]
+        missing = record.observation is None
+        covered = record.provenance["scope"] != "whole"
+        # Scope is categorical: a near-one area ratio cannot turn covered evidence into whole.
+        _draw_area(ax, geometry[group_id], facecolor="#e5e7eb" if missing else cmap(norm(record.observation)),
+            edgecolor="#374151", linewidth=.7, hatch="xxx" if missing else "///" if covered else None,
+            gid=group_id)
+        point = geometry[group_id].representative_point()
+        ax.annotate(f"G{index:02d}", (point.x, point.y), xytext=(3, 3), textcoords="offset points",
+            fontsize=7, color="#111827", zorder=5,
+            bbox={"facecolor": "white", "edgecolor": "none", "alpha": .7, "pad": .3})
+    # Both views include the same full Bodies and the actual finite source endpoints.
+    bounds = [item.bounds for item in geometry.values() if not item.is_empty]
+    bounds += [shape(axis["geometry"]).bounds for axis in reference["axes"]]
+    x0, y0 = min(item[0] for item in bounds), min(item[1] for item in bounds)
+    x1, y1 = max(item[2] for item in bounds), max(item[3] for item in bounds)
+    padding = .05 * max(x1 - x0, y1 - y0)
+    ax.set_xlim(x0 - padding, x1 + padding)
+    ax.set_ylim(y0 - padding, y1 + padding)
+    ax.set_aspect("equal")
+    ax.set(xlabel="Analysis-plane X (m)", ylabel="Analysis-plane Y (m)")
+    ax.set_title(f"{title}\n{len(ids)} original furniture groups | full Body footprints, holes retained | "
+                 "actual finite U/V axes", loc="left", fontsize=13, linespacing=1.6)
+    ax.grid(alpha=.12)
+    colorbar = fig.colorbar(ScalarMappable(norm=norm, cmap=cmap), ax=ax, shrink=.75, pad=.025)
+    colorbar.set_label(f"{symbol} (dimensionless, fixed 0–1)\nlarger = more {meaning}", fontsize=10)
+    ax.legend(handles=[Patch(facecolor="white", edgecolor="#374151", label="whole scope"),
+        Patch(facecolor="white", edgecolor="#374151", hatch="///", label="covered scope only"),
+        Patch(facecolor="#e5e7eb", edgecolor="#374151", hatch="xxx", label="null / unavailable")],
+        loc="lower left", fontsize=8, framealpha=.95)
+    return fig, ax
+
+
+def visualize_processed_frame(inputs, raw_output, processed_output, directory):
+    """Export two independent full-scene maps and exact scalar/status/lineage CSV rows."""
+    from matplotlib import pyplot as plt
+
+    labels = {group_id: f"G{index:02d}" for index, group_id in enumerate(
+        sorted(group.group_id for group in inputs["groups"]), 1)}
+    paths = {}
+    for channel, name in (("axis_distance_imbalance", "grid_position_imbalance"),
+                          ("paired_direction_deviation", "grid_direction_deviation")):
+        fig, _ = _plot_processed_channel(inputs, raw_output, processed_output, channel)
+        for suffix in ("png", "svg"):
+            fig.savefig(directory / f"{name}.{suffix}", dpi=180)
+        plt.close(fig)
+        paths[channel] = str(directory / f"{name}.png")
+    with (directory / "group_processed_readings.csv").open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("label", "group_id", "channel", "value", "status", "scope", "coverage", "scale_id",
+                         "units", "raw_output_identity", "processing_identity", "derived_from", "source_ids", "explanation"))
+        for record in sorted(processed_output.outputs, key=lambda item: (item.target["id"], item.channel)):
+            writer.writerow((labels[record.target["id"]], record.target["id"], record.channel,
+                record.observation, record.status.value, record.provenance["scope"], record.provenance["coverage"],
+                record.scale.scale_id, record.scale.units, raw_output.output_identity, processed_output.processing_identity,
+                json.dumps(_json_value(record.derived_from), sort_keys=True),
+                json.dumps(_json_value(record.source_ids)), record.explanation))
+    return {"group_labels": labels, "channels": paths, "color_scale": [0, 1],
+            "scope_legend": {"solid": "whole", "///": "covered", "xxx": "null"}}
+
+
 def main() -> None:
-    """Run the actual producer, prove raw-cache reuse and save inspectable IFC results."""
+    """Authenticate once, process the current raw publication and retain inspectable evidence."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--reuse-raw-cache", type=Path,
+                        help="Require this retained raw receipt to match current sources; never cold-compute on a miss")
+    parser.add_argument("--processing-integration-max-triangles", type=int, default=4096,
+                        help="Independent processed B integration budget (default: 4096)")
     args = parser.parse_args()
     directory = (args.output or ROOT / "outputs/design/group_grid_alignment_ifc" /
                  datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ")).resolve()
-    directory.mkdir(parents=True, exist_ok=True)
+    if directory.exists():
+        raise FileExistsError(f"output directory must be new: {directory}")
+    processor = build_group_grid_alignment_processor(
+        integration_max_triangles=args.processing_integration_max_triangles)
     started = time.perf_counter()
     source_before = source_identity(IFC)
     inputs = load_frame_inputs()
     print("Authenticated designated IFC, 37 original groups and same-source Body/PCA inputs", flush=True)
     cache_path = directory / "frame_raw_cache.json"
-    first = run_group_grid_alignment_package(**inputs, cache_path=cache_path)
-    second = run_group_grid_alignment_package(**inputs, cache_path=cache_path)
-    if not second["cache_hit"] or first["raw_output"] != second["raw_output"]:
-        raise AssertionError("unchanged inputs must reuse the complete identical raw output")
+    reuse = None
+    source_path = args.reuse_raw_cache.resolve() if args.reuse_raw_cache is not None else None
+    source_bytes = source_path.read_bytes() if source_path is not None else None
+    directory.mkdir(parents=True, exist_ok=False)
+    if source_bytes is not None:
+        # Preserve the accepted source receipt byte-for-byte; processed siblings belong only to the new run.
+        cache_path.write_bytes(source_bytes)
+        reuse = {"source_path": str(source_path), "source_sha256": hashlib.sha256(source_bytes).hexdigest(),
+                 "source_bytes": len(source_bytes), "copied_path": str(cache_path),
+                 "copied_sha256": _hash(cache_path), "copied_bytes": cache_path.stat().st_size}
+    try:
+        first = run_group_grid_alignment_package(**inputs, cache_path=cache_path, output_processor=processor,
+                                                require_raw_cache_hit=source_path is not None)
+    except ValueError:
+        if source_bytes is not None:
+            cache_path.unlink()
+            directory.rmdir()
+        raise
+    second = run_group_grid_alignment_package(**inputs, cache_path=cache_path, output_processor=processor,
+                                             require_raw_cache_hit=source_path is not None)
+    if (not second["cache_hit"] or not second["processed_cache_hit"]
+            or first["raw_output"] != second["raw_output"]
+            or first["processed_output"] != second["processed_output"]):
+        raise AssertionError("unchanged inputs must reuse identical raw and processed outputs")
     raw = first["raw_output"]
+    processed = first["processed_output"]
+    if processed is None or processed.error_code is not None:
+        raise AssertionError("configured Grid processing must return a successful publication")
     _write_json(directory / "package_raw.json", serialize_evidence_package_output(raw))
     _write_json(directory / "package_contract.json", first["contract"])
+    _write_json(directory / "package_processed.json", serialize_evidence_processed_output(processed))
     visuals = visualize_frame(inputs, raw, directory)
+    processed_visuals = visualize_processed_frame(inputs, raw, processed, directory)
     source_after = source_identity(IFC)
     if source_after != source_before or source_after["sha256"] != inputs["source_identity"]["original_ifc"]["sha256"]:
         raise AssertionError("IFC source changed during Frame analysis")
+    if reuse is not None and (_hash(source_path) != reuse["source_sha256"]
+                             or _hash(cache_path) != reuse["source_sha256"]):
+        raise AssertionError("retained raw receipt or exact copied receipt changed during processing")
     readings = _channels(raw)
     reference = next(iter(readings.values()))["grid_reference"]["reference"]
     body_audit = _read_authenticated(BUNDLE, BUNDLE_HASH)
@@ -392,15 +516,34 @@ def main() -> None:
                 ["calculated_parameters"]["integration_max_triangles"]},
         "channel_status_counts": {channel: dict(Counter(values[channel]["status"] for values in readings.values()))
             for channel in next(iter(readings.values()))}, "first_cache_hit": first["cache_hit"],
-        "repeat_cache_hit": second["cache_hit"], "source_before_after_equal": True,
-        "package_lifecycle": {name: {key: result[key] for key in ("status", "cache_status", "cache_key", "cache_hit")}
+        "repeat_cache_hit": second["cache_hit"],
+        "first_processed_cache_hit": first["processed_cache_hit"],
+        "repeat_processed_cache_hit": second["processed_cache_hit"], "source_before_after_equal": True,
+        "raw_receipt_reuse": reuse,
+        "package_lifecycle": {name: {key: result[key] for key in (
+            "status", "cache_status", "cache_key", "cache_hit", "processed_cache_hit")}
                               for name, result in (("first", first), ("repeat", second))},
         "source": source_after, "inputs": {"body_bundle": {"path": str(BUNDLE), "sha256": BUNDLE_HASH,
             "source_identity": body_audit["source_identity"], "query_at_capture": body_audit["query"]},
             "pca_receipt": {"path": str(PCA_RECEIPT), "sha256": PCA_HASH},
             "registration": {"path": str(REGISTRATION), "sha256": REGISTRATION_HASH}},
         "elapsed_seconds": time.perf_counter() - started, "visuals": visuals,
-        "processed_output": None, "user_visual_review": "pending",
+        "processed_visuals": processed_visuals,
+        "processed_output": {"channels": len(processed.outputs), "raw_output_identity": raw.output_identity,
+            "raw_payload_fingerprint": processed.raw_payload_fingerprint,
+            "processing_identity": processed.processing_identity, "processor_id": processed.processor_id,
+            "processor_version": processed.processor_version, "parameters": dict(processed.parameters),
+            "channel_status_counts": {channel: dict(Counter(record.status.value for record in processed.outputs
+                if record.channel == channel)) for channel in sorted({record.channel for record in processed.outputs})},
+            "pca_source_result_identities": [source.cache_identity["identity"] for source in inputs["axis_envelopes"]],
+            "group_diagnostics": {group_id: {record.channel: {
+                **{key: record.provenance.get(key) for key in ("scope", "coverage", "coverage_complete",
+                    "group_area_m2", "covered_area_m2", "numerical_diagnostics")}, "explanation": record.explanation}
+                for record in processed.outputs if record.target["id"] == group_id}
+                for group_id in sorted(readings)},
+            "scope_note": "covered means strict whole-domain proof was not established; no actual-outside inference",
+            "approximation_note": "B refinement differences are not error bounds; D retains raw approximation diagnostics"},
+        "user_visual_review": "pending",
         "scope": "designated finite straight source grid; full-height Body plus original Analysis PCA",
         "untested_actual_cases": ["curved source grid", "general multi-grid automatic selection",
                                   "materially varying directions in a nonorthogonal source grid"],

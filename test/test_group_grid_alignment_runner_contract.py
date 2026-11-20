@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 import json
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -218,3 +219,93 @@ def test_bundle_internal_fingerprints_remain_enforced(retained_runner, monkeypat
     monkeypatch.setattr(runner.ifc_bonsai, "_load_ifcopenshell", _forbidden)
     with pytest.raises(ValueError, match="saved dependency fingerprints"):
         runner.load_frame_inputs()
+
+
+def test_cli_strict_replay_copies_receipt_and_reuses_both_layers(retained_runner, monkeypatch, tmp_path):
+    """A new replay directory must process exact accepted bytes without any raw kernel or save."""
+    inputs = runner.load_frame_inputs()
+    accepted = runner.run_group_grid_alignment_package(**inputs, cache_path=retained_runner.path)
+    source_bytes = retained_runner.path.read_bytes()
+    destination = tmp_path / "processed-run"
+    monkeypatch.setattr(package.kernel, "calculate_group_grid_alignment", _forbidden)
+    monkeypatch.setattr(package, "save_raw_output", _forbidden)
+    loads = []
+
+    def authenticated_once():
+        """Observe the one authenticated input handoff while retaining all real gates."""
+        loads.append(True)
+        return inputs
+
+    monkeypatch.setattr(runner, "load_frame_inputs", authenticated_once)
+    monkeypatch.setattr(runner, "visualize_frame", lambda *args: {"legacy": "separately verified"})
+    monkeypatch.setattr(sys, "argv", ["runner", "--output", str(destination),
+        "--reuse-raw-cache", str(retained_runner.path), "--processing-integration-max-triangles", "16"])
+    runner.main()
+    assert len(loads) == 1
+    assert retained_runner.path.read_bytes() == source_bytes
+    assert (destination / "frame_raw_cache.json").read_bytes() == source_bytes
+    raw = runner.deserialize_evidence_package_output(json.loads((destination / "package_raw.json").read_text("utf-8")))
+    assert raw == accepted["raw_output"]
+    manifest = json.loads((destination / "manifest.json").read_text("utf-8"))
+    assert manifest["first_cache_hit"] is manifest["repeat_cache_hit"] is True
+    assert manifest["first_processed_cache_hit"] is False
+    assert manifest["repeat_processed_cache_hit"] is True
+    assert manifest["processed_output"]["channels"] == 74
+    assert manifest["processed_output"]["parameters"] == {"integration_max_triangles": 16}
+    assert manifest["raw_receipt_reuse"]["source_sha256"] == runner._hash(retained_runner.path)
+    assert manifest["raw_receipt_reuse"]["copied_sha256"] == runner._hash(destination / "frame_raw_cache.json")
+
+
+@pytest.mark.parametrize("fault", ("corrupt", "current_source"))
+def test_cli_replay_rejects_without_cold_fallback(retained_runner, monkeypatch, tmp_path, fault):
+    """Malformed or current-source-incompatible receipts cannot produce processed artifacts."""
+    inputs = runner.load_frame_inputs()
+    runner.run_group_grid_alignment_package(**inputs, cache_path=retained_runner.path)
+    if fault == "corrupt":
+        retained_runner.path.write_text("not a receipt", encoding="utf-8")
+    else:
+        inputs = {**inputs, "grid": replace(inputs["grid"], provenance={
+            **inputs["grid"].provenance, "current_fact": "changed"})}
+    source_bytes = retained_runner.path.read_bytes()
+    monkeypatch.setattr(runner, "load_frame_inputs", lambda: inputs)
+    monkeypatch.setattr(package.kernel, "calculate_group_grid_alignment", _forbidden)
+    monkeypatch.setattr(package, "save_raw_output", _forbidden)
+    monkeypatch.setattr(package.EvidencePackage, "process_output", _forbidden)
+    destination = tmp_path / "rejected"
+    monkeypatch.setattr(sys, "argv", ["runner", "--output", str(destination),
+        "--reuse-raw-cache", str(retained_runner.path)])
+    with pytest.raises(ValueError, match="requires a current raw cache hit"):
+        runner.main()
+    assert retained_runner.path.read_bytes() == source_bytes
+    assert not destination.exists()
+
+
+def test_cli_refuses_an_existing_output_directory(retained_runner, monkeypatch, tmp_path):
+    """Replay must preserve retained runs rather than mixing new results into them."""
+    destination = tmp_path / "retained"
+    destination.mkdir()
+    marker = destination / "keep.txt"
+    marker.write_text("retained bytes", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["runner", "--output", str(destination),
+        "--reuse-raw-cache", str(retained_runner.path)])
+    with pytest.raises(FileExistsError):
+        runner.main()
+    assert marker.read_text("utf-8") == "retained bytes"
+
+
+def test_cli_default_cold_path_keeps_raw_publication_and_default_processing_budget(retained_runner, monkeypatch, tmp_path):
+    """An omitted replay flag still calculates raw once and uses the independent 4096 default."""
+    inputs = runner.load_frame_inputs()
+    expected = runner.run_group_grid_alignment_package(**inputs)["raw_output"]
+    monkeypatch.setattr(runner, "load_frame_inputs", lambda: inputs)
+    monkeypatch.setattr(runner, "visualize_frame", lambda *args: {"legacy": "separately verified"})
+    monkeypatch.setattr(runner, "visualize_processed_frame", lambda *args: {"views": "separately verified"})
+    destination = tmp_path / "cold"
+    monkeypatch.setattr(sys, "argv", ["runner", "--output", str(destination)])
+    runner.main()
+    raw = runner.deserialize_evidence_package_output(json.loads((destination / "package_raw.json").read_text("utf-8")))
+    assert raw == expected
+    manifest = json.loads((destination / "manifest.json").read_text("utf-8"))
+    assert manifest["first_cache_hit"] is False and manifest["repeat_cache_hit"] is True
+    assert manifest["raw_receipt_reuse"] is None
+    assert manifest["processed_output"]["parameters"] == {"integration_max_triangles": 4096}
