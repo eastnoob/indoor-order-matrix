@@ -8,6 +8,12 @@ Remaining work is tracked in the 2026-11-20 Grid implementation/reuse plan.
 Task B is independently accepted (47 tests): the designated runner authenticates
 full containers and source/coordinate registration before reuse, while numerical
 identity includes consumed facts only; container hashes/paths remain manifest audit.
+Task C is independently accepted (45 tests plus independent coordinate/domain
+probes): algorithm `/3` keeps trusted named-axis distances outside reliable pair
+domains without increasing coverage, gates metre readings on source/placement/plane
+trust, and preserves exact point/line Body facts with null area ratios/means.
+The strict shared distance parser is unchanged. GEOS robust overlay may snap on
+numerical failure; no exact-topology/no-internal-snapping guarantee is claimed.
 
 **Grid 当前增量 `.6b.3`（2026-11-19，已完成）：**在现有包入口补齐通用生命周期的
 `status/cache_status/cache_key`，复用 `field_core.evaluate_evidence_package_freshness`，
@@ -24,7 +30,7 @@ before cache lookup and the existing raw-storage contract; processing is off.
 `scripts/design/group_level/run_group_grid_alignment_ifc.py` authenticates retained
 Body/PCA against the designated IFC and publishes package output plus overview/focus
 plots. No new scene type, manager, PCA or room-model export is introduced. Algorithm
-`/2` partitions Body using admitted original-cell unions, preserving true partial
+`/3` retains `/2` Body partitioning using admitted original-cell unions, preserving true partial
 coverage without repeated-clip numerical gaps. The following paragraphs preserve
 design history; the maintained note records current execution and acceptance.
 The designated-IFC v2 runner verified 37 groups, 222 outputs and 74 retained sources
@@ -204,7 +210,8 @@ Finite-reference/local-relation implementation is recorded in note section 22.
 GEOS pairwise finite intersections share crossing coordinates; split edges inherit
 original-axis IDs and polygonize reuses the same labelled nodes, avoiding post-hoc
 long-axis intersection mismatches. This is IEEE floating geometry, not rational
-arithmetic; no snapping, extension or geometric threshold is added. User visual
+arithmetic; no application-level snapping, extension or geometric threshold is
+added, but GEOS robust overlay may snap internally on numerical failure. User visual
 acceptance and actual curved/general multi-Grid validation remain separate.
 
 ## AnalysisContext ancestor and package snapshots — locally verified 2026-11-18

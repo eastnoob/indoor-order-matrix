@@ -7,6 +7,13 @@ work follows the existing Grid implementation/reuse plan, not a new framework.
 Task B independently accepted (47 tests): Grid runner separates full container
 authentication/audit from actual numerical dependencies, retaining trusted original
 source, members, full-height Body and coordinate-registration gates before reuse.
+Task C independently accepted (45 tests plus independent coordinate/domain probes):
+algorithm `/3` retains trusted named-axis facts in unestablished domains without
+adding paired coverage. Frame-local point/line Bodies retain exact geometry and
+distances while area ratios and direction means remain null. Untrusted coordinates
+retain original identities/reasons without metre readings; shared distance parsing
+is unchanged. GEOS robust overlay may snap internally on failure, so strict exact
+topology/no-internal-snapping is not certified.
 
 **Current priority (2026-11-19):** Grid only; Form + Scale is independent and deferred.
 Slice `.6b.3` is complete: the Grid package now exposes the existing lifecycle
@@ -21,7 +28,7 @@ computes finite-source cells and independent whole-group area, U/V position and
 paired-direction readings. `features/group_grid_alignment_evidence_package.py`
 publishes six descriptive raw channels through the existing context/contract/cache;
 processing stays off. It rejects mismatched PCA source/member/query facts before
-cache lookup and retains the original PCA envelope. Algorithm `/2` derives coverage
+cache lookup and retains the original PCA envelope. Algorithm `/3` retains `/2` coverage
 from admitted original-cell unions, avoiding repeated-clip numerical slivers without
 an epsilon. Positive-area unadmitted cells remain partial, with no complete maximum.
 The following paragraphs retain design history; current execution/checklist evidence
@@ -193,7 +200,8 @@ not a universal single-Grid IFC rule.
 Section 22 records the implemented finite-reference/local-relation path. GEOS
 finite intersections share crossing coordinates; split edges inherit original-axis
 IDs and polygonize reuses those labelled nodes. This uses IEEE coordinates, not
-Fraction/rational arithmetic, with no snapping, extension or geometric threshold.
+Fraction/rational arithmetic. No application-level snapping, extension or geometric
+threshold is added; GEOS robust overlay may snap internally on numerical failure.
 The IFC runner is `scripts/design/group_level/run_group_grid_alignment_ifc.py`;
 v2 user visual acceptance is recorded above; general curved/multi-Grid cases remain open.
 
