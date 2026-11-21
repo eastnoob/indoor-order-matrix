@@ -3,6 +3,8 @@
 **Date:** 2026-11-20  
 **Scope:** read-only architectural literature review for the whole-space question: an indivisible furniture group, its individual location(s), and the group-to-group arrangement in relation to an actual finite structural grid/bay system. Existing direction visualization D is accepted and is not redesigned here. Existing mean axis-distance imbalance B is semantically rejected.
 
+**Correction, 2026-11-21:** Original-source checks corrected the authors in sections 4/5 and the interpretation of the section 5 abstract. Only Turner et al. pp.103–104 and Mehaffy pp.1–2 were reread for those corrections; the other citations below were not reverified in this pass. The [latest per-group scalar grill](../per-group-position-scalar-grill-2026-11-21.md) supersedes historical scene-only and blanket independent-domain gates; no universal architectural score is inferred.
+
 ## Finding
 
 The sources support a **descriptive, two-level relation** rather than a universal quality score:
@@ -53,7 +55,7 @@ The author/institution metadata and abstract are indexed by OpenAlex/Semantic Sc
 
 ### 4. Space-wide arrangement is tied to accessibility, visibility, movement, and use
 
-**Bill Hillier, Alan Penn, Julienne Hanson, T. Grajewski, Jin-Shih Xu, “From Isovists to Visibility Graphs: A Methodology for the Analysis of Architectural Space,” Environment and Planning B: Planning and Design 28(1), 2001, DOI: [10.1068/b2684](https://doi.org/10.1068/b2684).**
+**Alasdair Turner, Maria Doxa, David O'Sullivan, Alan Penn, “From Isovists to Visibility Graphs: A Methodology for the Analysis of Architectural Space,” Environment and Planning B: Planning and Design 28(1), 2001, pp.103–121, DOI: [10.1068/b2684](https://doi.org/10.1068/b2684).** Original-source check: [official UCL PDF](https://discovery.ucl.ac.uk/id/eprint/160/1/turner-doxa-osullivan-penn-2001.pdf), pp.103–104. Hillier and Hanson are cited prior theorists, not authors of this paper.
 
 The abstract defines an isovist as the area directly visible from a location, shows how isovists generate mutual-visibility graphs, and says that graph-based analysis describes local and global configuration with accessibility and visibility; it relates these properties to perception, way-finding, movement, and use.
 
@@ -69,9 +71,9 @@ The abstract defines an isovist as the area directly visible from a location, sh
 
 ### 5. Symmetry and visual order have mixed, context-dependent effects
 
-**Nikos A. Salingaros and Michael W. Mehaffy, “The Impacts of Symmetry in Architecture and Urbanism: Toward a New Research Agenda,” Buildings 10(12), 2020, DOI: [10.3390/buildings10120249](https://doi.org/10.3390/buildings10120249), open access.**
+**Michael W. Mehaffy, “The Impacts of Symmetry in Architecture and Urbanism: Toward a New Research Agenda,” Buildings 10(12), 2020, article 249, DOI: [10.3390/buildings10120249](https://doi.org/10.3390/buildings10120249), open access.** Original-source check: [official MDPI PDF](https://mdpi-res.com/d_attachment/buildings/buildings-10-00249/article_deploy/buildings-10-00249.pdf), pp.1–2. Salingaros is discussed in the article, not listed as coauthor.
 
-The review’s abstract says the contemporary application of symmetry theories in architecture is surprisingly immature. It reports divergence between benefits/preferences for natural symmetry and relatively deleterious effects in many environments, and says current research cannot yet pinpoint the geometric factors producing that divergence.
+The article's abstract says the contemporary application of symmetry theories in architecture is immature. It contrasts reported benefits of natural environments with deleterious effects in many built environments and says the responsible geometric factors remain uncertain. The earlier paraphrase replacing those environments with “natural symmetry” versus built symmetry is withdrawn; that stronger claim is not established by the abstract.
 
 **Supported research meaning:** symmetry is not a settled universal quality rule in built environments; even the review calls for a research agenda and unresolved geometric explanations.
 

@@ -1,5 +1,9 @@
 # 软件架构
 
+## Per-group position scalar — research review, 2026-11-21
+
+The latest requirement is one continuous position scalar-or-null per original furniture group, using one declared ruler and preserving independent D. The [three-perspective grill](project/evidence/per-group-position-scalar-grill-2026-11-21.md) retains cross-bay Grid-relative layout recurrence as a research direction, not an implemented estimator. Body-overlap, independent nearest modes and unexamined hard assignment fail relevant witnesses. The executed known-correspondence control is only a benchmark; real reference/correspondence, Body role, finite transport and per-group continuity remain unresolved. A descriptive reference discrepancy does not universally require an independent room domain; opportunity/independence/significance claims do. The accepted scene raw producer, callers, exports and direction artifacts are unchanged. Future processing can consume this scene context while targeting each original group; the old scene-only scalar restriction is superseded for that follow-up.
+
 ## Scene Grid relation — implemented and independently verified, 2026-11-21
 
 The current implementation work is isolated on jj bookmark `codex/grid-scene-position`, based on the prior two-channel Grid delivery `5d61453f`. The frozen computational contract is maintained in [the scene design](project/group-grid-spatial-association-design.md#executable-relation-algorithm-v1--frozen-2026-11-21).

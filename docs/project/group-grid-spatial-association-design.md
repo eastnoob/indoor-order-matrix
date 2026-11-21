@@ -3,6 +3,14 @@
 Date: 2026-11-20 (Europe/Berlin).
 Status: **Raw scene relation v1 frozen and implementable; numeric position estimator unresolved.** Last consolidation: 2026-11-21.
 
+## Latest per-group scalar requirement and grill — 2026-11-21
+
+The user now requires one continuous position scalar-or-null for **each original whole group**, on a common declared ruler, alongside the unchanged independent direction D. This supersedes the historical scene-only restriction for a future scalar; the accepted `layout_scene/scene_grid_relation` raw container and its technical acceptance remain unchanged. The [per-group scalar grill](evidence/per-group-position-scalar-grill-2026-11-21.md) is the authority for this follow-up.
+
+Independent architecture, statistics and adversarial-acceptance reviews retain Grid-conditioned cross-bay layout recurrence as a research direction, but do not accept a production estimator yet. Body-overlap mixes size/shape/direction with placement; independent nearest modes miss duplicate/missing slots; hard coherent assignment can make an unmoved group's residual jump. An executed known-correspondence synthetic control separates an interpretable positional displacement from the unresolved real correspondence problem. It is not a production score.
+
+Correct the older blanket domain gate: a deterministic descriptive discrepancy from a declared reference does not universally require an independent room/placement domain. Such a domain and justified null are needed for placement-opportunity, independence or significance claims. For this future per-group descriptor, settle reference applicability, complete-pattern correspondence, the role of Body shape, finite-bay transport, per-group continuity and a fixed error ruler before freezing its output conversion. Every original group remains a target with value-or-null and explicit reasons; dependent pair edges are not independent support. The historical gates and scene-only output paragraphs below describe the original raw slice and earlier statistical-estimator proposal, not a prohibition on this new per-group requirement.
+
 ## Executable relation algorithm v1 — frozen 2026-11-21
 
 This is the final computational contract for the approved **descriptive relation slice**. It is not a completed estimator of how strongly the whole layout follows structural bays. The latter question remains unresolved; two requested visualizations do not imply two defined scene-level scalar scores.
@@ -63,7 +71,7 @@ Root is the sole version writer. Independent architecture, statistics, geometry,
 
 ## Current decision status
 
-The design is frozen for the next implementation slice: publish one scene-level raw relation object and the two requested visual views, while leaving the new scene scalar as explicit null/not-evaluated until its reference and independent domain are authenticated. No replacement formula is frozen. A unified relationship representation is necessary but is not itself a defined `[0,1]` association measure. The package must state precisely what it measures and what it cannot establish.
+The raw relation slice and two requested views are implemented and independently accepted; see [implementation evidence](evidence/scene-grid-relation-implementation-2026-11-21.md). No replacement position formula is frozen. A unified relationship representation is necessary but is not itself a defined `[0,1]` association measure. The latest follow-up requires per-group continuous outputs, with the reference/scale/continuity gates stated above; an independent placement domain is not a universal gate for a descriptive discrepancy. The package must state precisely what it measures and what it cannot establish.
 
 
 
@@ -98,7 +106,7 @@ The edge table is one scene relation object. Its `N(N-1)/2` unordered-pair rows 
 
 ### Processed output and visual contract
 
-Expose `space_grid_position_association` only as a scene target. For the current inputs its observation is `null` with `not_evaluated`/`not_available` and the exact blocker reason. `partial` can report coverage diagnostics but cannot masquerade as a complete association value; missing domain is never rewritten as `outside` and unknown is never filled with zero. The old `axis_distance_imbalance` remains historical/diagnostic, and the accepted paired-direction D remains unchanged.
+For the historical first slice, expose `space_grid_position_association` only as a scene target. This restriction does not apply to the latest future per-group scalar requirement above. For the current inputs no numeric position estimator is defined; any exposed observation is `null` with `not_evaluated`/`not_available` and the exact blocker reason. `partial` can report coverage diagnostics but cannot masquerade as a complete association value; missing domain is never rewritten as `outside` and unknown is never filled with zero. The old `axis_distance_imbalance` remains historical/diagnostic, and the accepted paired-direction D remains unchanged.
 
 The two requested visual outputs are:
 
@@ -107,7 +115,7 @@ The two requested visual outputs are:
 
 ### Future scalar gate
 
-A numeric position value requires a source-defined structural reference (or an explicitly versioned derived reference), an independent finite room/placement domain, one frozen estimand/null model, finite/nonorthogonal/multimodal/cross-bay rules, endpoint semantics and dependence handling. The preferred future null is a joint rigid translation of the complete furniture collection that preserves Body shapes and every intergroup relation while holding the Grid/domain fixed. Its null rank must remain separate from any effect descriptor and must never be converted with `1-p`.
+A future descriptive numeric position value requires a source-defined structural reference (or an explicitly versioned derived reference), a frozen estimand, finite/nonorthogonal/multimodal/cross-bay rules, endpoint semantics, per-group continuity and dependence handling. An independent finite room/placement domain and justified null additionally apply if the claim concerns placement opportunity, independence or significance. The historical statistical proposal considers a joint rigid translation of the complete furniture collection that preserves Body shapes and every intergroup relation while holding the Grid/domain fixed. Its null rank must remain separate from any effect descriptor and must never be converted with `1-p`; that proposal is not the latest per-group descriptive formula.
 
 Acceptance fixtures must cover: one effective cell with two distant groups (non-identifiable, not low association), same-cell versus multi-cell layouts, multimodal shares, joint translation, rigid transform policy, holed/disconnected Bodies, unequal/skew cells, incomplete source/Body coverage, conflicting axes, non-identifying Grids and group-count changes. Cache hits must preserve raw relation and lineage; changes to source, Grid, plane, scope, members or recipe must invalidate it.
 
