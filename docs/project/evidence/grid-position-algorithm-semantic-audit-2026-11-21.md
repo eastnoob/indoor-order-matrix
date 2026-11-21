@@ -8,7 +8,14 @@ The production implementation and numerical certificates continue to support
 the frozen balanced contextual-cost model. They do not establish that each
 attributed value is an individually interpretable positional departure. A
 strict-interior, all-distinct counterexample below blocks that acceptance.
-No replacement estimator or normalization has been selected or implemented.
+No replacement estimator or normalization has been accepted for production.
+
+**Repair follow-up:** a separately reviewed
+[location-constraint increment design](grid-position-location-constraint-repair-design-2026-11-21.md)
+now has mathematical and bounded-control support. It compares a linear optimum
+with the same problem retaining the target's mass but relaxing its location.
+It has not entered production or actual37 acceptance and changes the meaning
+of zero; it does not retroactively validate v1 or resolve the output-only hold.
 
 ## Scope and frozen model
 

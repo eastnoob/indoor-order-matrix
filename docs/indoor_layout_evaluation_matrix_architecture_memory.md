@@ -13,7 +13,17 @@ formula/lineage scope, not semantic acceptance for each group's departure.
 See the [semantic audit and exact fixture](project/evidence/grid-position-algorithm-semantic-audit-2026-11-21.md).
 Fresh solver/atlas regression: 105 passed; source/artifacts/D unchanged. Revisit
 reference fitting and individual attribution before choosing any new normalizer;
-no replacement is selected. The earlier compression diagnosis remains valid.
+no production replacement is accepted. The earlier compression diagnosis remains valid.
+
+**Repair design follow-up:** [location-constraint increment](project/evidence/grid-position-location-constraint-repair-design-2026-11-21.md)
+is now the recommended bounded candidate, not a production change: linear
+finite-family optimum F minus B_i with the indexed target unit retained but
+its location relaxed to splittable unknown mass. The proven 0--2gamma bound permits
+processing-only division by 2gamma. Tiny independent/root controls repair the
+strict witness (proposed output .538 to .638) and retain exact repeated phases.
+Zero means no extra location-constraint cost, not full-scene recurrence; missing
+count can leave all position values zero while F>0. Old v1 semantic hold stays;
+actual37 timing, production certificates/integration and images remain unrun.
 
 **Production continuation, 2026-11-21:** The exact2**20 public-objective
 handoff has now passed the full independent original/reversed actual37 gate:
