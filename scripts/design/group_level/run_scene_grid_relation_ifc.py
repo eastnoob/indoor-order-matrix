@@ -32,6 +32,20 @@ ACCEPTED_HASHES = {
     "package_raw.json": "c0ac9f9d9628ec2904d6fabf55f0b6508c94d91af62c65200b87876e104c06ad",
     "package_processed.json": "ec74a5df5cee2826fb56695103744669229eb81990253a6af5f04f78b318f7a0",
 }
+_PEER_SCALE_ID = "grid-observed-peer-centroid-discrepancy/1"
+_PEER_MEASUREMENT_SCOPE = (
+    "centroid-only observed subset compatibility with other actual occupied bays of at least the source count; "
+    "full Bodies shown only as context"
+)
+_PEER_NUMERICAL_SCOPE = (
+    "per root and eligible peer bay, minimum over complete injective matches of max(root bay-position L1 mismatch, "
+    "mean other signed root-relative-vector L1 mismatch); e_i averages every eligible peer comparison"
+)
+_PEER_APPLICABILITY = (
+    "Continuity only for fixed context inventories; crossing an axis can change context and peer selection. "
+    "Shared-axis or ambiguous contexts and no suitable peer produce reasoned nulls; larger-peer counts and "
+    "unused occurrences remain diagnostics."
+)
 
 
 def _accepted_artifacts() -> dict:
@@ -271,6 +285,7 @@ def _plot_processed_position(raw_output, processed_output):
     relation = _relation(raw_output)
     labels, bays, axes = _labels(relation)
     records = {record.target["id"]: record for record in processed_output.outputs}
+    peer_method = next(iter(records.values())).scale.scale_id == _PEER_SCALE_ID
     reasons = dict.fromkeys(record.explanation for record in records.values() if record.observation is None)
     reasons = {reason: f"R{index}" for index, reason in enumerate(reasons, 1)}
     reason_lines = [textwrap.fill(f"{label}: {reason}", width=180) for reason, label in reasons.items()]
@@ -311,7 +326,8 @@ def _plot_processed_position(raw_output, processed_output):
                  f"All {len(bays)} actual finite bays and {len(axes)} source axes", loc="left", fontsize=12)
     colorbar = fig.colorbar(ScalarMappable(norm=norm, cmap=cmap), ax=ax, shrink=.75, pad=.025,
                             ticks=(0, .25, .5, .75, 1))
-    colorbar.set_label("Centroid recurrence discrepancy (dimensionless)\nfixed 0–1; larger = more discrepancy")
+    colorbar.set_label(("Observed-peer centroid discrepancy" if peer_method else "Centroid recurrence discrepancy")
+                       + " (dimensionless)\nfixed 0–1; larger = more discrepancy")
     ax.legend(handles=[Patch(facecolor="#e5e7eb", edgecolor="#26313c", hatch="xxx", label="null; reason in panel")],
               loc="lower left", fontsize=8)
     panel.set_axis_off()
@@ -324,19 +340,35 @@ def _plot_processed_position(raw_output, processed_output):
                    f"{label:<5}  {value:>12}     {record.status.value}{reason}",
                    family="monospace", fontsize=9, va="top", transform=panel.transAxes)
     caption.set_axis_off()
-    caption.text(0, 1, "Centroid-only contextual recurrence: s_i = e_i / (1 + e_i), e_i = l_i + r/N. "
+    description = ("Centroid-only observed-peer recurrence: s_i = e_i / 2. "
+        "Each e_i averages all eligible other occupied bay comparisons.\n"
+        "Each comparison minimizes over complete injective matches: max(root bay-position L1 mismatch, "
+        "mean other signed root-relative-vector L1 mismatch).\n"
+        "Ruler: ordinal-bay-fraction L1; raw e_i is bounded by 2. Larger peers mean observed subset compatibility; "
+        "count differences and unused occurrences remain diagnostics.\n"
+        "Continuity only for fixed context inventories. Crossing an axis may change context and peer selection; "
+        "shared-axis or ambiguous contexts and no suitable peer give reasoned nulls.\n"
+        "Full Bodies are context, not a footprint score or physical displacement. "
+        "No authored-intent, quality or confidence claim; direction D remains a separate retained view."
+        if peer_method else "Centroid-only contextual recurrence: s_i = e_i / (1 + e_i), e_i = l_i + r/N. "
         "The fitted reference deficit r is allocated equally across all N original groups.\n"
         "Ruler before normalization: ordinal-bay-fraction L1. Zero = zero attributed discrepancy; "
         "one is an asymptotic ceiling, not calibrated disorder.\n"
         "Full Bodies are context, not a footprint score or physical displacement. "
-        "No authored-intent, quality or confidence claim; direction D remains a separate retained view."
+        "No authored-intent, quality or confidence claim; direction D remains a separate retained view.")
+    caption.text(0, 1, description
         + ("\n" + "\n".join(reason_lines) if reason_lines else ""),
         fontsize=10, va="top", transform=caption.transAxes)
-    fig.suptitle("Grid centroid recurrence discrepancy — published per-group position description",
+    fig.suptitle(("Grid observed-peer centroid discrepancy" if peer_method else "Grid centroid recurrence discrepancy")
+                 + " — published per-group position description",
                  fontsize=16, ha="left", x=.01)
-    return fig, {"group_labels": labels, "bay_labels": bays, "axis_labels": axes,
-                 "color_scale": [0, 1], "null_reasons": reasons,
-                 "values": {identity: records[identity].observation for identity in labels}}
+    metadata = {"group_labels": labels, "bay_labels": bays, "axis_labels": axes,
+                "color_scale": [0, 1], "null_reasons": reasons,
+                "values": {identity: records[identity].observation for identity in labels}}
+    if peer_method:
+        metadata.update(scale_id=_PEER_SCALE_ID, normalization="e_i/2", numeric_scope=_PEER_NUMERICAL_SCOPE,
+                        measurement_scope=_PEER_MEASUREMENT_SCOPE, applicability=_PEER_APPLICABILITY)
+    return fig, metadata
 
 
 def _export_processed_position(raw_output, processed_output, directory: Path) -> dict:
@@ -348,18 +380,23 @@ def _export_processed_position(raw_output, processed_output, directory: Path) ->
         fig.savefig(directory / f"grid_centroid_recurrence_discrepancy.{suffix}", dpi=180)
     plt.close(fig)
     records = {record.target["id"]: record for record in processed_output.outputs}
+    peer_method = next(iter(records.values())).scale.scale_id == _PEER_SCALE_ID
+    # Distinct provenance columns prevent the peer publication from inheriting the legacy allocation formula.
+    profile_columns = ("e_i", "peer_comparison") if peer_method else ("l_i", "r_over_n", "e_i")
     with (directory / "group_centroid_recurrence_discrepancy.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(("label", "group_id", "channel", "value", "status", "reason", "scale_id", "units",
-            "raw_output_identity", "processing_identity", "l_i", "r_over_n", "e_i", "context_fingerprint",
+            "raw_output_identity", "processing_identity", *profile_columns, "context_fingerprint",
             "member_ids", "member_fingerprint", "body_fingerprint", "anchor_fingerprint", "derived_from", "source_ids",
             "numerical_diagnostics", "recipe_versions"))
         for identity, label in metadata["group_labels"].items():
             record = records[identity]
             provenance = record.provenance
+            profile = ((provenance["e_i"], json.dumps(_json_value(provenance["peer_comparison"]), sort_keys=True))
+                       if peer_method else tuple(provenance[key] for key in profile_columns))
             writer.writerow((label, identity, record.channel, record.observation, record.status.value,
                 record.explanation, record.scale.scale_id, record.scale.units, raw_output.output_identity,
-                processed_output.processing_identity, *(provenance[key] for key in ("l_i", "r_over_n", "e_i", "context_fingerprint")),
+                processed_output.processing_identity, *profile, provenance["context_fingerprint"],
                 json.dumps(_json_value(provenance["member_ids"])),
                 *(provenance[key] for key in ("member_fingerprint", "body_fingerprint", "anchor_fingerprint")),
                 json.dumps(_json_value(record.derived_from), sort_keys=True), json.dumps(_json_value(record.source_ids)),
@@ -368,8 +405,13 @@ def _export_processed_position(raw_output, processed_output, directory: Path) ->
     return metadata
 
 
-def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cache: Path | None = None) -> dict:
+def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cache: Path | None = None,
+        position_method: str = "legacy") -> dict:
     """Replay current Grid/optional scene raw and explicitly opt in to position processing."""
+    if position_method not in ("legacy", "peer-bay"):
+        raise ValueError("position method must be 'legacy' or 'peer-bay'")
+    if position_method == "peer-bay" and not process_position:
+        raise ValueError("peer-bay position method requires --process-position")
     directory = Path(directory).resolve()
     if directory.exists():
         raise FileExistsError(f"output directory must be new: {directory}")
@@ -410,7 +452,8 @@ def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cach
     processor = None
     if process_position:
         from features.scene_grid_position_processing import build_scene_grid_position_processor
-        processor = build_scene_grid_position_processor()
+        processor = (build_scene_grid_position_processor(method="peer-bay") if position_method == "peer-bay"
+                     else build_scene_grid_position_processor())
     scene_args = {"scene_id": "designated-ifc-furniture-layout", "grid_result": first_grid,
         "current_grid_sources": first_grid["raw_output"].source_envelopes,
         "current_grid_contract": first_grid["contract"], "package_planes": inputs["package_planes"],
@@ -501,7 +544,7 @@ def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cach
         # no-scalar rationale; it does not create a scene scalar or calibrate D.
         del manifest["space_grid_position_association"]
         manifest["processed_output"] = {"channels": len(processed.outputs),
-            "channel": "centroid_recurrence_discrepancy", "scale_id": "grid-centroid-recurrence-discrepancy/1",
+            "channel": "centroid_recurrence_discrepancy", "scale_id": processed.outputs[0].scale.scale_id,
             "normalization": "e_i/(1+e_i)", "value_range": [0, 1], "units": "dimensionless",
             "raw_output_identity": processed.raw_output_identity, "raw_payload_fingerprint": processed.raw_payload_fingerprint,
             "processing_identity": processed.processing_identity, "processor_id": processed.processor_id,
@@ -514,6 +557,10 @@ def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cach
             "measurement_scope": "complete-context centroid recurrence; full Bodies shown only as context",
             "numerical_scope": "one complete original-group fit over every actual finite bay, including empty bays",
             "polarity": "larger means more descriptive discrepancy; one is an asymptotic ceiling"}
+        if processed.outputs[0].scale.scale_id == _PEER_SCALE_ID:
+            manifest["processed_output"].update(normalization="e_i/2", measurement_scope=_PEER_MEASUREMENT_SCOPE,
+                numerical_scope=_PEER_NUMERICAL_SCOPE, applicability=_PEER_APPLICABILITY,
+                polarity="larger means more observed-peer discrepancy; fixed endpoints 0 and 1 correspond to raw 0 and 2")
         manifest["processed_visual"] = processed_visual
         manifest["direction_processed_reuse"] = direction_processed
     frame._write_json(directory / "manifest.json", manifest)
@@ -528,12 +575,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--process-position", action="store_true", help="Process and draw published per-group centroid recurrence discrepancy")
+    parser.add_argument("--position-method", choices=("legacy", "peer-bay"), default="legacy",
+                        help="Choose the explicit position processor; peer-bay requires --process-position")
     parser.add_argument("--reuse-scene-raw-cache", type=Path,
                         help="Require exact current scene receipt reuse; never cold-compute on a miss")
     args = parser.parse_args()
+    options = {"position_method": args.position_method} if args.position_method == "peer-bay" else {}
     run(args.output or ROOT / "outputs/design/scene_grid_relation_ifc" /
         datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ"),
-        process_position=args.process_position, reuse_scene_raw_cache=args.reuse_scene_raw_cache)
+        process_position=args.process_position, reuse_scene_raw_cache=args.reuse_scene_raw_cache, **options)
 
 
 if __name__ == "__main__":

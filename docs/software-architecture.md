@@ -1,6 +1,34 @@
 # 软件架构
 
-**Current repair design, 2026-11-21:** The
+**Observed-peer implementation, 2026-11-21:** The top practical increment
+in [the existing design](project/group-grid-spatial-association-design.md#practical-observed-peer-increment--2026-11-21)
+owns this bounded continuation. `grid_position_peer_recurrence.py` is the pure
+observed-context rooted-assignment algorithm; `scene_grid_peer_position_processing.py`
+owns its versioned scalar/null publication and witness validation, reusing existing
+authenticated scene inputs/atlas/own-group bindings. The existing factory and
+validator dispatch explicit `peer-bay`; legacy defaults/receipts remain intact.
+The IFC runner selects it explicitly and draws only published `e_i/2` on fixed0--1,
+copying D unchanged. This is centroid-only observed peer/subset compatibility,
+not a learned ideal, quality or calibrated D equivalent. Fixed-context continuity
+does not establish continuity when centroid bay membership changes; exact-axis/
+insufficient-peer cases are reasoned null. No upstream PCA, shared core, room
+exports, dependencies or atlas changes. The package handoff uses authenticated
+physical covering-cell membership and a versioned, residual-bounded intersection
+clamp only for separate solver coordinates; original atlas coordinates/fingerprint
+remain intact. Conflicts become reasoned complete-context nulls. Admission policy
+is part of processed-cache identity. Saved validation checks source/context and
+witness arithmetic without re-solving an optimum. Final affected regression:
+179 passed; independent repaired processor/runner: 62 passed. Initial actual37
+values match exhaustive injections. Final v2 strict replay exits 0: 37 computed /
+95 members, raw hit/hit, processed miss/hit, fixed 0--1 publication, unchanged raw
+identity and byte-identical accepted D. Root saved/source/artifact verification
+passes, as does independent whole-scope SPEC / QUALITY review for this bounded
+increment. The execution ledger records the reviewed bytes and local checkpoint. Delivery is
+`outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/`.
+The sections below retain earlier method/research history and do not override
+this explicitly restricted opt-in method or close the old global semantic gate.
+
+**Earlier complete-reference research, 2026-11-21:** The
 [semantic-preserving draft](project/group-grid-spatial-association-design.md#semantic-preserving-repair-design-draft--2026-11-21)
 and [requirements R1–R8](project/evidence/per-group-position-scalar-grill-2026-11-21.md)
 record the five-stage boundary, acceptance cards and now-executed bounded

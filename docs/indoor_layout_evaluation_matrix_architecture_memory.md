@@ -1,5 +1,29 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Practical implementation, 2026-11-21:** User rejected the expanding
+research scope. The [main design's observed-peer increment](project/group-grid-spatial-association-design.md#practical-observed-peer-increment--2026-11-21)
+compares actual bay contexts with rooted full-source injections, rather than
+learning a universal complete scene. Pure comparison, package-owned /2 processing
+and the existing runner stay separate; distinct peer identities/explicit selection
+preserve legacy defaults. This bounded method declares unequal-count subset
+compatibility, nulls at ambiguous contexts/no peers, and continuity only within
+fixed context inventories. It does not claim the old global-continuity gate passed.
+The code is implemented: pure49 tests plus independent tiny/actual37 complete
+injection oracles agree exactly; final affected package/legacy/runner179 tests
+pass and independent repaired package/runner62 pass. A real-axis binary64 defect
+found during review was fixed through package-owned authenticated physical-cell
+admission, preserving original atlas coordinates and recording separate bounded
+solver coordinates. Its policy participates in processed identity; raw remains
+unchanged. Final v2 strict replay and source/artifact verification pass: 37 computed /
+95 members, raw hit/hit, processed miss/hit, range .046552266120504775--.2594487368697289,
+unchanged raw identity and D, with all 32 protected paths intact. Delivery is
+`outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/`.
+Independent whole-scope SPEC / QUALITY review passes for this bounded increment;
+reviewed bytes and local checkpoint are recorded in the execution ledger.
+Earlier "no replacement selected" statements below describe the
+historical complete-reference route; they do not erase this restricted opt-in
+implementation or declare the original global semantic gate passed.
+
 **Grid status entry, 2026-11-21:** Read the [current status note](project/grid-position-current-status.md)
 for the old compression/attribution issues, current research candidate and open
 G0 gate. The new definition/counterexamples do not grant algorithm or production

@@ -202,8 +202,12 @@ def _validate_contextual_null(record, status, explanation, diagnostics):
 
 def validate_scene_grid_position_outputs(raw_output, outputs) -> None:
     """Apply identical complete-manifest semantics to fresh and saved publications."""
-    record, groups, nodes = _scene_input(raw_output)
     outputs = tuple(outputs)
+    if any(isinstance(item, EvidenceOutputChannel)
+            and item.scale.scale_id == "grid-observed-peer-centroid-discrepancy/1" for item in outputs):
+        from .scene_grid_peer_position_processing import validate_scene_grid_peer_position_outputs
+        return validate_scene_grid_peer_position_outputs(raw_output, outputs)
+    record, groups, nodes = _scene_input(raw_output)
     if (any(not isinstance(item, EvidenceOutputChannel) for item in outputs)
             or len(outputs) != len(groups) or {item.target["identity"] for item in outputs} != set(groups)
             or len({item.target["identity"] for item in outputs}) != len(outputs)):
@@ -301,8 +305,13 @@ def _summaries(raw, parameters):
     return tuple(outputs)
 
 
-def build_scene_grid_position_processor() -> EvidenceOutputProcessor:
+def build_scene_grid_position_processor(*, method="legacy") -> EvidenceOutputProcessor:
     """Configure the fixed descriptive discrepancy without loading numerical solvers."""
+    if method == "peer-bay":
+        from .scene_grid_peer_position_processing import build_scene_grid_peer_position_processor
+        return build_scene_grid_peer_position_processor()
+    if method != "legacy":
+        raise ValueError("method must be 'legacy' or 'peer-bay'")
     return EvidenceOutputProcessor(
         function_id="scene_grid_centroid_recurrence", version=PROCESSOR_VERSION, function=_summaries,
         parameters={"recipe_versions": _versions(), "solver_recipe": _SOLVER_RECIPE,

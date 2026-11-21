@@ -1,14 +1,16 @@
 # Grid spatial-association redesign — research and decision record
 
 Date: 2026-11-20 (Europe/Berlin).
-Status: **Raw scene/atlas, full original/reversed37 numerical prerequisite,
+Historical production status (the practical increment below owns the current work): **Raw scene/atlas, full original/reversed37 numerical prerequisite,
 pure solver, corrected processor/lifecycle and repaired runner independently
 accepted. Actual production delivers 37 computed per-group values; saved-only
 recovery and independent artifact/technical image review pass. Subsequent
 individual-deviation semantic audit NOT CLEARED; normalization-only revision
 ON HOLD. Technical acceptance is not semantic validation.** Last consolidation: 2026-11-21.
 The [production acceptance record](evidence/grid-centroid-recurrence-production-2026-11-21.md)
-owns current status; earlier failed numerical methods below remain history.
+owns that historical method's technical status. The following audit and research
+conclusions concern that method and the earlier complete-reference route; they do
+not supersede the separately versioned practical increment below.
 
 The [algorithm-first semantic audit](evidence/grid-position-algorithm-semantic-audit-2026-11-21.md)
 now owns the retention gate. Root and two independent reviewers reproduced a
@@ -23,7 +25,137 @@ pass, but neither anchor/norm tuning nor continuous phase fitting resolves its
 per-group reading limits. It is not promoted as the current repair. Raw/atlas/
 lineage/package structure and D stay intact.
 
-## Latest per-group scalar requirement and grill — 2026-11-21
+## Practical observed-peer increment — 2026-11-21
+
+The user asked to stop expanding the research problem and continue. This increment
+compares **observed bay layouts**, rather than inventing one complete ideal scene.
+It is an explicit, versioned peer method; the historical production method and
+its saved results remain available and are not relabelled as repaired.
+
+For a source bay with n centroid anchors X, admit every other unambiguous occupied
+bay Y with m>=n. Coordinates use the accepted atlas minus each bay origin. For
+each original root i, find a complete injection pi from X into Y and compute
+
+```text
+d_i(X,Y) = min_pi max( |x_i-y_pi(i)|_1,
+                      mean(k!=i) |(x_k-x_i)-(y_pi(k)-y_pi(i))|_1 )
+e_i = mean over admitted observed peer bays of d_i(X,Y)
+published_i = e_i / 2                 # package processing only
+```
+
+The empty peer-ray mean for n=1 is zero. For each candidate pi(i), the remaining
+minimum mean is a rectangular linear assignment (installed SciPy). Taking its
+value, not arbitrary row costs, makes ties permutation-invariant. The max combines
+the registered root and its relative arrangement on the same L1 ruler. It is a
+modelling choice, not an architectural law. There is no scene-cost allocation,
+axis-distance preference, fitted universal phase, learned spare slot or color tuning.
+For anchors in the unit square, d_i<=2: the anchor is always <=2, and averaging
+uniform injections gives the peer-ray term <=2, so at least one root candidate
+attains that bound. The fixed /2 conversion therefore needs no scene extrema.
+
+At the package handoff, authenticated atlas `covering_cell_ids` establish actual
+physical membership. Binary64 coordinates can put a physical axis anchor just off
+its integer boundary. The package clamps only to the intersection of its actual
+covering charts and only within the existing atlas affine residual; it creates no
+epsilon neighborhood around an axis. Original and admitted solver coordinates
+are both retained. A larger residual or remaining membership conflict produces
+reasoned whole-context unavailability. Policy
+`scene-grid-observed-peer-atlas-membership/1` is part of processing parameters,
+recipe versions and provenance; raw/atlas bytes and the pure kernel are unchanged.
+
+All source occurrences must match distinct actual peer occurrences. Larger peers
+provide **observed subset compatibility**, not proof of complete equal-count
+recurrence; count differences and unused occurrences are explicit diagnostics.
+Smaller peers are unavailable for that directed comparison. Thus deletion need
+not penalize the remaining correct locations, and the largest unique context may
+have no usable peer. No peers means reasoned null, never manufactured zero.
+
+This is centroid-only. Original whole-group targets, members, Bodies, holes and
+cross-bay parts stay intact. A centroid on a shared axis has no unique bay context;
+it and contexts containing it are explicitly unavailable for this method. The
+finite-minimum reading is continuous for **fixed context inventories**. Crossing
+an axis can change those inventories and the peer set; full-pipeline continuity
+across that selection is NOT claimed. This restricted applicability is an explicit
+scope decision, not a proof that the earlier all-input continuity requirement was
+met. No claim of quality, design intent, independence or calibration against D.
+
+### Increment plan and acceptance
+
+Workspace: `D:/PROJECTS/understandOtherPackage/order_analyzer_grid_scene_position_20261121`;
+base `7fa15a6376ad4c76d3cdb45f1ee24729afb21c62`; starting change
+`urnylrtpmtmmklnvtkszpzmwluyzrpzz`, commit `f36f0ebc80bf7dafa4df0f403b494099d8a2dfe9`.
+Root is sole jj writer. Pixi, existing NumPy/SciPy; no dependency changes or pushes.
+This plan reuses the existing design/ledger instead of another parallel spec.
+
+- [x] Pure comparison: add `features/grid_position_peer_recurrence.py` and
+  `test/test_grid_position_peer_recurrence.py`. First run a failing behavior test;
+  implement complete-root injection via installed assignment. Compare tiny cases
+  to independent full injections; test repeated arbitrary phase/collapse, local
+  duplication, deletion, ties/permutations, unequal counts, missing peers, exact
+  axis admission, bounded fixed-context perturbations and resource failures.
+  Interface: `solve_peer_bay_recurrence(canonical_xy, bay_origins)` returns original-
+  order raw scalar-or-null rows, explicit comparison witnesses/counts and runtime/
+  actual assignment diagnostics. No package, geometry producer, cache or writer.
+  Visual: omitted; independent coordinates and exact enumeration are decisive.
+- [x] Package/output: add package-owned peer processing reusing authenticated
+  scene inputs/atlas/bindings, with a distinct processor/scale identity and /2
+  conversion. Extend the existing validator dispatch and IFC runner with explicit
+  `peer-bay` selection; preserve historical defaults, raw/cache behavior, original
+  source references and D. Tests must cover nulls, saved validation, source binding,
+  cache miss/hit/invalidation and scalar-driven CSV/legend/formula metadata.
+- [x] Delivery: independently run focused/adjacent tests, actual37 original and
+  reordered comparison, strict retained-raw IFC replay into a NEW directory, and
+  verify source/D hashes. Visual: required for the new position PNG; reuse the
+  unchanged D PNG. Freeze tested bytes, obtain spec/quality review, update current
+  notes/architecture, and make only the authorized local jj checkpoint. Report
+  actual scores and applicability, not universal semantic validation.
+
+### Executed evidence and retained delivery
+
+Pure-kernel verification is independently SPEC PASS / QUALITY PASS: 49 tests,
+67 additional tiny cases / 3,623 complete injections, and actual37 exhaustive
+51,840 injections / 111 directed peer comparisons, all matching exactly. Restored
+original/reversed group and bay order differs by zero. Actual37 has 95 members,
+ten actual bays including four empty, and 726 candidate roots/assignments.
+
+The initial real replay produced 37 computed publications in
+`outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v1/` with range
+`0.046552266120504775–0.2594487368697289`. Independent review then found the
+physical-axis rounding defect and held integration acceptance. Its full
+authenticated regression is now fixed: the axis anchor and groups in both touched
+contexts are null with `ambiguous_bay_context`. Eight boundary cases pass;
+final affected processor/legacy/package/new-runner regression is **179 passed**.
+Independent repaired processor/new-runner execution is **62 passed**.
+
+Expanded regression before that repair was **414 passed / 18 failed**. All 18
+failures require absent historical October31 axis-replay artifacts in the untouched
+`test_evidence_package_lifecycle_runners.py`; its related runners are unchanged
+from base. This is not an all-green repository suite, and no fixtures were invented
+or checks relabelled as skips. Final retained replay is the fresh
+`run_20261121_observed_peer_v2/`: exit 0, raw hit/hit, processed miss/hit, all 37
+computed with the same range above. Root saved verification passes all 32
+protected inputs/old artifacts and seven frozen code/test hashes, CSV/manifest/
+published values, original member/Body/anchor bindings and byte-identical D.
+Initial v1 output and receipts are preserved. The final position PNG is identical
+to the already inspected v1 PNG; a separate reviewer also inspected v2 directly.
+Independent whole-scope SPEC / QUALITY review passes for this bounded increment.
+The execution ledger records the reviewed bytes and local jj checkpoint; user
+visual acceptance is separate.
+
+Final files: [position PNG](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_centroid_recurrence_discrepancy.png),
+[retained direction PNG](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_direction_deviation.png),
+[per-group CSV](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/group_centroid_recurrence_discrepancy.csv)
+and [manifest](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/manifest.json).
+Final raw identity remains `b27fe35a03555cd217f666e5831dcee5e4a63eacca22ff50b82915f321d25c4b`;
+processing identity is `9ead675be83c5514a0c8ffd30e66ab8b3e6a5e3e18f53e6cdc1cae47e2f3ba84`.
+
+Saved validation authenticates identities, source/context admission, complete peer
+inventory, injective witnesses and arithmetic; it deliberately does not recompute
+the minimum. Solver optimality is established by numerical tests/oracles, not
+recertified from each cached witness. The old global-continuity/semantic gate
+remains open outside this bounded method. User visual acceptance is separate.
+
+## Historical per-group scalar requirement and grill — 2026-11-21
 
 The user now requires one continuous position scalar-or-null for **each original whole group**, on a common declared ruler, alongside the unchanged independent direction D. This supersedes the historical scene-only restriction for a future scalar; the accepted `layout_scene/scene_grid_relation` raw container and its technical acceptance remain unchanged. The [per-group scalar grill](evidence/per-group-position-scalar-grill-2026-11-21.md) is the authority for this follow-up.
 
