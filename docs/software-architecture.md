@@ -1,5 +1,21 @@
 # 软件架构
 
+**Production continuation, 2026-11-21:** The fixed exact2**20 public-objective
+handoff is independently SPEC/QUALITY PASS on fresh original/reversed actual37
+solves (135actualLP each; independent fresh gaps1.37952e-11/1.37561e-11).
+Production extraction now follows the accepted atlas: new pure
+`features/grid_position_recurrence.py`, new package-owned
+`features/scene_grid_position_processing.py`, and local opt-in wiring in the
+existing scene adapter/IFC runner. Only processing maps `e_i=l_i+r/N` to
+`e_i/(1+e_i)`; the output channel is `centroid_recurrence_discrepancy` on fixed
+dimensionless0--1 scale. Raw-only defaults, shared core/storage/model exports,
+upstream producers and original D stay unchanged. These files are the current
+implementation reach, not yet accepted production. See [acceptance and exact scope](project/evidence/grid-centroid-recurrence-production-2026-11-21.md).
+The pure solver extraction is independently SPEC/QUALITY PASS (105solver/atlas
+tests and65independent original-model/cold-LP/QP/dual/resource checks); the other
+production slices and full-scene delivery remain pending acceptance.
+The earlier numerical-in-progress entries below are checkpoint history.
+
 **Current implementation task, 2026-11-21:** Research checkpoint `e1d3cd3c` is
 accepted. The dependent `pozyxqxn` pure-atlas slice has independently passed
 SPEC/QUALITY review: 69 focused tests, 39 independent checks and actual37 replay

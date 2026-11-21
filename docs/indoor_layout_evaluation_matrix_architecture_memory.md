@@ -1,5 +1,20 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Production continuation, 2026-11-21:** The exact2**20 public-objective
+handoff has now passed the full independent original/reversed actual37 gate:
+SPEC PASS / QUALITY PASS,135actualLP per order, fresh independent gaps
+1.37952e-11/1.37561e-11, restored-ID maximum raw difference3.89466e-13.
+Root authenticated final receipts and releases the prepared pure-solver,
+package-owned processing/lifecycle and runner increments. Output is one
+`centroid_recurrence_discrepancy` scalar-or-null per original group, processing
+only `e/(1+e)`, fixed dimensionless0--1; it is contextual fitted centroid
+recurrence, not axis proximity or quality. Production code, cache and final
+views remain separate acceptance gates. See [production acceptance record](project/evidence/grid-centroid-recurrence-production-2026-11-21.md).
+The extracted pure solver is now independently SPEC/QUALITY PASS:105solver/atlas
+tests plus65independent original-matrix/QP/cold-LP/dual/resource checks. Processor,
+lifecycle, runner and actual delivery are still separate pending gates.
+The following numerical-in-progress entries retain earlier checkpoint history.
+
 **Current continuation, 2026-11-21:** Research checkpoint `e1d3cd3c` is accepted.
 The dependent pure atlas is independently SPEC/QUALITY PASS (69 focused tests,
 39 independent checks, actual37/95/9axes/10cells/4empty and canonical delta0).
