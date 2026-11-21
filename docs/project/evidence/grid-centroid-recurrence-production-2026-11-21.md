@@ -1,8 +1,8 @@
 # Grid centroid recurrence: production acceptance record
 
 Date: 2026-11-21. Workspace: `order_analyzer_grid_scene_position_20261121`.
-Status: **numerical prerequisite and pure production solver independently accepted;
-processor/lifecycle and runner under separate review**.
+Status: **numerical prerequisite, pure solver and corrected processor/lifecycle
+independently accepted; runner repair and actual delivery remain pending**.
 This is an additive continuation of the [reference contract](grid-position-reference-contract-2026-11-21.json)
 and [accepted pure atlas](grid-position-atlas-acceptance-2026-11-21.md).
 Earlier numerical failures and their receipts remain unchanged.
@@ -99,6 +99,34 @@ Reviewer artifacts under the scratch prefix above:
 
 The fixed 600-second deadline is enforced at computation/call boundaries and
 rejects late results; it is not a hard interruption of a native LP call.
+
+## Independently accepted processor and cache lifecycle
+
+The first candidate failed independent adversarial review despite passing its
+ordinary tests: a digest-consistent invented geometry-null publication could
+be reused, and numerical nulls could omit actual runtime/call diagnostics.
+The original failing report and result remain preserved. The corrective
+candidate is independently **SPEC PASS / QUALITY PASS**: **178 focused tests**,
+**148 adjacent tests plus seven existing missing-receipt fixture skips**, and
+**50 independent checks** (27 original plus 23 null-boundary checks).
+All 44 protected hashes were independently unchanged.
+
+The single fresh/cached validator now reproduces actual geometric unavailability
+only for null publications and requires the exact reason. Numerical nulls retain
+their typed terminal reason, measured finite runtime and actual LP-call count;
+an early failure need not have a final gap. Invented saved nulls cause a
+processed-only miss; invalid fresh results are not saved. Computed validation
+does not rebuild the atlas or rerun the solver. The raw-only default, original
+raw producer identity, shared core/storage and model exports stay unchanged.
+
+Corrective source hashes are processor
+`0b7daaea2181fbd7e35537a1d01366236be82112f90aab8e12c55b0a03fdb74b`
+and scene adapter
+`dba2120386be0116b239b16a117c50fec8e1d3f728b97ec6bcd7951773adba94`.
+The independent `production-processing-independent-review-v2.md` receipt has
+SHA-256 `287be562307ade7c60ca25cd651f8181f5effc07268b6daaefd733168a11e36e`;
+it records all five frozen source/test hashes and exact execution commands.
+This accepts the package slice, not the final full-scene run or views.
 
 The existing atlas stays unchanged. New pure numerical computation belongs in
 `features/grid_position_recurrence.py`; package-owned conversion and its single

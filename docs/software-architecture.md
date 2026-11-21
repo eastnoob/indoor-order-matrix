@@ -12,8 +12,11 @@ dimensionless0--1 scale. Raw-only defaults, shared core/storage/model exports,
 upstream producers and original D stay unchanged. These files are the current
 implementation reach, not yet accepted production. See [acceptance and exact scope](project/evidence/grid-centroid-recurrence-production-2026-11-21.md).
 The pure solver extraction is independently SPEC/QUALITY PASS (105solver/atlas
-tests and65independent original-model/cold-LP/QP/dual/resource checks); the other
-production slices and full-scene delivery remain pending acceptance.
+tests and65independent original-model/cold-LP/QP/dual/resource checks). Corrected
+package-owned processor/lifecycle is also independently SPEC/QUALITY PASS:
+178focused,148adjacent/7historical receipt skips and50independent probes. Its
+single validator rechecks atlas admission only for nulls; computed validation
+never rebuilds/fits. Runner repair and full-scene delivery remain pending.
 The earlier numerical-in-progress entries below are checkpoint history.
 
 **Current implementation task, 2026-11-21:** Research checkpoint `e1d3cd3c` is

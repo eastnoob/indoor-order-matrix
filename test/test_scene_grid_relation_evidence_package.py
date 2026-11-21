@@ -211,3 +211,242 @@ def test_invalid_domain_binding_rejects_before_cache(synthetic_frame_inputs, mon
     monkeypatch.setattr(package, "load_raw_entry", _forbidden)
     with pytest.raises((ValueError, TypeError), match="domain_binding"):
         package.run_scene_grid_relation_package(**arguments, domain_binding=domain, cache_path=tmp_path / "raw.json")
+
+
+def _position_processor():
+    """Create the explicit opt-in recipe without changing old raw-only callers."""
+    from ..features.scene_grid_position_processing import build_scene_grid_position_processor
+    return build_scene_grid_position_processor()
+
+
+def _processed_path(path, result):
+    """Locate the existing shared processed receipt naming convention."""
+    return path.parent / ("processed-" + result["processed_output"].processing_identity + ".json")
+
+
+def test_default_raw_callers_stay_lazy_in_a_fresh_process(synthetic_frame_inputs, tmp_path):
+    """Default import and real raw-only invocation must never import SciPy/highspy."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    arguments = _arguments(synthetic_frame_inputs)
+    input_path = tmp_path / "upstream.json"
+    input_path.write_text(json.dumps({"raw": serialize_evidence_package_output(arguments["grid_result"]["raw_output"]),
+        "contract": arguments["current_grid_contract"]}), encoding="utf-8")
+    code = """
+import builtins, importlib, json, pathlib, sys
+original_import = builtins.__import__
+def guarded(name, *args, **kwargs):
+    \"\"\"Reject optional numerical imports on the default raw-only path.\"\"\"
+    if name.split('.')[0] in {'scipy', 'highspy'}:
+        raise AssertionError('raw-only numerical import: ' + name)
+    return original_import(name, *args, **kwargs)
+builtins.__import__ = guarded
+sys.path.insert(0, sys.argv[3])
+scene = importlib.import_module(sys.argv[2])
+core = importlib.import_module(sys.argv[2].rsplit('.', 1)[0] + '.field_core')
+data = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))
+raw = core.deserialize_evidence_package_output(data['raw'])
+grid = {'raw_output': raw, 'contract': data['contract'], 'status': {'freshness': 'fresh', 'recompute_required': False},
+        'package_freshness': 'fresh'}
+result = scene.run_scene_grid_relation_package(grid, scene_id='lazy-control', current_grid_sources=raw.source_envelopes,
+    current_grid_contract=data['contract'])
+assert result['processed_output'] is None and result['processed_cache_hit'] is False
+processing = importlib.import_module(sys.argv[2].rsplit('.', 1)[0] + '.scene_grid_position_processing')
+processor = processing.build_scene_grid_position_processor()
+assert processor.parameters['recipe_versions']['highspy']
+assert not any(name.split('.')[0] in {'scipy', 'highspy'} for name in sys.modules)
+"""
+    completed = subprocess.run([sys.executable, "-B", "-c", code, str(input_path), package.__name__, str(Path(__file__).resolve().parents[2])],
+                               capture_output=True, text=True, check=False)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+
+
+def test_default_raw_lifecycle_never_enters_processed_work(synthetic_frame_inputs, tmp_path, monkeypatch):
+    """Existing default callers keep their raw API and bypass processed storage."""
+    from ..features.field_core import EvidencePackage
+    arguments = _arguments(synthetic_frame_inputs)
+    path = tmp_path / "raw.json"
+    monkeypatch.setattr(EvidencePackage, "process_output", _forbidden)
+    monkeypatch.setattr(package, "load_processed_entry", _forbidden)
+    monkeypatch.setattr(package, "save_processed_output", _forbidden)
+    first = package.run_scene_grid_relation_package(**arguments, cache_path=path)
+    saved = path.read_bytes()
+    second = package.run_scene_grid_relation_package(**arguments, cache_path=path)
+    assert first["processed_output"] is second["processed_output"] is None
+    assert first["processed_cache_hit"] is second["processed_cache_hit"] is False
+    assert second["cache_hit"] and path.read_bytes() == saved
+
+
+def test_processed_hit_skips_callback_solver_and_all_saves(position_arguments, tmp_path, monkeypatch):
+    """A complete saved publication is admitted without rerunning either port."""
+    from ..features import grid_position_recurrence as solver
+    from ..features.field_core import EvidencePackage
+    path, processor = tmp_path / "raw.json", _position_processor()
+    first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
+    assert first["processed_output"].error_code is None, first["processed_output"].explanation
+    saved = {item: item.read_bytes() for item in (path, _processed_path(path, first))}
+    monkeypatch.setattr(package.kernel, "calculate_scene_grid_relation", _forbidden)
+    monkeypatch.setattr(EvidencePackage, "evaluate", _forbidden)
+    monkeypatch.setattr(EvidencePackage, "process_output", _forbidden)
+    monkeypatch.setattr(solver, "solve_centroid_recurrence", _forbidden)
+    monkeypatch.setattr(package, "save_raw_output", _forbidden)
+    monkeypatch.setattr(package, "save_processed_output", _forbidden)
+    second = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+        output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
+    assert first["cache_hit"] is first["processed_cache_hit"] is False
+    assert second["cache_hit"] is second["processed_cache_hit"] is True
+    assert second["processed_output"] == first["processed_output"]
+    assert {item: item.read_bytes() for item in saved} == saved
+
+
+def test_opt_in_and_recipe_change_only_process_the_existing_raw(position_arguments, tmp_path, monkeypatch):
+    """Processing configuration never changes raw identities or receipt bytes."""
+    path, processor = tmp_path / "raw.json", _position_processor()
+    raw_only = package.run_scene_grid_relation_package(**position_arguments, cache_path=path)
+    raw_bytes = path.read_bytes()
+    monkeypatch.setattr(package.kernel, "calculate_scene_grid_relation", _forbidden)
+    monkeypatch.setattr(package, "save_raw_output", _forbidden)
+    first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+                                                   output_processor=processor, require_raw_cache_hit=True)
+    second = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+        output_processor=replace(processor, version="processing-recipe-control/2"), require_raw_cache_hit=True)
+    assert first["cache_hit"] and second["cache_hit"]
+    assert not first["processed_cache_hit"] and not second["processed_cache_hit"]
+    assert first["raw_output"] == second["raw_output"] == raw_only["raw_output"]
+    assert first["contract"] == second["contract"] == raw_only["contract"]
+    assert first["processed_output"].processing_identity != second["processed_output"].processing_identity
+    assert len(list(tmp_path.glob("processed-*.json"))) == 2 and path.read_bytes() == raw_bytes
+    restored = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+        output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
+    assert restored["processed_cache_hit"] and restored["processed_output"] == first["processed_output"]
+
+
+@pytest.mark.parametrize("fault", ("corrupt", "missing_row", "own_member", "body", "anchor", "context", "formula",
+                                  "geometry_null", "numerical_null"))
+def test_invalid_processed_candidate_reprocesses_only(position_arguments, tmp_path, monkeypatch, fault):
+    """Even digest-consistent semantic damage is a processed-only cache miss."""
+    path, processor = tmp_path / "raw.json", _position_processor()
+    first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
+    processed_path = _processed_path(path, first)
+    raw_bytes = path.read_bytes()
+    if fault == "corrupt":
+        processed_path.write_bytes(b"{truncated")
+    else:
+        processed = first["processed_output"]
+        row, *rest = processed.outputs
+        if fault == "missing_row":
+            damaged = replace(processed, outputs=(row,))
+        elif fault in {"geometry_null", "numerical_null"}:
+            damaged = replace(processed, outputs=_null_rows(processed.outputs,
+                numerical=fault == "numerical_null", diagnostics=None if fault == "geometry_null" else {
+                    "terminal_status": "TIME_CAP", "message": "bounded control"}))
+        else:
+            key = {"own_member": "member_ids", "body": "body_fingerprint", "anchor": "anchor_fingerprint",
+                   "context": "context_fingerprint", "formula": "e_i"}[fault]
+            value = ("foreign",) if fault == "own_member" else 77 if fault == "formula" else "foreign"
+            damaged = replace(processed, outputs=(replace(row, provenance={**row.provenance, key: value}), *rest))
+        package.save_processed_output(processed_path, damaged)
+    calls = []
+
+    def reprocess(raw, parameters):
+        """Count actual complete callback retries while retaining production logic."""
+        calls.append(raw.output_identity)
+        return processor.function(raw, parameters)
+
+    monkeypatch.setattr(package.kernel, "calculate_scene_grid_relation", _forbidden)
+    monkeypatch.setattr(package, "save_raw_output", _forbidden)
+    repaired = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+        output_processor=replace(processor, function=reprocess), require_raw_cache_hit=True)
+    assert repaired["cache_hit"] is True and repaired["processed_cache_hit"] is False
+    assert repaired["processed_output"] == first["processed_output"] or (
+        [row.observation for row in repaired["processed_output"].outputs] ==
+        [row.observation for row in first["processed_output"].outputs])
+    assert calls == [first["raw_output"].output_identity] and path.read_bytes() == raw_bytes
+    assert len(repaired["processed_output"].outputs) == 2
+    monkeypatch.setattr(package, "save_processed_output", _forbidden)
+    restored = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+        output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
+    assert restored["processed_cache_hit"] is True
+
+
+@pytest.mark.parametrize("fault", ("manifest", "geometry_null", "numerical_null"))
+def test_invalid_fresh_manifest_becomes_empty_uncached_error(position_arguments, tmp_path, monkeypatch, fault):
+    """The same validator rejects fresh incomplete or fabricated-null results before save/publication."""
+    processor, path = _position_processor(), tmp_path / "raw.json"
+
+    def incomplete(raw, parameters):
+        """Forge generically valid rows that violate complete scope or actual null semantics."""
+        rows = processor.function(raw, parameters)
+        if fault == "manifest":
+            return rows[:1]
+        return _null_rows(rows, numerical=fault == "numerical_null",
+            diagnostics=None if fault == "geometry_null" else {"terminal_status": "TIME_CAP", "message": "bounded control"})
+
+    monkeypatch.setattr(package, "save_processed_output", _forbidden)
+    result = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+                                                    output_processor=replace(processor, function=incomplete))
+    assert result["processed_output"].error_code == "OUTPUT_PROCESSING_FAILED"
+    assert result["processed_output"].outputs == () and result["raw_output"].outputs
+    assert not list(tmp_path.glob("processed-*.json"))
+
+
+@pytest.mark.parametrize("cached", (False, True))
+def test_processing_obeys_current_publication_freshness(position_arguments, tmp_path, monkeypatch, cached):
+    """An old hit cannot replace the current freshness decision for either processing path."""
+    path, processor = tmp_path / "raw.json", _position_processor()
+    if cached:
+        first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
+        saved = _processed_path(path, first).read_bytes()
+    evaluate = package.evaluate_evidence_package_freshness
+
+    def current_stale(*, cached_contract, current_contract):
+        """Change only the current publication decision, keeping raw lookup independent."""
+        status = evaluate(cached_contract=cached_contract, current_contract=current_contract)
+        scene_publication = (cached_contract is current_contract
+                             and current_contract["package_id"] == package.PACKAGE_ID)
+        return {**status, "freshness": "stale", "recompute_required": True} if scene_publication else status
+
+    monkeypatch.setattr(package, "evaluate_evidence_package_freshness", current_stale)
+    monkeypatch.setattr(package, "load_processed_entry", _forbidden)
+    monkeypatch.setattr(package, "save_processed_output", _forbidden)
+    result = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+                                                   output_processor=replace(processor, function=_forbidden))
+    assert result["package_freshness"] == "stale" and result["processed_cache_hit"] is False
+    assert result["processed_output"].error_code == "OUTPUT_SOURCE_NOT_FRESH" and not result["processed_output"].outputs
+    if cached:
+        assert _processed_path(path, first).read_bytes() == saved
+
+
+@pytest.mark.parametrize("fault", ("missing", "no_path", "corrupt", "stale", "mismatched_sources"))
+def test_strict_scene_raw_miss_rejects_before_any_work(position_arguments, tmp_path, monkeypatch, fault):
+    """Strict replay cannot enter raw evaluation, save or either processing path."""
+    from ..features.field_core import EvidencePackage
+    path, processor = tmp_path / "raw.json", _position_processor()
+    if fault not in {"missing", "no_path"}:
+        first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path)
+        if fault == "corrupt":
+            path.write_bytes(b"{truncated")
+        elif fault == "stale":
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload["contract"]["package_identity"] = "stale"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+        else:
+            sources = tuple(replace(source, provenance={**source.provenance, "saved_only": True})
+                            for source in first["raw_output"].source_envelopes)
+            package.save_raw_output(path, cache_key=first["cache_key"], contract=first["contract"],
+                                    raw_output=replace(first["raw_output"], source_envelopes=sources))
+    saved = path.read_bytes() if path.exists() else None
+    for name in ("save_raw_output", "load_processed_entry", "save_processed_output"):
+        monkeypatch.setattr(package, name, _forbidden)
+    monkeypatch.setattr(package.kernel, "calculate_scene_grid_relation", _forbidden)
+    monkeypatch.setattr(EvidencePackage, "evaluate", _forbidden)
+    monkeypatch.setattr(EvidencePackage, "process_output", _forbidden)
+    with pytest.raises(ValueError, match="raw cache hit"):
+        package.run_scene_grid_relation_package(**position_arguments, cache_path=None if fault == "no_path" else path,
+            output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
+    assert (path.read_bytes() if path.exists() else None) == saved
+
+
+# Fixtures remain local to the allowed processor test module rather than changing shared inputs.
+from .test_scene_grid_position_processing import _null_rows, position_arguments, position_inputs

@@ -11,8 +11,10 @@ only `e/(1+e)`, fixed dimensionless0--1; it is contextual fitted centroid
 recurrence, not axis proximity or quality. Production code, cache and final
 views remain separate acceptance gates. See [production acceptance record](project/evidence/grid-centroid-recurrence-production-2026-11-21.md).
 The extracted pure solver is now independently SPEC/QUALITY PASS:105solver/atlas
-tests plus65independent original-matrix/QP/cold-LP/dual/resource checks. Processor,
-lifecycle, runner and actual delivery are still separate pending gates.
+tests plus65independent original-matrix/QP/cold-LP/dual/resource checks. Corrected
+processor/lifecycle is also independently SPEC/QUALITY PASS:178focused,
+148adjacent/7historical receipt skips and50independent null/cache/lineage checks.
+Runner repair and actual delivery remain separate pending gates.
 The following numerical-in-progress entries retain earlier checkpoint history.
 
 **Current continuation, 2026-11-21:** Research checkpoint `e1d3cd3c` is accepted.

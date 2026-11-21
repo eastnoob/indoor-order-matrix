@@ -119,6 +119,26 @@ def test_processing_reads_exact_raw_once_without_repeating_the_producer() -> Non
         result.error_code = "changed"
 
 
+def test_one_scene_raw_address_can_publish_distinct_original_group_targets() -> None:
+    """Retargeting is an existing core capability with exact real top-level lineage."""
+    raw = _raw()
+    source, = raw.outputs
+    raw = replace(raw, outputs=(replace(source,
+        target={"kind": "layout_scene", "id": "original-scene", "identity": "original-scene"}),))
+
+    def groups(scene_raw, parameters):
+        """Publish two original targets while both retain the same actual scene raw address."""
+        return tuple(_channel(scene_raw, target={"kind": "furniture_group", "id": identity, "identity": identity})
+                     for identity in ("original-a", "original-b"))
+
+    processor = core.EvidenceOutputProcessor("scene-to-groups", "1", groups)
+    result = _processed(_package(processor), raw, package_freshness="fresh")
+    assert result.error_code is None
+    assert [record.target["identity"] for record in result.outputs] == ["original-a", "original-b"]
+    assert all(record.derived_from == (EvidencePackageChannelReference(
+        raw.package_id, raw.output_identity, "original-scene", source.channel),) for record in result.outputs)
+
+
 @pytest.mark.parametrize("freshness", [None, "stale", "unavailable"])
 def test_unconfirmed_source_skips_processing(freshness: str | None) -> None:
     """The default unavailable and explicit stale gates expose no processed value."""

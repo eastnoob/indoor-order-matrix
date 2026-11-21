@@ -8,11 +8,13 @@ from pathlib import Path
 
 from . import group_grid_alignment_evidence_package as upstream
 from . import scene_grid_relation as kernel
-from .evidence_package_storage import load_raw_entry, save_raw_output
+from .evidence_package_storage import (
+    load_processed_entry, load_raw_entry, processed_cache_key, save_processed_output, save_raw_output,
+)
 from .field_core import (
     EvidenceChannelRecord, EvidenceChannelReference, EvidenceOutputChannel, EvidenceOutputScale,
     EvidencePackage, EvidencePackageChannelReference, EvidencePackageDependency,
-    EvidencePackageOutput, FieldQuery, FieldResultEnvelope, FieldResultStatus, _json_value,
+    EvidenceOutputProcessor, EvidencePackageOutput, FieldQuery, FieldResultEnvelope, FieldResultStatus, _json_value,
     build_evidence_package_contract, build_field_result_cache_identity, evaluate_evidence_package_freshness,
     fingerprint_evidence_dependency, serialize_evidence_package_output,
 )
@@ -127,8 +129,9 @@ def _authenticate(grid_result, current_grid_sources, current_grid_contract, cont
 
 
 def build_scene_grid_relation_evidence_package(*, scene_id, grid_output, grid_context,
-                                              group_completeness, scene_source, domain_binding=None) -> EvidencePackage:
-    """Build the raw-only publication over an already authenticated Grid handoff."""
+                                              group_completeness, scene_source, domain_binding=None,
+                                              output_processor: EvidenceOutputProcessor | None = None) -> EvidencePackage:
+    """Build the unchanged raw publication with an explicitly optional processed port."""
     if not isinstance(scene_id, str) or not scene_id.strip():
         raise ValueError("scene_id must explicitly identify the layout_scene")
 
@@ -156,13 +159,15 @@ def build_scene_grid_relation_evidence_package(*, scene_id, grid_output, grid_co
                         "descriptive_only": True, "processing_enabled": False}),)
 
     return EvidencePackage(package_id=PACKAGE_ID, output_function_id=OUTPUT_FUNCTION_ID,
-        output_function_version=OUTPUT_FUNCTION_VERSION, output_function=None, context_output_function=output_records)
+        output_function_version=OUTPUT_FUNCTION_VERSION, output_function=None, context_output_function=output_records,
+        output_processor=output_processor)
 
 
 def run_scene_grid_relation_package(grid_result, *, scene_id, current_grid_sources, current_grid_contract,
                                    domain_binding=None, analysis_context=None, package_planes=None,
-                                   cache_path: Path | None = None) -> dict:
-    """Publish/reuse a raw scene relation after authenticating current Grid facts.
+                                   cache_path: Path | None = None, output_processor: EvidenceOutputProcessor | None = None,
+                                   require_raw_cache_hit: bool = False) -> dict:
+    """Own strict raw reuse and optional processing after current Grid authentication.
 
     Nonempty scope is required by the existing Grid/EvidencePackage contracts.
     Use the pure kernel for an explicit authenticated empty Grid context.
@@ -213,7 +218,8 @@ def run_scene_grid_relation_package(grid_result, *, scene_id, current_grid_sourc
                                                   "schema_version": PACKAGE_SCHEMA})
     sources = tuple(sorted((*sources, scene_source), key=lambda source: source.cache_identity["identity"]))
     package = build_scene_grid_relation_evidence_package(scene_id=scene_id, grid_output=raw,
-        grid_context=grid_context, group_completeness=completeness, scene_source=scene_source, domain_binding=domain_binding)
+        grid_context=grid_context, group_completeness=completeness, scene_source=scene_source,
+        domain_binding=domain_binding, output_processor=output_processor)
     contract = build_evidence_package_contract(
         package_id=PACKAGE_ID, package_schema=PACKAGE_SCHEMA, producer=__name__, target_ids=(scene_id,),
         dependencies={"scene": fingerprint_evidence_dependency(grid_context["source_identity"]),
@@ -229,6 +235,9 @@ def run_scene_grid_relation_package(grid_result, *, scene_id, current_grid_sourc
     cached = load_raw_entry(cache_path, cache_key=cache_key, contract=contract, package=package) if cache_path is not None else None
     cache_hit = (cached is not None and cached.raw_output.source_envelopes == sources
                  and cached.raw_output.dependencies == (replace(dependency, source_output=None),))
+    if require_raw_cache_hit and not cache_hit:
+        # Strict replay cannot replace rejected raw evidence or enter processing.
+        raise ValueError("scene Grid replay requires a current raw cache hit")
     cache_status = evaluate_evidence_package_freshness(
         cached_contract=cached.cached_contract if cache_hit else None, current_contract=contract)
     if cache_hit:
@@ -238,8 +247,36 @@ def run_scene_grid_relation_package(grid_result, *, scene_id, current_grid_sourc
     if cache_path is not None and not cache_hit:
         save_raw_output(cache_path, cache_key=cache_key, contract=contract, raw_output=output)
     status = evaluate_evidence_package_freshness(cached_contract=contract, current_contract=contract)
-    return {"raw_output": output, "processed_output": None, "contract": contract, "cache_key": cache_key,
+    processed_output, processed_lookup = None, None
+    if output_processor is not None:
+        from .scene_grid_position_processing import validate_scene_grid_position_outputs
+        processed_path = (None if cache_path is None else Path(cache_path).parent / (
+            "processed-" + processed_cache_key(output, output_processor) + ".json"))
+        processed_lookup = (load_processed_entry(processed_path, raw_output=output, processor=output_processor)
+                            if processed_path is not None and status["freshness"] == "fresh" else None)
+        if processed_lookup is not None:
+            try:
+                validate_scene_grid_position_outputs(output, processed_lookup.processed_output.outputs)
+            except (ValueError, TypeError, KeyError, IndexError):
+                # A semantically invalid processed receipt cannot invalidate its authenticated raw parent.
+                processed_lookup = None
+        processed_output = (processed_lookup.processed_output if processed_lookup is not None else
+            package.process_output(output, package_freshness=status["freshness"], analysis_context=context))
+        if processed_output.error_code is None:
+            try:
+                validate_scene_grid_position_outputs(output, processed_output.outputs)
+            except (ValueError, TypeError, KeyError, IndexError) as error:
+                processed_output = replace(processed_output, outputs=(), error_code="OUTPUT_PROCESSING_FAILED",
+                                           explanation=f"Output processing failed: {error}")
+        if processed_path is not None and processed_lookup is None and processed_output.error_code is None:
+            save_processed_output(processed_path, processed_output)
+        if processed_lookup is not None:
+            cache_status["processed_parameter_status"] = (
+                None if processed_lookup.parameter_status is None else dict(processed_lookup.parameter_status))
+            cache_status["processed_reuse_origin"] = dict(processed_lookup.reuse_origin)
+    return {"raw_output": output, "processed_output": processed_output, "contract": contract, "cache_key": cache_key,
             "cache_hit": cache_hit, "cache_status": cache_status, "status": status,
+            "processed_cache_hit": processed_lookup is not None,
             "package_freshness": status["freshness"], "analysis_context": context}
 
 
