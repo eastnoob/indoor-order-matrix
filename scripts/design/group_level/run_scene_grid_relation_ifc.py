@@ -9,11 +9,14 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import shutil
+import textwrap
 import time
 
 from shapely.geometry import shape
 
-from features.field_core import _json_value, serialize_evidence_package_output
+from features.field_core import (
+    _json_value, serialize_evidence_package_output, serialize_evidence_processed_output,
+)
 from features.group_distance import _shape
 from features.scene_grid_relation_evidence_package import run_scene_grid_relation_package
 from scripts.design.group_level import run_group_grid_alignment_ifc as frame
@@ -55,6 +58,20 @@ def _copy_direction(directory: Path) -> dict:
         receipt[name] = {"source_path": str(source), "sha256": expected,
                          "copied_path": str(destination), "bytes": destination.stat().st_size}
     return receipt
+
+
+def _copy_direction_processed(directory: Path) -> dict:
+    """Retain the accepted D publication as exact bytes without reprocessing it."""
+    source = ACCEPTED / "package_processed.json"
+    destination = directory / "accepted_grid_direction_processed.json"
+    expected = ACCEPTED_HASHES[source.name]
+    if frame._hash(source) != expected:
+        raise ValueError("accepted artifact hash differs: package_processed.json")
+    shutil.copyfile(source, destination)
+    if frame._hash(source) != expected or frame._hash(destination) != expected:
+        raise ValueError("accepted D publication source or copy changed")
+    return {"source_path": str(source), "copied_path": str(destination),
+            "sha256": expected, "bytes": destination.stat().st_size}
 
 
 def _relation(raw_output) -> dict:
@@ -240,8 +257,119 @@ def _export_relations(raw_output, directory: Path) -> dict:
     return metadata
 
 
-def run(directory: Path) -> dict:
-    """Authenticate current IFC inputs, strictly reuse Grid raw, then compute and reuse the scene relation."""
+def _plot_processed_position(raw_output, processed_output):
+    """Draw complete retained geometry using only the published per-group scalars."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+    from matplotlib.cm import ScalarMappable
+    from matplotlib.colors import Normalize
+    from matplotlib.patches import Patch
+    from features.scene_grid_position_processing import validate_scene_grid_position_outputs
+
+    validate_scene_grid_position_outputs(raw_output, processed_output.outputs)
+    relation = _relation(raw_output)
+    labels, bays, axes = _labels(relation)
+    records = {record.target["id"]: record for record in processed_output.outputs}
+    reasons = dict.fromkeys(record.explanation for record in records.values() if record.observation is None)
+    reasons = {reason: f"R{index}" for index, reason in enumerate(reasons, 1)}
+    reason_lines = [textwrap.fill(f"{label}: {reason}", width=180) for reason, label in reasons.items()]
+    caption_height = 1.4 + .18 * sum(line.count("\n") + 1 for line in reason_lines)
+    fig = plt.figure(figsize=(22, 11 + caption_height), layout="constrained")
+    layout = fig.add_gridspec(2, 2, width_ratios=(2.1, 1), height_ratios=(10, caption_height))
+    ax, panel, caption = fig.add_subplot(layout[0, 0]), fig.add_subplot(layout[0, 1]), fig.add_subplot(layout[1, :])
+    reference = relation["grid_reference"]
+    frame._draw_axes(ax, reference)
+    for cell in reference["cells"]:
+        geometry = shape(cell["geometry"])
+        frame._draw_area(ax, geometry, facecolor="#f8fafc", edgecolor="#94a3b8", linewidth=.6,
+                         zorder=0, gid=f"position-cell-{bays[cell['cell_id']]}")
+        point = geometry.representative_point()
+        ax.text(point.x, point.y, bays[cell["cell_id"]], ha="center", fontsize=9, color="#64748b", zorder=1)
+    norm, cmap = Normalize(vmin=0, vmax=1), plt.get_cmap("viridis")
+    for node in relation["groups"]:
+        identity = node["group_id"]
+        record = records[identity]
+        if node["body"]["components"]:
+            try:
+                geometry = _shape(node["body"]["components"])
+            except (ValueError, TypeError):
+                geometry = None
+            if geometry is not None:
+                frame._draw_area(ax, geometry,
+                    facecolor="#e5e7eb" if record.observation is None else cmap(norm(record.observation)),
+                    edgecolor="#26313c", linewidth=.7, hatch="xxx" if record.observation is None else None,
+                    gid=f"position-body-{labels[identity]}")
+                point = geometry.representative_point()
+                ax.annotate(labels[identity], (point.x, point.y), xytext=(3, 3), textcoords="offset points",
+                    fontsize=8, zorder=5, bbox={"facecolor": "white", "alpha": .8, "pad": .3, "edgecolor": "none"})
+    ax.set(xlabel="Analysis-plane X (m)", ylabel="Analysis-plane Y (m)")
+    ax.set_aspect("equal")
+    ax.margins(.04)
+    ax.grid(alpha=.1)
+    ax.set_title(f"{len(labels)} original groups | complete Bodies, holes and components retained\n"
+                 f"All {len(bays)} actual finite bays and {len(axes)} source axes", loc="left", fontsize=12)
+    colorbar = fig.colorbar(ScalarMappable(norm=norm, cmap=cmap), ax=ax, shrink=.75, pad=.025,
+                            ticks=(0, .25, .5, .75, 1))
+    colorbar.set_label("Centroid recurrence discrepancy (dimensionless)\nfixed 0–1; larger = more discrepancy")
+    ax.legend(handles=[Patch(facecolor="#e5e7eb", edgecolor="#26313c", hatch="xxx", label="null; reason in panel")],
+              loc="lower left", fontsize=8)
+    panel.set_axis_off()
+    panel.set_title("Original label     published value     status / null reason", loc="left", fontsize=11)
+    for index, (identity, label) in enumerate(labels.items()):
+        record = records[identity]
+        value = "null" if record.observation is None else f"{record.observation:.9g}"
+        reason = "" if record.observation is not None else f" [{reasons[record.explanation]}]"
+        panel.text(.02, .97 - index * .94 / max(1, len(labels)),
+                   f"{label:<5}  {value:>12}     {record.status.value}{reason}",
+                   family="monospace", fontsize=9, va="top", transform=panel.transAxes)
+    caption.set_axis_off()
+    caption.text(0, 1, "Centroid-only contextual recurrence: s_i = e_i / (1 + e_i), e_i = l_i + r/N. "
+        "The fitted reference deficit r is allocated equally across all N original groups.\n"
+        "Ruler before normalization: ordinal-bay-fraction L1. Zero = zero attributed discrepancy; "
+        "one is an asymptotic ceiling, not calibrated disorder.\n"
+        "Full Bodies are context, not a footprint score or physical displacement. "
+        "No authored-intent, quality or confidence claim; direction D remains a separate retained view."
+        + ("\n" + "\n".join(reason_lines) if reason_lines else ""),
+        fontsize=10, va="top", transform=caption.transAxes)
+    fig.suptitle("Grid centroid recurrence discrepancy — published per-group position description",
+                 fontsize=16, ha="left", x=.01)
+    return fig, {"group_labels": labels, "bay_labels": bays, "axis_labels": axes,
+                 "color_scale": [0, 1], "null_reasons": reasons,
+                 "values": {identity: records[identity].observation for identity in labels}}
+
+
+def _export_processed_position(raw_output, processed_output, directory: Path) -> dict:
+    """Export exact publication values and lineage beside the fixed-scale position map."""
+    from matplotlib import pyplot as plt
+
+    fig, metadata = _plot_processed_position(raw_output, processed_output)
+    for suffix in ("png", "svg"):
+        fig.savefig(directory / f"grid_centroid_recurrence_discrepancy.{suffix}", dpi=180)
+    plt.close(fig)
+    records = {record.target["id"]: record for record in processed_output.outputs}
+    with (directory / "group_centroid_recurrence_discrepancy.csv").open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("label", "group_id", "channel", "value", "status", "reason", "scale_id", "units",
+            "raw_output_identity", "processing_identity", "l_i", "r_over_n", "e_i", "context_fingerprint",
+            "member_ids", "member_fingerprint", "body_fingerprint", "anchor_fingerprint", "derived_from", "source_ids",
+            "numerical_diagnostics", "recipe_versions"))
+        for identity, label in metadata["group_labels"].items():
+            record = records[identity]
+            provenance = record.provenance
+            writer.writerow((label, identity, record.channel, record.observation, record.status.value,
+                record.explanation, record.scale.scale_id, record.scale.units, raw_output.output_identity,
+                processed_output.processing_identity, *(provenance[key] for key in ("l_i", "r_over_n", "e_i", "context_fingerprint")),
+                json.dumps(_json_value(provenance["member_ids"])),
+                *(provenance[key] for key in ("member_fingerprint", "body_fingerprint", "anchor_fingerprint")),
+                json.dumps(_json_value(record.derived_from), sort_keys=True), json.dumps(_json_value(record.source_ids)),
+                json.dumps(_json_value(provenance["numerical_diagnostics"]), sort_keys=True),
+                json.dumps(_json_value(provenance["recipe_versions"]), sort_keys=True)))
+    return metadata
+
+
+def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cache: Path | None = None) -> dict:
+    """Replay current Grid/optional scene raw and explicitly opt in to position processing."""
     directory = Path(directory).resolve()
     if directory.exists():
         raise FileExistsError(f"output directory must be new: {directory}")
@@ -249,6 +377,9 @@ def run(directory: Path) -> dict:
     accepted_manifest = _accepted_artifacts()
     source_before = frame.source_identity(frame.IFC)
     inputs = frame.load_frame_inputs()
+    scene_source = Path(reuse_scene_raw_cache).resolve() if reuse_scene_raw_cache is not None else None
+    scene_source_bytes = scene_source.read_bytes() if scene_source is not None else None
+    scene_source_hash = frame._hash(scene_source) if scene_source is not None else None
     print("Authenticated original IFC, complete Bodies and original PCA; replaying accepted Grid raw only", flush=True)
     directory.mkdir(parents=True, exist_ok=False)
     cache = directory / "frame_raw_cache.json"
@@ -268,15 +399,39 @@ def run(directory: Path) -> dict:
     upstream = serialize_evidence_package_output(first_grid["raw_output"])
     if upstream != json.loads((ACCEPTED / "package_raw.json").read_text(encoding="utf-8")):
         raise ValueError("replayed Grid publication differs from the accepted raw publication")
+    scene_cache = directory / "scene_raw_cache.json"
+    scene_reuse = None
+    if scene_source_bytes is not None:
+        scene_cache.write_bytes(scene_source_bytes)
+        if frame._hash(scene_cache) != scene_source_hash:
+            raise ValueError("copied scene raw receipt differs")
+        scene_reuse = {"source_path": str(scene_source), "copied_path": str(scene_cache),
+                       "sha256": scene_source_hash, "bytes": len(scene_source_bytes)}
+    processor = None
+    if process_position:
+        from features.scene_grid_position_processing import build_scene_grid_position_processor
+        processor = build_scene_grid_position_processor()
     scene_args = {"scene_id": "designated-ifc-furniture-layout", "grid_result": first_grid,
         "current_grid_sources": first_grid["raw_output"].source_envelopes,
         "current_grid_contract": first_grid["contract"], "package_planes": inputs["package_planes"],
-        "cache_path": directory / "scene_raw_cache.json"}
+        "cache_path": scene_cache}
+    if process_position:
+        scene_args["output_processor"] = processor
+    if scene_source is not None:
+        scene_args["require_raw_cache_hit"] = True
     first = run_scene_grid_relation_package(**scene_args)
     repeat = run_scene_grid_relation_package(**scene_args)
-    if (first["cache_hit"] or not repeat["cache_hit"] or first["raw_output"] != repeat["raw_output"]
-            or first["processed_output"] is not None or repeat["processed_output"] is not None):
-        raise AssertionError("scene cold/hit raw-only publication differs")
+    if (first["cache_hit"] != (scene_source is not None) or not repeat["cache_hit"]
+            or first["raw_output"] != repeat["raw_output"]):
+        raise AssertionError("scene raw replay publication or required cache hits differ")
+    processed = first["processed_output"]
+    if process_position:
+        if (processed is None or processed.error_code is not None or processed != repeat["processed_output"]
+                or first["processed_cache_hit"] or not repeat["processed_cache_hit"]
+                or first["status"]["freshness"] != "fresh" or repeat["status"]["freshness"] != "fresh"):
+            raise AssertionError("position processing must publish identically on independent cache miss/hit")
+    elif processed is not None or repeat["processed_output"] is not None:
+        raise AssertionError("raw-only scene replay unexpectedly processed output")
     raw = first["raw_output"]
     relation = _relation(raw)
     if relation["upstream_grid_output"] != upstream:
@@ -289,6 +444,11 @@ def run(directory: Path) -> dict:
     frame._write_json(directory / "grid_contract.json", first_grid["contract"])
     visual = _export_relations(raw, directory)
     direction = _copy_direction(directory)
+    processed_visual = direction_processed = None
+    if process_position:
+        frame._write_json(directory / "scene_processed.json", serialize_evidence_processed_output(processed))
+        processed_visual = _export_processed_position(raw, processed, directory)
+        direction_processed = _copy_direction_processed(directory)
     source_after = frame.source_identity(frame.IFC)
     if (source_before != source_after or source_after != accepted_manifest["source"]
             or source_after["sha256"] != inputs["source_identity"]["original_ifc"]["sha256"]):
@@ -296,12 +456,18 @@ def run(directory: Path) -> dict:
     _accepted_artifacts()
     if frame._hash(cache) != ACCEPTED_HASHES[cache.name]:
         raise AssertionError("copied Grid raw receipt changed")
+    if scene_reuse is not None and (frame._hash(scene_source) != scene_source_hash
+                                   or frame._hash(scene_cache) != scene_source_hash):
+        raise AssertionError("source or copied scene raw receipt changed")
     for path, expected in ((frame.BUNDLE, frame.BUNDLE_HASH), (frame.PCA_RECEIPT, frame.PCA_HASH),
                            (frame.REGISTRATION, frame.REGISTRATION_HASH)):
         if frame._hash(path) != expected:
             raise AssertionError(f"authenticated source input changed: {path}")
     lifecycle = {name: {key: value[key] for key in ("cache_hit", "cache_key", "status", "cache_status", "package_freshness")}
         for name, value in (("grid_first", first_grid), ("grid_repeat", repeat_grid), ("scene_first", first), ("scene_repeat", repeat))}
+    if process_position:
+        for name, value in (("scene_first", first), ("scene_repeat", repeat)):
+            lifecycle[name]["processed_cache_hit"] = value["processed_cache_hit"]
     manifest = {"source": source_after, "source_before_after_equal": True,
         "group_members": relation["source_scope"]["group_members"], "groups": count,
         "finite_axes": len(relation["grid_reference"]["axes"]), "cells": len(relation["grid_reference"]["cells"]),
@@ -328,9 +494,32 @@ def run(directory: Path) -> dict:
         "user_visual_review": "pending", "elapsed_seconds": time.perf_counter() - started,
         "artifacts": {path.name: {"sha256": frame._hash(path), "bytes": path.stat().st_size}
                       for path in directory.iterdir() if path.is_file()}}
+    if scene_reuse is not None:
+        manifest["scene_raw_receipt_reuse"] = scene_reuse
+    if process_position:
+        # The new per-group descriptive channel supersedes only the old raw-only
+        # no-scalar rationale; it does not create a scene scalar or calibrate D.
+        del manifest["space_grid_position_association"]
+        manifest["processed_output"] = {"channels": len(processed.outputs),
+            "channel": "centroid_recurrence_discrepancy", "scale_id": "grid-centroid-recurrence-discrepancy/1",
+            "normalization": "e_i/(1+e_i)", "value_range": [0, 1], "units": "dimensionless",
+            "raw_output_identity": processed.raw_output_identity, "raw_payload_fingerprint": processed.raw_payload_fingerprint,
+            "processing_identity": processed.processing_identity, "processor_id": processed.processor_id,
+            "processor_version": processed.processor_version, "parameters": _json_value(processed.parameters),
+            "status_counts": dict(Counter(record.status.value for record in processed.outputs)),
+            "group_diagnostics": {record.target["id"]: {"status": record.status.value, "value": record.observation,
+                "reason": record.explanation, "derived_from": _json_value(record.derived_from),
+                "source_ids": _json_value(record.source_ids), "provenance": _json_value(record.provenance)}
+                for record in processed.outputs},
+            "measurement_scope": "complete-context centroid recurrence; full Bodies shown only as context",
+            "numerical_scope": "one complete original-group fit over every actual finite bay, including empty bays",
+            "polarity": "larger means more descriptive discrepancy; one is an asymptotic ceiling"}
+        manifest["processed_visual"] = processed_visual
+        manifest["direction_processed_reuse"] = direction_processed
     frame._write_json(directory / "manifest.json", manifest)
     print(json.dumps({"output": str(directory), "groups": count, "pairs": manifest["pair_count"],
-        "grid_cache_hits": [True, True], "scene_cache_hits": [False, True], "processed_output": None}, indent=2), flush=True)
+        "grid_cache_hits": [True, True], "scene_cache_hits": [first["cache_hit"], repeat["cache_hit"]],
+        "processed_output": None if processed is None else processed.processing_identity}, indent=2), flush=True)
     return manifest
 
 
@@ -338,9 +527,13 @@ def main() -> None:
     """Run the designated IFC replay into a new delivery directory."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--process-position", action="store_true", help="Process and draw published per-group centroid recurrence discrepancy")
+    parser.add_argument("--reuse-scene-raw-cache", type=Path,
+                        help="Require exact current scene receipt reuse; never cold-compute on a miss")
     args = parser.parse_args()
     run(args.output or ROOT / "outputs/design/scene_grid_relation_ifc" /
-        datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ"))
+        datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ"),
+        process_position=args.process_position, reuse_scene_raw_cache=args.reuse_scene_raw_cache)
 
 
 if __name__ == "__main__":
