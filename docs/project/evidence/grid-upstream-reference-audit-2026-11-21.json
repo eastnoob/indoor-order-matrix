@@ -1,0 +1,410 @@
+{
+  "schema": "grid-upstream-reference-audit/v1",
+  "date": "2026-11-21",
+  "scope": "documentation evidence; no runtime schema or producer change",
+  "source": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\outputs\\full-rhino-ifc-2026-09-23\\live-rhino-10500-furniture-groups.ifc",
+    "bytes": 408618044,
+    "sha256": "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077"
+  },
+  "source_unchanged": true,
+  "execution": {
+    "cwd": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_scene_position_20261121",
+    "python": "3.12.13",
+    "ifcopenshell": "0.8.5",
+    "native_probe": "pixi run --as-is python .superpowers/sdd/grid-upstream-reference-audit-20261121/ifc-facts.py",
+    "retained_probe": "pixi run --as-is python .superpowers/sdd/grid-upstream-reference-audit-20261121/verify-upstream.py",
+    "root_exit_codes": [
+      0,
+      0
+    ]
+  },
+  "retained_artifacts": {
+    "native_request": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_free_space_cache\\outputs\\blender_analysis\\jobs\\fe3243c13b3f45daac8744efc46f3962\\request.json",
+      "bytes": 165881200,
+      "sha256": "926db96864622024356df1aea715bce22b934af824ebcef44ef0aba0e7de3a90"
+    },
+    "body_bundle": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_free_space_distance_bridge\\outputs\\design\\group_distance_ifc\\run_v4_eight_neighbor\\input_bundle.json",
+      "bytes": 46572507,
+      "sha256": "28e5304317ef52519d4c6d8c37ff17495032ec331f63e8333d7f15df72a1f93d"
+    },
+    "registration": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_scene_position_20261121\\.worktrees\\group-distance-decay\\.superpowers\\sdd\\distance-potential-input-alignment-20261115\\compatibility-report.json",
+      "bytes": 47014,
+      "sha256": "cba773eb7efebbb0e36b76db0f31a9d31ceed431572b41c927c2993773abe68d"
+    },
+    "scene_manifest": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_scene_position_20261121\\outputs\\design\\scene_grid_relation_ifc\\run_20261121_scene_relations\\manifest.json",
+      "bytes": 44465,
+      "sha256": "7588162d64fcbd1435de472c5b66f048b34a734bff516011d8dfba5d794cee0e"
+    },
+    "frame_manifest": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_evidence_20261120\\outputs\\design\\group_grid_alignment_ifc\\run_20261120_two_channel_budget16384\\manifest.json",
+      "bytes": 10926507,
+      "sha256": "25a640e50e23edee6c91ad572b8a70cdb0d6925fdddd7ce0149909630811f856"
+    },
+    "frame_raw_receipt": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_evidence_20261120\\outputs\\design\\group_grid_alignment_ifc\\run_20261120_two_channel_budget16384\\frame_raw_cache.json",
+      "bytes": 12135169,
+      "sha256": "f3ab0036b20f51d39e4d0d4a05b07f7b8620f1963058967cbc410f9c3080889a"
+    },
+    "scene_copied_frame_raw_receipt": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_scene_position_20261121\\outputs\\design\\scene_grid_relation_ifc\\run_20261121_scene_relations\\frame_raw_cache.json",
+      "bytes": 12135169,
+      "sha256": "f3ab0036b20f51d39e4d0d4a05b07f7b8620f1963058967cbc410f9c3080889a"
+    },
+    "pca_receipt": {
+      "path": "D:\\temp\\oa-current-modulation-20261118-d21ae16f\\cache\\sources\\7687a0ae008ae80daef116503ab85e14ee6ce0192d3508c918ec54e38236a5d3\\outputs\\group-axis-potential\\combined\\raw\\2b02484c77d50c94e94b872e515c13b4f6c35ea9656638f9e92fb66b1cbceafd\\payload.json",
+      "bytes": 26957550,
+      "sha256": "abee922003cf6b37870ff9fc371263e7ff6b760ebb93c7423098e1fc45aac624"
+    },
+    "distance_adapter_audit": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_free_space_distance_bridge\\outputs\\design\\group_distance_ifc\\run_v4_eight_neighbor\\adapter_audit.json",
+      "bytes": 3349,
+      "sha256": "a7ed6f6a87ef61a43994c4a8ca9b16c62d32e03bcbf75f0db873b558cdac90b2"
+    },
+    "source_group_inventory": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_scene_position_20261121\\docs\\project\\evidence\\group-attribution-ifc-source-manifest.json",
+      "bytes": 32271,
+      "sha256": "b95160249364f830608972971bd0da793805fd1a4f435b48fbd9626dc4359cdf"
+    },
+    "original_export_receipt": {
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_scene_position_20261121\\outputs\\full-rhino-ifc-2026-09-23\\live-rhino-10500-furniture-groups.export.json",
+      "bytes": 90702,
+      "sha256": "8f5272b32bba1bd435681322b900e7ff80551ffcf20710b99d2ad8b710d78ad7"
+    }
+  },
+  "membership": {
+    "groups": 37,
+    "member_references": 95,
+    "distinct_members": 95,
+    "all_native_and_saved_memberships_exact": true,
+    "example": {
+      "group": {
+        "step_id": 3556644,
+        "ifc_class": "IfcGroup",
+        "GlobalId": "0$9EwHOwDKmu25$icFA5wm",
+        "Name": "2CozyChairsWithTable"
+      },
+      "scene_group_id": "ifc-group:0$9EwHOwDKmu25$icFA5wm",
+      "scene_member_ids": [
+        "ifc-object:3BK9K_jn5KqxOkE02_Vs5X",
+        "ifc-object:3hQEaFtvjG092HW56vRYCV",
+        "ifc-object:3zuGuBRlbTjvz0TmSAvDUi"
+      ],
+      "relations": [
+        {
+          "step_id": 3556645,
+          "ifc_class": "IfcRelAssignsToGroup",
+          "GlobalId": "0taOKVejbVtRsnfT8KT06f"
+        }
+      ]
+    }
+  },
+  "target_occurrence_pset_association_count": 227,
+  "member_to_type_association_count": 95,
+  "target_unique_type_entities": [
+    {
+      "id": 168202,
+      "type": "IfcFurnitureType",
+      "GlobalId": "0CQNbVpWbIHAOwE_PGaqiM",
+      "OwnerHistory": null,
+      "Name": "ChairType",
+      "Description": null,
+      "ApplicableOccurrence": null,
+      "HasPropertySets": null,
+      "RepresentationMaps": null,
+      "Tag": null,
+      "ElementType": null,
+      "AssemblyPlace": "NOTDEFINED",
+      "PredefinedType": "NOTDEFINED"
+    },
+    {
+      "id": 194102,
+      "type": "IfcFurnitureType",
+      "GlobalId": "02iimVgufPifzwCxP5ELBn",
+      "OwnerHistory": null,
+      "Name": "ChairType",
+      "Description": null,
+      "ApplicableOccurrence": null,
+      "HasPropertySets": null,
+      "RepresentationMaps": null,
+      "Tag": null,
+      "ElementType": null,
+      "AssemblyPlace": "NOTDEFINED",
+      "PredefinedType": "NOTDEFINED"
+    },
+    {
+      "id": 594749,
+      "type": "IfcFurnitureType",
+      "GlobalId": "1Z_XZ4eTTLlw6drBRHfIcZ",
+      "OwnerHistory": null,
+      "Name": "ChairType",
+      "Description": null,
+      "ApplicableOccurrence": null,
+      "HasPropertySets": null,
+      "RepresentationMaps": null,
+      "Tag": null,
+      "ElementType": null,
+      "AssemblyPlace": "NOTDEFINED",
+      "PredefinedType": "NOTDEFINED"
+    }
+  ],
+  "target_fields": {
+    "OM_Layout.SourceDefinition": {
+      "covered_members": 95,
+      "distinct_values": {
+        "CHAIR_CozyChair": 44,
+        "TABLE_StandardCaffeeTable": 37,
+        "CHAIR_NormalChair": 14
+      },
+      "example_addresses": [
+        {
+          "member": "3BK9K_jn5KqxOkE02_Vs5X",
+          "member_step": 976056,
+          "pset_step": 999184,
+          "pset_global_id": "2AlqVWj1vGN945MoRbp0qc",
+          "relationship_step": 999185,
+          "property_step": 999176,
+          "path": "OM_Layout.SourceDefinition.NominalValue",
+          "value": "CHAIR_CozyChair"
+        },
+        {
+          "member": "3zuGuBRlbTjvz0TmSAvDUi",
+          "member_step": 1022316,
+          "pset_step": 1025083,
+          "pset_global_id": "3gfr4CIebJUeuSGPh38QNo",
+          "relationship_step": 1025084,
+          "property_step": 1025075,
+          "path": "OM_Layout.SourceDefinition.NominalValue",
+          "value": "TABLE_StandardCaffeeTable"
+        },
+        {
+          "member": "0OtBTLalPN5xR$kgObsuKu",
+          "member_step": 891629,
+          "pset_step": 932456,
+          "pset_global_id": "1mO5Somd1SwQs_6oC8J4SR",
+          "relationship_step": 932457,
+          "property_step": 932448,
+          "path": "OM_Layout.SourceDefinition.NominalValue",
+          "value": "CHAIR_NormalChair"
+        }
+      ]
+    },
+    "OM_Layout.TypeFamilyId": {
+      "covered_members": 95,
+      "distinct_values": {
+        "CHAIR_CozyChair": 44,
+        "TABLE_StandardCaffeeTable": 37,
+        "CHAIR_NormalChair": 14
+      },
+      "example_addresses": [
+        {
+          "member": "3BK9K_jn5KqxOkE02_Vs5X",
+          "member_step": 976056,
+          "pset_step": 999184,
+          "pset_global_id": "2AlqVWj1vGN945MoRbp0qc",
+          "relationship_step": 999185,
+          "property_step": 999180,
+          "path": "OM_Layout.TypeFamilyId.NominalValue",
+          "value": "CHAIR_CozyChair"
+        },
+        {
+          "member": "3zuGuBRlbTjvz0TmSAvDUi",
+          "member_step": 1022316,
+          "pset_step": 1025083,
+          "pset_global_id": "3gfr4CIebJUeuSGPh38QNo",
+          "relationship_step": 1025084,
+          "property_step": 1025079,
+          "path": "OM_Layout.TypeFamilyId.NominalValue",
+          "value": "TABLE_StandardCaffeeTable"
+        },
+        {
+          "member": "0OtBTLalPN5xR$kgObsuKu",
+          "member_step": 891629,
+          "pset_step": 932456,
+          "pset_global_id": "1mO5Somd1SwQs_6oC8J4SR",
+          "relationship_step": 932457,
+          "property_step": 932452,
+          "path": "OM_Layout.TypeFamilyId.NominalValue",
+          "value": "CHAIR_NormalChair"
+        }
+      ]
+    },
+    "OM_Layout.FunctionalRole": {
+      "covered_members": 95,
+      "distinct_values": {
+        "chair": 95
+      },
+      "example_addresses": [
+        {
+          "member": "3BK9K_jn5KqxOkE02_Vs5X",
+          "member_step": 976056,
+          "pset_step": 999184,
+          "pset_global_id": "2AlqVWj1vGN945MoRbp0qc",
+          "relationship_step": 999185,
+          "property_step": 999179,
+          "path": "OM_Layout.FunctionalRole.NominalValue",
+          "value": "chair"
+        },
+        {
+          "member": "3zuGuBRlbTjvz0TmSAvDUi",
+          "member_step": 1022316,
+          "pset_step": 1025083,
+          "pset_global_id": "3gfr4CIebJUeuSGPh38QNo",
+          "relationship_step": 1025084,
+          "property_step": 1025078,
+          "path": "OM_Layout.FunctionalRole.NominalValue",
+          "value": "chair"
+        },
+        {
+          "member": "0OtBTLalPN5xR$kgObsuKu",
+          "member_step": 891629,
+          "pset_step": 932456,
+          "pset_global_id": "1mO5Somd1SwQs_6oC8J4SR",
+          "relationship_step": 932457,
+          "property_step": 932451,
+          "path": "OM_Layout.FunctionalRole.NominalValue",
+          "value": "chair"
+        }
+      ]
+    },
+    "OM_Layout.Role": {
+      "covered_members": 0,
+      "distinct_values": {},
+      "example_addresses": []
+    }
+  },
+  "whole_file_class_counts": {
+    "IfcProject": 1,
+    "IfcSite": 1,
+    "IfcBuilding": 1,
+    "IfcBuildingStorey": 1,
+    "IfcSpace": 0,
+    "IfcZone": 0,
+    "IfcSpatialZone": 0,
+    "IfcGrid": 1,
+    "IfcGridPlacement": 0,
+    "IfcVirtualGridIntersection": 0,
+    "IfcLocalPlacement": 356,
+    "IfcTypeObject": 4,
+    "IfcRelDefinesByType": 4,
+    "IfcRelDefinesByProperties": 486,
+    "IfcPropertySet": 486,
+    "IfcRelAssociatesClassification": 0,
+    "IfcClassification": 0,
+    "IfcClassificationReference": 0,
+    "IfcRelAssociatesDocument": 0,
+    "IfcDocumentInformation": 0,
+    "IfcDocumentReference": 0,
+    "IfcRelAssociatesLibrary": 0,
+    "IfcLibraryInformation": 0,
+    "IfcLibraryReference": 0,
+    "IfcRelAssociatesConstraint": 0,
+    "IfcConstraint": 0,
+    "IfcObjective": 0,
+    "IfcMetric": 0,
+    "IfcRelDefinesByTemplate": 0,
+    "IfcPropertySetTemplate": 0,
+    "IfcSimplePropertyTemplate": 0,
+    "IfcComplexPropertyTemplate": 0,
+    "IfcRelDeclares": 0,
+    "IfcRelContainedInSpatialStructure": 2,
+    "IfcRelReferencedInSpatialStructure": 0,
+    "IfcRelAggregates": 3,
+    "IfcRelNests": 0,
+    "IfcRelAssignsToGroup": 37,
+    "IfcRelAssignsToProduct": 0,
+    "IfcRelAssignsToControl": 0,
+    "IfcRelAssignsToProcess": 0,
+    "IfcControl": 0,
+    "IfcTask": 0,
+    "IfcProcedure": 0
+  },
+  "whole_file_property_class_counts": {
+    "IfcPropertySingleValue": 5130
+  },
+  "property_search": {
+    "scope": "all 486 IfcPropertySet direct HasProperties metadata",
+    "hit_counts": {
+      "analysis_compatible": 0,
+      "ideal": 0,
+      "slot": 0,
+      "module": 0,
+      "planning": 0,
+      "expected": 0,
+      "placementrule": 0,
+      "placement_rule": 0
+    },
+    "limit": "Literal tokens only; no claim about every differently named or implicit rule."
+  },
+  "capture_binding": {
+    "capture_digest": "ed212cddc6d2a944de27008cda6f047c3a08c27dd74d141360c2b54b55012f5d",
+    "project_global_id": "2uGd6yom9GZe5$z7LfbGW0",
+    "derived_ifc": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_free_space_cache\\outputs\\design\\free_space_prerequisite\\native\\analysis-plane-1p6-rna-fixed.ifc",
+    "registration_applies_to": "full-height plan projections only; not finite-band occupancy equivalence"
+  },
+  "capture_findings": {
+    "total_records": 359,
+    "all_authored_groups": 38,
+    "furniture_groups": 37,
+    "distinct_members": 95,
+    "exact_group_and_member_sets_match_bundle_and_scene_manifest": true,
+    "target_metadata_value_counts": {
+      "FunctionalRole": {
+        "chair": 95
+      },
+      "TypeFamilyId": {
+        "CHAIR_CozyChair": 44,
+        "TABLE_StandardCaffeeTable": 37,
+        "CHAIR_NormalChair": 14
+      },
+      "SourceDocument": {
+        "testRoom-0916.3dm": 95
+      },
+      "SourceModel": {
+        "testRoom-0916.3dm": 95
+      },
+      "SourcePath": {
+        "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\test\\output\\testRoom-0916.3dm": 95
+      },
+      "AnalysisParticipation": {
+        "include": 95
+      }
+    },
+    "target_rule_key_counts": {
+      "position-slots": 0,
+      "slot_id": 0,
+      "module_id": 0,
+      "reference_layout": 0,
+      "ideal_layout": 0,
+      "authored_affordances": 0,
+      "task_facts": 0,
+      "room_function": 0,
+      "zone_function": 0
+    }
+  },
+  "saved_reference_decision": {
+    "usable_independent_reference_count_in_inspected_corpus": 0,
+    "limit": "Saved evidence only. Native IFC metadata and exporter implementation are separately assigned; no universal absence claim.",
+    "not_user_requirements": [
+      "Disjoint complete-Body closed cell patches",
+      "Exact Grid-translation congruence preserving cell partition",
+      "Equal cardinality and full bijection",
+      "Independent room/domain for every deterministic descriptive discrepancy",
+      "Position value equals actual physical movement in metres"
+    ]
+  },
+  "root_retained_verification": {
+    "status": "passed",
+    "retained_artifacts_hashed": 11,
+    "exact_group_count": 37,
+    "exact_distinct_members": 95,
+    "native_source_unchanged": true,
+    "metadata_counts_and_capture_binding": "matched",
+    "geometry_or_score_computed": false
+  },
+  "production_position_estimator": "unresolved; no formula, processing port or rendered scalar accepted"
+}
