@@ -15,15 +15,16 @@ Fresh solver/atlas regression: 105 passed; source/artifacts/D unchanged. Revisit
 reference fitting and individual attribution before choosing any new normalizer;
 no production replacement is accepted. The earlier compression diagnosis remains valid.
 
-**Repair design follow-up:** [location-constraint increment](project/evidence/grid-position-location-constraint-repair-design-2026-11-21.md)
-is now the recommended bounded candidate, not a production change: linear
-finite-family optimum F minus B_i with the indexed target unit retained but
-its location relaxed to splittable unknown mass. The proven 0--2gamma bound permits
-processing-only division by 2gamma. Tiny independent/root controls repair the
-strict witness (proposed output .538 to .638) and retain exact repeated phases.
-Zero means no extra location-constraint cost, not full-scene recurrence; missing
-count can leave all position values zero while F>0. Old v1 semantic hold stays;
-actual37 timing, production certificates/integration and images remain unrun.
+**User semantic-retention directive, 2026-11-21:** preserve each original
+group's contextual position/layout recurrence relative to the real finite Grid
+and a declared applicable reference, alongside intergroup organization and
+independent D. See the [semantic lock and controls](project/evidence/per-group-position-scalar-grill-2026-11-21.md).
+The [location-constraint increment candidate](project/evidence/grid-position-location-constraint-repair-design-2026-11-21.md)
+F minus B_i has bounded mathematical/tiny-control support, but currently
+establishes constraint sensitivity, not preservation of that construct.
+Its recommendation for implementation is withdrawn; keep it research-only.
+Do not reset the zero meaning or discard semantic gates to fit a formula.
+Old v1 semantic hold stays; production source, actual37 and images are unchanged.
 
 **Production continuation, 2026-11-21:** The exact2**20 public-objective
 handoff has now passed the full independent original/reversed actual37 gate:

@@ -12,15 +12,16 @@ and D remain unchanged; no production replacement is accepted. See the
 [semantic audit](project/evidence/grid-position-algorithm-semantic-audit-2026-11-21.md)
 for the exact fixture, numerical qualifications and 105 fresh solver/atlas tests.
 
-**Repair design, not implementation:** the
-[recommended location-constraint increment](project/evidence/grid-position-location-constraint-repair-design-2026-11-21.md)
-uses linear finite-reference value F and per-index unknown-location baselines
-B_i, preserving mass/capacities; it avoids selecting or balancing matching rows.
-N+1 distinct shared-constraint LP value problems and processing-only R_i/(2gamma)
-have bounded proof/tiny-control support. Verification, retries and re-solves add
-backend calls, all charged to the total runtime/call budget. Production needs a pure estimator, versioned
-processor/validation and runner captions/tests. Old raw/atlas/D and shared core
-stay unchanged; no new code or actual37 acceptance is implied by this design.
+**Semantic retention precedes repair implementation:** the user requires the
+original per-group Grid-relative layout-recurrence meaning, with intergroup
+organization, a declared applicable reference and independent D. The
+[semantic lock and controls](project/evidence/per-group-position-scalar-grill-2026-11-21.md)
+govern candidate selection. The [location-constraint increment](project/evidence/grid-position-location-constraint-repair-design-2026-11-21.md)
+has bounded mathematical/tiny-control support as constraint sensitivity, but
+has not established preservation of the original construct. Its implementation
+recommendation is withdrawn; it remains research-only. Do not redefine the
+output or remove semantic gates to fit a solver. Raw/atlas/D, shared core,
+production source and actual37 images remain unchanged.
 
 **Production continuation, 2026-11-21:** The fixed exact2**20 public-objective
 handoff is independently SPEC/QUALITY PASS on fresh original/reversed actual37

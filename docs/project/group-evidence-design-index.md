@@ -12,12 +12,13 @@ Earlier numerical/formula/lineage/technical image passes remain within that
 scope; the implemented per-group row below is not semantic acceptance. No
 replacement estimator or output conversion is accepted for production; D is unchanged.
 
-**Repair candidate:** [location-constraint increment design](evidence/grid-position-location-constraint-repair-design-2026-11-21.md)
-has mathematical and independently replayed small-control support: R_i=F-B_i,
-with target mass retained and only its location constraint relaxed. It is a
-recommended design, not production acceptance. Its zero is not a complete-
-recurrence certificate; actual37 performance, package integration and new images
-remain open. The existing v1 row below retains historical technical scope.
+**User semantic-retention directive:** preserve the
+[original per-group Grid-relative layout-recurrence meaning](evidence/per-group-position-scalar-grill-2026-11-21.md).
+The [location-constraint increment candidate](evidence/grid-position-location-constraint-repair-design-2026-11-21.md)
+has bounded mathematical/small-control support, but has not established that
+semantic preservation. Its implementation recommendation is withdrawn; retain
+it as research-only. Actual37 integration/new images are unrun; the v1 row below
+retains historical technical scope, not semantic acceptance.
 
 | Decision | Meaning | Status | Code / evidence |
 | --- | --- | --- | --- |
