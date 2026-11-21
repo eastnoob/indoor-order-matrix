@@ -1,12 +1,19 @@
 # Indoor Layout Matrix Architecture Memory
 
-**Latest user feedback, 2026-11-21:** The user challenges the almost uniform
-position colours. Saved-value diagnosis confirms raw span 0.248321 becomes
-0.084078 after `e/(1+e)`, with a shared `r/N=0.301850` in every row and a
-dispersion-penalizing fit objective. Technical delivery PASS below remains valid,
-but output-scale calibration and per-group discriminative usefulness are reopened;
-do not treat human visual/semantic acceptance as complete. See the production
-record's final diagnosis section. No source, solver or artifact changes follow.
+**Latest algorithm audit, 2026-11-21:** Individual positional-deviation semantics
+are **NOT CLEARED; normalization-only revision is ON HOLD**. Root and two
+independent numerical reviewers reproduce a strict-interior/all-distinct
+three-bay witness: only one group moves farther from every fixed group's global
+and bay-local L1 position, J rises, but its raw attribution falls
+1.178870 to 1.088344 (v1 output 0.541046 to 0.521152). Even its local cost falls;
+neither removing the shared term nor an increasing output conversion repairs
+this reversal. This is coherent balanced cost allocation, not a solver defect
+or proof of architectural worsening. The technical PASS below retains its
+formula/lineage scope, not semantic acceptance for each group's departure.
+See the [semantic audit and exact fixture](project/evidence/grid-position-algorithm-semantic-audit-2026-11-21.md).
+Fresh solver/atlas regression: 105 passed; source/artifacts/D unchanged. Revisit
+reference fitting and individual attribution before choosing any new normalizer;
+no replacement is selected. The earlier compression diagnosis remains valid.
 
 **Production continuation, 2026-11-21:** The exact2**20 public-objective
 handoff has now passed the full independent original/reversed actual37 gate:

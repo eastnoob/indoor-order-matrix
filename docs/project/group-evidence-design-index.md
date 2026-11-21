@@ -4,6 +4,14 @@ One-line decisions for the furniture-group evidence work. Keep this index
 short. Each entry points to the implementation or the design record that owns
 the detail.
 
+**Latest Grid gate, 2026-11-21:** [Individual positional-deviation semantics are
+NOT CLEARED; normalization-only revision is ON HOLD](evidence/grid-position-algorithm-semantic-audit-2026-11-21.md).
+A strict-interior/all-distinct witness reproduces a falling target local/raw
+attribution despite increasing target-to-fixed L1 distances and global J.
+Earlier numerical/formula/lineage/technical image passes remain within that
+scope; the implemented per-group row below is not semantic acceptance. No
+replacement estimator or output conversion is selected; D is unchanged.
+
 | Decision | Meaning | Status | Code / evidence |
 | --- | --- | --- | --- |
 | Package-owned lifecycle | Complete package includes entry, algorithms, raw/processed artifacts, cache policy and storage adapter; compose existing functions/template, preserve layering, content/freshness distinction and historical raw compatibility. | Locally verified; SPEC PASS / QUALITY PASS; 353 combined tests and separate retained hierarchy acceptance | [Lifecycle plan](../superpowers/plans/2026-11-12-evidence-package-lifecycle.md); [Structure](evidence/evidence-package-structure.md#package-owned-lifecycle--approved-2026-11-12) |

@@ -1,11 +1,16 @@
 # 软件架构
 
-**Latest user feedback, 2026-11-21:** Nearly uniform position colours triggered
-an output-scale/usefulness review. The implementation faithfully maps the saved
-raw span 0.248321 to 0.084078, but equal shared-deficit attribution and the
-dispersion-penalizing fit also require semantic scrutiny. Current modules and
-technical acceptance below are unchanged; calibrated/discriminative per-group
-interpretation is not yet established. See the production record's final section.
+**Latest algorithm audit, 2026-11-21:** The frozen solver remains numerically
+and specification-correct; individual positional-deviation semantics are
+**NOT CLEARED**, so a normalization-only revision is **ON HOLD**. A replicated
+distinct strict-interior three-bay control increases the moving group's L1
+separation from every fixed group and increases J, yet lowers its local cost
+and raw attribution. Increasing output conversion cannot repair this ordering.
+This is balanced contextual allocation, not evidence of a coding defect or
+architectural-quality theorem. Current modules, raw/cache boundaries, sources
+and D remain unchanged; no replacement design is selected. See the
+[semantic audit](project/evidence/grid-position-algorithm-semantic-audit-2026-11-21.md)
+for the exact fixture, numerical qualifications and 105 fresh solver/atlas tests.
 
 **Production continuation, 2026-11-21:** The fixed exact2**20 public-objective
 handoff is independently SPEC/QUALITY PASS on fresh original/reversed actual37

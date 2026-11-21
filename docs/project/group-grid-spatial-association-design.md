@@ -4,10 +4,20 @@ Date: 2026-11-20 (Europe/Berlin).
 Status: **Raw scene/atlas, full original/reversed37 numerical prerequisite,
 pure solver, corrected processor/lifecycle and repaired runner independently
 accepted. Actual production delivers 37 computed per-group values; saved-only
-recovery and independent artifact/technical image review pass. User visual
-acceptance is separate.** Last consolidation: 2026-11-21.
+recovery and independent artifact/technical image review pass. Subsequent
+individual-deviation semantic audit NOT CLEARED; normalization-only revision
+ON HOLD. Technical acceptance is not semantic validation.** Last consolidation: 2026-11-21.
 The [production acceptance record](evidence/grid-centroid-recurrence-production-2026-11-21.md)
 owns current status; earlier failed numerical methods below remain history.
+
+The [algorithm-first semantic audit](evidence/grid-position-algorithm-semantic-audit-2026-11-21.md)
+now owns the retention gate. Root and two independent reviewers reproduced a
+strict-interior/all-distinct three-bay witness with increasing target-to-fixed
+L1 distances and J but decreasing target local/raw cost. This is consistent
+balanced allocation, yet not cleared as each group's positional departure;
+neither a monotone normalizer nor shared-term removal fixes that behavior.
+Revisit reference fitting/attribution before choosing a new output function.
+No replacement is selected; raw/atlas/lineage/package structure and D stay intact.
 
 ## Latest per-group scalar requirement and grill — 2026-11-21
 

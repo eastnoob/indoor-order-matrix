@@ -3,9 +3,10 @@
 Date: 2026-11-21. Workspace: `order_analyzer_grid_scene_position_20261121`.
 Status: **numerical prerequisite, pure solver, corrected processor/lifecycle
 and runner independently accepted; actual 37-group saved delivery, independent
-artifact audit and technical PNG/SVG inspection pass. User reports a nearly
-single-colour position map; output-scale and per-group discriminative usefulness
-are reopened for review. Technical acceptance is not construct validation**.
+artifact audit and technical PNG/SVG inspection pass. Subsequent strict-interior
+semantic witness is independently reproduced: individual positional-deviation
+interpretation NOT CLEARED; normalization-only revision ON HOLD. Technical
+acceptance is not construct validation**.
 This is an additive continuation of the [reference contract](grid-position-reference-contract-2026-11-21.json)
 and [accepted pure atlas](grid-position-atlas-acceptance-2026-11-21.md).
 Earlier numerical failures and their receipts remain unchanged.
@@ -330,3 +331,25 @@ min/max to manufacture contrast. Next examine already-executed controlled
 contrasts at local/raw/processed boundaries and identify missing individual-group
 sensitivity assertions before selecting a revised attribution or scale.
 Accepted D and existing delivery/failure evidence remain unchanged.
+
+## Algorithm-first audit: individual attribution not cleared
+
+Following the user's request to validate the whole algorithm before changing
+the output function, root and two independent numerical reviewers reproduced
+the same strict-interior, eleven-distinct-centroid three-bay witness. One group
+moves farther from every fixed group on both global and bay-local L1 rulers;
+J increases 5.001483 to 5.169132, while that group's local cost decreases and its
+raw attribution falls 1.178870 to 1.088344. Published v1 falls 0.541046 to 0.521152.
+Both solves reach the original numerical target; the raw difference greatly
+exceeds the conditional numerical uncertainty.
+
+The frozen implementation is still consistent with its balanced contextual
+objective. However, its individual-departure interpretation is **NOT CLEARED**;
+the earlier technical PASS must not be used as semantic acceptance. This does
+not prove architectural worsening or impossibility of other continuous measures.
+An increasing conversion preserves the reversal, and removing the shared term
+does not fix the falling local cost. Thus output-only revision is **ON HOLD**.
+The [maintained semantic audit](grid-position-algorithm-semantic-audit-2026-11-21.md)
+owns the exact fixture, hashes, independent evidence, fresh 105-test regression,
+preserved four-bay noncounterexample and bound-qualified linear alternative.
+No normalizer, production source, delivery, D or historical failure was changed.
