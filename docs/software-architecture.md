@@ -1,5 +1,20 @@
 # 软件架构
 
+**Current implementation task, 2026-11-21:** Research checkpoint `e1d3cd3c` is
+accepted. The dependent `pozyxqxn` pure-atlas slice has independently passed
+SPEC/QUALITY review: 69 focused tests, 39 independent checks and actual37 replay
+with canonical delta0. `features/grid_position_atlas.py` validates retained
+world3D axes, actual AnalysisPlane/offset, source-local order, complete finite
+quad topology and original Body/member/centroid-audit binding before returning
+one continuous ordinal-bay chart. It publishes no score and invokes no solver.
+See [atlas acceptance](project/evidence/grid-position-atlas-acceptance-2026-11-21.md).
+The separate exact-input public-HiGHS v2 experiment now passed the full1482-atom
+input handoff but stopped NUMERICAL_STALL after144LP/174.7107s: corrected gap
+4.7063863917e-10 exceeds1e-10. Its dual-certificate floor is preserved; a separate
+exact2**20 objective-unit handoff is being prepared, retaining original-unit
+checks and all gates. Production processing/cache/runner wiring remains gated
+on numerical acceptance. Earlier checkpoint statuses below are historical.
+
 ## Per-group position scalar — research review, 2026-11-21
 
 The latest requirement is one continuous position scalar-or-null per original furniture group, using one declared ruler and preserving independent D. The [maintained synthesis](project/evidence/per-group-position-scalar-grill-2026-11-21.md) distinguishes the earlier rejected mechanisms from the now-frozen finite-reference research contract: indexed centroid unit masses versus one fractional motif measure copied into every fixed actual bay, L1 costs, closed-boundary multiplicity, `J=sum(l_i^2)+r^2/N`, and `e_i=l_i+r/N`. Its fixed-inventory unique-profile/continuity and exact Cartesian dictionary arguments have passed bounded mathematical preflight; this is centroid recurrence, not physical displacement, full-Body conformity or authored correspondence. A descriptive reference discrepancy does not universally require an independent room domain; opportunity/independence/significance claims do. No production position processor is implemented. The accepted scene raw producer, callers, exports and direction artifacts are unchanged; future package-owned processing can target each original group, superseding the older scene-only scalar restriction.
