@@ -8,14 +8,18 @@ acceptance.
 **Current repair design, 2026-11-21:** Work/requirements R1–R8 are recorded in
 the [maintained synthesis](project/evidence/per-group-position-scalar-grill-2026-11-21.md).
 The [existing main design](project/group-grid-spatial-association-design.md#semantic-preserving-repair-design-draft--2026-11-21)
-now specifies a finite-complete-reference rooted-layout research candidate,
-superseding completion Shapley's first-experiment priority. It directly compares
-one Grid-frame ray and all peer rays under a full capacity-respecting matching.
-Conditional continuity does not settle the 1/N Grid-registration weight,
-long-path reversal/all-equal counterexample or actual37 reference sufficiency;
-fractional motif intensity does not supply complete co-occurrence. G0 remains
-open, no production replacement is selected, and no new numerical experiment
-was run. Pure solver, package processing/cache and runner stay separate;
+now records an executed 43-case rooted-layout falsification experiment,
+superseding completion Shapley's first-experiment priority. The standalone
+`scripts/design/group_level/probe_grid_position_rooted_reference.py` compares
+SciPy assignment with exact complete injections and solves a bounded two-phase
+1D reference family by exact vertices. Computation passes while 1/N registration,
+long-path reversal and all-equal readings remain; continuous phase fitting also
+gives six .1 values for the local duplicate. Do not promote this candidate as
+the per-group repair or tune the output to manufacture contrast. Frozen-N0
+minimum-capacity references can hide differences in spare occurrences, so they
+are not authenticated actual37 complete recurrence references. Fractional
+intensity does not supply co-occurrence. G0 remains open and no production
+replacement is selected. Pure solver, package processing/cache and runner stay separate;
 production source, actual37 artifacts, output scale and D are unchanged.
 
 **Latest algorithm audit, 2026-11-21:** Individual positional-deviation semantics

@@ -3,15 +3,20 @@
 **Current repair design, 2026-11-21:** The
 [semantic-preserving draft](project/group-grid-spatial-association-design.md#semantic-preserving-repair-design-draft--2026-11-21)
 and [requirements R1–R8](project/evidence/per-group-position-scalar-grill-2026-11-21.md)
-record the five-stage boundary, acceptance cards and newly specified
-finite-complete-reference rooted-layout research candidate. Completion Shapley
-is deferred; no production replacement is selected or module changed. The
-candidate has a conditional continuity bound but also 1/N registration dilution,
-an analytic reversal/all-equal example and no actual37 complete reference;
-fractional intensity cannot substitute for co-occurrence. Reference/reading
-paper preflight G0 remains open. Any later accepted solver must reuse scene raw/atlas and
-package-owned processing/lifecycle/runner boundaries. No source, dependency,
-export, shared-core, upstream PCA, actual37 or D changes follow from this draft.
+record the five-stage boundary, acceptance cards and now-executed bounded
+rooted-layout experiment. The standalone research script
+`scripts/design/group_level/probe_grid_position_rooted_reference.py` owns only
+explicit rational fixtures, independent injection/continuous-vertex oracles,
+SciPy comparisons and exclusive new-run JSON receipts; no production caller
+imports it. Its 43 cases compute correctly but retain 1/N registration and
+all-equal per-group limitations, including continuous phase fitting. A frozen-N0
+complete-copy reference can also hide local differences in unused slots.
+The rooted candidate is not promoted as the per-group repair; completion
+Shapley stays deferred, no production replacement is selected or module changed, and
+G0 reference/reading remains open. Fractional intensity cannot substitute for
+co-occurrence. Any later accepted solver must reuse scene raw/atlas and
+package-owned processing/lifecycle/runner boundaries. No production-source, dependency,
+export, shared-core, upstream PCA, actual37 or D changes follow from this test.
 
 **Latest algorithm audit, 2026-11-21:** The frozen solver remains numerically
 and specification-correct; individual positional-deviation semantics are

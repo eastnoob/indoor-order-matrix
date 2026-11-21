@@ -17,9 +17,11 @@ L1 distances and J but decreasing target local/raw cost. This is consistent
 balanced allocation, yet not cleared as each group's positional departure;
 neither a monotone normalizer nor shared-term removal fixes that behavior.
 Revisit reference fitting/attribution before choosing a new output function.
-No production replacement is selected; the finite-reference rooted-layout
-research candidate below supersedes completion Shapley as the next design
-question. Raw/atlas/lineage/package structure and D stay intact.
+No production replacement is selected. The finite-reference rooted-layout
+candidate below has now been computed in 43 bounded controls: numerical checks
+pass, but neither anchor/norm tuning nor continuous phase fitting resolves its
+per-group reading limits. It is not promoted as the current repair. Raw/atlas/
+lineage/package structure and D stay intact.
 
 ## Latest per-group scalar requirement and grill — 2026-11-21
 
@@ -35,8 +37,9 @@ the position map shows its published values and D remains a separate byte-copy.
 
 ### Semantic-preserving repair design draft — 2026-11-21
 
-**Status: finite-reference rooted-layout research candidate now specified;
-no production replacement selected or accepted. Actual37 reference and
+**Status: finite-reference rooted-layout candidate specified and bounded
+falsification executed; not promoted as the current per-group repair.
+No production replacement selected or accepted. Actual37 reference and
 architectural reading gates remain open.**
 This section implements the user's instruction to record the work/requirements
 and begin design. The [requirements R1–R8 and three independent design reviews](evidence/per-group-position-scalar-grill-2026-11-21.md)
@@ -251,8 +254,9 @@ The installed API documentation was read and the matching version's
 was retrieved successfully on 2026-11-21 (UTF-8 text SHA256
 `73d78155990732311a116bc04f7f64d874c0f3793172e9aab12a476cb3d15c2c`).
 This verifies a reusable numerical component, not a ready-made Grid estimator,
-architectural validation or actual37 runtime/certificate. No assignment was run
-this turn; the new bound is a planned call count, not a measurement.
+architectural validation or actual37 runtime/certificate. At the preceding
+design-document checkpoint no assignment had run; the bound was a plan, not a
+measurement. The newly authorized falsification experiment is scoped below.
 
 Next bounded experiment, after its semantic/reference preflight: N<=6 fixed-Q
 controls with all injections independently enumerated using exact rational
@@ -261,7 +265,166 @@ values, the long-path reversal, A04 capacity/symmetry, A05 all-row limits and
 A07 missing-only. Separately test the six-occurrence continuous shared-phase
 family; fixed-Q success does not certify its optimization. Predeclare objective
 gap/tolerances and whole-vector budget before executing. This turn performs no
-new numerical candidate experiment and grants no G1 PASS.
+new numerical candidate experiment at that checkpoint and granted no G1 PASS.
+
+#### Bounded rooted-reference experiment plan — 2026-11-21
+
+> **For agentic workers:** Execute this scoped research task with
+> `superpowers:subagent-driven-development` and the repository
+> `verified-agent-workflow`. This extends the existing design; it does not
+> authorize a production replacement.
+
+**Goal:** Test the rooted comparison and a precisely bounded complete-reference
+construction against exact small controls, retaining semantic failures.
+
+**Architecture:** One standalone design probe, with assert-based self-checks,
+consumes explicit rational centroid fixtures and writes a new JSON receipt.
+It imports no production estimator. An independently executed run verifies the
+frozen script against exact enumeration and analytic expectations.
+
+**Tech stack:** Existing Pixi Python 3.12, standard-library `Fraction` and
+`itertools`, installed SciPy 1.17.1 assignment. No dependency changes.
+
+**Spec:** This document's rooted formula/reference contract and the linked
+R1–R8/A01–A10 requirements remain authoritative.
+
+**Global constraints:** N<=6, R<=9, K<=3 fixed layouts per comparison;
+at most 64 input case vectors, 10,000 assignment calls and 120 seconds per
+complete run (including exact checks); absolute tolerance 1e-10, relative
+tolerance zero. The two metric variants share the same input cases. A cap is
+UNRESOLVED, never a relaxed rerun silently replacing a failure. The continuous
+control below is one-dimensional, not an actual37 or 2D certificate.
+
+**Reference candidate to falsify:** Freeze baseline inventory N0 and finite
+bay subset A before comparison. For C=|A|>=2, use m=ceil(N0/C) shared unit
+slots, copied into each bay in A, with continuous phases in [0,1]^2 and
+capacity R=C*m. Minimize over the declared fixed branch family, not a hard
+observed home-bay assignment. This minimum-capacity policy is an explicit
+descriptive assumption, not an architectural rule. N0/family remain fixed
+when observations are missing. For the numerical continuous control only,
+freeze N0=6, A={0,1,2}, two shared 1D phases and y=.5. Success on this branch
+does not certify minimization over all bay subsets or a 37-group reference.
+
+**Task 1 — reproducible falsification probe.**
+
+- Create `scripts/design/group_level/probe_grid_position_rooted_reference.py`;
+  keep callers, package APIs, production tests/fixtures/config/exports and
+  accepted actual37/D artifacts untouched. No new runtime or model field.
+- Implement the fixed-Q uniform/anchor-block values with SciPy rectangular
+  assignment and an independent exact all-injection oracle. Retain original
+  fixture group IDs, every vector, exact rational results and measured budgets.
+- Check exact recurrence; short single-group moves; common translation at
+  N=2/4/6; the analytic long-path reversal/ties; local duplicate capacity and
+  coincident symmetry; missing-only with fixed reference; all-row continuity at
+  ties and the internal axis; input/reference permutations; N=1 and R<N.
+  An oversized nine-slot reference is a labelled negative control that embeds
+  the duplicate, not an acceptable repair.
+- For the continuous two-phase branch, enumerate complete injections and the
+  exact rational vertices of the piecewise-affine objective in root phase and
+  phase difference. Test common phase shifts, common collapse, local duplicate
+  and missing-only; never replace continuous optimization with sampled phases.
+- Retain two lifecycle/model negative controls: re-estimating N0 after deletion
+  can change the position problem; freely learning which roles co-occur can
+  embed the local duplicate even without surplus capacity. Record explicit
+  witnesses rather than treating these as production features.
+- Self-check assertions distinguish computational correctness from model
+  suitability. Rooted all-equal and 1/N registration behavior must remain
+  visible even if every numerical assertion passes. Additional star-norm
+  checks may falsify a claimed repair; they do not select a new ruler.
+- Run `pixi run --as-is --manifest-path pixi.toml python -X utf8 -B
+  scripts/design/group_level/probe_grid_position_rooted_reference.py --output
+  outputs/design/grid_position_rooted_probe/run_20261121/implementer.json`.
+  Freeze script/receipt hashes, then have a different agent run the same bytes
+  into `independent.json` and give SPEC/QUALITY verdicts.
+- Root updates this design, current status, synthesis and architecture entry
+  with measured outcomes, verifies protected source/config/D hashes, and
+  accepts only the intended research/test/documentation change with jj.
+
+**Visual decision: omitted.** Exact coordinates, capacity witnesses and entire
+numeric vectors decide this bounded test. A new colour map cannot establish
+architectural meaning. The two real-scene maps remain the later G3 deliverable.
+
+#### Executed falsification findings — 2026-11-21
+
+The [standalone probe](../../scripts/design/group_level/probe_grid_position_rooted_reference.py)
+now executes the bounded plan. Its [implementer receipt](../../outputs/design/grid_position_rooted_probe/run_20261121/implementer.json)
+records 43 input cases, both metric variants, 739 checks, 1,256 SciPy assignment
+calls, 84,267 exact fixed-reference injections, 20,880 continuous-family
+root/injection combinations and 122,904 feasible phase vertices. The complete
+original run took approximately 1.23 seconds, below the unchanged 120-second cap.
+Largest SciPy/exact difference was 1.1102230246251565e-16, below absolute
+1e-10 with zero relative tolerance. The initial receipt is preserved separately;
+the candidate strengthens the permutation test with a nonuniform vector.
+A final-review follow-up replaces assertion-only checking with an explicit
+failure branch: normal Python reruns all 739 checks (approximately 1.52 seconds
+for the implementer); accidental `-O` now produces COMPUTATION_FAILED, exit 1
+and zero solver calls. Earlier v1 receipts remain unchanged, so the guard repair
+does not rewrite historical evidence or change a fixture, formula or tolerance.
+The [independent receipt](../../outputs/design/grid_position_rooted_probe/run_20261121/independent.json)
+reproduces the same 43 cases/739 checks/1,256 calls, exit 0. The first frozen
+independent run took approximately 1.32 seconds; the guard fix is separately
+rerun and reviewed with a new source hash and retained v1 evidence. A different reviewer gave scoped
+**SPEC PASS / QUALITY PASS**, checked all 58 stored family witnesses and used
+separate LP formulations over all 720 injections to confirm selected uniform
+and block local-duplicate minima of 1/10. This accepts the bounded probe's
+calculation and reporting, not the final indicator's semantics.
+
+| Control | Uniform rooted value | Anchor-block value | What it establishes |
+| --- | --- | --- | --- |
+| Fixed Q, all groups shift .05, N=2/4/6 | Each .025/.0125/1/120 | Each .05 | The 1/N Grid-ray effect is real; block weighting changes that choice |
+| Fixed Q, only middle group moves .1 on the short branch | Target .1, each other 1/60 | Target 11/60, each other 1/60 | Short-branch geometric prediction and contextual peer response are computed correctly |
+| Original .8 group reaches .2 | All six 1/10 | All six 1/10 | Increasing anchor weight does not restore group contrast |
+| Continuous two-phase family: exact repeat, common new phase, common collapse | All zero | All zero | No preferred phase or automatic penalty for common collapse in this declared family |
+| Continuous family: only middle bay changes to {.2,.2} | All six 1/10 | All six 1/10 | Capacity mismatch is retained, but learning continuous phases does not cure the all-equal case |
+| One observation removed, same six-slot reference/family retained | All five zero; one unused slot | Same | Missing count need not be smeared onto extant groups |
+
+All-row tie/internal-axis Lipschitz checks, original-ID restoration with
+nonuniform readings, coincident symmetry, N=1, inadequate-capacity rejection
+and the oversized-reference negative control also run. Alternate star norms
+remain all-equal at the duplicate endpoint: max(anchor, peer mean) gives 1/10,
+max(all rays) gives 3/5, and squared anchor plus mean squared peers gives 3/50.
+These are falsification controls, not newly selected rulers.
+
+**Decision:** Computational correctness is supported for these fixed-Q and
+one-dimensional continuous controls. Do not promote the rooted-star candidate
+as the current per-group repair or proceed to G2/actual37. Equal readings and
+long-path reversal are not universally architectural errors, and anomaly/culprit
+localization was not added as a user requirement. Nevertheless, the controls
+give no basis for promising restored individual interpretation or colour
+contrast; anchor/norm tuning is not a sufficient repair. G0 remains open.
+
+**Reference-model result:** Freezing N0 prevents silently changing the question
+after deletion, but minimum capacity alone does not establish complete-pattern
+recurrence. For strict-interior equal bays, exact embedding into m common unit
+slots is possible iff the sum, over phases, of the maximum within-bay
+multiplicity is at most m. The separately checked
+[capacity witnesses](../../outputs/design/grid_position_rooted_probe/run_20261121/reference_capacity_witnesses.json)
+show the limitation:
+
+- The same six observations {.2,.8; .2,.2; .2,.8} cannot embed with N0=6,
+  C=3,m=2, but embed at zero with frozen N0=7,C=3,m=3 and shared slots
+  {.2,.2,.8} (R=9).
+- With four bays {.2,.8; .2,.2; .2,.8; .2,.2,.8}, even N=N0=9 gives m=3,
+  R=12 and exact embedding. This is not solely a deletion effect.
+
+These are small algebraic capacity witnesses, separately recorded from the
+43-case rooted solver run; the nine-observation witness does not extend its
+N<=6 optimization certificate. The model measures compatibility with a common
+layout's sub-multisets when unused slots are free. It cannot be called proof
+that every observed context repeats the same complete motif, or a universally
+successful A04 detector. Free learned role-incidence fails even without surplus
+capacity, as the probe's explicit six-slot witness also records. No hard
+home-bay selection, inferred authored ideal or actual37 reference is introduced.
+
+**Next design boundary:** Resolve reference eligibility, complete co-occurrence
+versus optional/missing occurrences, and the conditional per-group reading
+together. A useful numerical alternative must not simply absorb the mismatch
+into free slots or swap to a different construct. An exploratory adaptive-entropy
+matching alternative has a fixed-Q continuity route but introduces a material
+mixing parameter and does not resolve the jointly learned reference; it is not
+selected, frozen-accepted or integrated. Its transient probe is research, not
+a substitute for the acceptance above. No output converter/scale is chosen
+and no colour stretch is used to hide these limits.
 
 Raw E has nonnegative ordinal-bay L1 units averaged across the declared rays;
 it is neither a probability nor restricted to [0,1]. Package processing alone
@@ -387,8 +550,11 @@ allocation or rooted distance as the requested per-group quantity stops that can
 solver engineering. An independent reviewer must also assess the whole
 input-to-output continuity argument, not just a conditional fitted template.
 
-**G1 — bounded falsification, only after G0 for its stated scope.** Freeze N<=6
-exact cases, candidate bytes, all expected relationships and failure conditions;
+**G1 — bounded falsification executed for the declared controls, not final
+algorithm acceptance.** The user's design-and-test authorization permits
+falsifying explicit small reference hypotheses while final G0 stays open.
+The 43-case run above does not certify actual37 or a final per-group reading.
+For further candidates, freeze N<=6 exact cases, candidate bytes, all expected relationships and failure conditions;
 reuse installed Pixi/SciPy/HiGHS where applicable. For rooted controls retain
 every root/reference value and exact assignment comparison; if completion is
 resumed retain every coalition value and baseline too. A different agent replays
