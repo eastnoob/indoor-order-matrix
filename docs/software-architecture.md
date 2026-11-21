@@ -1,5 +1,12 @@
 # 软件架构
 
+**Latest user feedback, 2026-11-21:** Nearly uniform position colours triggered
+an output-scale/usefulness review. The implementation faithfully maps the saved
+raw span 0.248321 to 0.084078, but equal shared-deficit attribution and the
+dispersion-penalizing fit also require semantic scrutiny. Current modules and
+technical acceptance below are unchanged; calibrated/discriminative per-group
+interpretation is not yet established. See the production record's final section.
+
 **Production continuation, 2026-11-21:** The fixed exact2**20 public-objective
 handoff is independently SPEC/QUALITY PASS on fresh original/reversed actual37
 solves (135actualLP each; independent fresh gaps1.37952e-11/1.37561e-11).

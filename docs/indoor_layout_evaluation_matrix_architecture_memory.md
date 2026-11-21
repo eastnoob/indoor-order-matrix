@@ -1,5 +1,13 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Latest user feedback, 2026-11-21:** The user challenges the almost uniform
+position colours. Saved-value diagnosis confirms raw span 0.248321 becomes
+0.084078 after `e/(1+e)`, with a shared `r/N=0.301850` in every row and a
+dispersion-penalizing fit objective. Technical delivery PASS below remains valid,
+but output-scale calibration and per-group discriminative usefulness are reopened;
+do not treat human visual/semantic acceptance as complete. See the production
+record's final diagnosis section. No source, solver or artifact changes follow.
+
 **Production continuation, 2026-11-21:** The exact2**20 public-objective
 handoff has now passed the full independent original/reversed actual37 gate:
 SPEC PASS / QUALITY PASS,135actualLP per order, fresh independent gaps

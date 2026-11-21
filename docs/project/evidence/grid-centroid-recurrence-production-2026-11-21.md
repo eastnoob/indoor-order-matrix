@@ -3,8 +3,9 @@
 Date: 2026-11-21. Workspace: `order_analyzer_grid_scene_position_20261121`.
 Status: **numerical prerequisite, pure solver, corrected processor/lifecycle
 and runner independently accepted; actual 37-group saved delivery, independent
-artifact audit and technical PNG/SVG inspection pass. User visual review is
-separate and pending**.
+artifact audit and technical PNG/SVG inspection pass. User reports a nearly
+single-colour position map; output-scale and per-group discriminative usefulness
+are reopened for review. Technical acceptance is not construct validation**.
 This is an additive continuation of the [reference contract](grid-position-reference-contract-2026-11-21.json)
 and [accepted pure atlas](grid-position-atlas-acceptance-2026-11-21.md).
 Earlier numerical failures and their receipts remain unchanged.
@@ -287,3 +288,45 @@ Root read the final report, authenticated all three final review files and
 checked the retained integration log before accepting this documentation slice.
 This completes the declared retained finite-Grid, centroid-only delivery,
 not a universal curved-grid, full-Body-placement, quality or live-UI capability.
+
+## User feedback: narrow score range and output-scale diagnosis
+
+On 2026-11-21 the user challenged the nearly single-colour position view and
+asked whether the output function is wrongly designed. The earlier technical
+PASS must not be presented as validation of useful per-group discrimination.
+Root and two independent reviewers reread the saved CSV/JSON and formulas;
+no solver, score producer, source or delivery artifact was changed or rerun.
+
+| Saved quantity, all 37 groups | Minimum | Maximum | Population standard deviation |
+| --- | ---: | ---: | ---: |
+| Local fitted cost `l_i` | 0.2970350748990851 | 0.5453561600411057 | 0.06237482480450609 |
+| Attributed raw cost `e_i` | 0.598885135377122 | 0.8472062205191425 | 0.06237482480450609 |
+| Published `s_i=e_i/(1+e_i)` | 0.374564202347072 | 0.45864192698584677 | 0.021491335889339082 |
+
+Every row adds exactly the same `c=r/N=0.30185006047803686`, contributing
+43.4581% of the mean attributed raw value. Adding this constant preserves raw
+absolute differences and variance; it lowers relative contrast and then places
+all rows in a flatter part of the final conversion. The exact identity
+`f(b)-f(a)=(b-a)/((1+a)*(1+b))` shows the actual span is compressed from
+`0.24832108514202056` to `0.08407772463877478`, a factor of
+`0.3385847182114591`. The view therefore uses only 8.4078% of its fixed colour
+ruler. Sixteen of 37 values lie in `[0.40,0.42]`; 23 lie in `[0.39,0.43]`.
+
+There is also an upstream design concern: with population variance and
+`mu=mean(l)`, the exact objective decomposes as
+`J=N*Var(l)+N*mu**2+N*c**2`. It penalizes dispersion of local costs where the
+feasible transport/reference family permits balancing. The saved scene alone
+cannot separate genuine geometric similarity from this balancing preference.
+The conversion is strictly increasing and matches its implementation contract,
+but `e=1 -> s=0.5` is a conventional raw-cost anchor, not an independently
+calibrated architectural midpoint. A common numeric range is not a common
+semantic scale.
+
+Current conclusion: no saved calculation or colour-mapping defect was found;
+adequacy of the per-group attribution and final ruler remains unvalidated for
+the user's intended diagnostic purpose. Do not mark this visual concern solved,
+silently remove the shared deficit, change the recipe or stretch each scene's
+min/max to manufacture contrast. Next examine already-executed controlled
+contrasts at local/raw/processed boundaries and identify missing individual-group
+sensitivity assertions before selecting a revised attribution or scale.
+Accepted D and existing delivery/failure evidence remain unchanged.
