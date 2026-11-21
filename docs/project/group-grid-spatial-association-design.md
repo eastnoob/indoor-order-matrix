@@ -31,6 +31,219 @@ architectural quality or calibrated fusion with D. Actual retained delivery is
 `outputs/design/scene_grid_relation_ifc/run_20261121_centroid_recurrence_v1/`;
 the position map shows its published values and D remains a separate byte-copy.
 
+### Semantic-preserving repair design draft — 2026-11-21
+
+**Status: design in progress; no replacement estimator selected or accepted.**
+This section implements the user's instruction to record the work/requirements
+and begin design. The [requirements R1–R8 and three independent design reviews](evidence/per-group-position-scalar-grill-2026-11-21.md)
+govern it. Those are paper reviews, not executed algorithm tests.
+Design-document acceptance means that the alternatives,
+obligations and stopping conditions are explicit; it is not algorithm acceptance.
+
+#### Architectural meaning and the five-stage contract
+
+Describe each original group's participation in positional/layout recurrence
+relative to the actual finite Grid and an explicitly applicable layout reference.
+Retain both Grid registration and intergroup organization. There is no preferred
+axis distance, universal phase, spread-out optimum or occupancy requirement for
+every bay. A common new arrangement can recur, including a repeated collapsed
+arrangement. The current repair studies centroid anchors; full Bodies, members,
+holes, disconnected and cross-bay parts remain intact but are not thereby scored
+as full-Body placement.
+
+The design has five separate stages:
+
+1. **Authenticate and register.** Reuse accepted scene raw and the continuous
+   finite Grid atlas, original inventory and centroid convention. Keep one row
+   per original group and the existing ordinal-bay-fraction L1 ruler. A group
+   crossing an internal axis does not acquire a new identity or hard home bay.
+2. **Declare/fill the reference contract.** State what complete arrangements
+   are comparable, how a reference is obtained, whether the target participates
+   in fitting, and when fitting is repeated. No current evidence supplies
+   authenticated expected occurrence roles for the actual37 scene.
+3. **Compare complete arrangements.** Preserve occurrences, capacities and
+   multiplicities in one joint comparison. A reference occurrence cannot be
+   reused freely by independently selecting the nearest position for every row.
+4. **Define each group's reading.** State why the proposed scalar expresses
+   contextual positional departure. A total layout loss, its allocation and
+   physical displacement are distinct quantities; an allocation is a candidate
+   to test, not an automatic answer to this stage.
+5. **Process and publish.** Only the package-owned processing layer converts an
+   accepted raw quantity using one fixed recipe into `[0,1]`. Keep status/reasons,
+   original-group identity and lineage. D stays an independent existing output.
+
+#### Reference contract to freeze before an experiment
+
+The experiment card must bind the following; these are design obligations,
+not newly implemented runtime fields:
+
+| Part | Required declaration |
+| --- | --- |
+| Scope and applicability | Actual finite Grid, query, plane, original group/member inventory, usable support and why contexts are comparable; geometry alone does not establish functional equivalence |
+| Representation | Complete arrangement(s), every occurrence/mass and capacity, original Body/centroid scope, finite edge and cross-bay conventions |
+| Provenance | Observed reference IDs or the exact derived reference family/recipe; no inferred authored ideal or imported literature module |
+| Registration and ruler | Continuous atlas/version, permitted transforms, L1 units, fixed unmatched-cost choice if used; no modulo wrap or independent group scaling |
+| Fitting | Self-use/leave-out policy, fit objective, fitting time, allowed refit triggers, selection/tie rules and their continuity obligations |
+| Conditional reading | Which fitted reference is held fixed while a target is read, or whether every coalition/refit is explicitly part of the estimator |
+| Identity | Reference contents and fit/solver/processing/scale versions needed for reproducibility and cache invalidation |
+
+An observed whole-layout bank is a useful reference **control**, not the only
+permitted implementation and not an available donor bank for actual37. The
+completed bounded audit found no suitable disjoint complete congruent reference
+pair under its policy. A single jointly learned finite repeating pattern remains
+a possible descriptive hypothesis, explicitly self-fitted and with no claim that
+architecture requires it. Several learned archetypes are deferred: the number,
+roles and applicability cannot be invented from unreliable functional labels.
+Do not allow every unusual arrangement to select itself as a perfect reference.
+
+Freezing one fitted template within an output does not prove continuity of the
+full input-to-output pipeline when subsequent runs refit or select templates.
+That selection/fitting map needs its own argument. The controlled fixed-reference
+displacement case and the refitted common-phase recurrence case intentionally
+use different lifecycles and must be labelled separately.
+
+#### Candidate comparison and current research choice
+
+| Candidate | Precisely defined reading | Useful property / unresolved gate | Current decision |
+| --- | --- | --- | --- |
+| Stable occurrence roles plus direct residuals | `e_i=L1(z_i,q_role(i))`; roles are fixed across every tested movement, not inferred from nearest position/home bay | Isolates fixed-reference positional departure; learning a common slot mean is continuous when roles and convex domain are fixed. Actual37 has no authenticated roles; deriving them reopens correspondence/continuity | Restricted control only; never leak synthetic role labels into unknown-correspondence candidates |
+| All-masses completion game plus exact Shapley | Average marginal change in the joint optimum as each original group's observed location becomes known, retaining all N unit masses | Joint capacity and a continuity proof route; nevertheless can be location-information cost allocation rather than the required positional reading; exact actual37 budget is not established | First **small-case candidate falsification experiment**, not a truth benchmark or selected production estimator |
+| Integrated common-knownness allocation | Integrate a declared subgradient along a common known-mass path from zero to one | Avoids listing coalitions in its definition, but LP gradient selection/ties may make individual allocations discontinuous; no transport-specific proof or practical certificate | Defer before numerical implementation |
+
+The first candidate is an oracle only for the restricted known-reference,
+known-correspondence control, not an oracle for the whole architectural
+construct. The second is chosen for the **next question to falsify**, not for
+implementation. None currently clears the actual37 repair gate. Do not replace
+this decision with the withdrawn `F-B_i` recommendation or with a vote count.
+
+#### Exact small-case completion candidate: definition and limits
+
+Fix original inventory N, the actual finite Grid/chart, a bounded reference
+family, reference-copy maps, capacities and unmatched penalty gamma. For a
+coalition S, all N original unit masses remain. Rows in S use their observed
+L1 location costs; other rows have zero spatial transport costs and can split
+their unit mass across reference capacities. Unknown location is a mathematical
+completion device, not a proposed physical move or full-Body feasibility claim.
+Reference fitting policy and feasible set remain identical for all coalitions.
+
+Let `v(S)` be the infimum joint transport/unmatched cost, with the same
+unmatched penalty on both sides. The executable card must also establish
+attainment: freeze compact phase support, bounded reference mass, closed
+constraints and continuous reference-copy maps, or give a separate argument.
+Boundedness alone does not establish a minimum. Let
+`u(S)=v(S)-v(empty)` and define
+
+`phi_i = sum over S not containing i of [|S|! (N-|S|-1)! / N!] * [v(S+i)-v(S)]`.
+
+This definition is not the N+1 last-marginal rule. For this fixed feasible
+family, revealing a row cannot reduce v. Moving observed locations from z to z'
+changes any feasible coalition cost by at most
+`sum(j in S) ||z_j-z'_j||_1`, because each row transports at most one unit.
+Taking infima in both directions gives that same bound on the coalition value.
+The exact finite weighted sum is therefore continuous, including matching and
+template ties, **conditional on the fixed family and continuous chart**. It is
+not a proof for hard context membership, a data-selected bank or an approximate
+dictionary. Any finite dictionary implementation must equal the same
+continuous-domain value at every input; atom creation/merging is not a substitute
+for that representation proof.
+
+Under this particular symmetric unmatched-cost model, a newly revealed row
+can instead leave its previously transported mass unmatched, giving the
+conditional bound `0 <= phi_i <= 2*gamma`. The shares sum to
+`v(All)-v(empty)`; symmetry/efficiency are mathematical allocation properties,
+not architectural validation. If `v(All)=v(empty)`, every share is zero; this
+includes admissible zero-cost exact repeats and cases with only an unavoidable
+inventory baseline. An uncentered zero total cost is not required.
+No output converter is frozen from this bound before the reading passes its
+semantic tests. In particular, normalization must not become a second scoring
+algorithm.
+
+For a fixed external reference of total mass R, free completion and these
+symmetric penalties give `v(empty)=gamma*abs(N-R)`. Keep that unavoidable global
+inventory baseline separate; do not add `v(empty)/N` back to observed groups.
+This does **not** remove every count-related conflict: duplicated positions can
+compete for local capacities even when total counts agree, and a refitted
+reference can change its deficit. The required interpretation remains to test.
+
+A stable optimum for the full scene does not establish monotonicity of each
+Shapley reading: smaller coalitions can choose other correspondences/templates.
+Pointwise increases of a target row's costs over every allowed reference
+location are a sufficient restricted control; a single full-scene branch is
+not. The fixed-reference departure control below remains a genuine test, not
+an advertised property of this candidate.
+
+At N=37, full coalition enumeration has `2^37 = 137438953472` distinct subsets.
+Permutation sampling is not accepted as a shortcut here: exact interchangeable
+group symmetry, numerical certificates, error budgets and usable runtime are
+not established. The next experiment is limited to N<=6, where all coalition
+values and comparisons can be retained. No new dependency is needed or planned.
+
+#### Predeclared acceptance cards
+
+Base synthetic control: three finite unit bays, each containing two original groups
+at `(b+.2,.5)` and `(b+.8,.5)`, b=0,1,2. Keep stable IDs/members/complete Bodies.
+L/R labels are hidden test aids, not occurrence evidence available to a candidate.
+These A IDs refine R1–R8 without replacing them.
+
+| Card / requirements | Input and expected relation |
+| --- | --- |
+| A01 / R1,R3 | Before solving, declare applicability, reference source/self-use/refit, complete comparison, per-group quantity, units and zero. No post-result relabelling of information-cost allocation as positional departure |
+| A02 / R1,R3 | Base and all contexts shifted by the same supported local phase `+.05`, fitting each contemporaneous scene separately: both reach the declared exact-repeat baseline. A fixed external-reference conformance experiment is separate |
+| A03 / R5 | Hold reference and control correspondence fixed; move one middle-bay group by delta `0,.025,.05,.1` away from that occurrence. Its readout must leave baseline without reversal on the declared branch; unknown-correspondence candidates do not receive hidden role labels |
+| A04 / R4,R5 | Only one context changes `{.2,.8}` to `{.2,.2}`: the published position vector must express the mismatch, respect capacity, and give coincident interchangeable groups equal readings. If all contexts change to the same collapsed pattern, recurrence may again be exact |
+| A05 / R2,R5 | Move one original group across an ordinary internal axis and separately through correspondence ties. Prove all retained rows have matching one-sided limits, including stationary groups; scans only help find failures |
+| A06 / R1,R3 | Change a Grid axis with furniture fixed in a fixed-local-reference control: the declared Grid condition or applicability must respond. Joint rigid transformation of Grid/groups/reference preserves the relations under the declared frame policy |
+| A07 / R4 | Remove one observed group, retain the original six-occurrence reference unchanged, and use the five remaining observed groups (N=5). Publish five rows and a count diagnostic. All existing positional values may remain zero. Do not demand a missing owner, smear a deficit, require sum conservation or create a third public score |
+| A08 / R5,R6 | Equal displacement in symmetric contexts gives equal readings; input/ID reorder restores the same vector. Use one fixed ruler and processing recipe, without scene min/max/rank or per-group size scaling |
+| A09 / R2,R6 | Preserve cross-bay/holed/disconnected Bodies and members. In a centroid-only method, changing shape/direction at fixed centroid cannot secretly rescore placement; D remains independent and its accepted artifacts are protected |
+| A10 / R3,R7 | A single bay with an applicable external reference is not categorically invalid. An unidentified reference gets a specific non-computed reason. Scope/reference/fit/solver/processing changes invalidate affected cache identity |
+
+No universal physical-pair-distance monotonicity, all-bays occupancy, independent
+room domain, authored ideal, cost conservation or clone invariance is added.
+The exact expectations for A03/A04/A07 must be settled **together**, before
+running the candidate, so a count-only failure is neither hidden nor used as an
+automatic impossibility proof.
+
+#### Gates, package reach and next executable work
+
+**G0 — paper preflight is still open.** Freeze one applicable small-case reference
+family and its fit/read lifecycle, then explain the candidate's A03/A04/A07
+predictions in the original architectural terms. Failure to justify an
+allocation as the requested per-group quantity stops that candidate before
+solver engineering. An independent reviewer must also assess the whole
+input-to-output continuity argument, not just a conditional fitted template.
+
+**G1 — bounded falsification, only after G0.** Freeze N<=6 exact cases, candidate
+bytes, all expected relationships and failure conditions; reuse the installed
+Pixi environment/LP backend. Retain every coalition value, row output, baseline
+and certificate. A different agent replays the same frozen cases. If any
+semantic, capacity, continuity, symmetry or numerical gate fails, retain the
+counterexample and return to design without tuning the output conversion.
+
+**G2 — engineering, only after semantic/numerical acceptance.** Use
+`writing-plans` for the smallest implementation slices. Existing boundaries:
+`features/grid_position_recurrence.py` (or a justified local pure-solver
+replacement), `features/scene_grid_position_processing.py`,
+`features/scene_grid_relation_evidence_package.py`, the existing
+`scripts/design/group_level/run_scene_grid_relation_ifc.py`, and their focused
+tests/fixtures. Reuse accepted raw, atlas and output serialization. Version new
+solver/processing/scale/reference identities; preserve raw-only callers and
+do not alter upstream PCA, shared core, exports or the room model. Solver bounds,
+total backend calls/time and verification retries require a newly explicit
+budget; the old 600s/1000-call result does not certify a multi-coalition method.
+
+**G3 — real delivery.** Only an accepted candidate can proceed to actual37
+runtime, original/reordered-ID equivalence, strict cache miss/hit/invalidation,
+source/D byte protection and two separate full-scene views. Position values must
+be the package's fixed-scale published values; the direction view retains the
+accepted D. No new source, dependency, IFC/Blender operation or image follows
+from this design draft.
+
+Visual decision this turn: **omitted**. A diagram or rerender cannot establish
+the outstanding estimand/reference proof. Existing geometry and D views remain
+available; the future changed position map needs technical visual verification
+after G3, separately from user acceptance.
+
 ### Earlier research/numerical checkpoints — retained history
 
 The status claims in the following research paragraphs describe their original

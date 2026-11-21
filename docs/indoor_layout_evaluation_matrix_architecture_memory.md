@@ -1,5 +1,14 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Current repair design, 2026-11-21:** Work/requirements R1–R8 are recorded in
+the [maintained synthesis](project/evidence/per-group-position-scalar-grill-2026-11-21.md).
+The [existing main design](project/group-grid-spatial-association-design.md#semantic-preserving-repair-design-draft--2026-11-21)
+now separates reference fitting, complete-layout comparison, individual readings
+and package-only processing, with ten predeclared acceptance cards. This is an
+unaccepted research draft: G0 reference/estimand preflight remains open;
+completion Shapley is only a proposed small-case falsification candidate, not
+the selected repair. Production source, actual37, output scale and D are unchanged.
+
 **Latest algorithm audit, 2026-11-21:** Individual positional-deviation semantics
 are **NOT CLEARED; normalization-only revision is ON HOLD**. Root and two
 independent numerical reviewers reproduce a strict-interior/all-distinct

@@ -1,5 +1,14 @@
 # 软件架构
 
+**Current repair design, 2026-11-21:** The
+[semantic-preserving draft](project/group-grid-spatial-association-design.md#semantic-preserving-repair-design-draft--2026-11-21)
+and [requirements R1–R8](project/evidence/per-group-position-scalar-grill-2026-11-21.md)
+record the five-stage boundary and acceptance cards. They do not change modules
+or select a replacement estimator. Reference/individual-reading paper preflight
+G0 remains open; any later accepted solver must reuse the scene raw/atlas and
+package-owned processing/lifecycle/runner boundaries. No source, dependency,
+export, shared-core, upstream PCA, actual37 or D changes follow from this draft.
+
 **Latest algorithm audit, 2026-11-21:** The frozen solver remains numerically
 and specification-correct; individual positional-deviation semantics are
 **NOT CLEARED**, so a normalization-only revision is **ON HOLD**. A replicated
