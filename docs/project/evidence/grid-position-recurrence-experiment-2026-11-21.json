@@ -1,0 +1,3207 @@
+{
+  "scope": "Documentation evidence only; two rejected synthetic candidates, no runtime schema",
+  "date": "2026-11-21",
+  "timezone": "Europe/Berlin",
+  "workline": {
+    "workspace": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_scene_position_20261121",
+    "base": "7d5335e50d63e525faa63743c720dd4f72f18b72",
+    "change_id": "lplrsxxs",
+    "initial_commit": "58e335f5",
+    "version_writer": "root"
+  },
+  "fixture": {
+    "x_boundaries_m": [
+      0,
+      10,
+      20,
+      30
+    ],
+    "y_boundaries_m": [
+      0,
+      10
+    ],
+    "baseline_anchors_m": [
+      [
+        2,
+        5
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        12,
+        5
+      ],
+      [
+        18,
+        5
+      ],
+      [
+        22,
+        5
+      ],
+      [
+        28,
+        5
+      ]
+    ],
+    "default_complete_body": "centred 0.2 by 0.1 m rectangle; identities are not slot labels",
+    "scope": "centroid-anchor descriptor; full Bodies retained and checked for finite outer support",
+    "producer_identity_order": [
+      "gA",
+      "gB",
+      "gC",
+      "gD",
+      "gE",
+      "gF"
+    ],
+    "kernel_probe_identity_aliases": "A through F correspond exactly to gA through gF"
+  },
+  "execution": {
+    "cwd": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_grid_scene_position_20261121",
+    "environment": "existing Pixi --as-is; Python 3.12.13; standard library only",
+    "root_commands": [
+      "pixi run --as-is python .superpowers/sdd/grid-position-recurrence-experiment-20261121/capacity-probe.py",
+      "pixi run --as-is python .superpowers/sdd/grid-position-recurrence-experiment-20261121/continuity-probe.py",
+      "pixi run --as-is python .superpowers/sdd/grid-position-recurrence-experiment-20261121/kernel-probe.py"
+    ],
+    "root_exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "exit_zero_means": "probe assertions confirm reported candidate rejection, not estimator acceptance",
+    "independent_review": {
+      "date": "2026-11-21",
+      "reviewer": "recurrence_continuity_grill",
+      "candidate": "frozen_local_kernel_witness_h1_ell1",
+      "continuity_verdict": "PASS within declared fixed-trustworthy-scope numeric domain",
+      "semantic_verdict": "FAIL for intended actual finite-bay motif recurrence: coherent phase produces finite-overlap edge discrepancy",
+      "production_status": "UNRESOLVED",
+      "run": {
+        "cwd": "D:/PROJECTS/understandOtherPackage/order_analyzer_grid_scene_position_20261121",
+        "command": "pixi run --as-is python .superpowers/sdd/grid-position-recurrence-experiment-20261121/kernel-probe.py",
+        "exit_code": 0,
+        "python": "3.12.13",
+        "python_executable": "D:/PROJECTS/understandOtherPackage/order_analyzer_grid_scene_position_20261121/.pixi/envs/default/python.exe",
+        "fixture_cases": 17,
+        "join_sweeps": [
+          9,
+          10,
+          11,
+          19,
+          20,
+          21
+        ],
+        "assignment_tie_fixture": "passed: no correspondence branch exists",
+        "implementation_self_checks": "PASS"
+      },
+      "sha256": {
+        "candidate-card-2.md": "f7e309cf7553958eb773ab557ade38d8ffb7c08d3e807ee97786a40c5917dd03",
+        "kernel-probe.py": "585086de18a30e39415afd589be04e9cdf109c81995f8b39dedd28595e3894a9",
+        "kernel-probe.json": "42e2ae0711dedba5c3083fff7418e127ab4742b5a68e71759da582187e9749d4"
+      },
+      "independent_supplemental_assertions": {
+        "execution": "pixi run --as-is python -c; runpy imported unchanged root script without invoking main",
+        "exit_code": 0,
+        "checks": [
+          "six analytical coherent-phase formulas agree with root evaluator",
+          "exact context weights at x=0,9,10,11,30",
+          "complete Body touching left outer boundary is numeric",
+          "complete Body immediately beyond left boundary gives declared null",
+          "complete Body touching right outer boundary is numeric",
+          "complete Body immediately beyond right boundary gives declared null"
+        ]
+      },
+      "coherent_phase_counterexample": {
+        "offset_m": 1.5,
+        "actual_local_anchor_multiset_in_every_bay": [
+          3.5,
+          9.5
+        ],
+        "complete_body_support": "all original centred 0.2x0.1m Bodies remain wholly inside their own actual bays",
+        "expected_under_intended_motif_recurrence": "same repeated motif, no phase-preference discrepancy",
+        "root_evaluated_identity_order": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "root_evaluated_values": [
+          7.033767741679157e-09,
+          0.015625,
+          1.7582024495820024e-09,
+          0.015625,
+          1.758681437566722e-09,
+          0.0625
+        ],
+        "independent_closed_form_values": [
+          7.033767741642203e-09,
+          0.015625,
+          1.7582024495805515e-09,
+          0.015625,
+          1.7586814375496954e-09,
+          0.0625
+        ],
+        "closed_form_symbols": "a=exp(-8), b=exp(-18), u=exp(-50)",
+        "closed_forms": [
+          "(a/4+b/8)^2",
+          "3/4*(1/8+u/4)^2+1/4*((1-u)/8)^2",
+          "((a-b)/8)^2",
+          "3/4*((u-1)/8)^2+1/4*(1/8+u/4)^2",
+          "(a/8+b/4)^2",
+          "(u/8+1/4)^2"
+        ],
+        "failure_source": "finite overlap clipping and outer-context mass renormalization, not missing geometry or floating noise"
+      },
+      "theorem_limits": [
+        "Continuity is real-valued continuity only on declared numeric domain with fixed trusted original identity scope.",
+        "Outer full-Body support loss and unsupported Grid edits produce null; no numeric continuation through null is asserted.",
+        "All-zero vector iff equal fractional local weighted multisets is valid; an individual zero can be cancellation.",
+        "Equal fractional local measures do not coincide with all equal actual finite-bay motifs.",
+        "Per-group local witnesses are not globally injective scene encoding, physical displacement, independent support or Shapley cost allocation.",
+        "No universal impossibility of continuous contextual position values follows from these two candidate failures."
+      ],
+      "unchanged_scope": "No candidate code, production, API, D, IFC, renderer, dependency or history edits; no third mechanism tested."
+    }
+  },
+  "candidate_1": {
+    "name": "hard-home-bay capacity matching with exact target-side Shapley",
+    "formula": "v_c(S)=minimum injective squared local-metre matching plus 200 m² per unmatched target; unused donor capacity free; average exact coalition Shapley over the other two contexts",
+    "fixed_inventory_result": "nonnegative continuous allocation, even at assignment ties; not private displacement",
+    "declared_geometry_limit": "same three congruent orthogonal bays only; unsupported skew/unequal/missing facts have explicit null reasons",
+    "executed_cases": [
+      {
+        "name": "identical_baseline",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "8",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "0",
+          "gC": "0",
+          "gD": "0",
+          "gE": "0",
+          "gF": "0"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "one_bay_duplicate_missing_phase",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "2",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "18",
+          "gB": "18",
+          "gC": "0",
+          "gD": "18",
+          "gE": "0",
+          "gF": "18"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "one_bay_collapsed_centre",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "5",
+            "5"
+          ],
+          "gB": [
+            "5",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "9",
+          "gB": "9",
+          "gC": "9/2",
+          "gD": "9/2",
+          "gE": "9/2",
+          "gF": "9/2"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "everywhere_collapsed_recurrent",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "5",
+            "5"
+          ],
+          "gB": [
+            "5",
+            "5"
+          ],
+          "gC": [
+            "15",
+            "5"
+          ],
+          "gD": [
+            "15",
+            "5"
+          ],
+          "gE": [
+            "25",
+            "5"
+          ],
+          "gF": [
+            "25",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "0",
+          "gC": "0",
+          "gD": "0",
+          "gE": "0",
+          "gF": "0"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "coherent_interior_phase",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "5/2",
+            "5"
+          ],
+          "gB": [
+            "17/2",
+            "5"
+          ],
+          "gC": [
+            "25/2",
+            "5"
+          ],
+          "gD": [
+            "37/2",
+            "5"
+          ],
+          "gE": [
+            "45/2",
+            "5"
+          ],
+          "gF": [
+            "57/2",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "0",
+          "gC": "0",
+          "gD": "0",
+          "gE": "0",
+          "gF": "0"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "phase_scrambling",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "3/2",
+            "5"
+          ],
+          "gB": [
+            "15/2",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "45/2",
+            "5"
+          ],
+          "gF": [
+            "57/2",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "5/8",
+          "gB": "5/8",
+          "gC": "1/4",
+          "gD": "1/4",
+          "gE": "5/8",
+          "gF": "5/8"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "equal_pooled_histogram_distinct_multisets",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "2",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "28",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "27",
+          "gB": "27",
+          "gC": "18",
+          "gD": "18",
+          "gE": "27",
+          "gF": "27"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "furniture_translation_outside_finite_support",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "5",
+            "5"
+          ],
+          "gB": [
+            "11",
+            "5"
+          ],
+          "gC": [
+            "15",
+            "5"
+          ],
+          "gD": [
+            "21",
+            "5"
+          ],
+          "gE": [
+            "25",
+            "5"
+          ],
+          "gF": [
+            "31",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": null,
+          "gB": null,
+          "gC": null,
+          "gD": null,
+          "gE": null,
+          "gF": null
+        },
+        "outcome": "NULL",
+        "unavailable_reason": "complete_body_outside_finite_outer_support"
+      },
+      {
+        "name": "joint_rigid_transform_of_duplicate_case",
+        "grid": {
+          "origin": [
+            "100",
+            "-30"
+          ],
+          "u": [
+            "0",
+            "1"
+          ],
+          "v": [
+            "-1",
+            "0"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "95",
+            "-28"
+          ],
+          "gB": [
+            "95",
+            "-28"
+          ],
+          "gC": [
+            "95",
+            "-18"
+          ],
+          "gD": [
+            "95",
+            "-12"
+          ],
+          "gE": [
+            "95",
+            "-8"
+          ],
+          "gF": [
+            "95",
+            "-2"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "18",
+          "gB": "18",
+          "gC": "0",
+          "gD": "18",
+          "gE": "0",
+          "gF": "18"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "input_order_and_display_labels",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gF": [
+            "28",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gB": [
+            "2",
+            "5"
+          ],
+          "gA": [
+            "2",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gB": "18",
+          "gA": "18",
+          "gD": "18",
+          "gC": "0",
+          "gF": "18",
+          "gE": "0"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "size_only_fixed_anchors",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "2",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "18",
+          "gB": "18",
+          "gC": "0",
+          "gD": "18",
+          "gE": "0",
+          "gF": "18"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "direction_only_fixed_anchors",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "2",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "18",
+          "gB": "18",
+          "gC": "0",
+          "gD": "18",
+          "gE": "0",
+          "gF": "18"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "remove_gF_unequal_counts",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "8",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "41",
+          "gB": "59",
+          "gC": "41",
+          "gD": "59",
+          "gE": "0"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "move_internal_axis_x10_to_x11",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "11",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "8",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": null,
+          "gB": null,
+          "gC": null,
+          "gD": null,
+          "gE": null,
+          "gF": null
+        },
+        "outcome": "NULL",
+        "unavailable_reason": "unsupported_noncongruent_or_nonorthogonal_bays"
+      },
+      {
+        "name": "unequal_width_bays",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "21",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "8",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": null,
+          "gB": null,
+          "gC": null,
+          "gD": null,
+          "gE": null,
+          "gF": null
+        },
+        "outcome": "NULL",
+        "unavailable_reason": "unsupported_noncongruent_or_nonorthogonal_bays"
+      },
+      {
+        "name": "finite_skew_bays",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "1/5",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "8",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": null,
+          "gB": null,
+          "gC": null,
+          "gD": null,
+          "gE": null,
+          "gF": null
+        },
+        "outcome": "NULL",
+        "unavailable_reason": "unsupported_noncongruent_or_nonorthogonal_bays"
+      },
+      {
+        "name": "missing_trusted_registration",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": false
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "8",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": null,
+          "gB": null,
+          "gC": null,
+          "gD": null,
+          "gE": null,
+          "gF": null
+        },
+        "outcome": "NULL",
+        "unavailable_reason": "untrusted_grid_registration"
+      },
+      {
+        "name": "missing_required_group_anchor",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": null,
+          "gB": [
+            "8",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": null,
+          "gB": null,
+          "gC": null,
+          "gD": null,
+          "gE": null,
+          "gF": null
+        },
+        "outcome": "NULL",
+        "unavailable_reason": "required_group_coordinate_missing"
+      },
+      {
+        "name": "interior_assignment_tie_epsilon=-1/10",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "4",
+            "4"
+          ],
+          "gB": [
+            "39/10",
+            "5"
+          ],
+          "gC": [
+            "14",
+            "4"
+          ],
+          "gD": [
+            "15",
+            "4"
+          ],
+          "gE": [
+            "24",
+            "4"
+          ],
+          "gF": [
+            "25",
+            "4"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "1/2",
+          "gB": "151/100",
+          "gC": "101/400",
+          "gD": "301/400",
+          "gE": "101/400",
+          "gF": "301/400"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "interior_assignment_tie_epsilon=-1/1000",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "4",
+            "4"
+          ],
+          "gB": [
+            "3999/1000",
+            "5"
+          ],
+          "gC": [
+            "14",
+            "4"
+          ],
+          "gD": [
+            "15",
+            "4"
+          ],
+          "gE": [
+            "24",
+            "4"
+          ],
+          "gF": [
+            "25",
+            "4"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "1/2",
+          "gB": "1500001/1000000",
+          "gC": "1000001/4000000",
+          "gD": "3000001/4000000",
+          "gE": "1000001/4000000",
+          "gF": "3000001/4000000"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "interior_assignment_tie_epsilon=-1/1000000",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "4",
+            "4"
+          ],
+          "gB": [
+            "3999999/1000000",
+            "5"
+          ],
+          "gC": [
+            "14",
+            "4"
+          ],
+          "gD": [
+            "15",
+            "4"
+          ],
+          "gE": [
+            "24",
+            "4"
+          ],
+          "gF": [
+            "25",
+            "4"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "1/2",
+          "gB": "1500000000001/1000000000000",
+          "gC": "1000000000001/4000000000000",
+          "gD": "3000000000001/4000000000000",
+          "gE": "1000000000001/4000000000000",
+          "gF": "3000000000001/4000000000000"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "interior_assignment_tie_epsilon=0",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "4",
+            "4"
+          ],
+          "gB": [
+            "4",
+            "5"
+          ],
+          "gC": [
+            "14",
+            "4"
+          ],
+          "gD": [
+            "15",
+            "4"
+          ],
+          "gE": [
+            "24",
+            "4"
+          ],
+          "gF": [
+            "25",
+            "4"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "1/2",
+          "gB": "3/2",
+          "gC": "1/4",
+          "gD": "3/4",
+          "gE": "1/4",
+          "gF": "3/4"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "interior_assignment_tie_epsilon=1/1000000",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "4",
+            "4"
+          ],
+          "gB": [
+            "4000001/1000000",
+            "5"
+          ],
+          "gC": [
+            "14",
+            "4"
+          ],
+          "gD": [
+            "15",
+            "4"
+          ],
+          "gE": [
+            "24",
+            "4"
+          ],
+          "gF": [
+            "25",
+            "4"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "499999/1000000",
+          "gB": "1499999000001/1000000000000",
+          "gC": "999998000001/4000000000000",
+          "gD": "2999998000001/4000000000000",
+          "gE": "999998000001/4000000000000",
+          "gF": "2999998000001/4000000000000"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "interior_assignment_tie_epsilon=1/1000",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "4",
+            "4"
+          ],
+          "gB": [
+            "4001/1000",
+            "5"
+          ],
+          "gC": [
+            "14",
+            "4"
+          ],
+          "gD": [
+            "15",
+            "4"
+          ],
+          "gE": [
+            "24",
+            "4"
+          ],
+          "gF": [
+            "25",
+            "4"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "499/1000",
+          "gB": "1499001/1000000",
+          "gC": "998001/4000000",
+          "gD": "2998001/4000000",
+          "gE": "998001/4000000",
+          "gF": "2998001/4000000"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "interior_assignment_tie_epsilon=1/10",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "4",
+            "4"
+          ],
+          "gB": [
+            "41/10",
+            "5"
+          ],
+          "gC": [
+            "14",
+            "4"
+          ],
+          "gD": [
+            "15",
+            "4"
+          ],
+          "gE": [
+            "24",
+            "4"
+          ],
+          "gF": [
+            "25",
+            "4"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "2/5",
+          "gB": "141/100",
+          "gC": "81/400",
+          "gD": "281/400",
+          "gE": "81/400",
+          "gF": "281/400"
+        },
+        "outcome": "PASS",
+        "unavailable_reason": null
+      },
+      {
+        "name": "internal_bay_crossing_epsilon=-1/10",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "99/10",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "361/100",
+          "gC": "0",
+          "gD": "361/200",
+          "gE": "0",
+          "gF": "361/200"
+        },
+        "outcome": "FAIL: unequal supported one-sided limits",
+        "unavailable_reason": null
+      },
+      {
+        "name": "internal_bay_crossing_epsilon=-1/1000",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "9999/1000",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "3996001/1000000",
+          "gC": "0",
+          "gD": "3996001/2000000",
+          "gE": "0",
+          "gF": "3996001/2000000"
+        },
+        "outcome": "FAIL: unequal supported one-sided limits",
+        "unavailable_reason": null
+      },
+      {
+        "name": "internal_bay_crossing_epsilon=-1/1000000",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "9999999/1000000",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "3999996000001/1000000000000",
+          "gC": "0",
+          "gD": "3999996000001/2000000000000",
+          "gE": "0",
+          "gF": "3999996000001/2000000000000"
+        },
+        "outcome": "FAIL: unequal supported one-sided limits",
+        "unavailable_reason": null
+      },
+      {
+        "name": "internal_bay_crossing_epsilon=0",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "10",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "307/3",
+          "gC": "295/3",
+          "gD": "298/3",
+          "gE": "41",
+          "gF": "59"
+        },
+        "outcome": "FAIL: unequal supported one-sided limits",
+        "unavailable_reason": null
+      },
+      {
+        "name": "internal_bay_crossing_epsilon=1/1000000",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "10000001/1000000",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "1227999972000007/12000000000000",
+          "gC": "236000003999999/2400000000000",
+          "gD": "596000003999999/6000000000000",
+          "gE": "41",
+          "gF": "59"
+        },
+        "outcome": "FAIL: unequal supported one-sided limits",
+        "unavailable_reason": null
+      },
+      {
+        "name": "internal_bay_crossing_epsilon=1/1000",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "10001/1000",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "1227972007/12000000",
+          "gC": "236003999/2400000",
+          "gD": "596003999/6000000",
+          "gE": "41",
+          "gF": "59"
+        },
+        "outcome": "FAIL: unequal supported one-sided limits",
+        "unavailable_reason": null
+      },
+      {
+        "name": "internal_bay_crossing_epsilon=1/10",
+        "grid": {
+          "origin": [
+            "0",
+            "0"
+          ],
+          "u": [
+            "1",
+            "0"
+          ],
+          "v": [
+            "0",
+            "1"
+          ],
+          "cuts": [
+            "0",
+            "10",
+            "20",
+            "30"
+          ],
+          "height": "10",
+          "trusted": true
+        },
+        "anchors_by_identity": {
+          "gA": [
+            "2",
+            "5"
+          ],
+          "gB": [
+            "101/10",
+            "5"
+          ],
+          "gC": [
+            "12",
+            "5"
+          ],
+          "gD": [
+            "18",
+            "5"
+          ],
+          "gE": [
+            "22",
+            "5"
+          ],
+          "gF": [
+            "28",
+            "5"
+          ]
+        },
+        "values_by_identity": {
+          "gA": "0",
+          "gB": "122527/1200",
+          "gC": "23639/240",
+          "gD": "59639/600",
+          "gE": "41",
+          "gF": "59"
+        },
+        "outcome": "FAIL: unequal supported one-sided limits",
+        "unavailable_reason": null
+      }
+    ],
+    "negative_controls": {
+      "single_mean_fixed_reference_5": {
+        "baseline": [
+          "9",
+          "9",
+          "9",
+          "9",
+          "9",
+          "9"
+        ],
+        "collapsed_target": [
+          "0",
+          "0",
+          "9",
+          "9",
+          "9",
+          "9"
+        ],
+        "failure": "unoccupied centre beats observed phases"
+      },
+      "independent_nearest_fixed_reference_2_8": {
+        "baseline": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "duplicate_target": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "failure": "duplicate use of one reference phase stays perfect"
+      },
+      "hard_selected_rows_interior_tie": {
+        "exact_samples": [
+          {
+            "epsilon": "-1/1000",
+            "vector": [
+              "1",
+              "1000001/1000000",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          },
+          {
+            "epsilon": "1/1000",
+            "vector": [
+              "0",
+              "1998001/1000000",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          }
+        ],
+        "left_limit": [
+          "1",
+          "1",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "right_limit": [
+          "0",
+          "2",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "failure": "stationary gA row jumps despite continuous optimum total"
+      }
+    },
+    "tie_limit_both_sides_m2": [
+      "1/2",
+      "3/2",
+      "1/4",
+      "3/4",
+      "1/4",
+      "3/4"
+    ],
+    "crossing": {
+      "candidate": "frozen candidate 1 only; no fallback algorithm",
+      "result": "REJECT: internal-bay crossing discontinuity",
+      "units": "m^2; fixed unmatched-target convention P=200",
+      "group_order": [
+        "gA",
+        "gB",
+        "gC",
+        "gD",
+        "gE",
+        "gF"
+      ],
+      "crossing_world_anchor": "gB=(10+epsilon,5)",
+      "stationary_world_anchors": {
+        "gA": [
+          2,
+          5
+        ],
+        "gC": [
+          12,
+          5
+        ],
+        "gD": [
+          18,
+          5
+        ],
+        "gE": [
+          22,
+          5
+        ],
+        "gF": [
+          28,
+          5
+        ]
+      },
+      "left_limit_m2": {
+        "gA": "0",
+        "gB": "4",
+        "gC": "0",
+        "gD": "2",
+        "gE": "0",
+        "gF": "2"
+      },
+      "right_limit_m2": {
+        "gA": "0",
+        "gB": "307/3",
+        "gC": "295/3",
+        "gD": "298/3",
+        "gE": "41",
+        "gF": "59"
+      },
+      "jump_m2": {
+        "gA": "0",
+        "gB": "295/3",
+        "gC": "295/3",
+        "gD": "292/3",
+        "gE": "41",
+        "gF": "57"
+      },
+      "left_sum_m2": "8",
+      "right_sum_m2": "400",
+      "stationary_groups_with_jumps": [
+        "gC",
+        "gD",
+        "gE",
+        "gF"
+      ],
+      "same_mechanism_checks": {
+        "exact_partial_injection_enumeration": "passed",
+        "nonnegative_marginals_bounded_by_P": "passed on all enumerated coalitions",
+        "Shapley_efficiency": "passed on every enumerated comparison",
+        "duplicate_target_symmetry_m2": [
+          "18",
+          "18"
+        ],
+        "branch_formula_agreement": "passed; formulas additionally proved in review"
+      },
+      "nearby_exact_controls": [
+        {
+          "epsilon_m": "-1/10",
+          "branch": "left",
+          "values_m2": {
+            "gA": "0",
+            "gB": "361/100",
+            "gC": "0",
+            "gD": "361/200",
+            "gE": "0",
+            "gF": "361/200"
+          }
+        },
+        {
+          "epsilon_m": "1/10",
+          "branch": "right",
+          "values_m2": {
+            "gA": "0",
+            "gB": "122527/1200",
+            "gC": "23639/240",
+            "gD": "59639/600",
+            "gE": "41",
+            "gF": "59"
+          }
+        },
+        {
+          "epsilon_m": "-1/1000",
+          "branch": "left",
+          "values_m2": {
+            "gA": "0",
+            "gB": "3996001/1000000",
+            "gC": "0",
+            "gD": "3996001/2000000",
+            "gE": "0",
+            "gF": "3996001/2000000"
+          }
+        },
+        {
+          "epsilon_m": "1/1000",
+          "branch": "right",
+          "values_m2": {
+            "gA": "0",
+            "gB": "1227972007/12000000",
+            "gC": "236003999/2400000",
+            "gD": "596003999/6000000",
+            "gE": "41",
+            "gF": "59"
+          }
+        },
+        {
+          "epsilon_m": "-1/1000000",
+          "branch": "left",
+          "values_m2": {
+            "gA": "0",
+            "gB": "3999996000001/1000000000000",
+            "gC": "0",
+            "gD": "3999996000001/2000000000000",
+            "gE": "0",
+            "gF": "3999996000001/2000000000000"
+          }
+        },
+        {
+          "epsilon_m": "1/1000000",
+          "branch": "right",
+          "values_m2": {
+            "gA": "0",
+            "gB": "1227999972000007/12000000000000",
+            "gC": "236000003999999/2400000000000",
+            "gD": "596000003999999/6000000000000",
+            "gE": "41",
+            "gF": "59"
+          }
+        }
+      ],
+      "scope": "No producer, package, D, IFC, renderer, dependency or history changes."
+    },
+    "branch_formulas": {
+      "left": "-0.1<=e<0: [0,(2+e)^2,0,(2+e)^2/2,0,(2+e)^2/2] m²",
+      "right": "0<=e<=0.1: [0,100+7(2-e)^2/12,100-5(2-e)^2/12,100-(2-e)^2/6,41,59] m²"
+    },
+    "verdict": "REJECT: supported internal bay crossing breaks every-group continuity"
+  },
+  "candidate_2": {
+    "name": "continuous finite overlapping-context Gaussian local witness",
+    "frozen_constants_m": {
+      "h": 1,
+      "ell": 1
+    },
+    "weights": "For each actual bay origin o, trapezoid a: 0 at t<=-1 or t>=11, (t+1)/2 on (-1,1), 1 on [1,9], (11-t)/2 on (9,11); w_b=a_b/sum_actual_contexts(a). No external context or wrapping.",
+    "formula": "z_ib=(x_i-o_b,y_i); E_b(z)=sum_j w_b(x_j) exp(-||z-z_jb||²/2); r_b=E_b-(sum_c!=b E_c)/2; s_i=sum_b w_b(x_i) r_b(z_ib)^2",
+    "units": "squared unnormalized group-mass witness units, not metres squared or final [0,1]",
+    "self_use": "other-context mean can contain the same original group fraction in an overlap; no independence claim",
+    "continuity": "PASS on declared numeric domain: continuous partition with denominator>=1/2, affine charts and finite smooth-kernel sums",
+    "executed_cases": {
+      "baseline": {
+        "reason": null,
+        "values": {
+          "A": 0.0,
+          "B": 0.0,
+          "C": 0.0,
+          "D": 0.0,
+          "E": 0.0,
+          "F": 0.0
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "duplicate_first": {
+        "reason": null,
+        "values": {
+          "A": 0.9999999695400408,
+          "B": 0.9999999695400408,
+          "C": 0.2499999923850103,
+          "D": 0.2499999923850102,
+          "E": 0.2499999923850103,
+          "F": 0.2499999923850102
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "collapse_first": {
+        "reason": null,
+        "values": {
+          "A": 3.9116216669104085,
+          "B": 3.9116216669104085,
+          "C": 0.23901442071164453,
+          "D": 0.23901442071164453,
+          "E": 0.23901442071164453,
+          "F": 0.23901442071164453
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "collapse_all": {
+        "reason": null,
+        "values": {
+          "A": 0.0,
+          "B": 0.0,
+          "C": 0.0,
+          "D": 0.0,
+          "E": 0.0,
+          "F": 0.0
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "coherent_phase_half": {
+        "reason": null,
+        "values": {
+          "A": 0.0,
+          "B": 0.0,
+          "C": 0.0,
+          "D": 0.0,
+          "E": 0.0,
+          "F": 0.0
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "incoherent_phase": {
+        "reason": null,
+        "values": {
+          "A": 0.0652732156282674,
+          "B": 0.06527219472997221,
+          "C": 0.013806949681856273,
+          "D": 0.013806949681856273,
+          "E": 0.06527219472997221,
+          "F": 0.0652732156282674
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "pooled_count_trap": {
+        "reason": null,
+        "values": {
+          "A": 2.249999931465092,
+          "B": 2.249999931465092,
+          "C": 0.0,
+          "D": 0.0,
+          "E": 2.249999931465092,
+          "F": 2.249999931465092
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "remove_F": {
+        "reason": null,
+        "values": {
+          "A": 5.798806889081225e-17,
+          "B": 0.25,
+          "C": 5.798806889081225e-17,
+          "D": 0.25,
+          "E": 2.319522823267186e-16
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "furniture_translation_outside": {
+        "reason": "full_body_outside_declared_finite_support",
+        "values": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null
+        }
+      },
+      "coherent_phase_strip": {
+        "reason": null,
+        "values": {
+          "A": 7.033767741679157e-09,
+          "B": 0.015625,
+          "C": 1.7582024495820024e-09,
+          "D": 0.015625,
+          "E": 1.758681437566722e-09,
+          "F": 0.0625
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            0.75,
+            0.25,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            0.75,
+            0.25
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "joint_rigid_transform": {
+        "reason": null,
+        "values": {
+          "A": 0.0652732156282673,
+          "B": 0.06527219472997284,
+          "C": 0.013806949681856091,
+          "D": 0.013806949681856534,
+          "E": 0.06527219472997091,
+          "F": 0.06527321562826904
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "fixed_anchor_body_change": {
+        "reason": null,
+        "values": {
+          "A": 0.0652732156282674,
+          "B": 0.06527219472997221,
+          "C": 0.013806949681856273,
+          "D": 0.013806949681856273,
+          "E": 0.06527219472997221,
+          "F": 0.0652732156282674
+        },
+        "weights": {
+          "A": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "B": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "C": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "D": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "E": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "F": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "shift_internal_axis": {
+        "reason": "unsupported_noncongruent_or_nonorthogonal_bays",
+        "values": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null
+        }
+      },
+      "unequal": {
+        "reason": "unsupported_noncongruent_or_nonorthogonal_bays",
+        "values": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null
+        }
+      },
+      "skew": {
+        "reason": "unsupported_noncongruent_or_nonorthogonal_bays",
+        "values": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null
+        }
+      },
+      "missing_registration": {
+        "reason": "untrusted_or_missing_required_geometry",
+        "values": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null
+        }
+      },
+      "missing_coordinate": {
+        "reason": "untrusted_or_missing_required_geometry",
+        "values": {
+          "A": null,
+          "B": null,
+          "C": null,
+          "D": null,
+          "E": null,
+          "F": null
+        }
+      }
+    },
+    "join_sweeps": {
+      "9.0": {
+        "at_join": {
+          "A": 2.312553576188922e-16,
+          "B": 0.15481812174617537,
+          "C": 5.781383771639776e-17,
+          "D": 0.03870453043654387,
+          "E": 5.781383771639776e-17,
+          "F": 0.03870453043654387
+        },
+        "smallest_epsilon": {
+          "epsilon": 1e-08,
+          "left": {
+            "A": 2.312553576188922e-16,
+            "B": 0.15481811697315062,
+            "C": 5.781383771639776e-17,
+            "D": 0.038704529243287676,
+            "E": 5.781383771639776e-17,
+            "F": 0.038704529243287676
+          },
+          "right": {
+            "A": 2.321008048342744e-16,
+            "B": 0.1548181218104158,
+            "C": 5.866159884655106e-17,
+            "D": 0.03870453222642817,
+            "E": 5.739227107842568e-17,
+            "F": 0.03870453222642817
+          },
+          "maximum_side_gap": 4.837265171753202e-09
+        }
+      },
+      "10.0": {
+        "at_join": {
+          "A": 0.0011447284611225017,
+          "B": 0.19149017782606392,
+          "C": 0.004578910752759985,
+          "D": 0.21731090662139868,
+          "E": 0.0011447269152577517,
+          "F": 0.2173109066213897
+        },
+        "smallest_epsilon": {
+          "epsilon": 1e-08,
+          "left": {
+            "A": 0.0011447283924388182,
+            "B": 0.19149017557724907,
+            "C": 0.004578910478025344,
+            "D": 0.2173109056750676,
+            "E": 0.0011447268465741146,
+            "F": 0.2173109056750586
+          },
+          "right": {
+            "A": 0.0011447285298061872,
+            "B": 0.19149018007487886,
+            "C": 0.004578911027494635,
+            "D": 0.21731090756772978,
+            "E": 0.001144726983941391,
+            "F": 0.21731090756772076
+          },
+          "maximum_side_gap": 4.497629796373914e-09
+        }
+      },
+      "11.0": {
+        "at_join": {
+          "A": 0.09196986953031053,
+          "B": 1.0000000000228972,
+          "C": 0.3678794504088919,
+          "D": 0.25000000002289746,
+          "E": 0.09196985567413582,
+          "F": 0.24999999998855127
+        },
+        "smallest_epsilon": {
+          "epsilon": 1e-08,
+          "left": {
+            "A": 0.09196986677121438,
+            "B": 0.9999999850235131,
+            "C": 0.3678794393725077,
+            "D": 0.249999999995125,
+            "E": 0.09196985291503988,
+            "F": 0.24999999996077882
+          },
+          "right": {
+            "A": 0.09196987136970794,
+            "B": 1.0000000000228972,
+            "C": 0.3678794577664815,
+            "D": 0.25000000002289746,
+            "E": 0.09196985751353322,
+            "F": 0.24999999998855127
+          },
+          "maximum_side_gap": 1.839397378855523e-08
+        }
+      },
+      "19.0": {
+        "at_join": {
+          "A": 2.3230114466187374e-16,
+          "B": 1.6985005200054937,
+          "C": 5.833732105692054e-17,
+          "D": 1.2244101008840758,
+          "E": 5.781383771639776e-17,
+          "F": 0.03870453043654387
+        },
+        "smallest_epsilon": {
+          "epsilon": 1e-08,
+          "left": {
+            "A": 2.3230114466187374e-16,
+            "B": 1.6985005279101986,
+            "C": 5.833732105692054e-17,
+            "D": 1.2244101143069723,
+            "E": 5.781383771639776e-17,
+            "F": 0.038704529243287676
+          },
+          "right": {
+            "A": 2.331484996269892e-16,
+            "B": 1.698500490575632,
+            "C": 5.791384666921517e-17,
+            "D": 1.2244100807497311,
+            "E": 5.866159884655106e-17,
+            "F": 0.03870453222642817
+          },
+          "maximum_side_gap": 3.733456654941847e-08
+        }
+      },
+      "20.0": {
+        "at_join": {
+          "A": 0.0011447284611231477,
+          "B": 0.28612327567024815,
+          "C": 0.0011447269152571058,
+          "D": 0.3222465513404863,
+          "E": 0.004578910752759985,
+          "F": 0.21731090662139868
+        },
+        "smallest_epsilon": {
+          "epsilon": 1e-08,
+          "left": {
+            "A": 0.0011447283924394644,
+            "B": 0.28612327713807395,
+            "C": 0.0011447268465734687,
+            "D": 0.3222465536452504,
+            "E": 0.004578910478025344,
+            "F": 0.2173109056750676
+          },
+          "right": {
+            "A": 0.0011447285298068334,
+            "B": 0.28612327420242256,
+            "C": 0.0011447269839407448,
+            "D": 0.3222465490357222,
+            "E": 0.004578911027494635,
+            "F": 0.21731090756772978
+          },
+          "maximum_side_gap": 4.609528203580737e-09
+        }
+      },
+      "21.0": {
+        "at_join": {
+          "A": 0.09196986953031053,
+          "B": 1.0000000000228972,
+          "C": 0.09196985567413582,
+          "D": 0.24999999998855127,
+          "E": 0.3678794504088919,
+          "F": 0.25000000002289746
+        },
+        "smallest_epsilon": {
+          "epsilon": 1e-08,
+          "left": {
+            "A": 0.09196986677121438,
+            "B": 0.9999999850230502,
+            "C": 0.09196985291503988,
+            "D": 0.25000000004409617,
+            "E": 0.3678794393725077,
+            "F": 0.249999999995125
+          },
+          "right": {
+            "A": 0.09196987136970794,
+            "B": 1.0000000000228972,
+            "C": 0.09196985751353322,
+            "D": 0.24999999998855127,
+            "E": 0.3678794577664815,
+            "F": 0.25000000002289746
+          },
+          "maximum_side_gap": 1.839397378855523e-08
+        }
+      }
+    },
+    "assignment_tie_sweep": {
+      "-1e-06": {
+        "A": 9.199873370391114e-26,
+        "B": 0.39957686598217934,
+        "C": 2.2999683425977786e-26,
+        "D": 0.0998942164955448,
+        "E": 2.2999683425977786e-26,
+        "F": 0.0998942164955448
+      },
+      "0.0": {
+        "A": 0.0,
+        "B": 0.39957640089372803,
+        "C": 0.0,
+        "D": 0.09989410022343201,
+        "E": 0.0,
+        "F": 0.09989410022343201
+      },
+      "1e-06": {
+        "A": 9.199873370391114e-26,
+        "B": 0.39957593580554757,
+        "C": 2.2999683425977786e-26,
+        "D": 0.09989398395138689,
+        "E": 2.2999683425977786e-26,
+        "F": 0.09989398395138689
+      }
+    },
+    "coherent_phase_failure": {
+      "world_anchors_m": [
+        [
+          3.5,
+          5
+        ],
+        [
+          9.5,
+          5
+        ],
+        [
+          13.5,
+          5
+        ],
+        [
+          19.5,
+          5
+        ],
+        [
+          23.5,
+          5
+        ],
+        [
+          29.5,
+          5
+        ]
+      ],
+      "actual_local_multiset_every_bay": [
+        3.5,
+        9.5
+      ],
+      "fractional_context_multisets": [
+        {
+          "3.5": 1,
+          "9.5": 0.75
+        },
+        {
+          "-0.5": 0.25,
+          "3.5": 1,
+          "9.5": 0.75
+        },
+        {
+          "-0.5": 0.25,
+          "3.5": 1,
+          "9.5": 1
+        }
+      ],
+      "residual_fields": [
+        "R0=-K(-.5)/4-K(9.5)/8",
+        "R1=(K(-.5)-K(9.5))/8",
+        "R2=K(-.5)/8+K(9.5)/4"
+      ],
+      "exact_positive_A": "(exp(-8)/4+exp(-18)/8)^2>0",
+      "approximate_B_D_F": [
+        "1/64",
+        "1/64",
+        "1/16"
+      ],
+      "interpretation": "all full Bodies stay in their actual original finite bays, but clipped overlap produces nonzero phase/edge bias"
+    },
+    "verdict": "REJECT: continuous local field quantity fails intended actual-bay recurrence semantics"
+  },
+  "joint_verdict": "Both candidates rejected; production estimator UNRESOLVED; no general impossibility conclusion",
+  "next_gate": "Specify the finite comparison object and exposure/equivalence rule before another formula: identical fully supported actual-bay motifs across coherent phases must not differ solely from clipping; supported original-group crossing remains continuous. No third mechanism tested or rescue weights added.",
+  "unchanged_scope": "production kernels/packages/processors/APIs/tests/fixtures/config/exports, raw/PCA/Grid/IFC, independent D and delivered views",
+  "new_literature": "No new claim: narrow web searches and primary-page requests yielded no readable results; prior verified architectural notes remain authority",
+  "scratch_artifact_sha256": {
+    "candidate-card.md": "ee7242dd41caf272da730a1ecacf50ab0ea7c1128148ba9f7271325699f9ad26",
+    "capacity-probe.py": "567d3adc1cfc91208456462e70cd681f2e6877b43a9801031571fd6a29a4c46b",
+    "capacity-probe.json": "092bf9ce0c21cacedd8b554428412410d7c7afec88f601a317e10083a94c2089",
+    "capacity-report.md": "9128bf436f5d9b7696aca2094834ca57d36048e65df704212b8c644e915073b1",
+    "continuity-probe.py": "6b827022cb65a5e6108e6567a134e9467951198a619faa58901594ffbc8528c6",
+    "continuity-probe.json": "9d158823ad3274b598f48d7b9affb44afa987a99fa526cebad6ee094c9e1858f",
+    "continuity-review.md": "58589e0a02d5077b20caa03a4ff024f6e0efa47f6602d47c99a968f307416539",
+    "candidate-card-2.md": "f7e309cf7553958eb773ab557ade38d8ffb7c08d3e807ee97786a40c5917dd03",
+    "kernel-probe.py": "585086de18a30e39415afd589be04e9cdf109c81995f8b39dedd28595e3894a9",
+    "kernel-probe.json": "42e2ae0711dedba5c3083fff7418e127ab4742b5a68e71759da582187e9749d4",
+    "semantics-review.md": "c01c7ad502788e98471223bf32dbbea0e8ec86a0657ce2f405777e92fd4d9526",
+    "candidate2-independent-review.md": "dc14d7227bce3f22579011b3dc1a699e4925c3006ac5dd4ead3102a5295549ba",
+    "candidate2-independent-review.json": "8349fbf940219eec6775974f7ffc27344cbc40c1f7f59b60a0d9dbe4e4df1e6c"
+  }
+}
