@@ -8,14 +8,23 @@ Root authenticated final receipts and releases the prepared pure-solver,
 package-owned processing/lifecycle and runner increments. Output is one
 `centroid_recurrence_discrepancy` scalar-or-null per original group, processing
 only `e/(1+e)`, fixed dimensionless0--1; it is contextual fitted centroid
-recurrence, not axis proximity or quality. Production code, cache and final
-views remain separate acceptance gates. See [production acceptance record](project/evidence/grid-centroid-recurrence-production-2026-11-21.md).
+recurrence, not axis proximity or quality. See [production acceptance record](project/evidence/grid-centroid-recurrence-production-2026-11-21.md)
+for the accepted code/cache slices and actual retained delivery.
 The extracted pure solver is now independently SPEC/QUALITY PASS:105solver/atlas
 tests plus65independent original-matrix/QP/cold-LP/dual/resource checks. Corrected
 processor/lifecycle is also independently SPEC/QUALITY PASS:178focused,
 148adjacent/7historical receipt skips and50independent null/cache/lineage checks.
-Runner repair and actual delivery remain separate pending gates.
-The following numerical-in-progress entries retain earlier checkpoint history.
+Runner v2 is independently SPEC/QUALITY PASS (19 tests plus 68 independent
+checks), accepted at `a5d3d922`. Actual production delivered 37 computed groups,
+95 members, nine axes and all ten bays/four empty bays with 134 LP calls,
+corrected gap 1.3791634501103545e-11. Saved-only recovery passed after the
+original harness's final receipt serialization failed; it preserves the original
+exit 1 and unknown final harness status, all artifacts and protected inputs.
+Delivery is `outputs/design/scene_grid_relation_ifc/run_20261121_centroid_recurrence_v1/`:
+fixed 0--1 position map and byte-identical accepted D view. Independent saved
+artifact and technical PNG/SVG inspection pass; user visual acceptance is separate.
+The following research/numerical-in-progress status descriptions retain earlier
+checkpoint history; they do not override this current production record.
 
 **Current continuation, 2026-11-21:** Research checkpoint `e1d3cd3c` is accepted.
 The dependent pure atlas is independently SPEC/QUALITY PASS (69 focused tests,

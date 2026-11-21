@@ -9,15 +9,23 @@ Production extraction now follows the accepted atlas: new pure
 existing scene adapter/IFC runner. Only processing maps `e_i=l_i+r/N` to
 `e_i/(1+e_i)`; the output channel is `centroid_recurrence_discrepancy` on fixed
 dimensionless0--1 scale. Raw-only defaults, shared core/storage/model exports,
-upstream producers and original D stay unchanged. These files are the current
-implementation reach, not yet accepted production. See [acceptance and exact scope](project/evidence/grid-centroid-recurrence-production-2026-11-21.md).
+upstream producers and original D stay unchanged. These are the accepted
+production module boundaries. See [acceptance and exact scope](project/evidence/grid-centroid-recurrence-production-2026-11-21.md).
 The pure solver extraction is independently SPEC/QUALITY PASS (105solver/atlas
 tests and65independent original-model/cold-LP/QP/dual/resource checks). Corrected
 package-owned processor/lifecycle is also independently SPEC/QUALITY PASS:
 178focused,148adjacent/7historical receipt skips and50independent probes. Its
 single validator rechecks atlas admission only for nulls; computed validation
-never rebuilds/fits. Runner repair and full-scene delivery remain pending.
-The earlier numerical-in-progress entries below are checkpoint history.
+never rebuilds/fits. Runner v2 is independently SPEC/QUALITY PASS (19 tests plus
+68 independent checks), accepted at `a5d3d922`. Actual retained delivery contains
+37 computed position records/95 members/nine axes/ten bays including four empty
+bays, with raw hit/hit and processed miss/hit. The new map uses exact published
+values and a fixed0--1 legend; accepted D PNG/SVG/processed JSON are copied
+byte-for-byte. The original harness's final receipt serialization failed;
+separate saved-only recovery passes without refitting or changing any artifacts.
+Independent saved-artifact/technical PNG/SVG review passes; user visual acceptance
+is separate. The following research/checkpoint status descriptions through the
+per-group research section are history, not current module/API/dependency status.
 
 **Current implementation task, 2026-11-21:** Research checkpoint `e1d3cd3c` is
 accepted. The dependent `pozyxqxn` pure-atlas slice has independently passed

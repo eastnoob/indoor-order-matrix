@@ -1,8 +1,10 @@
 # Grid centroid recurrence: production acceptance record
 
 Date: 2026-11-21. Workspace: `order_analyzer_grid_scene_position_20261121`.
-Status: **numerical prerequisite, pure solver and corrected processor/lifecycle
-independently accepted; runner repair and actual delivery remain pending**.
+Status: **numerical prerequisite, pure solver, corrected processor/lifecycle
+and runner independently accepted; actual 37-group saved delivery, independent
+artifact audit and technical PNG/SVG inspection pass. User visual review is
+separate and pending**.
 This is an additive continuation of the [reference contract](grid-position-reference-contract-2026-11-21.json)
 and [accepted pure atlas](grid-position-atlas-acceptance-2026-11-21.md).
 Earlier numerical failures and their receipts remain unchanged.
@@ -138,12 +140,150 @@ unchanged. Direct SciPy 1.17.1/highspy 1.16.0 dependencies are added through Pix
 only in this workspace. Actual dependency versions enter processing identity;
 those versions alone do not pin every BLAS build.
 
-Acceptance still requires independently reviewed production extraction,
-full-target output/lineage/scale and raw-only compatibility tests, processed
-miss/hit/invalid-cache/strict-miss tests, an actual retained replay yielding
-37 computed groups/95 members/nine axes/ten bays/four empty bays, then technical
-inspection of the new fixed0--1 position map and byte-identical copied D view.
-On that replay Grid/scene/PCA kernels and raw saves are forbidden; the repeat
-processed hit must also skip callback, solver and processed save. All-null
-output and a numerical research pass alone cannot complete the delivery.
-Root alone writes jj history; no push, merge or cleanup is part of this work.
+The repaired runner is independently **SPEC PASS / QUALITY PASS**: **19 fresh
+runner tests plus 68 independent checks** (nine invalid-Body repair checks,
+31 artifact checks and 28 strict replay checks). Its narrow geometry-conversion
+guard retains every target/reason and draws all usable Bodies without inventing
+replacement geometry. Original failed runner evidence remains preserved.
+Runner/test hashes are respectively
+`b530113f0980802996584dc44063b9a160240e12db000fae623b76593c7ddf4f` and
+`9c6dc22a3757022d717d0a3073f768bca2596da5473bcfb5adde6424b5bef168`;
+independent v2 report SHA-256 is
+`f326ef9ef33faa4b9253b79c27cd07ce2835a2db8496f55440f085c633b9f604`.
+
+## Actual retained-IFC delivery and honest receipt recovery
+
+Delivery directory:
+`outputs/design/scene_grid_relation_ifc/run_20261121_centroid_recurrence_v1/`.
+The actual production solver returned **TARGET_REACHED**, not a fixture/stub:
+37 computed original-group records, 95 members, nine finite axes, all ten bays
+including four empty-anchor bays, and 666 retained computed centroid pairs.
+The 1,482-atom / 549,822-variable solve made **134 actual LP calls in
+135.5951167 seconds**; corrected gap `1.3791634501103545e-11`, measured primal
+residual `1.3322676295501878e-15`, retained/transient support 27/28.
+The runner recorded 251.2092103 seconds through its manifest construction.
+Each group publishes the exact processing formula above; current values span
+`0.374564202347072` to `0.45864192698584677`. The legend stays fixed `[0,1]`,
+so the close colours are intentional. Distinct binary64 values do not make
+sub-error differences meaningful or justify a fine ranking.
+
+The original root harness successfully produced the delivery and final runner
+print, then exited **1** while serializing its own final receipt:
+`mappingproxy is not JSON serializable`. The runner had already correctly
+serialized its publications/manifest using recursive `_json_value`; the harness
+had retained an in-memory lifecycle mapping with nested frozen cache metadata.
+Its final volatile counters/status were not recovered and are **not** relabelled
+as an original harness success. The original script and failure log are preserved.
+
+A separately preflighted **saved-only recovery** reran the retained target,
+formula, scale, raw identity, research-table, artifact/D, source and protection
+checks with every solver/kernel/PCA/callback/save forbidden. It performed only
+geometric atlas readback, no score fit or rerender. Recovery exited **0** with
+`PRODUCTION_SAVED_RECOVERY_PASS` in 15.8416031 seconds; all 22 saved delivery
+files remained byte-identical. The saved manifest proves Grid/scene raw hit/hit
+and processed miss/hit. Exactly one solver/callback/processed-save and two scene
+calls are explicitly labelled **control-flow inference** from the original
+max-call wrappers, sole start/terminal log entries, final runner print and saved
+lifecycle, not recovered volatile counters. All 44 protected inputs match their
+original freeze; all seven source/config files match accepted revision `a5d3d922`.
+
+Raw output identity:
+`b27fe35a03555cd217f666e5831dcee5e4a63eacca22ff50b82915f321d25c4b`.
+Processing identity:
+`78457eaefd1fbebabaa2e5794c47063070d9e8d5cfcba53d13e110363760e969`.
+Identity-aligned maximum raw difference from the accepted independent research
+table is `1.283417816466681e-13`, below conditional allowance
+`1.0503955275465836e-05` including the table's display rounding. Binary64 results
+remain conditional on measured feasibility, not interval-arithmetic proofs.
+
+| Retained artifact | SHA-256 |
+| --- | --- |
+| `manifest.json` | `c5da7e30677b7fbf5e28090325e84db2fe207267d92415e1b15cbc9058d8d344` |
+| `grid_centroid_recurrence_discrepancy.png` | `146ad97b81c26c7e8291d7b7d834dfc79b8117520eed46d69cf1737b1c742b43` |
+| `grid_centroid_recurrence_discrepancy.svg` | `7225c4a9386e17e104a297e492a84f8fae682cb7e51a2961b6edff82987ff6d8` |
+| `grid_direction_deviation.png` | `f873ec24894dde64fa0e2ec674a31ee524d764cb98246db0ad552ecfeaffcc83` |
+| `grid_direction_deviation.svg` | `5c1d231e6d5e816aa829f09ef39ae8a5ed2b1f860b486ef2e7269a4fa483c48a` |
+| `accepted_grid_direction_processed.json` | `ec74a5df5cee2826fb56695103744669229eb81990253a6af5f04f78b318f7a0` |
+
+The last three files are exact copies of accepted D; its producer and values
+were not recomputed. Both channels retain their own meaning and common declared
+range; numerical equality is not cross-channel calibration or permission to fuse.
+
+| Scratch evidence under the prefix above | SHA-256 |
+| --- | --- |
+| Original `production-retained-replay.py` | `645b21e67513ac71f9f0a2bedcaa3a78c40255369a4cfbef64b3e81caebf5b61` |
+| Original `production-retained-replay.log` | `c5926ef7f27873dc4c0ef6536b434e2bad4c726c03abc0f678ebb5ac45cca1d7` |
+| `production-retained-replay-saved-recovery.py` | `010c5bc44c24ff8eb1f325e0cad55952c4b35d587331ce2b5a35f498dcd809c7` |
+| `production-retained-replay-saved-recovery-receipt.json` | `c46462d7e70710560ffb5ca16b1bd1d7a6003cffe5f0ad5b7bc35ed4f026c8fa` |
+
+## Integrated regression and local version reach
+
+Root's 21-file affected-suite execution completed **727 passed, nine skipped,
+one warning in 148.85 seconds**, exit 0. Seven skips require the historical
+authenticated original PCA receipt; two require IFC/readback fixtures at their
+old workspace-relative paths. The actual source IFC remains separately protected
+and authenticated above. The warning is the existing vendored `svgutils` invalid
+escape sequence. An initial collection failure from the isolated workspace's
+missing ignored OCTA tree is preserved; the successful rerun used only a
+process-local `PYTHONPATH` pointing at the original existing OCTA source, with
+this workspace's unchanged Pixi interpreter. No vendor copy or environment edit.
+Log `production-integrated-regression-with-original-octa.log` SHA-256:
+`bf2769ec608ccb14c7d8dbd38751eec78dd8a38d76daf0b3d38084708eac6748`.
+
+| Accepted dependent slice | jj commit |
+| --- | --- |
+| Pure atlas | `98a9fedda3333b8af46247ef6331e9b961371cdd` |
+| Solver, direct Pixi dependencies and synchronized notes | `25d12e5eb293af0219c80144e42c4be3cbf7c338` |
+| Corrected processor/package/lifecycle | `ed2e3727dd1dc7cc042282e02b8b3f9958c5663c` |
+| Repaired runner and tests | `a5d3d922e2e0ab8de2182cecdea324da3357c4d7` |
+
+Workspace `grid-scene-position-20261121` is
+`D:/PROJECTS/understandOtherPackage/order_analyzer_grid_scene_position_20261121`;
+local bookmark `codex/grid-scene-position`. Root is the sole jj writer.
+Independent saved-artifact/SVG/PNG technical acceptance passes as detailed below.
+User visual acceptance remains separate. No push, merge or cleanup is part of
+this work.
+
+## Final independent saved-artifact and image acceptance
+
+The separate saved-only auditor passes without importing/running a producer:
+all 37 raw/position/D target identities match, with exact own-member/Body/anchor/
+scene-raw lineage, 37 CSV values, all numerical gates and research alignment.
+It independently authenticates all 44 protected files, seven source/config files
+and 21 manifest-listed artifact hashes (the manifest is the 22nd saved file).
+The actual position SVG retains all nine finite axes, ten cells, 53 Body-union
+components and 761 hole paths; every group fill equals the published value's
+fixed `[0,1]` viridis colour. Source/emitted vertices differ by at most
+`3.071257651765205e-08 m`; maximum polygon symmetric-difference area is
+`7.674579213563382e-08 m²`, within unchanged `1e-6 m` coordinate and `1e-5 m²`
+area gates. Root and the independent reviewer opened both actual PNGs and found
+the complete scene, labels, 37-row value panel, legends and contextual caption
+readable without clipping. The accepted D image remains byte-identical.
+
+The first reviewer SVG check used aggregate filled-geometry Hausdorff distance
+and rejected G02. Its failed script/log are retained. Two separate saved-only
+diagnostics found no omitted ring or vertex: source holes at machine-scale area
+(one witness `1.5777218104420236e-29 m²`) quantize to repeated points in the SVG's
+six-decimal path coordinates. GEOS can then omit that zero-length boundary from
+its distance calculation, producing a spurious approximately `0.08996 m`
+Hausdorff difference despite approximately `3.1e-08 m` matched-coordinate error.
+The corrected auditor compares mutual source/emitted vertices plus exact
+component/ring counts and area; the other verifier additionally checks ordered
+per-ring vertex counts and ring-curve distance. Thresholds are unchanged and
+**no output, geometry, source, score or figure was altered**. Machine-scale holes
+remain in raw evidence and SVG path commands but may collapse at finite display
+precision; the view is not an exact-arithmetic geometry certificate.
+
+Saved independent audit `production-final-independent-artifact-audit.json`
+SHA-256: `63753e691c35444304cc497418f8591b9f602e323baae1a6acc585bba13d03bc`.
+The separate `production-final-acceptance-review.md` owns the final
+**SPEC PASS / QUALITY PASS / technical PNG/SVG PASS** verdict and preserved-review
+history; its SHA-256 is
+`5ebccf2feee30a56b9f08b41de974f0901dbc5ef742f5e4c537e2189e356de58`.
+Final independent auditor source
+`production-final-independent-artifact-audit.py` SHA-256:
+`1a51275c55c65114892bb9d3a13c05dbf676a8abf5db31905ee9d0b5d8165e4a`.
+Root read the final report, authenticated all three final review files and
+checked the retained integration log before accepting this documentation slice.
+This completes the declared retained finite-Grid, centroid-only delivery,
+not a universal curved-grid, full-Body-placement, quality or live-UI capability.

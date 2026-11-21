@@ -1,11 +1,31 @@
 # Grid spatial-association redesign — research and decision record
 
 Date: 2026-11-20 (Europe/Berlin).
-Status: **Raw scene relation v1 independently accepted; finite-reference candidate passed the tiny numerical gate; cold real 37-group numerical preflight TIME_CAP / NUMERICAL_UNRESOLVED; separately frozen warm-oracle experiment running; production position integration unresolved.** Last consolidation: 2026-11-21.
+Status: **Raw scene/atlas, full original/reversed37 numerical prerequisite,
+pure solver, corrected processor/lifecycle and repaired runner independently
+accepted. Actual production delivers 37 computed per-group values; saved-only
+recovery and independent artifact/technical image review pass. User visual
+acceptance is separate.** Last consolidation: 2026-11-21.
+The [production acceptance record](evidence/grid-centroid-recurrence-production-2026-11-21.md)
+owns current status; earlier failed numerical methods below remain history.
 
 ## Latest per-group scalar requirement and grill — 2026-11-21
 
 The user now requires one continuous position scalar-or-null for **each original whole group**, on a common declared ruler, alongside the unchanged independent direction D. This supersedes the historical scene-only restriction for a future scalar; the accepted `layout_scene/scene_grid_relation` raw container and its technical acceptance remain unchanged. The [per-group scalar grill](evidence/per-group-position-scalar-grill-2026-11-21.md) is the authority for this follow-up.
+
+The implemented channel is `centroid_recurrence_discrepancy`: raw
+`e_i=l_i+r/N`, processing-only `e_i/(1+e_i)`, fixed dimensionless scale
+`grid-centroid-recurrence-discrepancy/1` with range `[0,1]`. It is contextual
+fitted centroid recurrence, not physical displacement, full-Body conformity,
+architectural quality or calibrated fusion with D. Actual retained delivery is
+`outputs/design/scene_grid_relation_ifc/run_20261121_centroid_recurrence_v1/`;
+the position map shows its published values and D remains a separate byte-copy.
+
+### Earlier research/numerical checkpoints — retained history
+
+The status claims in the following research paragraphs describe their original
+checkpoints. Current implementation/acceptance is above and in the production
+record; the failed mechanisms and receipts remain unchanged.
 
 Independent architecture, statistics and adversarial-acceptance reviews retain Grid-conditioned cross-bay layout recurrence as a research direction, but do not accept a production estimator yet. Body-overlap mixes size/shape/direction with placement; independent nearest modes miss duplicate/missing slots; hard coherent assignment can make an unmoved group's residual jump. An executed known-correspondence synthetic control separates an interpretable positional displacement from the unresolved real correspondence problem. It is not a production score.
 
