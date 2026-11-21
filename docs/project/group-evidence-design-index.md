@@ -4,6 +4,10 @@ One-line decisions for the furniture-group evidence work. Keep this index
 short. Each entry points to the implementation or the design record that owns
 the detail.
 
+**Current Grid status, 2026-11-21:** [Position-package status note](grid-position-current-status.md)
+consolidates the old colour-compression/attribution diagnosis, candidate comparison
+and open G0 gate; no replacement algorithm is selected or accepted.
+
 **Latest Grid gate, 2026-11-21:** [Individual positional-deviation semantics are
 NOT CLEARED; normalization-only revision is ON HOLD](evidence/grid-position-algorithm-semantic-audit-2026-11-21.md).
 A strict-interior/all-distinct witness reproduces a falling target local/raw

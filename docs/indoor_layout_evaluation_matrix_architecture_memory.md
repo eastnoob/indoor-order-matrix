@@ -1,5 +1,9 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Grid status entry, 2026-11-21:** Read the [current status note](project/grid-position-current-status.md)
+for the old compression/attribution issues, candidate states and open G0 gate.
+It summarizes existing evidence; no new algorithm or production acceptance follows.
+
 **Current repair design, 2026-11-21:** Work/requirements R1–R8 are recorded in
 the [maintained synthesis](project/evidence/per-group-position-scalar-grill-2026-11-21.md).
 The [existing main design](project/group-grid-spatial-association-design.md#semantic-preserving-repair-design-draft--2026-11-21)
