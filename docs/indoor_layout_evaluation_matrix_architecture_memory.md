@@ -1,5 +1,15 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Latest semantic decision, 2026-11-21:** The current peer-bay position algorithm
+fails the original target's sufficiency gate. Executed controls show identical
+per-group values for ABAB versus AABB bay order and a stationary group's .3 jump
+under a 2e-9-unit crossing of another centroid. Exact-axis null handling does not
+repair the unequal one-sided limits. See the [owning decision](project/group-grid-spatial-association-design.md#semantic-sufficiency-decision--2026-11-21).
+The recurrence research target remains; this particular single-bay/context
+construction needs redesign. Earlier technical passes concern their frozen
+formula and lineage, not completion of the architectural position target.
+No production code, source, direction output or retained image changed in this audit.
+
 **Practical implementation, 2026-11-21:** User rejected the expanding
 research scope. The [main design's observed-peer increment](project/group-grid-spatial-association-design.md#practical-observed-peer-increment--2026-11-21)
 compares actual bay contexts with rooted full-source injections, rather than

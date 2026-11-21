@@ -1,7 +1,51 @@
 # Grid spatial-association redesign — research and decision record
 
 Date: 2026-11-20 (Europe/Berlin).
-Historical production status (the practical increment below owns the current work): **Raw scene/atlas, full original/reversed37 numerical prerequisite,
+
+## Semantic sufficiency decision — 2026-11-21
+
+**Decision: the current peer-bay algorithm is insufficient for the original
+continuous, Grid-relative per-group layout organization/recurrence output.
+It fails semantic acceptance for that target.** Its numerical and source-binding
+reviews remain evidence for the frozen, narrower formula, not acceptance of the
+original target. Existing code, images and D are preserved as historical results.
+
+Two small controls were executed against the unchanged pure kernel and the
+declared package conversion `raw/2`:
+
+1. **Cross-bay order is omitted.** Four unit bays, one centroid each, with local
+   x phases `A=.25`, `B=.75` and y=.5: `ABAB` and `AABB` both publish `1/6` for
+   every original group. Their consecutive global gaps are respectively
+   `[1.5,.5,1.5]` and `[1,1.5,1]`. The input's cross-bay organization changes while
+   every reading is identical. Within equivalent bays, moving complete local
+   patterns among bay origins leaves the comparison pool unchanged; the score
+   does not consume those cross-bay relative positions. A two-bay repeated module
+   is also treated as two unlike single-bay patterns rather than a repeated unit.
+2. **Ordinary axis crossing breaks every-group continuity.** In three unit bays,
+   fixed anchors are `a=(.2,.5), b=(1.2,.5), c=(2.2,.5), d=(2.8,.5)` and moving
+   `t=(1+epsilon,.5)`. For epsilon=-1e-9, publications `[a,b,c,d,t]` are
+   approximately `[.1,0,.1,.1,.1]`; for +1e-9 they are `[0,.3,.2,.3,.2]`.
+   Both sides have five numeric values. The stationary b changes by .3 for a
+   moving displacement of 2e-9. At epsilon=0 all five are ambiguous-context
+   nulls. Removing only the exact-axis null would leave unequal one-sided limits.
+   Hard context membership changes inventories, capacities and admitted peers.
+
+Root's exclusive receipt is
+`.superpowers/sdd/grid-position-reference-contract-20261121/peer-semantic-sufficiency-audit-20261121.json`,
+SHA256 `0328cbe5d334b1d96674fb3ef099281f75ff3864b4884138f9a8c05d8244647e`.
+A separate reviewer independently ran the axis control and reached the same
+values and decision. These are pure-kernel controls, not an authenticated IFC
+producer replay. The kernel hash remains
+`c08bc05627b776090f68ae286fad9a085a6b33454c98dafa4661fb4df495afd9`.
+
+The historical recurrence question remains a valid declared research target;
+identical layouts after a common phase change can correctly remain zero. Different
+rooted witnesses are not themselves a failure. The defects above concern the
+chosen comparison unit and context construction. Redesign those before selecting
+an output conversion or improving color contrast. Do not present this method as
+the completed architectural position indicator.
+
+Historical production status (the practical increment below records the audited implementation): **Raw scene/atlas, full original/reversed37 numerical prerequisite,
 pure solver, corrected processor/lifecycle and repaired runner independently
 accepted. Actual production delivers 37 computed per-group values; saved-only
 recovery and independent artifact/technical image review pass. Subsequent

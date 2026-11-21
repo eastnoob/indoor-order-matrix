@@ -1,5 +1,15 @@
 # 软件架构
 
+**Semantic sufficiency decision, 2026-11-21:** Current peer-bay processing does
+not satisfy the original position-output target. ABAB/AABB order blindness and
+a finite one-sided jump across an ordinary internal axis are now executed
+counterexamples; see the [owning design decision](project/group-grid-spatial-association-design.md#semantic-sufficiency-decision--2026-11-21).
+Redesign must address the comparison unit and context construction while retaining
+the existing pure solver / package processing / runner boundaries. This audit
+changes status documentation only; current source, APIs, dependencies, cached
+artifacts and D remain unchanged. Earlier frozen-formula technical passes remain
+valid in their scope and do not override this failed semantic gate.
+
 **Observed-peer implementation, 2026-11-21:** The top practical increment
 in [the existing design](project/group-grid-spatial-association-design.md#practical-observed-peer-increment--2026-11-21)
 owns this bounded continuation. `grid_position_peer_recurrence.py` is the pure
