@@ -12,6 +12,16 @@
 下文的工程测试／限定公式验收和旧交付作为历史证据保留，不能据此宣布目标完成。
 详见[主设计的充分性判定](group-grid-spatial-association-design.md#semantic-sufficiency-decision--2026-11-21)。
 
+**下一步修复路线。** 改成固定跨开间片区／Grid 图册平移之间的实际布局比较，
+保留真实相邻顺序；完整 Body 与片区的交叠份额进入容量比较内部，取消质心
+home-bay 和按组数筛选同伴。先固定一个跨间跨度，在3–6组案例中定死“根化逐组
+最优值＋缺失／额外质量政策”，验证整个输出向量跨轴连续；再明确各跨度如何
+归并为一个逐组值，然后接包内固定尺度出口与37组重跑。
+不能面积加权旧分数，也不能将 Body 占据图相似度替代位置语义。ABAB/AABB 的
+跨间比较事实必须可区分，但不同模块跨度下不规定通用高低分；单值允许合理同分。
+详见[主设计的修复路线](group-grid-spatial-association-design.md#repair-direction-after-the-sufficiency-failure--2026-11-21)。
+本轮只形成修复路线，没有冻结替代公式、执行新探针或修改生产代码／图。
+
 **当前已实现的收窄方案。** 用户要求停止扩大研究、继续实现。主设计顶部的
 [实际开间同伴比较增量](group-grid-spatial-association-design.md#practical-observed-peer-increment--2026-11-21)
 不再拟合万能完整理想场景：以实际观察到的其他开间布局为参照，对每个原始组

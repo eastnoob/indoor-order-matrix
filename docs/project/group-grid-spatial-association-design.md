@@ -45,6 +45,64 @@ chosen comparison unit and context construction. Redesign those before selecting
 an output conversion or improving color contrast. Do not present this method as
 the completed architectural position indicator.
 
+## Repair direction after the sufficiency failure — 2026-11-21
+
+The next bounded design task replaces the comparison object before changing the
+output conversion. It retains the original per-group position target and the
+independent direction D. This is a design route, not an accepted replacement
+formula or a new production method.
+
+1. **Keep cross-bay order in a fixed comparison set.** In the existing continuous
+   ordinal Grid chart, let D be the finite union of actual cells. Enumerate nonzero
+   integer chart translations t with positive-area overlap
+   `O_t = D intersect (D-t)`. Compare the observed layout in O_t with the observed
+   layout in O_t+t after translating its chart coordinates back by t. Preserve t
+   and the actual source/target cell identities. This is a structural-chart
+   comparison; unequal or skew physical bays are not asserted to be rigidly
+   translation-congruent. Never select peers by a moving centroid's home bay,
+   nearest group, positive group count or `m >= n`.
+2. **Put continuous participation inside the comparison.** Retain every original
+   group identity on a fixed support. Its participation in O_t is its complete
+   Body intersection area divided by its complete Body area; use the corresponding
+   target-domain fraction separately. Reuse authenticated whole-Body/cell shares
+   where the domain is a union of actual cells. Zero participation removes mass,
+   not identities or comparison indices. Cross-axis motion must not switch the
+   reference set. These fractions govern observation support, not a new occupied-
+   area similarity score; position coordinates and signed intergroup vectors
+   remain the quantities being compared. Shape/size/orientation effects on support
+   must be checked explicitly.
+3. **Preserve occurrence capacity and define the original group's reading.**
+   Continuous participation must enter a complete capacity-constrained comparison,
+   rather than averaging the old discontinuous bay scores afterward. Design the
+   original group's rooted minimum VALUE with both its registered position and
+   its contextual signed-vector relations. Do not copy a scene value or take an
+   arbitrary optimum's row cost. Root conditioning alone is not a continuity
+   proof: the objective and feasible set still require explicit checks.
+4. **Resolve the mathematical choices in a 3--6-group probe.** First freeze one
+   explicit translation/module span and write the rooted objective and treatment
+   of unequal/missing/extra participation mass together. Equal-mass matching can
+   reject ordinary finite boundaries; free
+   disposal can erase occurrence conflicts. An arbitrary deletion penalty or
+   entropy parameter does not supply the intended meaning. No production solver,
+   scalar conversion or acceptance is selected by this route alone. After the
+   single-span controls, explicitly define how translations/spans combine into
+   one per-group scalar: neither an undeclared best-span minimum nor an average
+   over a changing translation set is accepted as a completed definition.
+
+Prewrite and then execute controls for cross-axis one-sided limits of the WHOLE
+output vector, matching ties, repeated occupancy/capacity, a missing group,
+common-phase changes with finite boundaries, and repeated multi-bay modules.
+ABAB/AABB must change the retained cross-bay comparison facts; do not demand a
+universal scalar ranking or different values at every possible module span.
+ABAB has a two-bay module and AABB may have a four-bay module. Test each against
+an explicitly declared span/reference rather than inventing a preferred layout.
+
+Root, semantic and algorithm design grills agree on this next comparison route;
+that agreement is not numerical or semantic acceptance. Production integration
+follows only after the rooted value, mass policy and these controls pass. Keep
+pure computation / package-owned fixed-scale processing and cache / runner
+separate, preserve source bindings and D, then rerun the actual37 position view.
+
 Historical production status (the practical increment below records the audited implementation): **Raw scene/atlas, full original/reversed37 numerical prerequisite,
 pure solver, corrected processor/lifecycle and repaired runner independently
 accepted. Actual production delivers 37 computed per-group values; saved-only
