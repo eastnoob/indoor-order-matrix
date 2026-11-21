@@ -1,0 +1,167 @@
+{
+  "date": "2026-11-21",
+  "kind": "design-falsification-evidence-not-runtime-schema",
+  "python": "3.12.13",
+  "command": "pixi run --as-is --manifest-path pixi.toml python -X utf8 -B -",
+  "result": {
+    "branch_verdict": "REJECT_DIRECT_BODY_SHARE_TRANSPORT_MASS",
+    "predeclared_gate": "A09: fixed-centroid shape/direction changes cannot silently rescore placement",
+    "domain": [
+      "0",
+      "0",
+      "4",
+      "1"
+    ],
+    "translation": [
+      "2",
+      "0"
+    ],
+    "resize": {
+      "baseline": {
+        "source_mass": [
+          "1",
+          "0"
+        ],
+        "target_mass": [
+          "0",
+          "1"
+        ],
+        "source_total": "1",
+        "target_total": "1",
+        "equal_total_mass_feasible": true,
+        "normalized_w1": "0",
+        "body_areas": [
+          "4/25",
+          "4/25"
+        ],
+        "centroids": [
+          [
+            "17/10",
+            "1/2"
+          ],
+          [
+            "37/10",
+            "1/2"
+          ]
+        ],
+        "pair_signed_vector": [
+          "2",
+          "0"
+        ]
+      },
+      "changed": {
+        "source_mass": [
+          "4/5",
+          "0"
+        ],
+        "target_mass": [
+          "1/5",
+          "1"
+        ],
+        "source_total": "4/5",
+        "target_total": "6/5",
+        "equal_total_mass_feasible": false,
+        "normalized_w1": "1/3",
+        "body_areas": [
+          "2/5",
+          "4/25"
+        ],
+        "centroids": [
+          [
+            "17/10",
+            "1/2"
+          ],
+          [
+            "37/10",
+            "1/2"
+          ]
+        ],
+        "pair_signed_vector": [
+          "2",
+          "0"
+        ]
+      }
+    },
+    "rotation_90_degrees": {
+      "baseline": {
+        "source_mass": [
+          "1",
+          "0"
+        ],
+        "target_mass": [
+          "0",
+          "1"
+        ],
+        "source_total": "1",
+        "target_total": "1",
+        "equal_total_mass_feasible": true,
+        "normalized_w1": "0",
+        "body_areas": [
+          "4/25",
+          "1/25"
+        ],
+        "centroids": [
+          [
+            "17/10",
+            "1/2"
+          ],
+          [
+            "37/10",
+            "1/2"
+          ]
+        ],
+        "pair_signed_vector": [
+          "2",
+          "0"
+        ]
+      },
+      "changed": {
+        "source_mass": [
+          "7/8",
+          "0"
+        ],
+        "target_mass": [
+          "1/8",
+          "1"
+        ],
+        "source_total": "7/8",
+        "target_total": "9/8",
+        "equal_total_mass_feasible": false,
+        "normalized_w1": "2/9",
+        "body_areas": [
+          "4/25",
+          "1/25"
+        ],
+        "centroids": [
+          [
+            "17/10",
+            "1/2"
+          ],
+          [
+            "37/10",
+            "1/2"
+          ]
+        ],
+        "pair_signed_vector": [
+          "2",
+          "0"
+        ]
+      }
+    },
+    "fraction_only_crossing_control": {
+      "epsilon": "1/1000000000",
+      "source_shares": [
+        "200000001/400000000",
+        "1/2",
+        "199999999/400000000"
+      ],
+      "left_right_share_change": "1/200000000",
+      "whole_output_continuity_proven": false
+    },
+    "rooted_production_formula_executed": false,
+    "scope": "Reject direct area-share transport masses and tested normalized-W1 completion; no universal rejection of fixed Grid translations or all rooted formulations."
+  },
+  "replay_python": "\nfrom fractions import Fraction as F\n\nCENTERS = [(F(\"1.7\"), F(\".5\")), (F(\"3.7\"), F(\".5\"))]\nSOURCE = (F(0), F(0), F(2), F(1))\nTARGET = (F(2), F(0), F(4), F(1))\n\ndef rectangle(center, width, height):\n    \"\"\"Construct a positive rectangular Body around its unchanged centroid.\"\"\"\n    x, y = center\n    return (x-width/2, y-height/2, x+width/2, y+height/2)\n\ndef share(body, window):\n    \"\"\"Measure full-Body area participation rather than a centroid membership.\"\"\"\n    overlap = max(F(0), min(body[2], window[2])-max(body[0], window[0]))\n    overlap *= max(F(0), min(body[3], window[3])-max(body[1], window[1]))\n    return overlap / ((body[2]-body[0])*(body[3]-body[1]))\n\ndef normalized_w1(a, b):\n    \"\"\"Integrate exact normalized CDF differences for the two translated measures.\"\"\"\n    assert sum(a) > 0 and sum(b) > 0\n    atoms = {}\n    for (x, _), weight in zip(CENTERS, a):\n        atoms[x] = atoms.get(x, F(0)) + weight/sum(a)\n    for (x, _), weight in zip(CENTERS, b):\n        atoms[x-2] = atoms.get(x-2, F(0)) - weight/sum(b)\n    ordered = sorted(atoms)\n    cumulative = F(0)\n    distance = F(0)\n    for left, right in zip(ordered, ordered[1:]):\n        cumulative += atoms[left]\n        distance += abs(cumulative)*(right-left)\n    assert cumulative + atoms[ordered[-1]] == 0\n    return distance\n\ndef evaluate(dimensions):\n    \"\"\"Return exact support/mass diagnostics while independently checking geometry.\"\"\"\n    bodies = [rectangle(center, *size) for center, size in zip(CENTERS, dimensions)]\n    for body, center in zip(bodies, CENTERS):\n        assert 0 < body[0] < body[2] < 4 and 0 < body[1] < body[3] < 1\n        assert ((body[0]+body[2])/2, (body[1]+body[3])/2) == center\n    a = [share(body, SOURCE) for body in bodies]\n    b = [share(body, TARGET) for body in bodies]\n    # Translating target centroids by the declared t preserves their actual order.\n    return {\n        \"source_mass\": [str(v) for v in a],\n        \"target_mass\": [str(v) for v in b],\n        \"source_total\": str(sum(a)), \"target_total\": str(sum(b)),\n        \"equal_total_mass_feasible\": sum(a) == sum(b),\n        \"normalized_w1\": str(normalized_w1(a, b)),\n        \"body_areas\": [str((v[2]-v[0])*(v[3]-v[1])) for v in bodies],\n        \"centroids\": [[str(v) for v in point] for point in CENTERS],\n        \"pair_signed_vector\": [\"2\", \"0\"],\n    }\n\ndef run_probe():\n    \"\"\"Falsify direct Body-area transport masses without evaluating a rooted score.\"\"\"\n    resize_base = evaluate([(F(\".4\"), F(\".4\")), (F(\".4\"), F(\".4\"))])\n    resize_changed = evaluate([(F(\"1\"), F(\".4\")), (F(\".4\"), F(\".4\"))])\n    rotation_base = evaluate([(F(\".2\"), F(\".8\")), (F(\".2\"), F(\".2\"))])\n    rotation_changed = evaluate([(F(\".8\"), F(\".2\")), (F(\".2\"), F(\".2\"))])\n    assert resize_base[\"normalized_w1\"] == rotation_base[\"normalized_w1\"] == \"0\"\n    assert resize_changed[\"source_mass\"] == [\"4/5\", \"0\"]\n    assert resize_changed[\"target_mass\"] == [\"1/5\", \"1\"]\n    assert resize_changed[\"normalized_w1\"] == \"1/3\"\n    assert rotation_changed[\"source_mass\"] == [\"7/8\", \"0\"]\n    assert rotation_changed[\"target_mass\"] == [\"1/8\", \"1\"]\n    assert rotation_changed[\"normalized_w1\"] == \"2/9\"\n    assert rotation_base[\"body_areas\"] == rotation_changed[\"body_areas\"]\n    assert all(case[\"centroids\"] == resize_base[\"centroids\"] for case in\n               (resize_changed, rotation_base, rotation_changed))\n    assert all(case[\"pair_signed_vector\"] == [\"2\", \"0\"] for case in\n               (resize_base, resize_changed, rotation_base, rotation_changed))\n    assert resize_base[\"equal_total_mass_feasible\"]\n    assert not resize_changed[\"equal_total_mass_feasible\"]\n    assert rotation_base[\"equal_total_mass_feasible\"]\n    assert not rotation_changed[\"equal_total_mass_feasible\"]\n    # Continuous fractions alone do not preserve the position-only construct.\n    epsilon = F(1, 10**9)\n    crossing = [share(rectangle((F(2)+step, F(\".5\")), F(\".4\"), F(\".4\")), SOURCE)\n                for step in (-epsilon, F(0), epsilon)]\n    assert crossing[1] == F(1, 2)\n    assert crossing[0]-crossing[2] == 5*epsilon\n    return {\n        \"branch_verdict\": \"REJECT_DIRECT_BODY_SHARE_TRANSPORT_MASS\",\n        \"predeclared_gate\": \"A09: fixed-centroid shape/direction changes cannot silently rescore placement\",\n        \"domain\": [\"0\", \"0\", \"4\", \"1\"], \"translation\": [\"2\", \"0\"],\n        \"resize\": {\"baseline\": resize_base, \"changed\": resize_changed},\n        \"rotation_90_degrees\": {\"baseline\": rotation_base, \"changed\": rotation_changed},\n        \"fraction_only_crossing_control\": {\n            \"epsilon\": str(epsilon), \"source_shares\": [str(v) for v in crossing],\n            \"left_right_share_change\": str(crossing[0]-crossing[2]),\n            \"whole_output_continuity_proven\": False,\n        },\n        \"rooted_production_formula_executed\": False,\n        \"scope\": \"Reject direct area-share transport masses and tested normalized-W1 completion; no universal rejection of fixed Grid translations or all rooted formulations.\",\n    }\n\nimport json\nprint(json.dumps(run_probe(), indent=2))\n",
+  "replay_python_sha256": "92abd55e0ab2e8178965ec247ad3f847f27d38302586a9601c3c5e67b1437808",
+  "production_code_source_D_or_artifacts_changed": false
+}

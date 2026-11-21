@@ -1,5 +1,14 @@
 # 软件架构
 
+**Repair validation, 2026-11-21:** The proposed direct Body-share-to-position-mass
+handoff fails existing A09 before integration. An exact rotation-only control
+keeps area/centroids/pair vectors fixed but changes participation capacities;
+normalizing them gives W1 2/9 instead of zero. See the [owning gate and replay](project/group-grid-spatial-association-design.md#conditional-implementation-gate--2026-11-21).
+Retain complete Body/support facts, original unit occurrence identities and the
+fixed cross-bay comparison direction; the scored participation/rooted formula
+requires a new design. No production function, dependency, export, lifecycle,
+cached artifact or D was changed. These diagnostics do not execute a rooted score.
+
 **Semantic sufficiency decision, 2026-11-21:** Current peer-bay processing does
 not satisfy the original position-output target. ABAB/AABB order blindness and
 a finite one-sided jump across an ordinary internal axis are now executed

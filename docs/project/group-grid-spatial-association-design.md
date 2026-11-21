@@ -47,6 +47,57 @@ the completed architectural position indicator.
 
 ## Repair direction after the sufficiency failure — 2026-11-21
 
+### Conditional implementation gate — 2026-11-21
+
+The user authorizes implementation only if this improvement is effective.
+First test the proposed participation mechanism against existing A09, before
+inventing a rooted loss or unmatched-mass penalty. Fixed-centroid shape or
+orientation changes must not silently rescore the centroid-position channel.
+
+**Executed decision: reject direct Body-share-as-transport-mass.** Root's exact
+Fraction probe reproduces the resize witness and the stronger rotation-only
+control. Rotate the first Body from width/height (.2,.8) to (.8,.2) while both
+centroids and every signed pair vector stay fixed. All Bodies remain strictly
+inside D; area is unchanged. Source/target masses change from [1,0]/[0,1] to
+[7/8,0]/[1/8,1]. Equal-mass matching becomes infeasible. Separately normalizing
+the masses produces Wasserstein-L1 2/9 instead of zero. This is an exact diagnostic
+of a tested completion, not an execution of the still-undefined rooted score.
+The resize control gives masses [4/5,0]/[1/5,1] and normalized distance 1/3.
+
+The [executable receipt](evidence/grid-position-cross-bay-participation-audit-2026-11-21.json)
+retains exact rectangular geometry, rational fractions, complete replay source
+and the distinction between diagnostics and production output. The participation
+fraction itself is continuous across the internal axis, but that does not establish
+whole-output continuity or A09. A separate reviewer independently reproduces the
+rotation's 2/9. This evidence rejects the direct transport-mass branch and tested
+normalization, not every fixed-translation or future rooted formulation. No
+universal statement about every possible mass/disposal policy follows.
+
+**Item 2's proposed direct scoring-mass handoff below is withdrawn.** Retain fixed
+cross-bay comparisons and original complete Bodies as raw facts; keep Body support
+description separate from the scored centroid occurrence mass. A replacement must
+solve continuous contextual comparison, occurrence capacity and the original
+group's readout without silently changing A09. Rooted loss, finite-boundary policy
+and span aggregation are not completed here. The conditional implementation gate
+has not passed, so no production code, output conversion or IFC view is changed.
+
+- [x] Execute an exact rational two-group control in D=[0,4] x [0,1], t=(2,0),
+  with centroids (1.7,.5) and (3.7,.5). Compare narrow Bodies with a resized first
+  Body and with a 90-degree rotation of an anisotropic first Body. Every complete
+  Body must remain inside D; positions and all signed pair vectors stay fixed.
+- [x] Record complete-Body source/target fractions, equal-mass feasibility and
+  normalized one-dimensional Wasserstein-L1 as diagnostics. This diagnostic is
+  not the as-yet undefined rooted production algorithm.
+- [x] Independently replay the exact fixture and inspect its geometric meaning.
+  If direct Body fractions contaminate the scored masses, reject that branch;
+  do not treat fractional continuity alone as semantic acceptance. Preserve the
+  fixed cross-bay comparison route for further design, without promoting it.
+- [x] Save the executable fixture/results in the existing evidence-document
+  directory and synchronize current status/architecture memory. Only a passed
+  original-target gate permits production code, lifecycle or IFC-view changes.
+
+The following route records the proposal before this participation audit. Its
+direct Body-as-scoring-mass step is superseded by the rejection above.
 The next bounded design task replaces the comparison object before changing the
 output conversion. It retains the original per-group position target and the
 independent direction D. This is a design route, not an accepted replacement

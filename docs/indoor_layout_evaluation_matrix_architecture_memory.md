@@ -1,5 +1,16 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Conditional repair validation, 2026-11-21:** Direct complete-Body area fractions
+as scored position-transport masses are rejected. Exact two-group resize and
+rotation-only controls preserve all centroids/pair vectors; rotation changes
+source/target masses from [1,0]/[0,1] to [7/8,0]/[1/8,1], makes equal-total matching
+infeasible and changes normalized W1 from zero to 2/9. Root and an independent
+reviewer reproduce the control. See the [owning gate](project/group-grid-spatial-association-design.md#conditional-implementation-gate--2026-11-21).
+This rejects the proposed direct-mass handoff under A09, not all fixed Grid
+translations or rooted formulations. Body support remains raw evidence; a
+replacement must preserve the centroid-position channel's shape/direction policy.
+No rooted production score, IFC producer or new image was run; source/D unchanged.
+
 **Latest semantic decision, 2026-11-21:** The current peer-bay position algorithm
 fails the original target's sufficiency gate. Executed controls show identical
 per-group values for ABAB versus AABB bay order and a stationary group's .3 jump
