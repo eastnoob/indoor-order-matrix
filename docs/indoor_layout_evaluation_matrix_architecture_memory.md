@@ -1,17 +1,22 @@
 # Indoor Layout Matrix Architecture Memory
 
 **Grid status entry, 2026-11-21:** Read the [current status note](project/grid-position-current-status.md)
-for the old compression/attribution issues, candidate states and open G0 gate.
-It summarizes existing evidence; no new algorithm or production acceptance follows.
+for the old compression/attribution issues, current research candidate and open
+G0 gate. The new definition/counterexamples do not grant algorithm or production
+acceptance.
 
 **Current repair design, 2026-11-21:** Work/requirements R1–R8 are recorded in
 the [maintained synthesis](project/evidence/per-group-position-scalar-grill-2026-11-21.md).
 The [existing main design](project/group-grid-spatial-association-design.md#semantic-preserving-repair-design-draft--2026-11-21)
-now separates reference fitting, complete-layout comparison, individual readings
-and package-only processing, with ten predeclared acceptance cards. This is an
-unaccepted research draft: G0 reference/estimand preflight remains open;
-completion Shapley is only a proposed small-case falsification candidate, not
-the selected repair. Production source, actual37, output scale and D are unchanged.
+now specifies a finite-complete-reference rooted-layout research candidate,
+superseding completion Shapley's first-experiment priority. It directly compares
+one Grid-frame ray and all peer rays under a full capacity-respecting matching.
+Conditional continuity does not settle the 1/N Grid-registration weight,
+long-path reversal/all-equal counterexample or actual37 reference sufficiency;
+fractional motif intensity does not supply complete co-occurrence. G0 remains
+open, no production replacement is selected, and no new numerical experiment
+was run. Pure solver, package processing/cache and runner stay separate;
+production source, actual37 artifacts, output scale and D are unchanged.
 
 **Latest algorithm audit, 2026-11-21:** Individual positional-deviation semantics
 are **NOT CLEARED; normalization-only revision is ON HOLD**. Root and two

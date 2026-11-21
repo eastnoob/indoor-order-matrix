@@ -3,9 +3,13 @@
 **Current repair design, 2026-11-21:** The
 [semantic-preserving draft](project/group-grid-spatial-association-design.md#semantic-preserving-repair-design-draft--2026-11-21)
 and [requirements R1–R8](project/evidence/per-group-position-scalar-grill-2026-11-21.md)
-record the five-stage boundary and acceptance cards. They do not change modules
-or select a replacement estimator. Reference/individual-reading paper preflight
-G0 remains open; any later accepted solver must reuse the scene raw/atlas and
+record the five-stage boundary, acceptance cards and newly specified
+finite-complete-reference rooted-layout research candidate. Completion Shapley
+is deferred; no production replacement is selected or module changed. The
+candidate has a conditional continuity bound but also 1/N registration dilution,
+an analytic reversal/all-equal example and no actual37 complete reference;
+fractional intensity cannot substitute for co-occurrence. Reference/reading
+paper preflight G0 remains open. Any later accepted solver must reuse scene raw/atlas and
 package-owned processing/lifecycle/runner boundaries. No source, dependency,
 export, shared-core, upstream PCA, actual37 or D changes follow from this draft.
 

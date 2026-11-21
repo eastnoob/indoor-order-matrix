@@ -17,7 +17,9 @@ L1 distances and J but decreasing target local/raw cost. This is consistent
 balanced allocation, yet not cleared as each group's positional departure;
 neither a monotone normalizer nor shared-term removal fixes that behavior.
 Revisit reference fitting/attribution before choosing a new output function.
-No replacement is selected; raw/atlas/lineage/package structure and D stay intact.
+No production replacement is selected; the finite-reference rooted-layout
+research candidate below supersedes completion Shapley as the next design
+question. Raw/atlas/lineage/package structure and D stay intact.
 
 ## Latest per-group scalar requirement and grill — 2026-11-21
 
@@ -33,7 +35,9 @@ the position map shows its published values and D remains a separate byte-copy.
 
 ### Semantic-preserving repair design draft — 2026-11-21
 
-**Status: design in progress; no replacement estimator selected or accepted.**
+**Status: finite-reference rooted-layout research candidate now specified;
+no production replacement selected or accepted. Actual37 reference and
+architectural reading gates remain open.**
 This section implements the user's instruction to record the work/requirements
 and begin design. The [requirements R1–R8 and three independent design reviews](evidence/per-group-position-scalar-grill-2026-11-21.md)
 govern it. Those are paper reviews, not executed algorithm tests.
@@ -102,21 +106,187 @@ That selection/fitting map needs its own argument. The controlled fixed-referenc
 displacement case and the refitted common-phase recurrence case intentionally
 use different lifecycles and must be labelled separately.
 
-#### Candidate comparison and current research choice
+#### Current research choice: a rooted complete-layout comparison
+
+The next candidate directly compares a geometric object. It does not divide a
+scene loss among groups, measure the value of revealing a location, or require
+the per-group outputs to sum to anything. Completion Shapley is deferred rather
+than the first experiment; its retained definition below is historical research.
+Three read-only reviews covered architectural meaning, metric mathematics and
+adversarial examples. They support this bounded research direction, not semantic,
+numerical or production PASS.
+
+**Reading.** For original group i, compare its registered Grid anchor and all
+signed vectors from it to the other original groups with a complete applicable
+reference arrangement. These rays determine the whole centroid configuration:
+the anchor recovers every centroid, and subtracting two rays recovers any
+intergroup displacement. There is no need to add triples or independently score
+every pair. Bodies and member identity remain preserved; this is still only a
+centroid comparison.
+
+**Proposed ruler, explicitly a modelling choice.** Let Z contain N original
+centroids in the accepted continuous atlas. A complete reference Q has R unit
+occurrences, R>=N, each with capacity one, including distinct occurrences that
+may coincide geometrically. One injection pi matches all N observed groups at
+once. Define, using the same L1 ruler for every vector,
+
+```text
+a_k = z_k - q_pi(k)
+E_i(Z; reference_family) = min over Q and pi of
+    [ ||a_i||_1 + sum(k != i) ||a_k-a_i||_1 ] / N
+```
+
+This is the mean mismatch of N rays: one to a fixed Grid-frame origin and N-1
+to the other original groups. It is not a position score plus a neighbor score
+with tuned weights. Nevertheless equal ray weights ARE a semantic choice:
+the Grid ray has weight 1/N. Equal weights do not establish architectural truth.
+Select this version only for the bounded research comparison; do not silently
+promote its weighting to the user's requirement or a literature rule.
+
+One root compares an entire arrangement using one capacity-respecting pi.
+Different roots may choose different nearest complete witnesses from the SAME
+fixed reference family. The result is distance to that family, not residuals to
+one common fitted template. An exact zero with R=N implies the entire observed
+centroid arrangement belongs to that closed family. With R>N it instead means
+an exact embedding into a declared reference subset; unused slots are separately
+reported count facts. These two zero meanings must not be conflated.
+
+**Reference lifecycle for this candidate.** Freeze the actual scope, frame,
+continuous atlas, complete occurrence inventory, capacities, applicable reference
+family and allowed transforms before computing any root. A fixed external Q and
+a fixed compact family are distinct supported research controls. In the latter,
+the family can allow a shared phase to change; each value is minimized directly
+over the same family. Do not first select a hard fitted Q*(Z) and read its row
+costs. A data-selected family, changing occurrence inventory or hard home-bay
+assignment is outside this continuity argument and requires a separate proof.
+All these choices, including N, belong to reference/recipe/cache identity.
+
+For fixed nonempty feasible injections and fixed compact continuous reference
+family, the minimum is attained and all rows are continuous. In particular,
+
+```text
+|E_i(Z')-E_i(Z)| <= ||z'_i-z_i||_1
+                    + sum(k != i) ||z'_k-z_k||_1 / N
+```
+
+The bound holds uniformly over the allowed correspondences/references, hence
+survives ties, coincidences and ordinary internal-axis crossing under the
+accepted continuous chart. It does not establish continuity when the reference
+contract or inventory changes. Scope/count changes are explicit new comparisons.
+
+**Predeclared meaning, limitations and controls.** Extend A01-A10 below as follows;
+these are paper predictions, not executed results:
+
+| Case | Prediction and interpretation |
+| --- | --- |
+| Fixed Q, correct stable correspondence; only root moves by delta | E_root=L1(delta); a stationary root sees L1(delta)/N. Unknown-correspondence runs must establish the bounded branch without hidden role labels |
+| Complete equal-cardinality Z=Q+delta, fixed Q | Every E_i=L1(delta)/N, even allowing new correspondences. This is an ordinal-bay coordinate shift, not necessarily a uniform physical-metre move in unequal bays. Registration is diluted as N grows; no claim of N-independent positional sensitivity |
+| One anomalous context, equal inventories | All roots can be positive, including stationary groups: each views the same non-exact complete arrangement. These are contextual readings, not culprit probabilities or physical displacement |
+| Three unit bays, fixed six occurrences with shared phases theta1/theta2 in [0,1], y=.5 | Repeated {.2,.8}, a supported common phase shift, or a common collapsed pattern can be exact within the SAME compact family. One bay changing to {.2,.2} cannot embed exactly; coincident interchangeable groups receive equal values |
+| A07 removes one observed group, fixed six-occurrence Q retained | Five values may all be zero; unused reference count is diagnostic, not a deficit added to the five rows. Reference inventory does not grow to hide mismatches |
+
+There is an important analytic long-path counterexample. Set
+Q={.2,.8,1.2,1.8,2.2,2.8}, keep all but the .8 group fixed, and move that
+group to .8-d, 0<=d<=.6. All y values are .5. With free unknown correspondence,
+the moving root has exactly E=min(d,.7-d): its values at
+d=.30,.35,.40,.50,.60 are .30,.35,.30,.20,.10. The alternative branch matches
+the root to .2 and exchanges the coincident/nearby occurrence. Thus the A03
+short branch d<=.1 can have E=d, while distance from its ORIGINAL slot is not
+globally monotone. Each stationary row is d/6 in this example; at d=.6 all six
+rows equal .1. Thus this candidate also has a known all-one-colour case and
+does not establish anomaly localization or restored actual37 contrast.
+This is a known limit of the defined unlabeled configuration
+distance, not a numerical failure or a theorem that the final duplicate is
+architecturally better. Do not claim that naming a metric has resolved every
+per-group interpretation issue. The finite-reference candidate is not yet
+accepted as the final architectural reading.
+
+#### Reference sufficiency: why actual37 cannot yet use this candidate
+
+The old fitted fractional motif h is a first-order occurrence/intensity measure,
+not a complete arrangement or its co-occurrence law. For example, the same
+intensity delta_a+delta_b comes from either always {a,b}, or half {a,a}/half
+{b,b}. A marked unit root cannot be authenticated from that marginal alone.
+Splitting it across fractional mass is a different measure-valued estimator,
+not a reuse of complete integer occurrences under the formula above.
+
+Nor may the candidate freely add slots and call them missing. For observed
+{.2,.8; 1.2,1.2; 2.2,2.8}, changing the reference from two to three shared
+slots (.2,.2,.8) creates nine occurrences. All six observed groups then embed
+exactly, defeating A04 without any capacity reuse. Free unused references, or
+subtracting the conditional unmatched baseline for THAT nine-slot reference,
+hides the mismatch. This is not a claim about a separately globally minimized
+completion baseline over an entire family.
+
+Consequently actual37 is **unsupported by the current complete-reference
+contract**, not declared impossible. Ten copies of one integer m-slot motif
+cannot have exactly 37 occurrences (10m=37); allowing unequal counts/missing
+roles requires an explicit applicable incidence/co-occurrence model. No such
+model is authenticated by the existing fractional output, donor audit or
+architecture sources. Do not invent expected roles from nearest positions or
+temporarily hard-bin original groups by bay.
+
+The next unresolved design work is therefore reference construction: supply an
+applicable complete integer arrangement/family or an explicitly modelled joint
+law, while preserving multiplicity, count/position separation and full-pipeline
+continuity. Until that is established, do not implement a fake actual37 reference
+or relabel the old vector as this estimator. In a future implementation, missing
+reference/inadequate capacity gives a specific non-computed reason, not zeros.
+The unchanged current producer does not yet implement that new behavior.
+
+#### Reuse, bounded experiment plan and output boundary
+
+For one fixed Q, no permutation enumeration is needed in the production-shaped
+solver: fix i->j, build peer costs
+`C[k,l]=||(z_k-z_i)-(q_l-q_j)||_1` excluding i/j, solve one rectangular
+linear assignment, add the Grid-ray cost, then minimize over j. For K fixed
+reference layouts this requires at most K*N*R assignments (N=1 needs none).
+It does NOT solve optimization over a continuous reference family; do not
+replace that family by an approximate sampled bank without changing the claim.
+
+Reuse installed `scipy==1.17.1`, `scipy.optimize.linear_sum_assignment`, for that
+rectangular subproblem; no new dependency or custom Hungarian implementation.
+The installed API documentation was read and the matching version's
+[official GitHub implementation](https://github.com/scipy/scipy/blob/v1.17.1/scipy/optimize/rectangular_lsap/rectangular_lsap.cpp)
+was retrieved successfully on 2026-11-21 (UTF-8 text SHA256
+`73d78155990732311a116bc04f7f64d874c0f3793172e9aab12a476cb3d15c2c`).
+This verifies a reusable numerical component, not a ready-made Grid estimator,
+architectural validation or actual37 runtime/certificate. No assignment was run
+this turn; the new bound is a planned call count, not a measurement.
+
+Next bounded experiment, after its semantic/reference preflight: N<=6 fixed-Q
+controls with all injections independently enumerated using exact rational
+arithmetic, compared with the assignment decomposition. Retain A03 short-branch
+values, the long-path reversal, A04 capacity/symmetry, A05 all-row limits and
+A07 missing-only. Separately test the six-occurrence continuous shared-phase
+family; fixed-Q success does not certify its optimization. Predeclare objective
+gap/tolerances and whole-vector budget before executing. This turn performs no
+new numerical candidate experiment and grants no G1 PASS.
+
+Raw E has nonnegative ordinal-bay L1 units averaged across the declared rays;
+it is neither a probability nor restricted to [0,1]. Package processing alone
+will apply one fixed monotone zero-preserving conversion after semantic and
+reference acceptance. No new production converter/scale is frozen here, and
+the old e/(1+e) is not automatically inherited. No scene min/max, rank, shared
+deficit or per-group size scaling may repair its interpretation or manufacture
+colour contrast. Equal [0,1] ranges still do not calibrate E against D. Existing
+raw/atlas/lifecycle/runner boundaries and protected D remain unchanged.
+
+#### Earlier candidate comparison — superseded research priority
 
 | Candidate | Precisely defined reading | Useful property / unresolved gate | Current decision |
 | --- | --- | --- | --- |
 | Stable occurrence roles plus direct residuals | `e_i=L1(z_i,q_role(i))`; roles are fixed across every tested movement, not inferred from nearest position/home bay | Isolates fixed-reference positional departure; learning a common slot mean is continuous when roles and convex domain are fixed. Actual37 has no authenticated roles; deriving them reopens correspondence/continuity | Restricted control only; never leak synthetic role labels into unknown-correspondence candidates |
-| All-masses completion game plus exact Shapley | Average marginal change in the joint optimum as each original group's observed location becomes known, retaining all N unit masses | Joint capacity and a continuity proof route; nevertheless can be location-information cost allocation rather than the required positional reading; exact actual37 budget is not established | First **small-case candidate falsification experiment**, not a truth benchmark or selected production estimator |
+| All-masses completion game plus exact Shapley | Average marginal change in the joint optimum as each original group's observed location becomes known, retaining all N unit masses | Joint capacity and a continuity proof route; nevertheless can be location-information cost allocation rather than the required positional reading; exact actual37 budget is not established | Deferred; superseded as first research experiment by the finite-reference rooted candidate above; not a truth benchmark or selected production estimator |
 | Integrated common-knownness allocation | Integrate a declared subgradient along a common known-mass path from zero to one | Avoids listing coalitions in its definition, but LP gradient selection/ties may make individual allocations discontinuous; no transport-specific proof or practical certificate | Defer before numerical implementation |
 
 The first candidate is an oracle only for the restricted known-reference,
 known-correspondence control, not an oracle for the whole architectural
-construct. The second is chosen for the **next question to falsify**, not for
-implementation. None currently clears the actual37 repair gate. Do not replace
+construct. The second was the earlier **next question to falsify**, not an
+implementation choice; its priority is now superseded above. None currently clears the actual37 repair gate. Do not replace
 this decision with the withdrawn `F-B_i` recommendation or with a vote count.
 
-#### Exact small-case completion candidate: definition and limits
+#### Retained completion candidate: definition and limits
 
 Fix original inventory N, the actual finite Grid/chart, a bounded reference
 family, reference-copy maps, capacities and unmatched penalty gamma. For a
@@ -175,7 +345,7 @@ an advertised property of this candidate.
 At N=37, full coalition enumeration has `2^37 = 137438953472` distinct subsets.
 Permutation sampling is not accepted as a shortcut here: exact interchangeable
 group symmetry, numerical certificates, error budgets and usable runtime are
-not established. The next experiment is limited to N<=6, where all coalition
+not established. Any resumed completion experiment is limited to N<=6, where all coalition
 values and comparisons can be retained. No new dependency is needed or planned.
 
 #### Predeclared acceptance cards
@@ -206,17 +376,23 @@ automatic impossibility proof.
 
 #### Gates, package reach and next executable work
 
-**G0 — paper preflight is still open.** Freeze one applicable small-case reference
+**G0 — paper preflight is still open.** The rooted complete-reference estimand,
+its equal-ray weighting, conditional continuity and known reversals are now
+explicit. This is progress in definition, not architecture/actual37 acceptance.
+Reference co-occurrence/inventory and the final reading remain unresolved.
+Freeze one applicable small-case reference
 family and its fit/read lifecycle, then explain the candidate's A03/A04/A07
 predictions in the original architectural terms. Failure to justify an
-allocation as the requested per-group quantity stops that candidate before
+allocation or rooted distance as the requested per-group quantity stops that candidate before
 solver engineering. An independent reviewer must also assess the whole
 input-to-output continuity argument, not just a conditional fitted template.
 
-**G1 — bounded falsification, only after G0.** Freeze N<=6 exact cases, candidate
-bytes, all expected relationships and failure conditions; reuse the installed
-Pixi environment/LP backend. Retain every coalition value, row output, baseline
-and certificate. A different agent replays the same frozen cases. If any
+**G1 — bounded falsification, only after G0 for its stated scope.** Freeze N<=6
+exact cases, candidate bytes, all expected relationships and failure conditions;
+reuse installed Pixi/SciPy/HiGHS where applicable. For rooted controls retain
+every root/reference value and exact assignment comparison; if completion is
+resumed retain every coalition value and baseline too. A different agent replays
+the same frozen cases. If any
 semantic, capacity, continuity, symmetry or numerical gate fails, retain the
 counterexample and return to design without tuning the output conversion.
 
