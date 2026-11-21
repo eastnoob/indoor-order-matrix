@@ -2,7 +2,7 @@
 
 Date: 2026-11-20 (Europe/Berlin)
 
-Status: **descriptive scene relation v1 frozen and implementable; numeric position estimator unresolved; implementation not started in this record.** Computational contract consolidated on 2026-11-21 in the [owning design record](../../project/group-grid-spatial-association-design.md#executable-relation-algorithm-v1--frozen-2026-11-21).
+Status: **descriptive scene relation v1 implemented and independently verified; numeric position estimator unresolved.** Task 1 accepted at `4a30284a03c2`: 157 passed / seven historical fixture skips. Task 2: 86 independent tests without skips and real strict Grid/scene cache replay; both tasks SPEC PASS / QUALITY PASS. Actual delivery retains 37 groups/666 pairs, a new descriptive position view and byte-identical accepted direction files; user visual acceptance pending. Computational contract consolidated on 2026-11-21 in the [owning design record](../../project/group-grid-spatial-association-design.md#executable-relation-algorithm-v1--frozen-2026-11-21); results and limits in [acceptance](../../project/evidence/scene-grid-relation-implementation-2026-11-21.md).
 
 ## Goal
 
