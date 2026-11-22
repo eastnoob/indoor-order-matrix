@@ -33,6 +33,21 @@ ACCEPTED_HASHES = {
     "package_processed.json": "ec74a5df5cee2826fb56695103744669229eb81990253a6af5f04f78b318f7a0",
 }
 _PEER_SCALE_ID = "grid-observed-peer-centroid-discrepancy/1"
+_GAUSSIAN_SCALE_ID = "grid-rooted-gaussian-recurrence-discrepancy/1"
+_GAUSSIAN_NORMALIZATION = "min_j (A+B-2*exp(-d2/(2*sigma**2))*C)/(A+B)"
+_GAUSSIAN_MEASUREMENT_SCOPE = (
+    "centroid-only nearest observed rooted common-view recurrence under fixed nonzero Grid translations; "
+    "full Bodies shown only as context"
+)
+_GAUSSIAN_NUMERICAL_SCOPE = (
+    "all distinct original root pairs with both Gaussian self norms and cross overlap; "
+    "original unit occurrences and signed root-relative coordinates retained; minimum normalized pair discrepancy per root"
+)
+_GAUSSIAN_APPLICABILITY = (
+    "Complete rectangular Cartesian bay inventory; fixed spans satisfy 2*abs(t_x)<=W and 2*abs(t_y)<=H. "
+    "Internal-axis crossings retain the fixed comparison inventory. Fewer than two roots, no admissible nonzero span "
+    "or an outer-boundary/outside root produce complete-context reasoned nulls."
+)
 _PEER_MEASUREMENT_SCOPE = (
     "centroid-only observed subset compatibility with other actual occupied bays of at least the source count; "
     "full Bodies shown only as context"
@@ -286,6 +301,7 @@ def _plot_processed_position(raw_output, processed_output):
     labels, bays, axes = _labels(relation)
     records = {record.target["id"]: record for record in processed_output.outputs}
     peer_method = next(iter(records.values())).scale.scale_id == _PEER_SCALE_ID
+    gaussian_method = next(iter(records.values())).scale.scale_id == _GAUSSIAN_SCALE_ID
     reasons = dict.fromkeys(record.explanation for record in records.values() if record.observation is None)
     reasons = {reason: f"R{index}" for index, reason in enumerate(reasons, 1)}
     reason_lines = [textwrap.fill(f"{label}: {reason}", width=180) for reason, label in reasons.items()]
@@ -326,7 +342,8 @@ def _plot_processed_position(raw_output, processed_output):
                  f"All {len(bays)} actual finite bays and {len(axes)} source axes", loc="left", fontsize=12)
     colorbar = fig.colorbar(ScalarMappable(norm=norm, cmap=cmap), ax=ax, shrink=.75, pad=.025,
                             ticks=(0, .25, .5, .75, 1))
-    colorbar.set_label(("Observed-peer centroid discrepancy" if peer_method else "Centroid recurrence discrepancy")
+    colorbar.set_label(("Rooted Gaussian centroid discrepancy" if gaussian_method else
+                       "Observed-peer centroid discrepancy" if peer_method else "Centroid recurrence discrepancy")
                        + " (dimensionless)\nfixed 0–1; larger = more discrepancy")
     ax.legend(handles=[Patch(facecolor="#e5e7eb", edgecolor="#26313c", hatch="xxx", label="null; reason in panel")],
               loc="lower left", fontsize=8)
@@ -340,7 +357,17 @@ def _plot_processed_position(raw_output, processed_output):
                    f"{label:<5}  {value:>12}     {record.status.value}{reason}",
                    family="monospace", fontsize=9, va="top", transform=panel.transAxes)
     caption.set_axis_off()
-    description = ("Centroid-only observed-peer recurrence: s_i = e_i / 2. "
+    description = ("Centroid-only rooted Gaussian recurrence: s_i = min_j d_ij; "
+        "d_ij = (A+B-2 exp(-d2/(2 sigma^2)) C)/(A+B). A and B are both self norms; C is cross overlap.\n"
+        "Compare complete signed root-relative point multisets with original unit occurrences, including multiplicities, "
+        "under fixed nonzero Grid translations; no fitted registration.\n"
+        "Ordinal-bay model resolution: sigma=.25, root radius=1, boundary taper=.25. "
+        "A complete rectangular bay inventory admits spans with 2|t_x|<=W and 2|t_y|<=H.\n"
+        "Zero means compatible Grid registration and matching weighted common-view multisets; larger means less nearest "
+        "observed recurrence. Internal-axis crossings retain fixed comparisons; missing support gives reasoned nulls.\n"
+        "Full Bodies are context, not a footprint score or physical displacement. "
+        "No authored-intent, quality or confidence claim; direction D remains a separate retained view."
+        if gaussian_method else "Centroid-only observed-peer recurrence: s_i = e_i / 2. "
         "Each e_i averages all eligible other occupied bay comparisons.\n"
         "Each comparison minimizes over complete injective matches: max(root bay-position L1 mismatch, "
         "mean other signed root-relative-vector L1 mismatch).\n"
@@ -359,7 +386,8 @@ def _plot_processed_position(raw_output, processed_output):
     caption.text(0, 1, description
         + ("\n" + "\n".join(reason_lines) if reason_lines else ""),
         fontsize=10, va="top", transform=caption.transAxes)
-    fig.suptitle(("Grid observed-peer centroid discrepancy" if peer_method else "Grid centroid recurrence discrepancy")
+    fig.suptitle(("Grid rooted Gaussian centroid discrepancy" if gaussian_method else
+                  "Grid observed-peer centroid discrepancy" if peer_method else "Grid centroid recurrence discrepancy")
                  + " — published per-group position description",
                  fontsize=16, ha="left", x=.01)
     metadata = {"group_labels": labels, "bay_labels": bays, "axis_labels": axes,
@@ -368,6 +396,10 @@ def _plot_processed_position(raw_output, processed_output):
     if peer_method:
         metadata.update(scale_id=_PEER_SCALE_ID, normalization="e_i/2", numeric_scope=_PEER_NUMERICAL_SCOPE,
                         measurement_scope=_PEER_MEASUREMENT_SCOPE, applicability=_PEER_APPLICABILITY)
+    elif gaussian_method:
+        metadata.update(scale_id=_GAUSSIAN_SCALE_ID, normalization=_GAUSSIAN_NORMALIZATION,
+                        numeric_scope=_GAUSSIAN_NUMERICAL_SCOPE,
+                        measurement_scope=_GAUSSIAN_MEASUREMENT_SCOPE, applicability=_GAUSSIAN_APPLICABILITY)
     return fig, metadata
 
 
@@ -381,8 +413,10 @@ def _export_processed_position(raw_output, processed_output, directory: Path) ->
     plt.close(fig)
     records = {record.target["id"]: record for record in processed_output.outputs}
     peer_method = next(iter(records.values())).scale.scale_id == _PEER_SCALE_ID
-    # Distinct provenance columns prevent the peer publication from inheriting the legacy allocation formula.
-    profile_columns = ("e_i", "peer_comparison") if peer_method else ("l_i", "r_over_n", "e_i")
+    gaussian_method = next(iter(records.values())).scale.scale_id == _GAUSSIAN_SCALE_ID
+    # Distinct provenance columns keep each published method's numerical meaning intact.
+    profile_columns = (("gaussian_comparison",) if gaussian_method else
+                       ("e_i", "peer_comparison") if peer_method else ("l_i", "r_over_n", "e_i"))
     with (directory / "group_centroid_recurrence_discrepancy.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(("label", "group_id", "channel", "value", "status", "reason", "scale_id", "units",
@@ -392,7 +426,8 @@ def _export_processed_position(raw_output, processed_output, directory: Path) ->
         for identity, label in metadata["group_labels"].items():
             record = records[identity]
             provenance = record.provenance
-            profile = ((provenance["e_i"], json.dumps(_json_value(provenance["peer_comparison"]), sort_keys=True))
+            profile = ((json.dumps(_json_value(provenance["gaussian_comparison"]), sort_keys=True),) if gaussian_method else
+                       (provenance["e_i"], json.dumps(_json_value(provenance["peer_comparison"]), sort_keys=True))
                        if peer_method else tuple(provenance[key] for key in profile_columns))
             writer.writerow((label, identity, record.channel, record.observation, record.status.value,
                 record.explanation, record.scale.scale_id, record.scale.units, raw_output.output_identity,
@@ -408,10 +443,10 @@ def _export_processed_position(raw_output, processed_output, directory: Path) ->
 def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cache: Path | None = None,
         position_method: str = "legacy") -> dict:
     """Replay current Grid/optional scene raw and explicitly opt in to position processing."""
-    if position_method not in ("legacy", "peer-bay"):
-        raise ValueError("position method must be 'legacy' or 'peer-bay'")
-    if position_method == "peer-bay" and not process_position:
-        raise ValueError("peer-bay position method requires --process-position")
+    if position_method not in ("legacy", "peer-bay", "rooted-gaussian"):
+        raise ValueError("position method must be 'legacy', 'peer-bay' or 'rooted-gaussian'")
+    if position_method != "legacy" and not process_position:
+        raise ValueError(f"{position_method} position method requires --process-position")
     directory = Path(directory).resolve()
     if directory.exists():
         raise FileExistsError(f"output directory must be new: {directory}")
@@ -452,7 +487,7 @@ def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cach
     processor = None
     if process_position:
         from features.scene_grid_position_processing import build_scene_grid_position_processor
-        processor = (build_scene_grid_position_processor(method="peer-bay") if position_method == "peer-bay"
+        processor = (build_scene_grid_position_processor(method=position_method) if position_method != "legacy"
                      else build_scene_grid_position_processor())
     scene_args = {"scene_id": "designated-ifc-furniture-layout", "grid_result": first_grid,
         "current_grid_sources": first_grid["raw_output"].source_envelopes,
@@ -561,6 +596,11 @@ def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cach
             manifest["processed_output"].update(normalization="e_i/2", measurement_scope=_PEER_MEASUREMENT_SCOPE,
                 numerical_scope=_PEER_NUMERICAL_SCOPE, applicability=_PEER_APPLICABILITY,
                 polarity="larger means more observed-peer discrepancy; fixed endpoints 0 and 1 correspond to raw 0 and 2")
+        elif processed.outputs[0].scale.scale_id == _GAUSSIAN_SCALE_ID:
+            manifest["processed_output"].update(normalization=_GAUSSIAN_NORMALIZATION,
+                measurement_scope=_GAUSSIAN_MEASUREMENT_SCOPE, numerical_scope=_GAUSSIAN_NUMERICAL_SCOPE,
+                applicability=_GAUSSIAN_APPLICABILITY,
+                polarity="larger means less nearest observed rooted common-view recurrence; fixed range 0 to 1")
         manifest["processed_visual"] = processed_visual
         manifest["direction_processed_reuse"] = direction_processed
     frame._write_json(directory / "manifest.json", manifest)
@@ -575,12 +615,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--process-position", action="store_true", help="Process and draw published per-group centroid recurrence discrepancy")
-    parser.add_argument("--position-method", choices=("legacy", "peer-bay"), default="legacy",
-                        help="Choose the explicit position processor; peer-bay requires --process-position")
+    parser.add_argument("--position-method", choices=("legacy", "peer-bay", "rooted-gaussian"), default="legacy",
+                        help="Choose the explicit position processor; nonlegacy methods require --process-position")
     parser.add_argument("--reuse-scene-raw-cache", type=Path,
                         help="Require exact current scene receipt reuse; never cold-compute on a miss")
     args = parser.parse_args()
-    options = {"position_method": args.position_method} if args.position_method == "peer-bay" else {}
+    options = {"position_method": args.position_method} if args.position_method != "legacy" else {}
     run(args.output or ROOT / "outputs/design/scene_grid_relation_ifc" /
         datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ"),
         process_position=args.process_position, reuse_scene_raw_cache=args.reuse_scene_raw_cache, **options)

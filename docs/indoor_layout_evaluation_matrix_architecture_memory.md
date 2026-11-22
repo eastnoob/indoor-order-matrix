@@ -1,5 +1,36 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Production continuation verified, 2026-11-22:** the rooted Gaussian
+successor is integrated as explicit `rooted-gaussian` within existing
+pure-computation / package-processing / runner boundaries. The complete
+rectangle already required by the original atlas supplies fixed supported
+nonzero spans with `2abs(tx)<=W,2abs(ty)<=H`; no hard home bay or furniture-led
+candidate inventory. This addresses the independent three-bay fragment-zero
+finding without the general-cell-union support-penalty research extension.
+Cached Gaussian facts are cheap and recomputed for authentication; a warm hit
+skips processing callbacks/producers/writes, not all numerical comparison.
+Seven frozen files independently pass SPEC/QUALITY with60focused tests and
+package-path A09 controls; root affected regression258pass. Independent support
+review adds23kernel tests/5,220exact checks. Strict real37 replay exits0:
+37computed/95members/666pairs, fixed0--1 range.046758--.563131, raw hit/hit,
+processed miss/hit.32protected paths and21old artifacts verified; D PNG/SVG/
+processed JSON unchanged. Root viewed new position PNG. Delivery:
+`outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/`.
+Existing owning design/ledger record final delivery review and local checkpoint;
+no full-suite, fixed-external-ideal or user visual acceptance claim.
+
+**Existing-algorithm research, 2026-11-22:** Prefer the [owning rooted Gaussian
+candidate](project/group-grid-spatial-association-design.md#existing-algorithm-route-and-executed-rooted-gaussian-probe--2026-11-22)
+as the concrete next comparison family. Author-owned MIT GMMReg Python code and
+the primary paper were verified; reuse Gaussian self/cross sums with installed
+NumPy/SciPy, preserving fixed Grid registration rather than importing free
+registration. The standalone research probe passes ten assertions and computes
+saved37 anchors on fixed experimental scales; crossing max change5.2373e-9,
+actual37 range.046758--.563131. No production integration/new IFC/new image is
+claimed; nearest observed common-view recurrence, parameter sensitivity and
+remaining independent acceptance are explicit. Do not restart hard home-bay or
+Body-area scoring, or mistake this probe for package/visual completion.
+
 **Conditional repair validation, 2026-11-21:** Direct complete-Body area fractions
 as scored position-transport masses are rejected. Exact two-group resize and
 rotation-only controls preserve all centroids/pair vectors; rotation changes

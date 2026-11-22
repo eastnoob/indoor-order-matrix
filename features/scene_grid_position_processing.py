@@ -204,6 +204,10 @@ def validate_scene_grid_position_outputs(raw_output, outputs) -> None:
     """Apply identical complete-manifest semantics to fresh and saved publications."""
     outputs = tuple(outputs)
     if any(isinstance(item, EvidenceOutputChannel)
+            and item.scale.scale_id == "grid-rooted-gaussian-recurrence-discrepancy/1" for item in outputs):
+        from .scene_grid_gaussian_position_processing import validate_scene_grid_gaussian_position_outputs
+        return validate_scene_grid_gaussian_position_outputs(raw_output, outputs)
+    if any(isinstance(item, EvidenceOutputChannel)
             and item.scale.scale_id == "grid-observed-peer-centroid-discrepancy/1" for item in outputs):
         from .scene_grid_peer_position_processing import validate_scene_grid_peer_position_outputs
         return validate_scene_grid_peer_position_outputs(raw_output, outputs)
@@ -310,8 +314,11 @@ def build_scene_grid_position_processor(*, method="legacy") -> EvidenceOutputPro
     if method == "peer-bay":
         from .scene_grid_peer_position_processing import build_scene_grid_peer_position_processor
         return build_scene_grid_peer_position_processor()
+    if method == "rooted-gaussian":
+        from .scene_grid_gaussian_position_processing import build_scene_grid_gaussian_position_processor
+        return build_scene_grid_gaussian_position_processor()
     if method != "legacy":
-        raise ValueError("method must be 'legacy' or 'peer-bay'")
+        raise ValueError("method must be 'legacy', 'peer-bay' or 'rooted-gaussian'")
     return EvidenceOutputProcessor(
         function_id="scene_grid_centroid_recurrence", version=PROCESSOR_VERSION, function=_summaries,
         parameters={"recipe_versions": _versions(), "solver_recipe": _SOLVER_RECIPE,

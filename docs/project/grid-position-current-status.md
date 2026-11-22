@@ -1,6 +1,34 @@
 # Grid 位置证据包：方案、问题与当前状态
 
-更新日期：2026-11-21（Europe/Berlin）。本笔记汇总现状与后续入口；研究设计更新归主设计负责，不新增用户要求或算法验收结论。
+**当前交付：已实现并重跑真实37组（2026-11-22）。** Gaussian 点集比较沿用已核验的
+GMMReg 数学基础，固定实际 Grid、保留原始组的全部位置多重集合，由包内输出
+函数归并为逐组一个 `[0,1]` 值。独立审查发现的三开间残片零值，通过现有完整
+矩形 atlas 的固定跨度限制修复：跨度必须在两个方向都能放下两份。纯计算、
+加工／缓存验证和 runner 按原结构分别实现；普通内部轴线不再改变比较对象
+清单。7份实现／测试文件独立SPEC／QUALITY通过，60项新定向测试通过；root
+相关回归258通过，另有5,220项精确支持检查。真实IFC／来源核验后严格复用原raw，
+37组／95成员全部有值，范围0.046758–0.563131，raw两次命中、加工先未命中再命中。
+32项受保护文件及21项旧交付核验通过，方向D的PNG／SVG／加工JSON逐字节不变。
+root已查看新图的轮廓、标签与固定色标；用户视觉验收另计。
+
+交付：[新位置图](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_centroid_recurrence_discrepancy.png)、
+[原方向图D](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_direction_deviation.png)、
+[每组数值及来源](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/group_centroid_recurrence_discrepancy.csv)。
+最终独立交付审查和本地jj检查点见现有执行记录，下文独立探针及先前方案保留为历史证据。
+
+更新日期：2026-11-22（Europe/Berlin）。本笔记汇总现状与后续入口；研究设计更新归主设计负责，不新增用户要求或算法验收结论。
+
+**已找到并运行成熟算法的可复用核心：GMMReg / Gaussian 点集差异。**
+[主设计的最新候选](group-grid-spatial-association-design.md#existing-algorithm-route-and-executed-rooted-gaussian-probe--2026-11-22)
+让每个原始组与其他实际组比较共同可见范围中的完整相对排列，并用真实 Grid
+的非零整数跨度约束两根的位置关系；不用硬 home-bay、Body 面积质量或任意理想相位。
+作者 MIT Python 实现和论文已核验，原理用现有 NumPy/SciPy 即可计算，无需加依赖。
+已有[实际探针收据](evidence/grid-rooted-gaussian-probe-2026-11-22.json)：完整重复／共同换相位为零，
+仅中部重复占位得到两组相同 `.302126`，ABAB/AABB 可区分；历史跨轴反例的全向量
+变化为 `5.24e-9`，两开间中轴也有值。保存37组坐标的试算范围为 `.046758–.563131`。
+这不是 fresh IFC 重跑、最终输出函数验收或新图交付。尺度参数显著影响数值，
+已保留六组参数敏感性，不按色差选参数。当前独立审查重点是共同视野是否过小、
+参照的最近复现含义、缺失上下文与生产准入；后续接原包加工／缓存／runner，D独立保留。
 
 **最新充分性判定：当前 peer-bay 算法不满足目标位置指标，语义验收不通过。**
 已运行两个反例：四个相同开间的局部位置顺序从 ABAB 改成 AABB，所有组仍为

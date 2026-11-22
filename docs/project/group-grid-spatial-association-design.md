@@ -2,6 +2,203 @@
 
 Date: 2026-11-20 (Europe/Berlin).
 
+## Existing-algorithm route and executed rooted Gaussian probe — 2026-11-22
+
+**Implemented and real37 replayed:** explicit `rooted-gaussian` now owns pure
+facts, package ratio/minimum publication and source-bound saved validation;
+the existing runner has matching CLI, legend, CSV and manifest semantics.
+The seven frozen implementation/test files independently pass SPEC/QUALITY:
+55 core/processing tests, five runner tests, and package-path A09 rotation/
+resize controls. Root's affected legacy/package/runner regression passes258.
+The separate rectangular support review passes23 tests and5,220 exact checks.
+
+Strict real IFC/source authentication and accepted raw replay exit0 into
+`outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/`:
+37computed groups/95members,9axes/10bays/666rawpairs; range
+`0.04675783302357301--0.5631313705013847`, fixed0--1. Grid/scene raw hit/hit,
+processed miss/hit; source/raw identity unchanged,32protected paths and all21
+previous delivery artifacts verified. D PNG/SVG/processed JSON are identical.
+Root viewed the new PNG: full domain, complete Bodies, labels and fixed legend
+are visible. Technical verification is distinct from user visual acceptance.
+[New position image](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_centroid_recurrence_discrepancy.png),
+[retained D image](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_direction_deviation.png),
+[exact values and provenance](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/group_centroid_recurrence_discrepancy.csv).
+The existing execution ledger records final independent delivery review and jj
+checkpoint separately. No full-repository-green or external-reference-card
+completion follows from these bounded passes.
+
+### Production increment: fixed support within the existing rectangular atlas
+
+The executable probe below remains a historical unconstrained experiment.
+Independent review found a three-bay root-only-fragment zero at span two.
+The implementation increment therefore admits only nonzero integer spans
+`2*abs(tx)<=W, 2*abs(ty)<=H` in the complete W-by-H rectangle already required
+by `build_position_atlas`. This is frozen Grid support, never home-bay or
+furniture-dependent peer selection. It excludes span two in three bays and
+retains it in four bays, including a two-bay ABAB pattern. At exact root
+registration the common rectangle has dimensions at least
+`max(1,abs(tx))` by `max(1,abs(ty))`; a complete period-sized rectangular module
+containing the root and its translated copy fit in the actual atlas.
+The union of admissible integer-start module intervals covers the overlap,
+so no per-root support fitting is needed for this existing rectangular domain.
+
+The separate support-policy research note also develops distance-to-module
+penalties for general cell unions. That extra computation is unnecessary for
+the current complete-rectangle zero-support guarantee and is not silently
+included in the production formula. Irregular/holed atlases remain unavailable
+under the unchanged atlas contract. Full Body holes/components remain retained
+and drawn; these are distinct from holes in the Grid atlas.
+
+The value is nearest actual, Grid-registered, common-visible contextual
+recurrence on this declared supported-span family. A changed group can change
+its stationary neighbors' readings because their observed context changed;
+this is not a uniform missing-count allocation. The old unconstrained probe's
+four zero outer-group values in the local-duplicate control are not promised
+after excluding its unsupported span. All actual root pairs stay present,
+preserving continuity through ordinary internal axes and witness ties.
+The fixed experimental sigma/radius/taper recipe is retained for this first
+implementation, without claiming building-quality or cross-package calibration.
+The existing execution ledger and its `gaussian-production-brief-20261122.md`
+own T1 pure/package, T2 runner, T3 actual37/two views, and T4 final review.
+Implementation, fresh regressions and delivery are recorded there as they run.
+
+**Historical unconstrained probe:** use Gaussian point-multiset comparison, as in
+GMMReg / kernel mean embeddings, with fixed Grid registration and actual
+rooted-layout references. This is a concrete successor to the failed hard
+peer-bay comparison, not another output stretch. The executable probe below
+has run on the saved 37 original anchors. The production increment above adds
+the independently reviewed rectangular support rule; the original research
+formula and results below are retained without rewriting their receipt.
+
+### Architectural quantity and actual reference
+
+For original group i, ask: **does another actual group occupy a position
+separated by a supported integer Grid span, and see the same relative furniture
+arrangement in the part of their finite spatial contexts that is observable
+in both?** The value describes its nearest actual rooted-pattern recurrence.
+It does not assert that every bay has the same layout or that the nearest
+observed pattern is an authored ideal. Different roots can have different
+actual reference witnesses; no group is split or assigned a hard home bay.
+
+This preserves both parts of the intended meaning. The registration term
+requires correspondence with the actual Grid module; signed root-to-other
+coordinates compare the arrangement around each group. A Gaussian counting
+measure retains every occurrence and its multiplicity: two coincident groups
+contribute twice, rather than independently borrowing one reference slot.
+The method compares complete weighted multisets in the declared common view;
+it does not establish a global one-to-one assignment between all scene roots.
+The reference definition is deliberately nearest observed recurrence, not a
+mean agreement with all other contexts or a statistical independence test.
+
+### Reusable source and adaptation boundary
+
+The primary paper is Jian and Vemuri, *Robust Point Set Registration Using
+Gaussian Mixture Models*, IEEE TPAMI 33(8), 1633–1645 (2011), DOI
+`10.1109/TPAMI.2010.223` (online publication 2010-12-23).
+The [author's Python implementation](https://github.com/bing-jian/gmmreg-python)
+has MIT licensing. Its `_core.py` was fetched successfully; SHA-256
+`f4863cec07529193ac1b7d4d334692d0c82082072e18bdb5ca116822276752ad`.
+`L2_distance` deliberately omits the constant scene self-overlap for transform
+optimization; that term must be restored for a discrepancy with a zero baseline.
+Its free rigid/nonrigid fit and `normalize()` are excluded because the actual
+Grid frame and ruler must remain fixed. The author's C++ repository is GPL-3.0;
+do not confuse its license with the MIT Python implementation.
+
+Gretton et al., [*A Kernel Two-Sample Test*](https://jmlr.org/papers/v13/gretton12a.html),
+JMLR 13(25), 723–773 (2012), supplies the kernel pair-sum comparison framework.
+Rustamov and Klosowski, DOI `10.1016/j.spasta.2020.100459`, apply kernel mean
+embeddings to spatial point patterns. Their population-intensity tests do not
+prove this project's architectural construct or a higher-order stochastic
+interaction model. Here the comparison is a deterministic actual point
+multiset with all coordinates, not an inferred population density or p-value.
+
+Graph GOSPA, PTM and freud environment matching were also inspected. They supply
+useful graph/capacity or rooted-template machinery, but none directly provides
+the required finite-Grid per-original-group continuous publication. PDD/AMD
+distance invariance discards the required Grid registration. The smallest
+probe therefore reuses installed NumPy / SciPy `cdist` and Shapely rather than
+adding a package or importing an unrelated registration pipeline.
+
+### Exact candidate and output processing
+
+Let D be the union of the actual unit atlas cells, z_i the original atlas
+centroids, and T the fixed finite set of nonzero differences of actual cell
+origins. All actual root pairs i != j are retained. T and the pair inventory do
+not change when a point crosses an ordinary internal axis.
+
+In common relative coordinates, `r_ik=z_k-z_i` and `r_jk=z_k-z_j`.
+Let `b_D(x)=distance(x,D complement)` inside D and zero outside. Set
+`h_ij(r)=clip(min(b_D(r+z_i),b_D(r+z_j))/.25,0,1)` and
+`ell(r)=exp(-||r||²/(2*1²))`. This uses the same continuous observation mask
+for both clouds. A Body's area, outline or direction is never a scoring mass.
+The experimental counting measures are:
+
+```text
+mu_ij = sum_k h_ij(r_ik)*ell(r_ik)*delta_(r_ik)
+nu_ij = sum_k h_ij(r_jk)*ell(r_jk)*delta_(r_jk)
+k(r,s) = exp(-||r-s||²/(2*.25²))
+A = <mu_ij,mu_ij>_k; B = <nu_ij,nu_ij>_k; C = <mu_ij,nu_ij>_k
+d2 = min_(t in T) ||(z_j-z_i)-t||²
+rho = exp(-d2/(2*.25²))
+raw_difference_ij = A+B-2*rho*C
+normalization_denominator_ij = A+B
+published_i = min_(j != i) raw_difference_ij/(A+B)
+```
+
+The pure computation retains A, B, C, d2, the actual root/peer identities,
+translation witness and effective masses. The publication formula is owned
+by output processing; it uses no scene min/max, rank, common missing penalty
+or per-group size ruler. Nonnegative Gaussian overlaps and Cauchy–Schwarz give
+`0 <= raw_difference <= A+B`; every admitted root is strictly inside D, so
+its shared origin has positive support and `A+B>0`. The experimental scale is
+fixed dimensionless `[0,1]`, with larger values denoting less observed
+Grid-registered rooted-pattern recurrence. Zero requires an actual compatible
+nonzero Grid span and equality of the weighted multisets in the common view.
+Neither zero nor one is a building-quality judgement or a calibration to D.
+
+All three scales (`sigma=.25`, root radius `1`, taper `.25`) are explicit
+experimental choices in ordinal bay units. They are not published architectural
+tolerances. The probe records six fixed sigma/radius settings, including their
+material influence on the real vector, without selecting a recipe for colour.
+
+For a fixed actual D/T and root inventory in D's strict interior, clearance,
+translated coordinates, weights and kernels are continuous. Finite sums,
+positive-denominator division and the finite minimum preserve continuity of
+every row, including stationary roots and witness ties. This argument covers
+finite cell unions with holes; it does not depend on choosing a changing
+polygon-intersection topology. Actual outer-boundary roots, one original root
+or absence of a nonzero applicable Grid span require a reasoned applicability
+policy before production; internal Grid axes are not outer boundaries.
+
+### Executed controls and remaining acceptance
+
+The [probe script](../../scripts/design/group_level/probe_grid_rooted_gaussian.py)
+and [exclusive-create receipt](evidence/grid-rooted-gaussian-probe-2026-11-22.json)
+record ten explicit assertions plus full pair facts, input-ID reordering,
+parameter sensitivity and saved37 calculations:
+
+| Control | Measured result |
+| --- | --- |
+| Complete two-position repeats; coherent +.05 phase; all contexts coherently collapsed | Numerical zero |
+| Middle `{.2,.8}` changed to `{.2,.2}` | `[0,0,.3021261453,.3021261453,0,0]`; coincident roots equal |
+| ABAB at a supported two-bay span; AABB | All zero versus all `.1695140112`; no universal architectural ranking inferred |
+| Historical 2e-9 axis crossing | Whole-vector maximum change `5.2373028692e-9`, including stationary roots; no internal-axis null |
+| Two-bay middle-axis root | All finite, middle `.5146224509` |
+| Short middle-root displacement 0,.025,.05,.1 | `0,.0078770711,.0306343347,.1118367873` |
+| Remove one of six original roots | Five rows `[0,0,.2382522253,0,0]`; changed nearby context, no uniform deficit allocation |
+| Saved original37 / ID reorder | Range `.0467578330–.5631313705`; restored vector within `2e-12` |
+
+The missing-case nonzero measures the remaining root's changed observed
+context, not its physical departure or a missing owner's score. The probe does
+not supply hidden roles or an external ideal to this self-reference method;
+the fixed-reference A03 control remains a separate acceptance item. Ten checks
+are bounded evidence, not all A01–A10 or final package acceptance. Independent
+numerical/specification review is being recorded in the existing execution
+ledger. Scope before production remains: examine tiny-common-view witnesses,
+freeze the reference/parameter/output contract and reasoned nulls, then wire
+the pure kernel, package processing/cache validator and existing runner, rerun
+the complete37 source-bound publication and deliver position with unchanged D.
+
 ## Semantic sufficiency decision — 2026-11-21
 
 **Decision: the current peer-bay algorithm is insufficient for the original

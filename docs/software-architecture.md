@@ -1,5 +1,35 @@
 # 软件架构
 
+**Rooted Gaussian integration verified, 2026-11-22:** the existing scene
+position factory/validator gains explicit `rooted-gaussian` dispatch. New
+`grid_position_rooted_gaussian.py` owns fixed-Grid point-multiset comparison
+facts; `scene_grid_gaussian_position_processing.py` owns ratio/minimum
+publication, original source bindings, distinct recipe/scale/cache identity
+and complete deterministic saved-fact validation. The existing IFC runner adds
+the corresponding fixed0--1 visual/export/manifest profile. The existing atlas
+admits only a complete rectangular inventory: fixed spans must fit two copies
+(`2abs(tx)<=W,2abs(ty)<=H`), without hard root home-bay selection. No raw
+producer, atlas, shared-core, upstream source/PCA or direction-D changes.
+Seven frozen files independently pass SPEC/QUALITY (55core/processing and
+5runner tests, package A09 shape/rotation controls); affected regression258pass.
+Strict real37 replay delivers37computed/95members/666pairs, fixed0--1 range
+.046758--.563131, raw hit/hit and processed miss/hit.32protected paths,21old
+artifacts and byte-identical accepted D are verified. The existing ledger
+records final delivery review/checkpoint; the standalone unconstrained
+experiment below is not the final support policy. New delivery:
+`outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/`.
+
+**Existing-algorithm probe, 2026-11-22:** The [owning design](project/group-grid-spatial-association-design.md#existing-algorithm-route-and-executed-rooted-gaussian-probe--2026-11-22)
+records a fixed-Grid rooted Gaussian counting-measure successor. The standalone
+`scripts/design/group_level/probe_grid_rooted_gaussian.py` has no production callers:
+it computes continuous shared finite-domain support, complete signed root clouds,
+Gaussian self/cross overlaps and nonzero Grid-span registration, then exercises
+an explicitly experimental package-style normalization. It reads saved original37
+atlas anchors and writes a new research receipt; no raw/atlas/producer/cache,
+dependency, API/export, source geometry, D or retained image changes. Ten bounded
+assertions pass, including previous crossing/ordering failures; full semantic,
+recipe and production acceptance remain separate from that result.
+
 **Repair validation, 2026-11-21:** The proposed direct Body-share-to-position-mass
 handoff fails existing A09 before integration. An exact rotation-only control
 keeps area/centroids/pair vectors fixed but changes participation capacities;
