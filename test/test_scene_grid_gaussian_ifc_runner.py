@@ -85,6 +85,8 @@ def test_gaussian_plot_and_csv_retain_complete_bodies_and_published_values(peer_
         assert "both self norms" in description and "multiplicities" in description
         assert "nonzero Grid translations" in description and "Internal-axis crossings" in description
         assert "sigma=.25" in description and "nearest observed recurrence" in description
+        assert "h=1,.5,.25,.125" in description and "third original root" in description
+        assert "min_j,h" in metadata["normalization"]
         assert all(term not in description for term in ("e_i / 2", "r/N", "l_i", "injective", "asymptotic"))
         assert "Gaussian" in fig._suptitle.get_text() and "Gaussian" in colorbar.get_ylabel()
     finally:
@@ -176,6 +178,7 @@ def test_gaussian_replay_preserves_raw_direction_and_miss_hit_lifecycle(accepted
     assert all(term not in description for term in ("r_over_n", "r/N", "e_i/2", "injective", "asymptotic"))
     assert "nearest observed" in output["measurement_scope"] and "both Gaussian self norms" in output["numerical_scope"]
     assert "Internal-axis crossings" in output["applicability"]
+    assert "distinct third original root" in output["applicability"]
     assert manifest["groups"] == 37 and manifest["pair_count"] == 666
     assert sum(len(item["member_ids"]) for item in manifest["group_members"]) == 95
     assert [manifest["lifecycle"][key]["cache_hit"] for key in ("scene_first", "scene_repeat")] == [True, True]

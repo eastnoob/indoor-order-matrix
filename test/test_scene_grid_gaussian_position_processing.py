@@ -34,11 +34,92 @@ def _forbidden(*args, **kwargs):
     raise AssertionError("warm validation must skip producers, processing callback and saves")
 
 
+def _subbay_inputs(inputs):
+    """Declare a complete five-by-two Grid and an original four-group eighth-bay column."""
+    provenance = _json_value(inputs["grid"].provenance)
+    declared, axes = {"UAxes": [], "VAxes": [], "WAxes": []}, []
+    for family, coordinates in (("UAxes", (0, 5, 10)), ("VAxes", (0, 5, 10, 15, 20, 25))):
+        template = next(axis for axis in inputs["axes"] if axis.list_identifier == family)
+        for coordinate in coordinates:
+            identity = ("u" if family == "UAxes" else "v") + str(coordinate)
+            points = ((0, coordinate, 0), (25, coordinate, 0)) if family == "UAxes" else (
+                (coordinate, 0, 0), (coordinate, 10, 0))
+            facts = {**template.provenance, "curve_source_id": "curve:" + identity}
+            axis = replace(template, id=identity, source_id="source:" + identity,
+                branch_identifier=identity, curve_points=points, provenance=facts)
+            axes.append(axis)
+            declared[family].append({"axis_id": identity, "source_id": axis.source_id,
+                "list_identifier": family, "extraction_status": "computed", **facts})
+    provenance["declared_axes"] = declared
+    inputs = {**inputs, "axes": tuple(axes), "axis_envelopes": (),
+        "grid": replace(inputs["grid"], axis_refs=tuple(axis.id for axis in axes), provenance=provenance)}
+    return _centered_inputs(inputs, tuple((f"group{row}", 11., 9.25 - row * .625) for row in range(4)))
+
+
+def test_eighth_bay_column_publishes_low_values_with_distinct_third_witnesses(position_inputs):
+    """The real package must publish the supported local rhythm on its fixed zero-to-one scale."""
+    raw = _raw(_arguments(_subbay_inputs(position_inputs)))
+    result = _process(raw)
+    assert result.error_code is None, result.explanation
+    values = [row.observation for row in result.outputs]
+    assert all(value is not None and value < .15 for value in values)
+    assert all(value < .02 for value in values[1:3])
+    for row in result.outputs:
+        comparison = row.provenance["gaussian_comparison"]
+        chosen = next(pair for pair in comparison["pairs"] if
+            comparison["chosen_peer_index"] in (pair["i"], pair["j"]))
+        assert chosen["scale_bays"] == .125
+        assert chosen["third_index"] not in (chosen["i"], chosen["j"])
+    processing.validate_scene_grid_position_outputs(raw, result.outputs)
+
+
+@pytest.mark.parametrize("fault", ("third", "side", "scale", "continuation", "translation", "inventory", "chosen_scale"))
+def test_saved_subdivision_witness_and_scale_facts_are_source_authenticated(position_inputs, fault):
+    """Saved fine-scale facts cannot forge support while preserving a published scalar."""
+    raw = _raw(_arguments(_subbay_inputs(position_inputs)))
+    rows = list(_process(raw).outputs)
+    provenance = _json_value(rows[0].provenance)
+    comparison = provenance["gaussian_comparison"]
+    pair = comparison["pairs"][0]
+    branch = pair["scale_comparisons"][-1]
+    if fault == "third":
+        branch["third_index"] = pair["i"]
+    elif fault == "side":
+        branch["continuation_side"] = "after_peer" if branch["continuation_side"] == "before_source" else "before_source"
+    elif fault == "scale":
+        branch["scale_bays"] = .1
+    elif fault == "continuation":
+        branch["continuation_residual2"] += .001
+    elif fault == "translation":
+        branch["translation"][0] += .125
+    elif fault == "inventory":
+        pair["scale_comparisons"].pop()
+    else:
+        comparison["chosen_scale_bays"] = 1.
+    rows[0] = replace(rows[0], provenance=provenance)
+    with pytest.raises(ValueError):
+        processing.validate_scene_grid_position_outputs(raw, rows)
+
+
+def test_fine_scale_underflow_is_explicit_and_preserves_usable_whole_comparison():
+    """A fine squared norm that underflows must not create zero discrepancy or null the whole branch."""
+    facts = gaussian.comparison_facts([[1e-200, .5], [10., .5], [20., .5]], [[x, 0] for x in range(40)])
+    pair = facts["pairs"][0]
+    whole = {key: value for key, value in pair.items() if key != "subdivision_comparisons"}
+    normalized = gaussian_processing._normalize_comparison(whole)
+    assert normalized["status"] == "computed" and normalized["denominator"] > 0
+    fine = pair["subdivision_comparisons"][-1]
+    assert fine["source_norm2"] == fine["peer_norm2"] == 0
+    unavailable = gaussian_processing._normalize_comparison(fine)
+    assert unavailable["status"] == "not_available" and unavailable["normalized_difference"] is None
+    assert unavailable["reason"] == "gaussian_binary64_denominator_is_unresolved"
+
+
 def test_factory_has_separate_recipe_and_preserves_legacy_default():
     """The explicit Gaussian method owns a distinct cache and publication identity."""
     processor = _processor()
     assert processor.function_id == "scene_grid_rooted_gaussian_recurrence"
-    assert processor.version == "scene-grid-rooted-gaussian-processing/1"
+    assert processor.version == "scene-grid-rooted-gaussian-processing/2"
     assert processor.parameters["output_scale"]["scale_id"] == gaussian_processing.SCALE_ID
     assert processing.build_scene_grid_position_processor().function_id == "scene_grid_centroid_recurrence"
     assert processor.parameters["numerical_recipe"] == gaussian.NUMERICAL_RECIPE
@@ -156,8 +237,12 @@ def test_saved_validator_rejects_coherent_and_boolean_semantic_forgeries(positio
         processing.validate_scene_grid_position_outputs(raw, rows)
 
 
-def test_saved_hit_recomputes_facts_but_skips_callback_producers_and_all_saves(position_arguments, tmp_path, monkeypatch):
+@pytest.mark.parametrize("subdivision", (False, True))
+def test_saved_hit_recomputes_facts_but_skips_callback_producers_and_all_saves(position_arguments,
+        position_inputs, tmp_path, monkeypatch, subdivision):
     """Warm validation authenticates comparisons without executing the processing port."""
+    if subdivision:
+        position_arguments = _arguments(_subbay_inputs(position_inputs))
     path, processor = tmp_path / "raw.json", _processor()
     first = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
     assert first["processed_output"].error_code is None, first["processed_output"].explanation
@@ -181,14 +266,20 @@ def test_saved_hit_recomputes_facts_but_skips_callback_producers_and_all_saves(p
     assert {file: file.read_bytes() for file in saved} == saved
 
 
-def test_changed_processing_version_invalidates_only_processed_cache(position_arguments, tmp_path, monkeypatch):
+@pytest.mark.parametrize("change", ("version", "recipe"))
+def test_changed_processing_recipe_invalidates_only_processed_cache(position_arguments, tmp_path, monkeypatch, change):
     """Distinct Gaussian recipes reuse the authenticated byte-identical scene raw."""
     path, processor = tmp_path / "raw.json", _processor()
     first = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
     saved = path.read_bytes()
     monkeypatch.setattr(scene_package, "save_raw_output", _forbidden)
+    if change == "recipe":
+        monkeypatch.setitem(gaussian.NUMERICAL_RECIPE, "arithmetic_guard_epsilon_multiplier", 256)
+        changed = _processor()
+    else:
+        changed = replace(processor, version="gaussian-version-control/2")
     second = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
-        output_processor=replace(processor, version="gaussian-version-control/2"), require_raw_cache_hit=True)
+        output_processor=changed, require_raw_cache_hit=True)
     assert second["cache_hit"] and not second["processed_cache_hit"]
     assert first["processed_output"].processing_identity != second["processed_output"].processing_identity
     assert path.read_bytes() == saved and len(list(tmp_path.glob("processed-*.json"))) == 2

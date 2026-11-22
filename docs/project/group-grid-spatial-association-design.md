@@ -1,10 +1,55 @@
 # Grid spatial-association redesign — research and decision record
 
+## Current correction: supported axial subdivisions — 2026-11-22
+
+The user requests an internal-method revision and a fresh visualization after
+questioning v1. Saved-result diagnosis shows its whole-integer-span reference
+misses the left column's regular .125-bay rhythm and selects unrelated witnesses.
+Keep the existing evidence-package/raw/atlas/processing/runner structure and D.
+Retain whole-bay Gaussian recurrence; add fixed half/quarter/eighth axial steps,
+each supported by a third distinct original group continuing the same step.
+Kernel width, root radius and taper scale with the declared step, so a fine
+near-self comparison does not inherit a broad whole-bay smoothing kernel.
+Joint fixed-candidate minimization preserves ordinary-axis/witness continuity.
+No per-pair fitted denominator, preferred phase, arbitrary diagonal fine module,
+new dependency, color stretch or universal architectural-tolerance claim.
+
+The exact facts/processing formula, seven allowed code/test files, acceptance
+controls and source-preserving replay are in the existing ledger's
+`subbay-production-brief-20261122.md`. This is a bounded model correction:
+`h={1,.5,.25,.125}`, fine `t=±h ex/ey`, third root before source or after peer,
+`rho=exp(-(pair_residual2+continuation_residual2)/(2*(.25h)^2))`, and processing
+publishes `min(j,h)(A+B-2rho*C)/(A+B)` on fixed0--1. Fine scales recompute
+A/B/C with sigma=.25h/radius=h/taper=.25h. Original whole-span domain admission
+and source/Body/member/PCA/D remain unchanged; new algorithm/processor/scale
+identities are `/2`. One-bay applicability is not expanded in this correction.
+The prior v1 tests establish its frozen formula/source correctness, not user
+acceptance of the broader architectural construct. This correction is now
+implemented in the seven frozen files: independent SPEC/QUALITY PASS,79focused
+tests,77independently replayed tests and1,950scalar fact checks. Root's affected
+eight-file regression passes277 in236.03s. Strict retained-IFC replay exits0:
+37computed original groups/95members/666rawpairs, raw hit/hit and processed
+miss/hit; fixed0--1 output range.007638846529576667--.25446264577659755.
+Only G06/G20/G27/G11 choose h=.125, with values.05751119563829497/
+.007638846529576667/.007638846529576667/.11711528824383022; the other33
+values are unchanged. Their selected peer/third witnesses are respectively
+G20/G27,G27/G06,G20/G06,G27/G20. Complete source-bound saved reconstruction,
+32protected paths and21v1artifacts pass; raw and D PNG/SVG/processed JSON are
+unchanged. Root directly viewed the new complete-Body PNG. Final delivery/docs
+review and local checkpoint are recorded in the existing ledger separately;
+user visual acceptance is pending, and prior artifacts below remain history.
+
+Delivery: [v2 position image](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_centroid_recurrence_discrepancy.png),
+[retained direction D](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_direction_deviation.png),
+[exact values and witnesses](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/group_centroid_recurrence_discrepancy.csv).
+This remains a fixed dyadic axial model, not detection of every rational or
+diagonal module, and does not expand single-bay applicability or calibrate D.
+
 Date: 2026-11-20 (Europe/Berlin).
 
 ## Existing-algorithm route and executed rooted Gaussian probe — 2026-11-22
 
-**Implemented and real37 replayed:** explicit `rooted-gaussian` now owns pure
+**Historical v1 implementation and real37 replay:** explicit `rooted-gaussian` owns pure
 facts, package ratio/minimum publication and source-bound saved validation;
 the existing runner has matching CLI, legend, CSV and manifest semantics.
 The seven frozen implementation/test files independently pass SPEC/QUALITY:

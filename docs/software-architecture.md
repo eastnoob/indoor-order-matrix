@@ -1,6 +1,29 @@
 # 软件架构
 
-**Rooted Gaussian integration verified, 2026-11-22:** the existing scene
+**Subdivision correction implemented and replayed, 2026-11-22:** current user feedback
+reopens v1 semantic sufficiency, not the package structure. Within the same
+seven Gaussian kernel/processing/runner/test paths, add fixed h=.5/.25/.125
+axial one-step comparisons with third-original-root continuation and matched
+kernel/window/taper scale; retain whole-bay branch and fixed0--1 publication.
+Bump algorithm/processor/scale to /2 and bind new facts/recipe to cached
+validation. No raw/atlas/shared-core/API/export/config/PCA/Body/D changes or
+single-bay applicability expansion. The owning design and existing ledger's
+subbay-production brief freeze the formula, tests and fresh real37 view.
+Seven frozen files independently pass SPEC/QUALITY:79focused tests,77fresh
+independent tests and1,950scalar fact checks; root affected8file regression277
+pass. Strict real37/95members/666rawpairs replay exits0 with raw hit/hit and
+processed miss/hit. Fixed0--1 range.007639--.254463; only left-column
+G06/G20/G27/G11 select h=.125, other33 values unchanged. Source-bound saved
+reconstruction,32protected paths and21v1artifacts pass; raw/D are unchanged.
+Root viewed the complete-Body PNG. Delivery is
+`outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/`.
+Final independent delivery/docs review and local checkpoint are tracked in
+the existing ledger. Dyadic axial resolution remains bounded, single-bay
+applicability is unchanged, and no cross-channel D calibration is claimed.
+V1 entries below retain their historical frozen-formula/source-verification
+scope; user visual acceptance is separate.
+
+**Historical v1 rooted Gaussian integration, 2026-11-22:** the existing scene
 position factory/validator gains explicit `rooted-gaussian` dispatch. New
 `grid_position_rooted_gaussian.py` owns fixed-Grid point-multiset comparison
 facts; `scene_grid_gaussian_position_processing.py` owns ratio/minimum

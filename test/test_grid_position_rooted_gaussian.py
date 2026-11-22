@@ -14,15 +14,39 @@ def _values(points, origins):
     facts = gaussian.comparison_facts(points, origins)
     values = [1.] * len(points)
     for pair in facts["pairs"]:
-        denominator = pair["source_norm2"] + pair["peer_norm2"]
-        rho = math.exp(-pair["registration_residual2"] / (2 * .25 ** 2))
-        difference = max(0., denominator - 2 * rho * pair["cross_overlap"]) / denominator
+        difference = min(_normalized(branch) for branch in
+                         (pair, *pair.get("subdivision_comparisons", [])))
         for index in (pair["i"], pair["j"]):
             values[index] = min(values[index], difference)
     return np.asarray(values)
 
 
-def _scalar_pair(points, i, j, width, height):
+def _normalized(branch):
+    """Apply the fixed processing ratio without fitting or rescaling scene values."""
+    denominator = branch["source_norm2"] + branch["peer_norm2"]
+    residual = branch["registration_residual2"] + branch.get("continuation_residual2", 0.)
+    sigma = .25 * branch.get("scale_bays", 1.)
+    rho = math.exp(-residual / (2 * sigma ** 2))
+    return max(0., denominator - 2 * rho * branch["cross_overlap"]) / denominator
+
+
+def test_eighth_bay_column_uses_third_supported_subdivision_recurrence():
+    """A regular four-root column must not compare only against whole-bay spans."""
+    points = [[2.2, 1.85 - row * .125] for row in range(4)]
+    origins = [[x, y] for x in range(5) for y in range(2)]
+    values = _values(points, origins)
+    assert np.all(values < .15)
+    assert values[1:3] == pytest.approx([.00857414, .00857414], abs=1e-8)
+    facts = gaussian.comparison_facts(points, origins)
+    for index in range(4):
+        incident = [(pair, branch) for pair in facts["pairs"] if index in (pair["i"], pair["j"])
+                    for branch in (pair, *pair["subdivision_comparisons"])]
+        pair, chosen = min(incident, key=lambda item: _normalized(item[1]))
+        assert chosen["scale_bays"] == .125
+        assert chosen["third_index"] not in (pair["i"], pair["j"])
+
+
+def _scalar_pair(points, i, j, width, height, h=1.):
     """Independently sum scalar Gaussian terms without NumPy matrix arithmetic."""
     def clearance(point):
         """Measure exact rectangular-domain support on the scalar oracle path."""
@@ -34,13 +58,13 @@ def _scalar_pair(points, i, j, width, height):
         weights = []
         for point, offset in zip(points, relative):
             translated = [offset[axis] + points[peer][axis] for axis in range(2)]
-            weights.append(min(1., min(clearance(point), clearance(translated)) / .25)
-                           * math.exp(-sum(value ** 2 for value in offset) / 2))
+            weights.append(min(1., min(clearance(point), clearance(translated)) / (.25 * h))
+                           * math.exp(-sum(value ** 2 for value in offset) / (2 * h ** 2)))
         return relative, weights
 
     def overlap(first, second):
         """Sum every ordered occurrence pair, including self and multiplicity."""
-        return math.fsum(a * b * math.exp(-sum((x - y) ** 2 for x, y in zip(p, q)) / (2 * .25 ** 2))
+        return math.fsum(a * b * math.exp(-sum((x - y) ** 2 for x, y in zip(p, q)) / (2 * (.25 * h) ** 2))
             for p, a in zip(*first) for q, b in zip(*second))
 
     first, second = cloud(i, j), cloud(j, i)
@@ -60,7 +84,86 @@ def test_complete_pair_facts_match_independent_scalar_oracle():
         assert actual == pytest.approx(expected, rel=2e-14, abs=2e-14)
         delta = np.asarray(points[pair["j"]]) - points[pair["i"]]
         assert pair["registration_residual2"] == min(sum((delta - t) ** 2) for t in facts["translations"])
-    assert facts["planned_pair_terms"] == 10 * 25
+    assert facts["planned_pair_terms"] == 10 * 25 * 4
+
+
+def test_subdivision_facts_match_independent_scalar_kernel_and_joint_support_oracles():
+    """Fine self/cross sums and the joint witness are independently reconstructible."""
+    points = [[.2, .4], [.7, .45], [1.2, .4], [1.2, .4], [1.6, 1.3]]
+    facts = gaussian.comparison_facts(points, [[x, y] for x in range(2) for y in range(2)])
+    for pair in facts["pairs"]:
+        i, j = pair["i"], pair["j"]
+        assert pair["scale_bays"] == 1 and pair["continuation_residual2"] == 0
+        assert pair["third_index"] is None and pair["continuation_side"] is None
+        for branch in pair["subdivision_comparisons"]:
+            h = branch["scale_bays"]
+            expected = _scalar_pair(points, i, j, 2, 2, h)
+            assert [branch[key] for key in ("source_norm2", "peer_norm2", "cross_overlap", "source_mass", "peer_mass")] == pytest.approx(expected, abs=2e-14, rel=2e-14)
+            candidates = []
+            for t in ((h, 0), (-h, 0), (0, h), (0, -h)):
+                residual = math.fsum((points[j][axis] - points[i][axis] - t[axis]) ** 2 for axis in range(2))
+                for k in range(len(points)):
+                    if k in (i, j):
+                        continue
+                    for side, expected_point in (("before_source", [points[i][axis] - t[axis] for axis in range(2)]),
+                                                 ("after_peer", [points[j][axis] + t[axis] for axis in range(2)])):
+                        continuation = math.fsum((points[k][axis] - expected_point[axis]) ** 2 for axis in range(2))
+                        candidates.append(((residual + continuation) / h ** 2, t, k, side, residual, continuation))
+            minimum = min(candidate[0] for candidate in candidates)
+            actual = (branch["registration_residual2"] + branch["continuation_residual2"]) / h ** 2
+            assert actual == pytest.approx(minimum, abs=1e-14)
+            matching = next(candidate for candidate in candidates if candidate[1:4] ==
+                (tuple(branch["translation"]), branch["third_index"], branch["continuation_side"]))
+            assert branch["registration_residual2"] == pytest.approx(matching[4], abs=1e-14)
+            assert branch["continuation_residual2"] == pytest.approx(matching[5], abs=1e-14)
+
+
+def test_subdivision_rhythm_requires_continuation_and_survives_fixed_phase():
+    """A transverse departure loses recurrence while a coherent off-axis phase retains it."""
+    origins = [[x, y] for x in range(5) for y in range(2)]
+    regular = np.asarray([[2.2, 1.85 - row * .125] for row in range(4)])
+    assert np.max(_values(regular + [.07, -.3], origins)) < .15
+    moved = regular.copy()
+    moved[2, 0] += .08
+    assert np.min(_values(moved, origins)) > .89
+    isolated = regular[:2]
+    assert np.min(_values(isolated, origins)) > .998
+    assert all(not pair["subdivision_comparisons"] for pair in gaussian.comparison_facts(isolated, origins)["pairs"])
+    assert np.min(_values([[2.2, 1.], [2.2, 1.], [2.2, 1.]], origins)) > .999
+
+
+def test_subdivision_values_keep_axis_permutation_and_internal_crossing_continuity():
+    """Fine branch selection cannot introduce identity-order or ordinary-axis jumps."""
+    origins = np.asarray([[x, y] for x in range(5) for y in range(2)])
+    points = np.asarray([[2.2, 1.25 - row * .125] for row in range(4)])
+    expected = _values(points, origins)
+    permutation = [2, 0, 3, 1]
+    restored = np.empty(4)
+    restored[permutation] = _values(points[permutation], origins[::-1])
+    assert restored == pytest.approx(expected, abs=2e-12)
+    assert _values(points[:, ::-1], origins[:, ::-1]) == pytest.approx(expected, abs=2e-12)
+    values = []
+    for delta in (-1e-9, 0., 1e-9):
+        moved = points.copy()
+        moved[2, 1] += delta
+        values.append(_values(moved, origins))
+    assert np.max(np.abs(values[0] - values[2])) < 1e-7
+
+
+@pytest.mark.parametrize("seed", (0, 1, 2))
+def test_unstructured_random37_does_not_receive_near_zero_subdivision_values(seed):
+    """Third support rejects the easy accidental-neighbor zeros in fixed negative controls."""
+    points = np.random.default_rng(seed).uniform([.2, .2], [4.8, 1.8], size=(37, 2))
+    values = _values(points, [[x, y] for x in range(5) for y in range(2)])
+    assert np.min(values) > .1 and np.median(values) > .25
+    assert np.max(values) <= 1
+
+
+def test_multiscale_resource_admission_counts_all_scales_before_kernel_work(monkeypatch):
+    """A scene admitted by the old single-scale estimate must respect the new total work cap."""
+    monkeypatch.setitem(gaussian.NUMERICAL_RECIPE, "maximum_pair_terms", 500)
+    with pytest.raises(gaussian.GaussianPositionUnavailable, match="resource_limit"):
+        gaussian.comparison_facts([[.2 + index * .2, .5] for index in range(5)], [[0, 0], [1, 0]])
 
 
 def test_complete_repeat_coherent_phase_and_coincident_multiplicity():

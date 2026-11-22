@@ -204,7 +204,7 @@ def validate_scene_grid_position_outputs(raw_output, outputs) -> None:
     """Apply identical complete-manifest semantics to fresh and saved publications."""
     outputs = tuple(outputs)
     if any(isinstance(item, EvidenceOutputChannel)
-            and item.scale.scale_id == "grid-rooted-gaussian-recurrence-discrepancy/1" for item in outputs):
+            and item.scale.scale_id == "grid-rooted-gaussian-recurrence-discrepancy/2" for item in outputs):
         from .scene_grid_gaussian_position_processing import validate_scene_grid_gaussian_position_outputs
         return validate_scene_grid_gaussian_position_outputs(raw_output, outputs)
     if any(isinstance(item, EvidenceOutputChannel)

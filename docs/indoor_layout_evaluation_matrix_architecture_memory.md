@@ -1,6 +1,29 @@
 # Indoor Layout Matrix Architecture Memory
 
-**Production continuation verified, 2026-11-22:** the rooted Gaussian
+**Current user-directed correction, 2026-11-22:** v1's technical passes do
+not establish broad architectural coordination: its integer-only reference
+misses the actual left column's .125-bay rhythm. Keep package/raw/atlas/D
+structure; add only fixed half/quarter/eighth axial steps supported by a third
+distinct original root, with matching kernel/radius/taper resolution. Retain
+whole-bay branch and package-owned fixed0--1 minimum. Versions become/2;
+cache authenticates all new scale/third-root facts. No inferred per-pair
+fractions, color tuning, dependency/source/PCA/Body/model-export changes or
+single-bay applicability expansion. Owning design and existing execution
+ledger's subbay-production brief specify implementation and fresh real37 view.
+Correction implementation and strict real37 replay now pass: seven frozen
+files independently SPEC/QUALITY PASS,79focused/77independent tests,
+1,950scalar fact checks, root277affected regression. Original37groups/
+95members/666rawpairs remain; raw hit/hit and processing miss/hit, fixed0--1
+range.007639--.254463. Only G06/G20/G27/G11 choose h=.125; other33 unchanged.
+Source-bound reconstruction,32protected paths and21v1artifacts pass;
+source/raw/D bytes remain. Root directly viewed the complete-Body PNG in
+`outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/`.
+Final saved delivery/docs review and local jj are separately recorded in the
+existing ledger. Fixed dyadic axial scope, unchanged single-bay admission and
+no D calibration remain explicit. Earlier v1 completion is technical
+formula/source history; user visual acceptance of v2 remains separate.
+
+**Historical v1 production continuation, 2026-11-22:** the rooted Gaussian
 successor is integrated as explicit `rooted-gaussian` within existing
 pure-computation / package-processing / runner boundaries. The complete
 rectangle already required by the original atlas supplies fixed supported

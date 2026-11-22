@@ -33,18 +33,21 @@ ACCEPTED_HASHES = {
     "package_processed.json": "ec74a5df5cee2826fb56695103744669229eb81990253a6af5f04f78b318f7a0",
 }
 _PEER_SCALE_ID = "grid-observed-peer-centroid-discrepancy/1"
-_GAUSSIAN_SCALE_ID = "grid-rooted-gaussian-recurrence-discrepancy/1"
-_GAUSSIAN_NORMALIZATION = "min_j (A+B-2*exp(-d2/(2*sigma**2))*C)/(A+B)"
+_GAUSSIAN_SCALE_ID = "grid-rooted-gaussian-recurrence-discrepancy/2"
+_GAUSSIAN_NORMALIZATION = "min_j,h (A+B-2*exp(-(pair_residual2+continuation_residual2)/(2*(.25*h)**2))*C)/(A+B)"
 _GAUSSIAN_MEASUREMENT_SCOPE = (
-    "centroid-only nearest observed rooted common-view recurrence under fixed nonzero Grid translations; "
+    "centroid-only nearest observed multiscale rooted common-view recurrence under fixed whole-bay "
+    "or third-supported axial subdivision Grid translations; "
     "full Bodies shown only as context"
 )
 _GAUSSIAN_NUMERICAL_SCOPE = (
     "all distinct original root pairs with both Gaussian self norms and cross overlap; "
-    "original unit occurrences and signed root-relative coordinates retained; minimum normalized pair discrepancy per root"
+    "original unit occurrences and signed root-relative coordinates retained; fixed h=1,.5,.25,.125; "
+    "sigma=.25h, root radius=h, taper=.25h; minimum normalized pair/scale discrepancy per root"
 )
 _GAUSSIAN_APPLICABILITY = (
     "Complete rectangular Cartesian bay inventory; fixed spans satisfy 2*abs(t_x)<=W and 2*abs(t_y)<=H. "
+    "Subdivision scales use one fixed axial step and a distinct third original root continuing the same step. "
     "Internal-axis crossings retain the fixed comparison inventory. Fewer than two roots, no admissible nonzero span "
     "or an outer-boundary/outside root produce complete-context reasoned nulls."
 )
@@ -342,7 +345,7 @@ def _plot_processed_position(raw_output, processed_output):
                  f"All {len(bays)} actual finite bays and {len(axes)} source axes", loc="left", fontsize=12)
     colorbar = fig.colorbar(ScalarMappable(norm=norm, cmap=cmap), ax=ax, shrink=.75, pad=.025,
                             ticks=(0, .25, .5, .75, 1))
-    colorbar.set_label(("Rooted Gaussian centroid discrepancy" if gaussian_method else
+    colorbar.set_label(("Multiscale rooted Gaussian centroid discrepancy" if gaussian_method else
                        "Observed-peer centroid discrepancy" if peer_method else "Centroid recurrence discrepancy")
                        + " (dimensionless)\nfixed 0–1; larger = more discrepancy")
     ax.legend(handles=[Patch(facecolor="#e5e7eb", edgecolor="#26313c", hatch="xxx", label="null; reason in panel")],
@@ -357,12 +360,14 @@ def _plot_processed_position(raw_output, processed_output):
                    f"{label:<5}  {value:>12}     {record.status.value}{reason}",
                    family="monospace", fontsize=9, va="top", transform=panel.transAxes)
     caption.set_axis_off()
-    description = ("Centroid-only rooted Gaussian recurrence: s_i = min_j d_ij; "
-        "d_ij = (A+B-2 exp(-d2/(2 sigma^2)) C)/(A+B). A and B are both self norms; C is cross overlap.\n"
+    description = ("Centroid-only multiscale rooted Gaussian recurrence: s_i = min_j,h d_ijh; "
+        "d_ijh = (A+B-2 exp(-(pair residual^2 + continuation residual^2)/(2 sigma^2)) C)/(A+B). "
+        "A and B are both self norms; C is cross overlap.\n"
         "Compare complete signed root-relative point multisets with original unit occurrences, including multiplicities, "
         "under fixed nonzero Grid translations; no fitted registration.\n"
-        "Ordinal-bay model resolution: sigma=.25, root radius=1, boundary taper=.25. "
-        "A complete rectangular bay inventory admits spans with 2|t_x|<=W and 2|t_y|<=H.\n"
+        "Fixed ordinal-bay scales h=1,.5,.25,.125: sigma=.25h, root radius=h, boundary taper=.25h. "
+        "Whole-bay spans require 2|t_x|<=W and 2|t_y|<=H; fine scales use one axial step with a distinct "
+        "third original root continuing before the source or after the peer.\n"
         "Zero means compatible Grid registration and matching weighted common-view multisets; larger means less nearest "
         "observed recurrence. Internal-axis crossings retain fixed comparisons; missing support gives reasoned nulls.\n"
         "Full Bodies are context, not a footprint score or physical displacement. "
@@ -386,7 +391,7 @@ def _plot_processed_position(raw_output, processed_output):
     caption.text(0, 1, description
         + ("\n" + "\n".join(reason_lines) if reason_lines else ""),
         fontsize=10, va="top", transform=caption.transAxes)
-    fig.suptitle(("Grid rooted Gaussian centroid discrepancy" if gaussian_method else
+    fig.suptitle(("Grid multiscale rooted Gaussian centroid discrepancy" if gaussian_method else
                   "Grid observed-peer centroid discrepancy" if peer_method else "Grid centroid recurrence discrepancy")
                  + " — published per-group position description",
                  fontsize=16, ha="left", x=.01)

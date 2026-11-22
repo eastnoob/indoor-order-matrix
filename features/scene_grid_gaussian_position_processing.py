@@ -19,23 +19,24 @@ from .grid_position_rooted_gaussian import ALGORITHM_VERSION, NUMERICAL_RECIPE, 
 from .scene_grid_position_processing import CHANNEL, _bindings, _finite, _scene_input
 
 
-PROCESSOR_VERSION = "scene-grid-rooted-gaussian-processing/1"
-SCALE_ID = "grid-rooted-gaussian-recurrence-discrepancy/1"
+PROCESSOR_VERSION = "scene-grid-rooted-gaussian-processing/2"
+SCALE_ID = "grid-rooted-gaussian-recurrence-discrepancy/2"
 MEASUREMENT_SCOPE = {
     "centroid_anchor": True, "full_body_relation": False,
-    "reference": "nearest other observed original root in a common finite Grid-registered context",
+    "reference": "nearest observed original-root recurrence over whole-bay or third-supported axial subdivision contexts",
     "support": "complete rectangular Grid inventory; nonzero spans satisfy two-span support",
     "occurrence_mass": "one per original group; coincident multiplicity retained",
     "continuity": "all rows continuous for fixed original scope in the outer-domain strict interior",
     "boundary_policy": "outer-boundary and outside roots make the complete context unavailable; internal axes admitted",
-    "scales": "fixed model resolution in ordinal bays, not architectural tolerances",
+    "scales": "fixed h=1,.5,.25,.125 ordinal bays; sigma=.25h, radius=h, taper=.25h; not architectural tolerances",
+    "subdivision_support": "one fixed axial step and a distinct third original root continuing before source or after peer",
     "quality_design_intent_or_calibrated_D": False,
 }
 _SCALE = EvidenceOutputScale(
-    meaning="Nearest observed Grid-registered rooted centroid-pattern discrepancy; larger means less recurrence, not quality, intent or physical movement",
+    meaning="Nearest observed multiscale Grid-registered rooted centroid-pattern discrepancy; larger means less whole-bay or third-supported subdivision recurrence, not quality, intent or physical movement",
     scale_id=SCALE_ID, units="dimensionless", value_range=(0, 1),
-    normalization_method="min(j!=i) (A+B-2*exp(-d2/(2*sigma**2))*C)/(A+B); fixed scales; no scene min/max or rank rescaling",
-    endpoint_meanings=("Exact compatible nonzero Grid registration and matching weighted common-view point multisets",
+    normalization_method="min(j!=i,h) (A+B-2*exp(-(pair_residual2+continuation_residual2)/(2*(.25*h)**2))*C)/(A+B); h=1,.5,.25,.125; no scene min/max or rank rescaling",
+    endpoint_meanings=("Exact compatible whole-bay or third-supported axial subdivision registration and matching weighted common-view point multisets",
                        "No normalized common overlap; not a calibrated disorder endpoint"),
 )
 
@@ -50,6 +51,31 @@ def _versions():
 def _canonical(value):
     """Compare complete detached facts while distinguishing booleans from numbers."""
     return json.dumps(_json_value(value), sort_keys=True, allow_nan=False, separators=(",", ":"))
+
+
+def _normalize_comparison(branch):
+    """Publish one bounded ratio, retaining a reason when a fine branch underflows."""
+    denominator = branch["source_norm2"] + branch["peer_norm2"]
+    residual = branch["registration_residual2"] + branch["continuation_residual2"]
+    sigma = NUMERICAL_RECIPE["kernel_sigma_bays"] * branch["scale_bays"]
+    rho = math.exp(-residual / (2 * sigma ** 2))
+    difference = denominator - 2 * rho * branch["cross_overlap"]
+    tolerance = NUMERICAL_RECIPE["arithmetic_guard_epsilon_multiplier"] * math.ulp(1.) * denominator
+    reason = ""
+    if not _finite(denominator) or denominator <= 0:
+        reason = "gaussian_binary64_denominator_is_unresolved"
+    elif (not _finite(difference) or difference < -tolerance or difference > denominator + tolerance):
+        reason = "gaussian_binary64_overlap_bound_is_unresolved"
+    if reason:
+        if branch["scale_bays"] == 1:
+            raise GaussianPositionUnavailable(reason)
+        # Fine support can underflow while the whole-bay comparison remains usable.
+        return {**branch, "status": "not_available", "reason": reason,
+            "raw_difference": None, "denominator": denominator, "normalized_difference": None}
+    # Clip only roundoff outside the mathematical overlap bounds.
+    difference = min(denominator, max(0., difference))
+    return {**branch, "status": "computed", "reason": "", "raw_difference": difference,
+        "denominator": denominator, "normalized_difference": difference / denominator}
 
 
 def _expected_outputs(raw, parameters):
@@ -69,24 +95,23 @@ def _expected_outputs(raw, parameters):
                 or _canonical(facts["numerical_recipe"]) != _canonical(parameters["numerical_recipe"])):
             raise ValueError("Gaussian comparison recipe conflicts with the processing identity")
         comparisons = [[] for _ in groups]
+        unavailable_scales = 0
         for pair in facts["pairs"]:
-            denominator = pair["source_norm2"] + pair["peer_norm2"]
-            rho = math.exp(-pair["registration_residual2"] / (2 * NUMERICAL_RECIPE["kernel_sigma_bays"] ** 2))
-            difference = denominator - 2 * rho * pair["cross_overlap"]
-            tolerance = NUMERICAL_RECIPE["arithmetic_guard_epsilon_multiplier"] * math.ulp(1.) * denominator
-            if (not _finite(denominator) or denominator <= 0 or not _finite(difference)
-                    or difference < -tolerance or difference > denominator + tolerance):
-                raise GaussianPositionUnavailable("gaussian_binary64_overlap_bound_is_unresolved")
-            # Clip only roundoff outside the mathematical overlap bounds.
-            difference = min(denominator, max(0., difference))
-            comparison = {**pair, "raw_difference": difference, "denominator": denominator,
-                          "normalized_difference": difference / denominator}
+            whole = {key: value for key, value in pair.items() if key != "subdivision_comparisons"}
+            scale_comparisons = [_normalize_comparison(branch) for branch in
+                (whole, *({"i": pair["i"], "j": pair["j"], **fine} for fine in pair["subdivision_comparisons"]))]
+            available = [branch for branch in scale_comparisons if branch["status"] == "computed"]
+            unavailable_scales += len(scale_comparisons) - len(available)
+            chosen = min(available, key=lambda branch: branch["normalized_difference"])
+            comparison = {**chosen, "scale_comparisons": scale_comparisons}
             for index in (pair["i"], pair["j"]):
                 comparisons[index].append(comparison)
         diagnostics = {"terminal_status": "COMPUTED", "observation_count": len(groups),
             "bay_count": len(atlas["origins"]), "pair_count": len(facts["pairs"]),
             "planned_pair_terms": facts["planned_pair_terms"], "dimensions": facts["dimensions"],
-            "translations": facts["translations"], "numerical_recipe": facts["numerical_recipe"]}
+            "translations": facts["translations"], "scales_bays": facts["scales_bays"],
+            "unavailable_scale_comparison_count": unavailable_scales,
+            "numerical_recipe": facts["numerical_recipe"]}
     except (PositionAtlasUnavailable, GaussianPositionUnavailable) as error:
         status, reason, comparisons = FieldResultStatus.NOT_AVAILABLE, str(error), None
     reference = EvidencePackageChannelReference(raw.package_id, raw.output_identity, record.target["identity"], record.channel)
@@ -99,6 +124,7 @@ def _expected_outputs(raw, parameters):
             observation = chosen["normalized_difference"]
             comparison = {"index": index, "pairs": incident,
                 "chosen_peer_index": chosen["j"] if chosen["i"] == index else chosen["i"],
+                "chosen_scale_bays": chosen["scale_bays"], "chosen_third_index": chosen["third_index"],
                 "raw_difference": chosen["raw_difference"], "denominator": chosen["denominator"]}
         outputs.append(EvidenceOutputChannel(
             target={"kind": "furniture_group", "id": identity, "identity": identity}, channel=CHANNEL,
