@@ -1,5 +1,36 @@
 # 软件架构
 
+**Form + Scale output/numerical contract finalized, 2026-11-24:** the
+[v1 contract](superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)
+owns five designed channels: `group_description` (original group target),
+`composition_comparison`, `group_member_form_difference`,
+`member_form_scale_relations`, and `spatial_context` (original group-pair targets).
+The [research note](project/group-form-scale-context-research-note.md) retains the
+architectural derivation and rejected alternatives. Semantic readings cover form
+repetition, variation within repetition, and differing forms with either shared
+dimension relationships or size contrasts. Non-repetition still uses the same
+outputs; it adds no binary threshold or structural-part attribution. Qualified classification and
+fact reuse precede centered/RMS-normalized Body point mean EMD with yaw-only
+alignment, then full-mass equal-member group transport. Exact cF/DF are in
+[0,sqrt(2)], higher meaning more geometric difference. Member counts stay explicit.
+Full Body geometry, rather than sampled points, supplies H and minimum-area
+horizontal rectangle long/short extents L/W. Multiple rectangle axes with equal
+sorted extents remain measurable; differing co-optimal extents are ambiguous.
+All original member-pair rows retain cF, both endpoints' H/L/W and directed B/A
+ratios under canonical group-ID ordering, with per-quantity states and sources.
+No optimal T filters size rows; DS|F and the second scale optimization are withdrawn.
+The contract fixes scales, status/null handling, explicit up/frame inputs, the
+uniform yaw-grid approximation, and required reproducible sampling/solver/measurement
+recipes without invented K/M/tolerance defaults. Mandatory runtime values and their
+source remain implementation inputs; calibration and Body/variant qualification
+still need actual validation. Raw/processed remain separate; processing defaults off.
+Context references existing distance evidence and does not add support votes.
+The design does not register a package or change code, consumers, cache frameworks,
+or model exports. Implementation, sampling precision, IFC acceptance and performance
+remain pending. Analysis trend qualification is not automatic Body-form fidelity.
+Member rows are nested explanations; 2D and whole-group configuration stay separate.
+Arrangement and Grid final position stay paused; D is unchanged.
+
 **Owner-accepted local integration, 2026-11-23:** full Grid source history and the
 position-pause decision are now in the main workspace. Independent SPEC PASS /
 QUALITY PASS and owner acceptance are recorded in the [integration gates and rollback record](project/evidence/grid-owner-integration-2026-11-23.md).
