@@ -1,5 +1,11 @@
 # Grid 位置证据包：方案、问题与当前状态
 
+**2026-11-23 本地主目录整合已由 owner 接受：**完整 Grid 研发历史与暂停决定已接入主工作区，
+独立 SPEC／QUALITY 验收通过；[整合记录](evidence/grid-owner-integration-2026-11-23.md)说明验收证据、保护与回滚。
+旋转／方向 D 已完成，位置最终方案继续暂停。位置历次 ignored 图面仍留在源 workspace，
+原认可 D 留在 `order_analyzer_grid_evidence_20261120`，均未搬到主目录；下文图面链接指向保留源。
+包默认 raw-only、scene 位置显式 opt-in；旧 Grid IFC 设计 runner 仍显式输出旧描述量 B 与 D。
+
 **2026-11-23 用户决定：旋转／方向 D 已完成；位置尚未正式定案，暂停。**
 位置设计、实现及可视化迭代移至[大 checklist 最后一步之后的远期规划](../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#当前-checklist-之外的远期规划2026-11-23)，不阻塞当前其他任务，也不自动恢复。
 已有位置候选代码、技术测试、37 组图面和历史反例完整保留；“尚未落盘”指最终位置语义与方案未定案，不表示没有试验实现。
@@ -21,9 +27,9 @@ D的PNG／SVG／加工JSON不变。root已查看完整轮廓和标签；最终�
 本地jj记录见现有执行记录，用户视觉验收另计。这是固定轴向二分尺度的模型，
 尚不涵盖所有分数或斜向节奏，单开间适用范围不扩展。
 
-当前交付：[v2位置图](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_centroid_recurrence_discrepancy.png)、
-[保留方向图D](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_direction_deviation.png)、
-[逐组数值与参照证据](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/group_centroid_recurrence_discrepancy.csv)。
+当前交付：[v2位置图](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_centroid_recurrence_discrepancy.png)、
+[保留方向图D](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_direction_deviation.png)、
+[逐组数值与参照证据](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/group_centroid_recurrence_discrepancy.csv)。
 
 **历史v1交付：已实现并重跑真实37组（2026-11-22）。** Gaussian 点集比较沿用已核验的
 GMMReg 数学基础，固定实际 Grid、保留原始组的全部位置多重集合，由包内输出
@@ -36,9 +42,9 @@ GMMReg 数学基础，固定实际 Grid、保留原始组的全部位置多重�
 32项受保护文件及21项旧交付核验通过，方向D的PNG／SVG／加工JSON逐字节不变。
 root已查看新图的轮廓、标签与固定色标；用户视觉验收另计。
 
-交付：[新位置图](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_centroid_recurrence_discrepancy.png)、
-[原方向图D](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_direction_deviation.png)、
-[每组数值及来源](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/group_centroid_recurrence_discrepancy.csv)。
+交付：[新位置图](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_centroid_recurrence_discrepancy.png)、
+[原方向图D](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_direction_deviation.png)、
+[每组数值及来源](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/group_centroid_recurrence_discrepancy.csv)。
 最终独立交付审查和本地jj检查点见现有执行记录，下文独立探针及先前方案保留为历史证据。
 
 更新日期：2026-11-23（Europe/Berlin）。本笔记汇总现状与后续入口；研究设计更新归主设计负责，不新增用户要求或算法验收结论。
@@ -102,9 +108,9 @@ home-bay 和按组数筛选同伴。先固定一个跨间跨度，在3–6组案
 JSON逐字节不变。独立全范围SPEC／QUALITY审查通过，限定于本增量；执行记录
 保存被审字节与本地jj检查点，用户视觉验收另计。
 
-交付入口：[位置图](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_centroid_recurrence_discrepancy.png)、
-[原方向图D](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_direction_deviation.png)、
-[逐组CSV](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/group_centroid_recurrence_discrepancy.csv)。
+交付入口：[位置图](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_centroid_recurrence_discrepancy.png)、
+[原方向图D](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_direction_deviation.png)、
+[逐组CSV](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/group_centroid_recurrence_discrepancy.csv)。
 完整原始值、匹配见证、空开间、数量差、准入策略和来源链在同目录加工JSON／manifest保留。
 
 **下文第2–5节保留此前旧算法／完整参照研究路线的现状快照。** 其中“未选定、
@@ -203,7 +209,7 @@ published_i = e_i/(1+e_i)       # package output processing only
 | [旧版算法语义审计](evidence/grid-position-algorithm-semantic-audit-2026-11-21.md) | 精确反例、数值资格、只改输出为何不足 |
 | [F-B 候选记录](evidence/grid-position-location-constraint-repair-design-2026-11-21.md) | 数学性质、小型实验、适用限制及推荐撤回状态 |
 
-**此前完整参照研究阶段（历史）：** 最初整理仅汇总现状，随后设计明确公式与解析反例，当时按用户“设计并测试”的授权新增[独立设计探针](../../scripts/design/group_level/probe_grid_position_rooted_reference.py)及其[运行收据](../../outputs/design/grid_position_rooted_probe/run_20261121/implementer.json)。当时没有新增建筑学规则、生产实现或依赖，未重算／重画真实37组。该研究的可视化决定为 omitted，精确坐标、完整向量和容量见证足以判定当时问题；现有 D 保留。本文顶部的实际同伴增量随后已完成新实现与真实37组重跑，两者范围分开记录。
+**此前完整参照研究阶段（历史）：** 最初整理仅汇总现状，随后设计明确公式与解析反例，当时按用户“设计并测试”的授权新增[独立设计探针](../../scripts/design/group_level/probe_grid_position_rooted_reference.py)及其[运行收据](../../../order_analyzer_grid_scene_position_20261121/outputs/design/grid_position_rooted_probe/run_20261121/implementer.json)。当时没有新增建筑学规则、生产实现或依赖，未重算／重画真实37组。该研究的可视化决定为 omitted，精确坐标、完整向量和容量见证足以判定当时问题；现有 D 保留。本文顶部的实际同伴增量随后已完成新实现与真实37组重跑，两者范围分开记录。
 
 本次整理工作线：`D:/PROJECTS/understandOtherPackage/order_analyzer_grid_scene_position_20261121`；整理基线 `d85b5b122212816e43352cbb7d2703f88e1cf377`；起始 change `qlvvsvmvwwxxllvuzysqwupwnksklkpo`、起始 commit `fa513af2adcfedd325cd2a86efd7f510bc96a62d`；root 为唯一版本 writer。
 

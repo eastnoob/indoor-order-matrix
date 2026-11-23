@@ -1,5 +1,13 @@
 # Grid spatial-association redesign — research and decision record
 
+**Owner-accepted local integration, 2026-11-23:** full Grid source history and the
+position-pause decision are now in the main workspace. Independent SPEC PASS /
+QUALITY PASS and owner acceptance are recorded in the [integration gates and rollback record](evidence/grid-owner-integration-2026-11-23.md).
+Direction D remains complete; final position stays paused. Original D and
+position artifacts remain in their retained sibling workspaces, not main.
+Package defaults remain raw-only and scene position remains opt-in; the older
+Grid IFC design runner still explicitly produces its descriptive B and D.
+
 **User decision, 2026-11-23: POSITION PAUSED / NOT FINALIZED; direction D complete.**
 Defer further position design, implementation and visualization beyond the
 [master checklist's last current step](../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#当前-checklist-之外的远期规划2026-11-23);
@@ -49,9 +57,9 @@ unchanged. Root directly viewed the new complete-Body PNG. Final delivery/docs
 review and local checkpoint are recorded in the existing ledger separately;
 user visual acceptance is pending, and prior artifacts below remain history.
 
-Delivery: [v2 position image](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_centroid_recurrence_discrepancy.png),
-[retained direction D](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_direction_deviation.png),
-[exact values and witnesses](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/group_centroid_recurrence_discrepancy.csv).
+Delivery: [v2 position image](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_centroid_recurrence_discrepancy.png),
+[retained direction D](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/grid_direction_deviation.png),
+[exact values and witnesses](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v2/group_centroid_recurrence_discrepancy.csv).
 This remains a fixed dyadic axial model, not detection of every rational or
 diagonal module, and does not expand single-bay applicability or calibrate D.
 
@@ -75,9 +83,9 @@ processed miss/hit; source/raw identity unchanged,32protected paths and all21
 previous delivery artifacts verified. D PNG/SVG/processed JSON are identical.
 Root viewed the new PNG: full domain, complete Bodies, labels and fixed legend
 are visible. Technical verification is distinct from user visual acceptance.
-[New position image](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_centroid_recurrence_discrepancy.png),
-[retained D image](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_direction_deviation.png),
-[exact values and provenance](../../outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/group_centroid_recurrence_discrepancy.csv).
+[New position image](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_centroid_recurrence_discrepancy.png),
+[retained D image](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/grid_direction_deviation.png),
+[exact values and provenance](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261122_rooted_gaussian_v1/group_centroid_recurrence_discrepancy.csv).
 The existing execution ledger records final independent delivery review and jj
 checkpoint separately. No full-repository-green or external-reference-card
 completion follows from these bounded passes.
@@ -547,10 +555,10 @@ Independent whole-scope SPEC / QUALITY review passes for this bounded increment.
 The execution ledger records the reviewed bytes and local jj checkpoint; user
 visual acceptance is separate.
 
-Final files: [position PNG](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_centroid_recurrence_discrepancy.png),
-[retained direction PNG](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_direction_deviation.png),
-[per-group CSV](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/group_centroid_recurrence_discrepancy.csv)
-and [manifest](../../outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/manifest.json).
+Final files: [position PNG](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_centroid_recurrence_discrepancy.png),
+[retained direction PNG](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/grid_direction_deviation.png),
+[per-group CSV](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/group_centroid_recurrence_discrepancy.csv)
+and [manifest](../../../order_analyzer_grid_scene_position_20261121/outputs/design/scene_grid_relation_ifc/run_20261121_observed_peer_v2/manifest.json).
 Final raw identity remains `b27fe35a03555cd217f666e5831dcee5e4a63eacca22ff50b82915f321d25c4b`;
 processing identity is `9ead675be83c5514a0c8ffd30e66ab8b3e6a5e3e18f53e6cdc1cae47e2f3ba84`.
 
@@ -884,7 +892,7 @@ architectural meaning. The two real-scene maps remain the later G3 deliverable.
 #### Executed falsification findings — 2026-11-21
 
 The [standalone probe](../../scripts/design/group_level/probe_grid_position_rooted_reference.py)
-now executes the bounded plan. Its [implementer receipt](../../outputs/design/grid_position_rooted_probe/run_20261121/implementer.json)
+now executes the bounded plan. Its [implementer receipt](../../../order_analyzer_grid_scene_position_20261121/outputs/design/grid_position_rooted_probe/run_20261121/implementer.json)
 records 43 input cases, both metric variants, 739 checks, 1,256 SciPy assignment
 calls, 84,267 exact fixed-reference injections, 20,880 continuous-family
 root/injection combinations and 122,904 feasible phase vertices. The complete
@@ -897,7 +905,7 @@ failure branch: normal Python reruns all 739 checks (approximately 1.52 seconds
 for the implementer); accidental `-O` now produces COMPUTATION_FAILED, exit 1
 and zero solver calls. Earlier v1 receipts remain unchanged, so the guard repair
 does not rewrite historical evidence or change a fixture, formula or tolerance.
-The [independent receipt](../../outputs/design/grid_position_rooted_probe/run_20261121/independent.json)
+The [independent receipt](../../../order_analyzer_grid_scene_position_20261121/outputs/design/grid_position_rooted_probe/run_20261121/independent.json)
 reproduces the same 43 cases/739 checks/1,256 calls, exit 0. The first frozen
 independent run took approximately 1.32 seconds; the guard fix is separately
 rerun and reviewed with a new source hash and retained v1 evidence. A different reviewer gave scoped
@@ -935,7 +943,7 @@ after deletion, but minimum capacity alone does not establish complete-pattern
 recurrence. For strict-interior equal bays, exact embedding into m common unit
 slots is possible iff the sum, over phases, of the maximum within-bay
 multiplicity is at most m. The separately checked
-[capacity witnesses](../../outputs/design/grid_position_rooted_probe/run_20261121/reference_capacity_witnesses.json)
+[capacity witnesses](../../../order_analyzer_grid_scene_position_20261121/outputs/design/grid_position_rooted_probe/run_20261121/reference_capacity_witnesses.json)
 show the limitation:
 
 - The same six observations {.2,.8; .2,.2; .2,.8} cannot embed with N0=6,

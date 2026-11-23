@@ -1,5 +1,13 @@
 # 软件架构
 
+**Owner-accepted local integration, 2026-11-23:** full Grid source history and the
+position-pause decision are now in the main workspace. Independent SPEC PASS /
+QUALITY PASS and owner acceptance are recorded in the [integration gates and rollback record](project/evidence/grid-owner-integration-2026-11-23.md).
+Direction D remains complete; final position stays paused. Original D and
+position artifacts remain in their retained sibling workspaces, not main.
+Package defaults remain raw-only and scene position remains opt-in; the older
+Grid IFC design runner still explicitly produces its descriptive B and D.
+
 **User-directed pause, 2026-11-23:** Grid rotation/direction D is complete.
 The position metric is not finalized: pause position design, implementation and
 visualization iteration, and defer it beyond the final step of the
