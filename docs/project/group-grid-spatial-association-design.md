@@ -1,5 +1,15 @@
 # Grid spatial-association redesign — research and decision record
 
+**User decision, 2026-11-23: POSITION PAUSED / NOT FINALIZED; direction D complete.**
+Defer further position design, implementation and visualization beyond the
+[master checklist's last current step](../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#当前-checklist-之外的远期规划2026-11-23);
+do not resume automatically or block other current tasks. Retain the following
+candidate implementations, technical acceptance records and artifacts as
+research history. The current rooted Gaussian reading is observed contextual
+recurrence discrepancy under admitted Grid registrations, not proof of
+architectural coordination or independence. Final position semantics and
+acceptance remain unresolved; rotation/direction D is retained independently.
+
 ## Current correction: supported axial subdivisions — 2026-11-22
 
 The user requests an internal-method revision and a fresh visualization after

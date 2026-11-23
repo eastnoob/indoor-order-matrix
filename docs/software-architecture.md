@@ -1,5 +1,16 @@
 # 软件架构
 
+**User-directed pause, 2026-11-23:** Grid rotation/direction D is complete.
+The position metric is not finalized: pause position design, implementation and
+visualization iteration, and defer it beyond the final step of the
+[master checklist](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#当前-checklist-之外的远期规划2026-11-23).
+It does not block other current tasks and must not resume automatically.
+Keep existing candidate code, technical tests and real37 artifacts as research
+history. Current v2 measures observed contextual recurrence discrepancy under
+declared Grid registrations; it does not establish architectural coordination
+or independence. Earlier technical passes do not finalize position semantics.
+No implementation, artifact or D changes accompany this status update.
+
 **Subdivision correction implemented and replayed, 2026-11-22:** current user feedback
 reopens v1 semantic sufficiency, not the package structure. Within the same
 seven Gaussian kernel/processing/runner/test paths, add fixed h=.5/.25/.125
