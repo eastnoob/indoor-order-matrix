@@ -1,5 +1,10 @@
 # Group Evidence Design Index
 
+**Form + Scale 回交，2026-12-01：**独立工作区已有类别／件数与配对家具两个主指标；
+196 项 owner 独立回归通过。用户认可的图为历史算法 v1，当前算法 v3 尚待真实回放，
+代码尚未接入主目录，`.6c` 保持开放。定位与下一步见
+[owner 接收 checklist](evidence/group-form-scale-owner-acceptance-2026-12-01.md)。
+
 **Owner-accepted local integration, 2026-11-23:** full Grid source history and the
 position-pause decision are now in the main workspace. Independent SPEC PASS /
 QUALITY PASS and owner acceptance are recorded in the [integration gates and rollback record](evidence/grid-owner-integration-2026-11-23.md).

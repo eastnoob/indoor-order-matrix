@@ -1,5 +1,15 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Form + Scale owner receipt, 2026-12-01:** the independent workline has returned
+the user-accepted category/count and paired-furniture visualizations. Current
+code is explicit output v7 / algorithm v3; the accepted saved maps use historical
+algorithm v1. Owner-side independent regression passes 196 tests and authenticates
+the actual handoff bytes and original IFC. Implementation remains in the isolated
+`form-scale-label-priority-20261130` workspace, not main. The [owner receipt and
+maintained checklist](project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)
+own current review, fresh v3 real replay and integration gates. `.6c` remains open;
+do not revive the older blanket deferral or infer completion from the saved maps.
+
 **Owner-accepted local integration, 2026-11-23:** full Grid source history and the
 position-pause decision are now in the main workspace. Independent SPEC PASS /
 QUALITY PASS and owner acceptance are recorded in the [integration gates and rollback record](project/evidence/grid-owner-integration-2026-11-23.md).

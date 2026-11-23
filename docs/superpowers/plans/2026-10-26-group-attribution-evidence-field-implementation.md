@@ -1,5 +1,24 @@
 # 家具组归属证据场实施计划
 
+<a id="form-scale-owner-receipt"></a>
+
+**2026-12-01 Form + Scale 已交回 owner，尚未合回代码：**后续用户指令已恢复独立
+`.6c` 工作线，并接受类别与件数、已配对家具两个主要指标的完整原位图。
+实现及实际未提交修正仍在 `form-scale-label-priority-20261130` jj 工作区。
+owner 独立复跑十模块 **196 项通过**，交接文件及指定 IFC 指纹一致。
+[接收记录与详细 checklist](../../project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)
+作为后续维护入口；下方 2026-11-19 的 `.6c` 暂缓条目只保留历史意义。
+
+- [x] 接收双主指标交付及用户视觉认可，核对实际文件／源身份并独立回归。
+- [x] 候选增量独立 SPEC／QUALITY 审阅通过，owner 接收当前实现及图面交付范围。
+- [ ] 完成当前算法 v3 的真实 IFC 回放、缓存与无复用对照。
+- [ ] 沿用认可布局展示最新版结果，保存受验字节的 jj 检查点并完成主线接入验证。
+- [ ] 实物量尺与全包剩余目标按证据另行验收；`.6c` 整项保持开放。
+
+当前图值为显式发布接口 v7／历史算法 v1，当前代码为接口 v7／算法 v3；
+已认可旧图不充当 v3 真实回放。reference field、距离融合、Grid 最终位置和排列不因本次回交自动启动。
+推进时持续维护本 checklist，不用局部测试替代整项验收。
+
 **2026-11-23 本地主目录整合已由 owner 接受：**Grid 源码研发历史及暂停决定已接入主工作区，
 独立 SPEC／QUALITY 验收通过；[整合 checklist／回滚／图面位置](../../project/evidence/grid-owner-integration-2026-11-23.md)
 记录 G0–G5 与验收证据。D 已完成、最终位置暂停的决定不变，整体 `.6b` 不勾全完成；
@@ -308,7 +327,7 @@ continuation.
   **`.6b.2` 有限参照与当地关系实施中（2026-11-19）：**用户同意继续，第 22 节记录原轴血缘随精确有限段交点/分段传递，再 polygonize 的实施路径，避免浮点回映误报，不加吸附阈值。当前并行实现真实组级计算、既有包接入及指定 IFC 图面；近期 checklist 标记实施中而不提前勾验收，不新增组、分数或 PCA。10 面/45 原子边/约 18 m 尾段仅为只读试验对照，新代码测试及运行证据尚待交回。
   **近期实现技术验证与图面认可（2026-11-19）：**`group_grid_alignment.py` 与既有证据包入口已实现；GEOS 共享交点/原轴血缘、原始单元并集覆盖（算法 `/2`）、独立渠道及缓存前 PCA 来源/成员/查询校验均已落地。Core **4 passed**，包 **6 passed＋新增单项 1 passed**；指定 IFC v2 得到 **37 原组／9 轴／10 单元／222 raw 输出／74 来源**，六渠道均为 37 computed，首次计算后原样重复命中，原 IFC 不变。22 组直接面积加权、15 组整轮三角重心求积（预算 4096）；不是通用非正交/曲轴误差证明。[笔记第 23 节与图面](../../project/group-grid-alignment-design-note.md)记录用户认可所展示 v2 结果及 checklist 同步；`user_visual_review=accepted`，整体 `.6b` 未勾完成。
 - [x] **阶段 2B.6b.3：Grid 包状态接口与首版收口（已完成，2026-11-19）。**沿用既有 `evaluate_evidence_package_freshness`，为真实入口补 `status`、`cache_status`、`cache_key`，分别表达返回结果的当前状态与读取缓存时的重算决定；其中保留 `recompute_required`、原因和受影响组。不实现 UI、不新增加工公式或缓存框架。指定 IFC 重放验证首次计算、原样命中、输入声明变化失效，且预算不足不抹掉独立覆盖读数；37 组、222 条 raw 输出、10 个单元与 74 个来源保持与 v2 一致。定向测试 `14 passed`，Python 编译检查通过；结果目录为 `outputs/design/group_grid_alignment_ifc/run_20261119_grid_lifecycle_v1/`，并与已验收 v2 图面／raw 对照一致。持续记录见[设计笔记第 24 节](../../project/group-grid-alignment-design-note.md)。
-- [ ] **阶段 2B.6c：家具组 Form + Scale 形态／尺寸证据包（暂缓）。**独立于 `.6b` Grid；依据 2026-11-19 用户指令，当前不启动预审、设计或实现，也不作为 Grid 的前置依赖。输入、观察、状态、来源和同一 IFC 平面可视化留待该包启动时单独讨论；其相对排列包的先后保持未决。
+- [ ] **阶段 2B.6c：家具组 Form + Scale 形态／尺寸证据包（独立工作线已交回，待最新版真实回放及整合）。**后续用户指令已覆盖历史暂缓；两个主指标为类别与件数相似度、已配对家具相似度，原组身份、Analysis／MassPatch 来源和成员明细保留。owner 独立回归 196 项通过，但实现尚未接入主目录。用户认可的原位图为历史算法 v1，当前算法 v3 真实回放、自动交互、接入验证及实物量尺仍分别开放。执行进度维护于[文首 checklist](#form-scale-owner-receipt)及[owner 接收记录](../../project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)；不恢复 Grid 最终位置或排列，不把局部交付勾成整包完成。
 - [ ] **阶段 2B.6d：指定 IFC 全空间排列模式包实现。**仅在 axis-only 势所需方向输入完成审阅后恢复；全部合格家具组共享同一比较规则，方向来自已审阅的组轴势。依最终契约输出独立模式 hypotheses、状态、来源、cache identity、完整平面可视化和 manifest，不生成 membership、potential、strength 或 winner。Frame 与 form/scale 不自动成为排列输入。
 - [ ] **BLOCKED — 资料和规则不足：**对指定 IFC 中可观测的三种对照读法做数值比较：全部当前证据同时使用；暂时移除用于提出候选的证据后再读归属；以及使用独立或留出的证据（若真实 IFC 中存在）。当前仍没有批准的唯一候选提议 recipe、归属读数映射或独立/留出归属证据，因此不能产生可辩护的数值比较；强度 `M` 保持未决。并行 geometry-only 候选诊断已完成，但它只比较提议形状，不构成 recipe 选择或归属读数。已完成可行性与来源重合审阅，证据见 [`group-attribution-readout-comparison-preflight-v1.md`](../../project/evidence/group-attribution-readout-comparison-preflight-v1.md) 和 [`group-candidate-recipe-diagnostic-v1.md`](../../project/evidence/group-candidate-recipe-diagnostic-v1.md)。不得使用合成预置读数估计膨胀效应。依赖此项的 recipe 决策、搜索成本和 profile 决策停止，直到规则或证据边界经用户审阅。
 - [ ] 仅用指定 IFC 选择未参与规则设计、来源可追且可遮蔽 authored-group 名称的真实场景进行盲审；审阅材料及记录都由该 IFC 的平面图呈现，并记录证据链是否可理解、异议、缺失和冲突。场景不合适或无法盲化时，记录原因并保持现实解释性未决，不换用或构造其他场景。

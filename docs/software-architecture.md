@@ -1,5 +1,15 @@
 # 软件架构
 
+**Form + Scale 独立工作线交回（2026-12-01，尚未整合代码）。**
+`form-scale-label-priority-20261130` 工作区已有纯计算内核、scene 输入、证据包／缓存、
+专用 IFC runner 和只读结果 renderer。显式发布 v7 分开输出类别与件数相似度、
+已配对家具相似度；当前算法 v3 区分名义型号配对优先级与有效变体身份资格，
+以及精确分数与成员配对唯一性。输入几何采用合格 Analysis／MassPatch，原组仍为分析单元。
+owner 已独立复跑 196 项测试并认证交接字节；主目录尚无这些实现文件。
+用户已认可图面保存的是历史算法 v1，当前算法 v3 的真实 IFC 回放及接入验证仍待完成。
+[接收记录与维护中的 checklist](project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)
+区分子工作区实现、图面接受和主目录可用性，`.6c` 保持开放。
+
 **Owner-accepted local integration, 2026-11-23:** full Grid source history and the
 position-pause decision are now in the main workspace. Independent SPEC PASS /
 QUALITY PASS and owner acceptance are recorded in the [integration gates and rollback record](project/evidence/grid-owner-integration-2026-11-23.md).
