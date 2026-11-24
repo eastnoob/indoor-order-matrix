@@ -1,4 +1,39 @@
-# 家具组 Form + Scale：输出与数值合同 v1
+# 家具组 Form + Scale：输出与数值合同 v2
+
+## 用户纠正：只采样既有替身（2026-11-24）
+
+本节覆盖下文历史版本中以 Body 为输入的要求。形态采样只使用原成员已有的
+IFC `Analysis`／MassPatch 替身，不采样 Body，不在替身缺失时回退 Body。
+本次量的对象是**所保存替身表示下的形态差异**；不要求先证明它与精细本体等价。
+
+按所有保留的正面积源三角面作面积均匀采样，沿用每个源部件内的精确零面积与精确重复三角面
+记账。其余重叠面、内部面参与采样，固定策略为
+`source-surfaces-retain-overlap/v1`。这不是体块并集的外皮，也不是占用体积。
+体块拆法／重叠不同，即使外包轮廓相同，也可能改变点质量、中心、RMS 和 cF／DF；
+不能声称影响很小。实际抽查替身 `Closed=None`、表面索引分离，索引连通片数
+不能充当封闭体块数。本次不增加三维布尔或封闭体重建。
+
+H／L／W 同样改用完整所选 Analysis 的全部被引用顶点测量，独立于 K／seed，
+明确称为**替身范围**，不混用本体尺寸。保留原家具组／成员身份、型号事实、
+等成员质量、全部 n×m 行、竖直轴旋转、点级指派、组级运输和五类输出。
+
+当前接口改名为 `MemberGeometry`、`sample_member_surface`、
+`form_scale_scene_inputs(..., geometry_qualification=...)`，不保留会掩盖来源的
+Body 命名别名。资格除已有完整性／世界坐标／frame／mesh／representation／
+method／version／error／source 字段外，显式声明 `representation_identifier=Analysis`、
+`consumer=group_form_scale`、`substitute_kind=MassPatch`、
+`analysis_role=analysis_geometry_substitute`、`original_member_id`、
+`substitute_object_id` 和上述 `overlap_policy`。中立场景通过独立替身 owner 的
+`OM_AnalysisRepresentation.OM_SourceGlobalId` 绑定原成员，不借用 `trend` 的用途资格。
+缺失或不合格替身保留原成员槽位并说明不可用，不回退 Body。
+
+算法／sampler／尺寸量尺与方法／output／schema／parameter 版本更新，表示来源、
+重叠和尺寸策略进入 method／source lineage 与缓存身份。旧 Body 产物和验收保留为
+历史。更正后的验收包括来源选择、一次变换、原身份、重叠策略、缓存失效测试，
+以及指定 IFC 新目录下的两组运行和独立核对。当前更正已通过 122 项专门测试、独立 SPEC／QUALITY，
+所选五成员全部源数组及 640 采样点亦通过独立核对；详见
+[新来源验收](../../project/evidence/group-form-scale-proxy-independent-acceptance.md)。
+这些验收不证明重叠影响很小或完成参数／全场建筑学标定。
 
 日期：2026-11-24（Europe/Berlin）。状态：**输出、数学定义、量尺、逐量状态及必填配方责任已定稿；后续授权的第一版代码和真实两组运行见[实施证据](../../project/evidence/group-form-scale-implementation-v1.md)。参数标定和全场建筑学验收仍未完成。**本合同优先于[研究笔记](../../project/group-form-scale-context-research-note.md)中的早期候选；笔记 §1.8 保留旧 DS\|F 审查，§1.9 保留语义推导。合同审查、代码验收与现实适用性分别记录。
 
@@ -34,8 +69,8 @@
 
 以下名称是冻结的设计合同；第一版已由 `features/group_form_scale_evidence_package.py` 提供可调用接口，实际验收范围见实施证据：
 
-- `package_id=group_form_scale`；`output_function=describe_group_form_scale`；`output_function_version=1`。
-- 内部 observation 语义版本 `group-form-scale-observations/v1`；主算法 `body-surface-member-emd/v1`；尺寸方法 `body-up-min-area-extents/v1`。
+- `package_id=group_form_scale`；`output_function=describe_group_form_scale`；`output_function_version=2`。
+- 内部 observation 语义版本 `group-form-scale-observations/v2`；主算法 `analysis-source-surface-member-emd/v2`；尺寸方法 `analysis-substitute-up-min-area-extents/v2`。
 - 外层沿用实际共享 schema `evidence-package-output/v1`，不新增框架或修改 `room_analysis_model`。
 
 原组自述 target 为 `kind=furniture_group`，id/identity 沿用原组。组对 target 为 `kind=furniture_group_pair`。同一来源命名空间内，以原组 ID 的既有字符串排序固定 A、B，A 在前；pair id/identity 沿用 `json.dumps(sorted((group_a,group_b)),ensure_ascii=False,separators=(",",":"))`。来源命名空间／版本进入包输入身份，不能跨来源混认同名组。
@@ -44,11 +79,11 @@
 
 | 稳定渠道名 | target | 输出内容 | observation 量尺身份 |
 | --- | --- | --- | --- |
-| `group_description` | 原组 | 完整成员及件数、型号／有效变体事实、逐成员真实 H/L/W 与状态；可选 RMS s 诊断 | `group-form-scale.group-description/v1`（结构化描述） |
-| `composition_comparison` | 原组对 | 两侧完整型号数量表、n:m、`same/different/unknown` 构成结论及依据、各量计算／复用路径 | `group-form-scale.composition-comparison/v1`（类别事实） |
-| `group_member_form_difference` | 原组对 | 完整组 DF、cF 表引用、成员质量、覆盖、数值诊断及运输解释 | `group-form-scale.member-form-emd/v1`（DF 标量） |
-| `member_form_scale_relations` | 原组对 | 原成员笛卡尔积 n×m 的具名关系：cF、两端 H/L/W、rH/rL/rW，各量独立状态／来源 | `group-form-scale.member-form-scale-relations/v1`（结构化描述） |
-| `spatial_context` | 原组对 | 前述关系引用、原组位置／坐标来源引用，并列既有欧氏距离；合格时另列自由空间路径距离及各自来源／状态 | `group-form-scale.spatial-context/v1`（上下文引用） |
+| `group_description` | 原组 | 完整成员及件数、型号／有效变体事实、逐成员替身 H/L/W 与状态；可选 RMS s 诊断 | `group-form-scale.group-description/v2`（结构化描述） |
+| `composition_comparison` | 原组对 | 两侧完整型号数量表、n:m、`same/different/unknown` 构成结论及依据、各量计算／复用路径 | `group-form-scale.composition-comparison/v2`（类别事实） |
+| `group_member_form_difference` | 原组对 | 完整组 DF、cF 表引用、成员质量、覆盖、数值诊断及运输解释 | `group-form-scale.member-form-emd/v2`（DF 标量） |
+| `member_form_scale_relations` | 原组对 | 原成员笛卡尔积 n×m 的具名关系：cF、两端 H/L/W、rH/rL/rW，各量独立状态／来源 | `group-form-scale.member-form-scale-relations/v2`（结构化描述） |
+| `spatial_context` | 原组对 | 前述关系引用、原组位置／坐标来源引用，并列既有欧氏距离；合格时另列自由空间路径距离及各自来源／状态 | `group-form-scale.spatial-context/v2`（上下文引用） |
 
 渠道 1、2、4、5 为结构化量，不给整个表假造一个共同数轴；嵌套量按 §4 单独声明 scale。渠道 3 的 `observation` 是 DF 或 null，覆盖／诊断／运输解释放在既有 provenance，不把 null 包装成有效标量。
 
@@ -68,9 +103,9 @@
 
 输入显式提供共同坐标框架、变换链、单位／可换算性和建筑单位竖直向量 up；不暗用 world-Z。归一化形态需要同件内部一致的长度比例；米制原值另外需要可信 SI 换算。未知单位时可保留合格无量纲形态，米制尺寸及倍比按其实际资格判定。
 
-形态依据为完整、合格的所选 Body 表面，包括声明的部件、实例变换与非均匀缩放。表面不必构成闭合体积，但应具有有限、正的有效表面积，所有必需部件的资格均可追溯；不能静默丢坏面／缺部件再称完整 Body。三角化／修复及几何误差必须显式记录。现有 Analysis 的 trend 资格不自动满足本包；未另行证明形态保真前不能替代 Body。
+形态依据为完整、显式选择的 Analysis 替身源表面，包括声明的部件和已应用的实例变换。表面不必构成闭合体积，但须具有有限正面积，所有必需部件均可追溯；不静默丢坏面／缺部件。精确零面积与重复三角面处理和几何误差显式记录。既有 trend 用途不自动成为本包用途；本包自己绑定原成员与替身。重叠／内部源面保留，数值不冒充并集外皮。
 
-实际计算用 Body 派生的有界三维表面点集；真实尺寸用完整 Body 几何，二者共享来源但测量方法不同。同有效几何和配方复用同一份采样表示，或其已声明等价变换，不独立重采样后又承诺严格自比零。来源、有效变体、采样和算法变化进入实际受影响结果身份。
+实际计算用 Analysis 替身源表面派生的有界三维点集；替身范围用完整 Analysis 几何，二者共享来源但测量方法不同。同有效几何和配方复用同一份采样表示，或其已声明等价变换，不独立重采样后又承诺严格自比零。来源、有效变体、采样和算法变化进入实际受影响结果身份。
 
 ### 3.3 单件归一化与形态差异 cF
 
@@ -88,7 +123,7 @@ s 必须有限且严格正。只作整体等比归一化，不能独立拉伸 XY
 
 v1 数值姿态使用均匀网格 `Q_M={2πk/M | k=0,…,M−1}`，M 为必填正整数；角单位为 rad。Q 含 0 且对取负封闭，固定点集的正反比较复用同一成本。点级求解为无正则的最小代价指派；求解器及版本、容差、停止规则必填，不把熵正则运输默认为同一算法。
 
-连续姿态目标与网格近似须分开披露。仅对固定单位 RMS 点集、点级精确求解，网格目标 cF_Q 满足 `0≤cF_Q−cF≤2 sin(π/(2M))`：最近网格角误差≤π/M，旋转点的平均位移受单位 RMS 约束。该界不包含 Body 三角化、表面采样和求解器误差，也不标定人眼相似度。有限 M 不保证任意实际水平转角下数值完全不变。
+连续姿态目标与网格近似须分开披露。仅对固定单位 RMS 点集、点级精确求解，网格目标 cF_Q 满足 `0≤cF_Q−cF≤2 sin(π/(2M))`：最近网格角误差≤π/M，旋转点的平均位移受单位 RMS 约束。该界不包含 替身源面表达、表面采样和求解器误差，也不标定人眼相似度。有限 M 不保证任意实际水平转角下数值完全不变。
 
 ### 3.4 原组形态差异 DF
 
@@ -98,17 +133,17 @@ A、B 的原完整成员数为 n、m，必须均为正。全部成员分别占 1
 
 组级求解为无正则的平衡最小代价运输，禁止部分质量匹配；方法／容差／停止规则必填。T 总质量为 1，可分摊到多个成员，是形式构成的数值解释，不是家具替换概率或唯一身份配对。可保留一个有求解器来源的最优计划用于回放，但不得宣称其唯一；未验证唯一性就记 `uniqueness=not_assessed`。T 多解不使 DF 标量自动 ambiguous。
 
-精确定义对称：cF(i,j)=cF(j,i)，DF(A,B)=DF(B,A)。数值层复用／转置成本矩阵，不独立正反随机计算。归一化表示完全相同且可零转角指派时 cF=0；相同完整分布可使 DF=0。分别独立采样的同形 Body 不保证恰好零。
+精确定义对称：cF(i,j)=cF(j,i)，DF(A,B)=DF(B,A)。数值层复用／转置成本矩阵，不独立正反随机计算。归一化表示完全相同且可零转角指派时 cF=0；相同完整分布可使 DF=0。分别独立采样的同形替身 不保证恰好零。
 
 任一必需成员形态不可用时，完整 DF=null；保留全部覆盖事实和可用成员行，不发布删项重归一化的“partial DF”。空组没有本定义的 DF。预算耗尽也不能把非最优 incumbent 冒充已完成目标；已算估计／界只留诊断和原因。DF_Q 的纯姿态离散误差上界同为 `2 sin(π/(2M))`，数值求解误差另列。
 
-### 3.5 真实 H/L/W 与具名倍比
+### 3.5 替身 H/L/W 范围与具名倍比
 
-**从完整的合格 Body 几何测尺寸，不从 K 个采样点估计。**对三角化 Body 的全部顶点 v（或声明误差下的完整几何极值）：
+**从完整所选 Analysis 替身测范围，不从 K 个采样点估计。**对源面全部被引用的替身顶点 v（或声明误差下的完整几何极值）：
 
 `H=max_v(v·up)−min_v(v·up)`。
 
-沿 up 投影到水平面，求投影凸包的最小面积包围矩形；排序边长记 L≥W。它们叫“水平长边范围／短边范围”，不冒称产品前后／左右轴、净占地或体积。水平坐标基仅是表示，不得决定物理长短边。H/L/W 受已声明 Body／三角化精度限制，但不随 K 或 seed 改变。
+沿 up 投影到水平面，求投影凸包的最小面积包围矩形；排序边长记 L≥W。它们叫“水平长边范围／短边范围”，不冒称产品前后／左右轴、净占地或体积。水平坐标基仅是表示，不得决定物理长短边。H/L/W 受已声明替身几何／源面精度限制，但不随 K 或 seed 改变。
 
 最小面积矩形有多个同优解时逐量判定：若排序边长相同，L/W 可 computed，轴不唯一另记；若某个边长有不同同优值，该量 ambiguous，value=null，并保留成对候选 (L,W)／范围及同优判定依据，不能任意挑一个赢家。两者保持联合候选，不能把互不对应的端点拼成新矩形。H、s、cF 不因此失效。退化线／点投影有明确的长短范围时可保留 L≥0、W=0。
 
@@ -127,11 +162,11 @@ A、B 的原完整成员数为 n、m，必须均为正。全部成员分别占 1
 | 量 | scale_id | 单位／域 | 端点、增大方向与实际声明 |
 | --- | --- | --- | --- |
 | n、m、型号数量 | `group-form-scale.member-count/v1` | 件数；非负整数；参与 DF 的组须非空 | 0 表示确实无成员，不替缺失数量；无固定上界，value_range=None |
-| cF、DF | `group-form-scale.member-form-emd/v1` | dimensionless；精确范围 [0,√2] | 0 为归一化有限表示／分布不可区分；增大为形态差异增大；√2 是普遍理论上界，不是建筑“最不同”。value_range=(0,sqrt(2))，附这两个端点含义 |
-| H | `group-form-scale.body-height/v1` | m；有限非负 | 越大表示沿 up 的高度范围更大，0 可为有效几何范围；无固定上界，value_range=None |
-| L、W | `group-form-scale.body-horizontal-extents/v1` | m；有限非负，唯一时 L≥W | 越大表示对应水平长／短范围更大；无固定上界，value_range=None |
+| cF、DF | `group-form-scale.member-form-emd/v2` | dimensionless；精确范围 [0,√2] | 0 为归一化有限表示／分布不可区分；增大为形态差异增大；√2 是普遍理论上界，不是建筑“最不同”。value_range=(0,sqrt(2))，附这两个端点含义 |
+| H | `group-form-scale.analysis-substitute-height/v2` | m；有限非负 | 越大表示沿 up 的高度范围更大，0 可为有效几何范围；无固定上界，value_range=None |
+| L、W | `group-form-scale.analysis-substitute-horizontal-extents/v2` | m；有限非负，唯一时 L≥W | 越大表示对应水平长／短范围更大；无固定上界，value_range=None |
 | rH、rL、rW | `group-form-scale.directed-dimension-ratio/v1` | dimensionless；有限正，理论域 (0,∞) | 1 等大；方向固定 B/A；无有限上界，value_range=None，不向边界字段写 Infinity |
-| 可选 RMS s | `group-form-scale.sample-rms-spread/v1` | SI 可知时为 m；形态合格需 s>0 | 表面样本展开诊断；无固定上界，value_range=None |
+| 可选 RMS s | `group-form-scale.analysis-source-sample-rms-spread/v2` | SI 可知时为 m；形态合格需 s>0 | 表面样本展开诊断；无固定上界，value_range=None |
 | 成员质量、T | `group-form-scale.form-transport-mass/v1` | dimensionless；每项 [0,1] | 0 无运输质量，1 全质量；不是置信度或 support |
 | 外部距离／位置 | 沿用实际源量尺及版本 | 沿用源单位／测量参照／状态 | 不重新归一化，不伪装为本包新测值 |
 
@@ -158,20 +193,20 @@ A、B 的原完整成员数为 n、m，必须均为正。全部成员分别占 1
 | 配方项 | 类型、单位与合法值 | 必填／默认与来源 |
 | --- | --- | --- |
 | 坐标／up／变换／单位绑定 | 有版本的 request_context；up 有限、单位长，变换及单位资格可追溯 | 必填，无隐藏 world-Z／米制默认；实际 adapter／分析上下文引用 |
-| Body 与有效变体资格、三角化精度 | request_context；表示／部件清单、完整性、变换、方法版本、实际误差 | 必填，无默认；实际源及几何 producer |
+| Analysis 替身与有效变体资格、三角化精度 | request_context；表示／部件清单、完整性、变换、方法版本、实际误差 | 必填，无默认；实际源及几何 producer |
 | K | integer，dimensionless，K≥2 | 必填，无默认；调用方显式配方 |
 | 采样／复算说明 | request_context；非空 sampler ID/version、表面积均匀规则、点集身份／指纹和复算依据 | 必填，无默认；实际 sampler。随机法 seed 必填；确定性法明确 seed 不适用，不伪造 seed |
 | M | integer，dimensionless，M≥1；Q_M 的角值单位 rad | 必填，无默认；调用方显式配方，记录纯角离散界 |
 | 点级指派与组级运输求解说明 | request_context；各 backend ID/version、有限非负容差、约束残差准则、合法正预算／停止规则 | 必填，无默认；实际 solver，记录完成量、停止原因及可用误差界，未知误差明确未知 |
 | 最小矩形同优面积精度 | 有限非负 dimensionless 相对面积容差；退化投影规则由尺寸方法版本约束 | 必填，无默认；实际几何精度依据，不能用未声明世界方向解决多解 |
-| 边长分辨精度 | 有限非负实数，m；同时保留 Body 几何精度 | 必填，无默认；实际测量／数值配方。精度不足以确认共同数值时 ambiguous |
+| 边长分辨精度 | 有限非负实数，m；同时保留替身几何精度 | 必填，无默认；实际测量／数值配方。精度不足以确认共同数值时 ambiguous |
 | scope／pair 清单及上下文选择 | request_context；原始 ID 全集／请求清单、选择来源及引用的距离口／版本 | 必填；距离无来源时显式未提供，不推导邻域默认 |
 
 这些参数对调用方可见（exposed=true），实际影响的相关参数标 `RECOMPUTE_REQUIRED`；固定方法名称属于算法版本，配方中的 ID/version 也是可复算身份。使用现有 ParameterSpec／参数快照机制，单位沿用现有 `m/rad/dimensionless/request_context`；不新建参数框架。必填值／来源及其 fingerprint 随结果保存。
 
-身份至少包括实际 source revision／fingerprint、原组成员、Body／实例有效变体、坐标／up、相关 SI 换算、算法／schema／函数版本及有效参数快照。derived_from 必须指向真正使用的 source envelope/channel；跨包使用真实 package/output/target/channel 与 freshness，不拿文献、Name 或占位引用代替几何血缘。实现时几何 producer 负责提供实际中立来源事实，算法不塞入 builder。
+身份至少包括实际 source revision／fingerprint、原组成员、Analysis 替身／实例有效变体及重叠策略、坐标／up、相关 SI 换算、算法／schema／函数版本及有效参数快照。derived_from 必须指向真正使用的 source envelope/channel；跨包使用真实 package/output/target/channel 与 freshness，不拿文献、Name 或占位引用代替几何血缘。实现时几何 producer 负责提供实际中立来源事实，算法不塞入 builder。
 
-内禀 cF、DF、尺寸和倍比只依赖相应 A/B 的事实及相关配方。K／采样影响形态及 s，不应改变完整 Body 尺寸；测量精度影响尺寸及倍比。改变无关远组、距离显示或距离 scope 不改变这对自身读数；作用于发布范围／空间上下文的身份应按现有契约单独投影，不伪装成形态变化。复用仍使用现有 cache/freshness，不新增缓存框架。
+内禀 cF、DF、尺寸和倍比只依赖相应 A/B 的事实及相关配方。K／采样影响形态及 s，不应改变完整替身范围；测量精度影响尺寸及倍比。改变无关远组、距离显示或距离 scope 不改变这对自身读数；作用于发布范围／空间上下文的身份应按现有契约单独投影，不伪装成形态变化。复用仍使用现有 cache/freshness，不新增缓存框架。
 
 raw 保留源事实、派生描述及真实状态／血缘；中心化和 RMS 归一化属于形态算法本身。processed 默认关闭。本合同不选择通用 0–1 映射、阈值、support、邻域权重或融合；五种读法共享来源，不因渠道多而增加独立证据票。
 
@@ -184,7 +219,7 @@ raw 保留源事实、派生描述及真实状态／血缘；中心化和 RMS �
 | 三椅对一圆桌 | n:m=3:1；三项质量各 1/3，DF=(cF_1+cF_2+cF_3)/3；保留三条尺寸对照，不把椅子拼成桌 |
 | 三把同形同规格椅对一把同形同规格椅 | 合格相同表示可使 DF=0、各倍比=1；数量仍 3:1，不能说组相同 |
 | 小椅＋大桌，对大椅＋小桌 | 椅—椅、桌—桌等全部行保留身份与相反尺寸变化；不被两个边际相同或均值抵消 |
-| 同一表示等比放大 α>0 | 归一化形态相同；完整 Body 尺寸乘 α、相应 B/A=α；独立采样／离散姿态误差另披露 |
+| 同一表示等比放大 α>0 | 归一化形态相同；完整替身范围乘 α、相应 B/A=α；独立采样／离散姿态误差另披露 |
 | 同样家具摆紧或摆散 | 本合同成员形态／尺寸不变，空间引用按实际变化；不偷换成整组组合外形 |
 | 型号未知、几何合格 | 几何照算；构成身份未知不变成惩罚分 |
 | 缺一成员几何、其尺寸仍可测 | 完整 DF=null；保留全部成员及可用尺寸／其他 cF，不改分母 |

@@ -1,5 +1,31 @@
 # Group Form + Scale Implementation Plan
 
+## User-directed proxy correction — 2026-11-24
+
+The [contract v2 source correction](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)
+supersedes Body requirements in the historical Tasks 1–3 below. Workline:
+`form-scale-context-research-20261123`, absolute workspace
+`D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/form-scale-context-research-20261123`,
+parent `6cee46c3`, working change `zkmnysxx` (initial empty commit `36080f58`).
+Root remains the sole version writer. No shared adapter/framework or dependency changes.
+
+- [x] Rename representation-specific kernel API/metadata without changing the transport mathematics; keep surface area measure and explicitly record retained overlap.
+- [x] Qualify only existing Analysis/MassPatch, bind the separate neutral substitute to the original member, retain missing slots and reject Body fallback; version package/cache and substitute extent meanings.
+- [x] Update the existing direct-source IFC runner to select Analysis only, keep exact source-face accounting and one unit/placement conversion; new source-only preview/run, original groups public.
+- [x] Run meaningful focused tests and independently verify corrected source/identity/sampling/cache behavior and the actual two-group output. Preserve old Body runs and their bounded acceptance.
+- [x] Synchronize research/architecture/status, record local accepted jj checkpoint and stop within this correction.
+
+Correction acceptance: root122 focused tests, independent kernel42 plus package/runner80,
+fresh independent whole-code122 and whole-source/640-point verification pass.
+[Acceptance](../../project/evidence/group-form-scale-proxy-independent-acceptance.md) and
+[execution ledger](../../project/evidence/group-form-scale-implementation-v1.md) own exact
+hashes, source, run, local version and limits. The original Body task records below
+are history; current code uses the v2 Analysis contract.
+
+**Visual: required; completed.** A new actual-source sample overlay checks that the selected
+proxy, samples and measurements share placement; old Body views cannot answer this
+changed-source question. Numerical source accounting and cache checks remain separate.
+
 > **For agentic workers:** Use superpowers:subagent-driven-development with the project verified-agent-workflow. Root is the only jj writer; dependent tasks reuse this existing jj workspace. User has authorized implementation; proceed through verification without another method-selection question.
 
 **Goal:** Implement the finalized five-output Form + Scale contract on neutral original-group Body facts, with reproducible numerical computation and the existing evidence-package lifecycle.

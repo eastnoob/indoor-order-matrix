@@ -28,6 +28,107 @@ This is an assessment against existing artifacts, not execution of formal Spec K
 
 Root interpretation: user authorization supersedes generic skill pauses for another execution-method approval. Project workflow/jj guidance supersedes skill Git/worktree commands and automatic workspace deletion. Independent read-only explorers are not implementation writers.
 
+## User-directed source correction — 2026-11-24
+
+The user requires sampling the existing multi-part substitute, never original
+Body geometry. The [v2 contract](../../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)
+now owns that source and its explicit retained-overlap measure. Historical Body
+results/acceptance below remain valid only for their original source contract.
+Current correction uses the same task workspace, parent `6cee46c3`, working
+change `zkmnysxx` (initial empty commit `36080f58`); root is sole version writer.
+
+Root read-only parsed the designated unchanged IFC: all 95 furniture Analysis
+representations are Tessellation with one IfcPolygonalFaceSet each. Selected two
+groups' tables have 120 coordinates/96 triangular faces; chairs 696/792.
+`Closed=None`; source-index-connected surface fragments are not inferred solids.
+Inspection: `outputs/design/group_form_scale_ifc/proxy-source-inspection-20261124.json`.
+Independent read-only source reviewer agrees: direct proxy-surface sampling
+satisfies this correction without a Boolean framework, provided overlap/internal
+surface mass and substitute-only extents are explicit. It does not certify a
+small overlap effect or union boundary. That inspection preceded the corrected
+implementation and fresh run recorded next.
+
+## Corrected Analysis candidate and actual run
+
+All seven corrected implementation/test files are frozen in
+`outputs/design/group_form_scale_acceptance/proxy-v2/candidate-sha256.json`.
+Kernel: `7017581514fde5d6879221b5d506aec036e6f1cafcd954bef5d6841f20f6878c`;
+scene input: `5c6a37aeb4ae02117fa8a74945b787314394a3c8a83fd61c02912ff77949bb78`;
+package: `9e062e9c0aa9f644908f591d983fc4d691d7f306d50fda5e5e6ca3ae2e6f8f2f`;
+runner: `6070f17f5c27eaa313af9b67dc91617c1046760777a6efdec716310d1b2430cc`.
+
+Root ran `pixi run pytest test/test_group_form_scale.py test/test_group_form_scale_evidence_package.py test/test_group_form_scale_ifc.py -q`:
+**122 passed in 4.29s**, exit 0, on these frozen bytes. Implementer slices were
+42 kernel / 51 package / 29 runner tests. Independent kernel review separately
+ran 42 tests and gave SPEC PASS / QUALITY PASS; its JSON/log/diff are in the same
+`proxy-v2` acceptance directory. The three new kernel controls show retained
+internal-surface mass can change form with unchanged extents; dimensions preserve
+source vertices from removed exact-zero faces; identities are updated. Shared
+framework/adapters/dependencies are unchanged, so the prior 186 shared-interface
+regressions retain their scope; they are not claimed as newly executed.
+
+Fresh designated-source run, exit 0:
+`outputs/design/group_form_scale_ifc/smoke-20261124-analysis-proxy-v3/`.
+The command uses `--group-limit 2 --up 0 0 1 --up-source` with the explicit saved
+IFC context axis explanation, `--sample-count 128 --yaw-steps 36 --sampling-seed 20261124`,
+`--point-validation-tolerance 1e-10 --transport-tolerance 1e-9`,
+`--transport-max-iterations 10000 --rectangle-area-relative-tolerance 1e-10`
+and `--dimension-tolerance-m 1e-6`. Its output log is
+`outputs/design/group_form_scale_acceptance/proxy-v2/real-run-root.log`; recipe
+and source facts are saved in `report.json` / `source_manifest.json`.
+It selects the same two original groups, five members and six complete member
+rows. K=128, M=36, seed=20261124; tolerances/budget remain the explicitly supplied
+uncalibrated engineering recipe from the Body trial. Only Analysis source geometry
+is extracted and sampled. H/L/W are computed substitute extents; no real distance
+was supplied, so spatial context stays unavailable. DF=`0.07982685852243544` is
+one reading of the saved proxy-surface measure, not an architectural classification
+or an estimate of the effect of overlap. Old Body DF values are not substituted.
+
+Single run: parse/extraction **11.4379442s**; cold package **0.5677641s**, kernel1;
+warm **0.3766184s**, kernel0, cache hit with identical payload. Package times exclude
+extraction/hash/plot work. These are observations for this source/scope/recipe,
+not a general speed ratio or a controlled Body-versus-proxy benchmark.
+Source SHA256 remains `1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`,
+408618044 bytes; pre/post identities match.
+
+Root directly viewed `analysis_samples_plan_side.png`: selected Analysis vertices,
+world/metre sample crosses and substitute extent table agree spatially for the
+actual two groups. Its SHA256 is
+`7425c05563fa7a0ce824fcd80849d7211705c6e6fc237d57786ca74ebaf5b192`.
+The abstraction is visible; this picture is not proof of complete source-face
+coverage or a small overlap effect. Independent whole-source/artifact acceptance and fresh code review now pass.
+Prior Body output directories and failure evidence are preserved.
+
+## Corrected source acceptance — root accepted
+
+The independent source reviewer parsed the designated IFC once and used Fraction
+source-face accounting and its own recursive placement. All five selected Analysis
+parts match **every full saved vertex and retained triangle**; all **640 samples**
+lie on the selected source surfaces and reproduce the declared recipe. Independent
+H/L/W, all six cF/yaw-assignment objectives and the full equal-member transport
+agree. An independent 3×2 capped-greedy vertex solve gives
+DF=`0.0798268585224352`, consistent with published `0.07982685852243544`.
+Actual warm replay is fresh, skips the kernel, preserves payload and cache bytes;
+source SHA remains unchanged. Its real-source verifier exited 0 on its first run
+(~14.52s), with evidence under `proxy-v2/source-numerical-independent.json` and
+associated logs. The reviewer separately ran 80 package/runner tests and reuses
+its already verified 42-test kernel slice. See
+[corrected independent acceptance](group-form-scale-proxy-independent-acceptance.md).
+
+A fresh code reviewer independently returned **SPEC PASS / QUALITY PASS** with no
+blocking findings for all seven frozen files, reran **122 tests in 4.13s**, and
+verified all hashes. Log: `proxy-v2/code-review-focused.log`. Reviewed numerical
+ASTs retain the existing yaw/point-assignment/equal-member-transport semantics;
+source selection, qualified ownership, versioning and descriptive source meanings
+are the intended correction. Root also verified every one of the 14 frozen code/
+test/run-artifact hashes and all changed production functions' English docstrings.
+
+Root accepts the bounded correction after these independent gates. No new Boolean
+union, detailed-Body equivalence, overlap-smallness, full37 architectural or recipe
+calibration claim follows. The user's selected proxy is the sampling target;
+retained-overlap representation dependence is part of the published meaning.
+Accepted local version is recorded after the root-only version operation below.
+
 ## Task progress
 
 - Task 1: root accepts the frozen numerical kernel after [independent SPEC PASS / QUALITY PASS](group-form-scale-task1-independent-acceptance.md): 39 focused tests and 9 independent arithmetic controls passed. [Implementation report](form-scale-task1-implementation-report.md) records RED/GREEN, the exact downstream interface and limits. Root readback matches kernel `7708cdf30e1cd5d8c06cb8ccc336f2437a0c817856ce3e53887dcd2b5b6f239e`, tests `44c118626caf20ed119068dc976c3966cc628ca9e190a8bcc2978d6e5387193a`, and acceptance record `f884505e29cc28914e2f9801330cbcd0027ed22c9de787636c4314f7dbdbe8d9`. Actual SciPy-bundled HiGHS is 1.12.0; standalone highspy is not this path's solver. Local accepted commit is recorded after the root version operation.

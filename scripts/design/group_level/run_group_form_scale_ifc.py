@@ -1,4 +1,4 @@
-"""Run explicit complete-Body form/scale recipes on original IFC furniture groups."""
+"""Run Analysis substitute form/scale recipes on original IFC furniture groups."""
 
 from __future__ import annotations
 
@@ -25,13 +25,13 @@ from adapters.ifc_bonsai import (  # noqa: E402
 )
 from features import group_form_scale_evidence_package as package  # noqa: E402
 from features.field_core import FieldQuery, _json_value, serialize_evidence_package_output  # noqa: E402
-from features.group_form_scale import FormScaleRecipe  # noqa: E402
+from features.group_form_scale import FormScaleRecipe, OVERLAP_POLICY, SAMPLER  # noqa: E402
 from features.group_form_scale_scene_input import form_scale_scene_inputs  # noqa: E402
 from features.scene_contract import AnalysisPlane, MeshGeometry3D, SourceObject, UncertaintyRecord  # noqa: E402
 
 SOURCE_ROOT = ROOT.parent.parent if ROOT.parent.name == ".worktrees" else ROOT
 DEFAULT_IFC = SOURCE_ROOT / "outputs/full-rhino-ifc-2026-09-23/live-rhino-10500-furniture-groups.ifc"
-EXTRACTION_VERSION = "exact-body-source-triangles-world/v2"
+EXTRACTION_VERSION = "exact-analysis-source-triangles-world/v3"
 RECIPE_NAMES = tuple(FormScaleRecipe.__dataclass_fields__)
 
 
@@ -95,7 +95,7 @@ def _plane(up):
 def _missing(member_id, reason):
     """Keep a source-bearing missing geometry record for an original member."""
     return UncertaintyRecord("missing_geometry", reason, (member_id,),
-                             "group_form_scale_exact_body_extraction", "warning")
+                             "group_form_scale_exact_analysis_extraction", "warning")
 
 
 def _identity_context(rep):
@@ -120,12 +120,13 @@ def _identity_context(rep):
     raise ValueError("source context WCS could not be qualified")
 
 
-def read_exact_body_part(part, *, source_id, representation_ref, length_scale, world_transform):
-    """Read direct original triangle faces without welding or retessellation.
+def read_exact_analysis_part(part, *, source_id, representation_ref, length_scale, world_transform):
+    """Read existing Analysis source triangles without welding or retessellation.
 
     Degeneracy is tested in the exact binary-float source coordinates, before
     units or placement. Every face-referenced coordinate survives for dimensions;
     only exact-zero and exact physical duplicate triangles leave the surface list.
+    Other overlapping and internal source surfaces remain; no solid union is made.
     """
     if part.is_a() != "IfcPolygonalFaceSet":
         raise ValueError("only direct IfcPolygonalFaceSet source parts are supported")
@@ -142,7 +143,7 @@ def read_exact_body_part(part, *, source_id, representation_ref, length_scale, w
         raise ValueError("source placement must be an affine 4x4 matrix")
     faces = tuple(getattr(part, "Faces", ()) or ())
     if not faces:
-        raise ValueError("source Body part has no faces")
+        raise ValueError("source Analysis part has no faces")
 
     # Binary-float denominators are powers of two: a common integer lattice
     # permits exact zero-area tests without epsilon, scaling or float cross loss.
@@ -173,10 +174,10 @@ def read_exact_body_part(part, *, source_id, representation_ref, length_scale, w
         unique[key] = face_number
         retained.append(triangle)
     if not retained:
-        raise ValueError("source Body part has no distinct positive-area triangles")
+        raise ValueError("source Analysis part has no distinct positive-area triangles")
 
     # Preserve source coordinate order, including coordinates referenced only by
-    # zero/duplicate faces. Unused pool entries must not enlarge Body dimensions.
+    # zero/duplicate faces. Unused pool entries must not enlarge Analysis dimensions.
     source_indices = sorted(referenced)
     remap = {index: new for new, index in enumerate(source_indices)}
     triangles = tuple(tuple(remap[index] for index in triangle) for triangle in retained)
@@ -200,9 +201,11 @@ def read_exact_body_part(part, *, source_id, representation_ref, length_scale, w
         "vertex_mapping": "mesh vertices follow source coordinate order excluding unreferenced_coordinate_numbers; numbers are 1-based",
         "triangle_mapping": "mesh triangles follow source face order excluding exact_zero_face_numbers and exact_duplicate_aliases keys; numbers are 1-based",
         "surface_operations": "no welding, tolerance removal, vertex replacement, remeshing or numerical-area threshold",
+        "overlap_policy": OVERLAP_POLICY,
+        "overlap_scope": "positive overlapping and internal source faces retained; exact duplicate accounting is per source part; no Boolean union",
     }
     mesh = MeshGeometry3D(
-        id=f"mesh:ifc-body:{source_id}:{representation_ref}:{part.id()}",
+        id=f"mesh:ifc-analysis:{source_id}:{representation_ref}:{part.id()}",
         vertices=tuple(tuple(float(value) for value in point) for point in world),
         triangle_indices=triangles, normals=(), is_manifold=None,
         is_closed=getattr(part, "Closed", None),
@@ -210,17 +213,19 @@ def read_exact_body_part(part, *, source_id, representation_ref, length_scale, w
                                    "world_transform_with_metre_translation": matrix.tolist(),
                                    "operation": "source coordinates times scale, then placement basis and metre translation exactly once"},
         source_representation_id=representation_ref,
-        tessellation_settings={"method": "original direct source triangles", "version": EXTRACTION_VERSION,
+        tessellation_settings={"method": "existing Analysis direct source triangles", "version": EXTRACTION_VERSION,
+                               "representation_identifier": "Analysis", "overlap_policy": OVERLAP_POLICY,
                                "surface_accounting": audit}, units="m")
     return mesh, audit
 
 
 def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_source):
-    """Extract every selected exact Body part and retain original membership.
+    """Extract only existing Analysis parts under separate substitute ownership.
 
-    Original direct source triangles bypass native tessellation. Source vertices
+    Direct substitute source triangles bypass native tessellation. Source vertices
     enter metres once and then the complete placement, whose translation is
-    already metres. Unsupported parts remain incomplete without a mesh fallback.
+    already metres. Original objects retain identity/type/group membership;
+    substitute objects own proxy geometry. Missing Analysis never falls back to Body.
     """
     if (all_groups is not True and group_limit is None) or (all_groups is True and group_limit is not None):
         raise ValueError("select --group-limit or --all-groups explicitly")
@@ -242,36 +247,38 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
     geometries, objects, qualification, audits, missing = [], [], {}, {}, []
     for member_id in member_ids:
         global_id = member_id.removeprefix("ifc-object:")
+        substitute_id = member_id + ":analysis"
+        group_refs = tuple(group.id for group in authored if member_id in group.member_refs)
         entity = products.get(global_id)
         if entity is None:
             missing.append(member_id)
             objects.append(SourceObject(member_id, source_id=global_id, source_role="furniture",
-                                        group_refs=tuple(group.id for group in authored if member_id in group.member_refs),
+                                        group_refs=group_refs,
                                         uncertainties=(_missing(member_id, "original IFC product is missing"),)))
             audits[member_id] = {"status": "not_available", "reason": "original IFC product is missing"}
             continue
         product_rep = getattr(entity, "Representation", None)
-        bodies = tuple(rep for rep in (getattr(product_rep, "Representations", ()) or ())
-                       if getattr(rep, "RepresentationIdentifier", None) == "Body")
-        meshes, errors, parts, complete_bodies = [], [], [], 0
+        analyses = tuple(rep for rep in (getattr(product_rep, "Representations", ()) or ())
+                       if getattr(rep, "RepresentationIdentifier", None) == "Analysis")
+        meshes, errors, parts, complete_analyses = [], [], [], 0
         transform, placement_error = _native_world_transform(entity, float(scale), global_id)
         if placement_error is not None:
             errors.append(placement_error)
-        for rep in bodies:
+        for rep in analyses:
             rep_ref = _entity_ref(rep)
             source_parts = tuple(getattr(rep, "Items", ()) or ())
             rep_complete = bool(source_parts)
             if not source_parts:
-                errors.append(_missing(member_id, f"{rep_ref}: exact Body representation has no parts"))
+                errors.append(_missing(member_id, f"{rep_ref}: exact Analysis representation has no parts"))
             for part in source_parts:
                 audit = {"selected_representation_ref": rep_ref, "source_part_ref": _entity_ref(part),
-                         "representation_identifier": "Body", "representation_type": getattr(rep, "RepresentationType", None),
+                         "representation_identifier": "Analysis", "representation_type": getattr(rep, "RepresentationType", None),
                          "context_ref": _entity_ref(rep.ContextOfItems) if getattr(rep, "ContextOfItems", None) else None}
                 try:
                     if placement_error is not None:
                         raise ValueError("complete source placement failed; identity fallback is unqualified")
                     audit["qualified_identity_wcs_context_ref"] = _identity_context(rep)
-                    mesh, surface = read_exact_body_part(part, source_id=global_id, representation_ref=rep_ref,
+                    mesh, surface = read_exact_analysis_part(part, source_id=global_id, representation_ref=rep_ref,
                                                          length_scale=scale, world_transform=transform)
                     meshes.append(mesh)
                     audit.update(mesh_ref=mesh.id, actual_mesh_representation_ref=mesh.source_representation_id,
@@ -281,43 +288,60 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
                     audit.update(mesh_ref=None, status="not_available", reason=str(error))
                     errors.append(_missing(member_id, f"{rep_ref}/{_entity_ref(part)}: {error}"))
                 parts.append(audit)
-            complete_bodies += int(rep_complete)
-        complete = bool(bodies and complete_bodies == len(bodies) and placement_error is None)
+            complete_analyses += int(rep_complete)
+        complete = bool(analyses and complete_analyses == len(analyses) and placement_error is None)
         if not complete:
-            errors.append(_missing(member_id, "one or more exact Body representations are missing or failed"))
+            errors.append(_missing(member_id, "one or more exact Analysis representations are missing or failed"))
         containers, level, type_ref = _native_container_type_facts(entity)
+        # The public original member is an identity-bearing owner, not a second
+        # geometry owner. NeutralScene requires an explicit reason for no mesh.
         objects.append(SourceObject(member_id, source_id=global_id, source_role="furniture",
             source_class=entity.is_a(), world_transform=transform, level_ref=level,
-            container_refs=containers, geometry_refs=tuple(mesh.id for mesh in meshes), type_ref=type_ref,
-            group_refs=tuple(group.id for group in authored if member_id in group.member_refs),
+            container_refs=containers, geometry_refs=(), type_ref=type_ref, group_refs=group_refs,
             factual_properties={"source_name": getattr(entity, "Name", None)},
-            provenance={"method": EXTRACTION_VERSION, "body_parts": parts,
+            provenance={"method": EXTRACTION_VERSION, "consumer": "group_form_scale",
+                        "substitute_object_id": substitute_id, "original_geometry_policy": "identity only; Body is not read"},
+            uncertainties=(_missing(member_id, "original identity retained; selected Analysis geometry is owned by a separate substitute"),)))
+        objects.append(SourceObject(substitute_id, source_id=global_id + ":analysis", source_role="analysis_substitute",
+            source_class=entity.is_a(), world_transform=transform, level_ref=level,
+            container_refs=containers, geometry_refs=tuple(mesh.id for mesh in meshes),
+            factual_properties={"OM_AnalysisRepresentation": {
+                "OM_SourceGlobalId": global_id, "OM_SubstituteKind": "MassPatch",
+                "OM_AnalysisRole": "analysis_geometry_substitute"}},
+            provenance={"method": EXTRACTION_VERSION, "consumer": "group_form_scale",
+                        "original_member_id": member_id, "representation_identifier": "Analysis",
+                        "overlap_policy": OVERLAP_POLICY, "analysis_parts": parts,
                         "placement_policy": "source coordinate scale once; full basis and metre translation once"},
             uncertainties=tuple(errors)))
         geometries.extend(meshes)
-        refs = list(dict.fromkeys([member_id, global_id, *(_entity_ref(rep) for rep in bodies),
-                                   *(_entity_ref(part) for rep in bodies for part in (getattr(rep, "Items", ()) or ())),
+        refs = list(dict.fromkeys([member_id, global_id, substitute_id, *(_entity_ref(rep) for rep in analyses),
+                                   *(_entity_ref(part) for rep in analyses for part in (getattr(rep, "Items", ()) or ())),
                                    *(mesh.source_representation_id for mesh in meshes if mesh.source_representation_id)]))
         qualification[member_id] = {
+            "original_member_id": member_id, "substitute_object_id": substitute_id,
+            "consumer": "group_form_scale", "substitute_kind": "MassPatch",
+            "analysis_role": "analysis_geometry_substitute", "overlap_policy": OVERLAP_POLICY,
             "geometry_refs": [mesh.id for mesh in meshes],
             "representation_refs": list(dict.fromkeys(mesh.source_representation_id for mesh in meshes)),
-            "representation_identifier": "Body", "complete": complete,
+            "representation_identifier": "Analysis", "complete": complete,
             "coordinate_space": "world", "transform_applied": placement_error is None, "frame": frame,
-            "method": "direct original triangular IfcPolygonalFaceSet; exact zero/duplicate accounting; SI/world conversion once",
+            "method": "existing Analysis triangular IfcPolygonalFaceSet; exact zero/duplicate accounting; SI/world conversion once",
             "version": EXTRACTION_VERSION, "source_refs": refs,
             "geometry_error": {"source_surface_conversion": ("all referenced coordinates and distinct positive source triangles retained; exact zero/duplicate accounting in source audit"
                                                                  if complete else "incomplete; inspect failed source parts and placement qualification"),
                                "floating_point_conversion": "binary-float metre and placement operations; no certified error bound",
                                "original_export_error": "unknown; original source triangles have no certified export error bound",
+                               "proxy_equivalence": "not required; quantities describe the saved Analysis substitute, not the detailed original object",
                                "finite_sampling_error": "unknown; source context precision is not a sampling bound"}}
-        audits[member_id] = {"selected_body_count": len(bodies), "extracted_body_count": complete_bodies,
+        audits[member_id] = {"selected_analysis_count": len(analyses), "extracted_analysis_count": complete_analyses,
                             "selected_part_count": len(parts), "extracted_part_count": len(meshes),
-                            "complete": complete, "parts": parts,
+                            "complete": complete, "parts": parts, "substitute_object_id": substitute_id,
+                            "overlap_policy": OVERLAP_POLICY, "dimension_scope": "complete selected Analysis substitute extents",
                             "type_ref": type_ref, "source_name": getattr(entity, "Name", None)}
     scene = _scene_from_records(units, objects, geometries, authored_groups=authored, analysis_units="m")
     source_contexts = _source_contexts(source)
     world = {"method": "ifc_placement_resolution", "source_contexts": source_contexts,
-             "source_body_coordinates": "world", "source_body_units": "m", "frame_declaration": frame,
+             "source_geometry_coordinates": "world", "source_geometry_units": "m", "frame_declaration": frame,
              "source_unit_facts": unit_facts, "source_scale_to_metres_applied_once": float(scale),
              "explicit_up": list(up), "explicit_up_source": up_source}
     scene = replace(scene, context=replace(scene.context, world_coordinate_system=world, analysis_plane=plane))
@@ -340,9 +364,9 @@ def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, 
     sources = {name: f"CLI:--{name.replace('_', '-')} explicit engineering recipe; uncalibrated"
                for name in RECIPE_NAMES}
     sources.update(coordinate_context=f"explicit --up/--up-source ({up_source}); original source-context facts",
-                   body_qualification=f"original exact source Body producer {EXTRACTION_VERSION}",
+                   geometry_qualification=f"original exact source Analysis producer {EXTRACTION_VERSION}",
                    scope="CLI:explicit original-group selection; all unordered pairs in selected scope; no distance supplied",
-                   sampling_method="locked kernel triangle-area-uniform-barycentric/v1 and recorded NumPy version",
+                   sampling_method=f"locked kernel {SAMPLER}; overlap policy {OVERLAP_POLICY}; recorded NumPy version",
                    solver_methods="locked kernel SciPy assignment/HiGHS versions and explicit numerical controls")
     arguments = dict(up=up, recipe=recipe, parameter_sources=sources, query=query,
                      source_identity=source_identity, cache_path=cache_path, analysis_context=scene.context)
@@ -374,9 +398,11 @@ def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, 
 
 def _input_facts(scene, qualification):
     """Summarize actual input identity, coordinates and coverage without duplicating mesh payloads."""
-    return {"context": scene.context.to_dict(), "groups": [group.to_dict() for group in scene.authored_groups],
+    return {"representation_identifier": "Analysis", "overlap_policy": OVERLAP_POLICY,
+            "dimension_scope": "complete selected Analysis substitute extents, not original Body dimensions",
+            "context": scene.context.to_dict(), "groups": [group.to_dict() for group in scene.authored_groups],
             "source_objects": [item.to_dict() for item in scene.source_objects],
-            "body_qualification": qualification,
+            "geometry_qualification": qualification,
             "meshes": [{"id": mesh.id, "source_representation_id": mesh.source_representation_id,
                         "units": mesh.units, "vertex_count": len(mesh.vertices),
                         "triangle_count": len(mesh.triangle_indices),
@@ -404,7 +430,7 @@ def _coverage(result):
 
 
 def _plot(scene, result, *, recipe, source_identity, path):
-    """Show actual world Body vertices, derived world samples and complete-Body dimensions."""
+    """Show selected world substitute vertices, samples and complete proxy extents."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -424,7 +450,12 @@ def _plot(scene, result, *, recipe, source_identity, path):
         for number, member in enumerate(description["members"], 1):
             member_id = member["member_id"]
             color = plt.get_cmap("tab10")((number - 1) % 10)
-            vertices = [vertex for ref in objects[member_id].geometry_refs for vertex in mesh_lookup[ref].vertices]
+            qualification = member.get("provenance", {}).get("geometry_qualification") or {}
+            substitute = objects.get(qualification.get("substitute_object_id"))
+            # The original member deliberately owns no geometry. Draw only the
+            # separate Analysis owner referenced by this result's qualification.
+            geometry_refs = substitute.geometry_refs if substitute is not None and substitute.source_role == "analysis_substitute" else ()
+            vertices = [vertex for ref in geometry_refs for vertex in mesh_lookup[ref].vertices]
             samples = member["sampling"].get("points", ())
             for column, coordinate_pair in enumerate(((0, 1), (0, 2))):
                 ax = axes[index, column]
@@ -444,18 +475,18 @@ def _plot(scene, result, *, recipe, source_identity, path):
             table.append([f"G{index + 1}.{number}", member_id, *quantities])
         for column, title in enumerate(("Plan", "Side along explicit up")):
             ax = axes[index, column]
-            ax.set_title(f"G{index + 1} {group.id}\n{title}; Body vertices + surface samples", fontsize=9)
+            ax.set_title(f"G{index + 1} {group.id}\n{title}; Analysis substitute vertices + surface samples", fontsize=9)
             ax.set_xlabel("horizontal basis 1 [m]")
             ax.set_ylabel("horizontal basis 2 [m]" if column == 0 else "explicit up [m]")
             ax.set_aspect("equal", adjustable="datalim")
             ax.grid(alpha=.2)
-    fig.suptitle(f"Actual IFC Body/source samples | SHA256 {source_identity['sha256']}\n"
+    fig.suptitle(f"Actual IFC Analysis substitute/source samples | SHA256 {source_identity['sha256']}\n"
                  f"K={recipe.sample_count}, M={recipe.yaw_steps}, seed={recipe.sampling_seed}; source scale + full placement once", fontsize=10)
     bottom = min(.32, .08 + .023 * len(table))
     fig.subplots_adjust(bottom=bottom, top=.90, hspace=.35, wspace=.2)
     table_ax = fig.add_axes([.08, .015, .84, bottom - .04])
     table_ax.axis("off")
-    artist = table_ax.table(cellText=table, colLabels=["Label", "Original member ID", "H [m]", "L [m]", "W [m]"],
+    artist = table_ax.table(cellText=table, colLabels=["Label", "Original member ID", "Proxy H [m]", "Proxy L [m]", "Proxy W [m]"],
                             cellLoc="left", loc="center", colWidths=[.08, .52, .13, .13, .13])
     artist.auto_set_font_size(False)
     artist.set_fontsize(8)
@@ -463,8 +494,10 @@ def _plot(scene, result, *, recipe, source_identity, path):
     fig.savefig(path, dpi=140)
     plt.close(fig)
     return {"path": str(Path(path).resolve()), "sha256": _fingerprint(path)["sha256"],
-            "body_layer": "all extracted world/metre Body vertices; completeness retained per member",
+            "analysis_layer": "all extracted world/metre Analysis substitute vertices; completeness retained per original member",
             "sample_layer": "published sampling.points in world metres, not normalized_points",
+            "dimension_scope": "complete selected Analysis substitute extents, not original Body dimensions",
+            "overlap_policy": OVERLAP_POLICY,
             "frame": scene.context.world_coordinate_system["frame_declaration"],
             "basis": scene.context.analysis_plane.to_dict(), "dimension_table": table}
 
@@ -518,19 +551,22 @@ def main(argv=None):
         group_limit=args.group_limit, all_groups=args.all_groups, frame=frame,
         up=tuple(args.up), up_source=args.up_source)
     extraction_seconds = perf_counter() - started
-    groups, members = form_scale_scene_inputs(scene, body_qualification=qualification)
-    _write_json(output / "source_manifest.json", {"schema": "group-form-scale-ifc-source/v1",
+    groups, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    _write_json(output / "source_manifest.json", {"schema": "group-form-scale-ifc-source/v2",
+                "representation_identifier": "Analysis", "overlap_policy": OVERLAP_POLICY,
                 "source_identity": source_before, **extraction})
     _write_json(output / "input_facts.json", _input_facts(scene, qualification))
     result, replay = run_package_replay(groups, members, recipe=recipe, up=tuple(args.up),
         up_source=args.up_source, scene=scene, frame=frame, source_identity=source_before,
         cache_path=output / "raw_cache.json")
     _write_json(output / "raw_output.json", serialize_evidence_package_output(result["raw_output"]))
-    view = _plot(scene, result, recipe=recipe, source_identity=source_before, path=output / "body_samples_plan_side.png")
+    view = _plot(scene, result, recipe=recipe, source_identity=source_before, path=output / "analysis_samples_plan_side.png")
     source_after = _fingerprint(args.ifc)
     if source_before != source_after:
         raise AssertionError("source IFC identity changed during the read-only run")
-    report = {"schema": "group-form-scale-ifc-run/v1", "created_utc": datetime.now(timezone.utc).isoformat(),
+    report = {"schema": "group-form-scale-ifc-run/v2", "created_utc": datetime.now(timezone.utc).isoformat(),
+              "extraction_version": EXTRACTION_VERSION, "representation_identifier": "Analysis",
+              "overlap_policy": OVERLAP_POLICY, "dimension_scope": "complete selected Analysis substitute extents",
               "source_before": source_before, "source_after": source_after, "source_unchanged": True,
               "python_version": sys.version, "recipe": asdict(recipe), "explicit_up": args.up,
               "up_source": args.up_source, "frame": frame, "extraction_seconds": extraction_seconds,
@@ -539,6 +575,7 @@ def main(argv=None):
               "scope_limit": "selected original groups only; engineering smoke, not whole-scene or architectural calibration",
               "geometry_error": {"source_surface_conversion": EXTRACTION_VERSION + "; exact face accounting in source_manifest and input_facts",
                                  "original_export_error": "unknown; no certified original source tessellation error bound",
+                                 "proxy_equivalence": "not required; describes saved Analysis substitutes rather than original detailed geometry",
                                  "floating_point_conversion_error": "unknown; no certified bound for metre/placement arithmetic",
                                  "finite_sampling_error": "unknown; source precision does not certify sampling error"}}
     _write_json(output / "report.json", report)

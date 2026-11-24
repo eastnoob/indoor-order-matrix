@@ -1,8 +1,12 @@
-"""Reproducible complete-Body form comparison and independent size descriptions.
+"""Reproducible Analysis substitute form comparison and independent proxy extents.
 
 Meshes supplied here are already in one common coordinate frame. Placements are
-never reapplied. Shape is a sampled representation, while H/L/W use every Body
-vertex. These mathematical descriptions do not classify architectural quality.
+never reapplied. Shape samples the selected source triangle surfaces, retaining
+positive overlapping and internal faces. H/L/W use all referenced substitute
+vertices supplied by the source reader, including vertices retained from removed
+exact-zero source faces. The reader excludes unused coordinate-pool points.
+Neither quantity describes a solid union or the original detailed object; these
+descriptions do not classify architectural quality.
 """
 
 from __future__ import annotations
@@ -26,14 +30,15 @@ from scipy.spatial.distance import cdist
 from features.scene_contract import AuthoredGroup, MeshGeometry3D
 
 
-FORM_SCALE = "group-form-scale.member-form-emd/v1"
-HEIGHT_SCALE = "group-form-scale.body-height/v1"
-EXTENT_SCALE = "group-form-scale.body-horizontal-extents/v1"
+FORM_SCALE = "group-form-scale.member-form-emd/v2"
+HEIGHT_SCALE = "group-form-scale.analysis-substitute-height/v2"
+EXTENT_SCALE = "group-form-scale.analysis-substitute-horizontal-extents/v2"
 RATIO_SCALE = "group-form-scale.directed-dimension-ratio/v1"
-SPREAD_SCALE = "group-form-scale.sample-rms-spread/v1"
-SAMPLER = "triangle-area-uniform-barycentric/v1"
-ALGORITHM = "body-surface-member-emd/v1"
-DIMENSION_METHOD = "body-up-min-area-extents/v1"
+SPREAD_SCALE = "group-form-scale.analysis-source-sample-rms-spread/v2"
+SAMPLER = "analysis-source-triangle-area-uniform/v2"
+ALGORITHM = "analysis-source-surface-member-emd/v2"
+DIMENSION_METHOD = "analysis-substitute-up-min-area-extents/v2"
+OVERLAP_POLICY = "source-surfaces-retain-overlap/v1"
 # SciPy bundles a different HiGHS than standalone highspy in the locked environment.
 # Record the solver actually invoked by linprog rather than that unrelated package.
 _HIGHS_VERSION = ".".join(str(getattr(_highs_core, f"HIGHS_VERSION_{part}"))
@@ -107,11 +112,16 @@ def _freeze(value):
 
 
 @dataclass(frozen=True)
-class MemberBody:
-    """One original member's qualified selected Body in a common coordinate frame.
+class MemberGeometry:
+    """One original member's selected Analysis substitute in a common frame.
 
     ``complete`` is the source handoff's explicit completeness assertion. This
     kernel checks numerical geometry; it cannot infer that omitted parts exist.
+    The caller qualifies Analysis/MassPatch source selection and supplies the
+    complete source-face-referenced vertex inventory after excluding unused pool
+    points. Vertices retained from removed exact-zero faces still support extents.
+    This pure kernel
+    does not inspect source qualification or reconstruct an exterior solid shell.
     Nominal metadata never authorizes a shortcut of geometric computation.
     """
 
@@ -159,26 +169,28 @@ def _quantity(value, scale_id, refs, *, status="computed", reason=None):
 
 
 def _unavailable_measurements(refs, status, reason):
-    """Preserve independent measurement slots when complete Body is unavailable."""
+    """Preserve independent measurement slots when complete selected geometry is unavailable."""
     return {key: _quantity(None, scale, refs, status=status, reason=reason)
             for key, scale in (("H", HEIGHT_SCALE), ("L", EXTENT_SCALE),
                                ("W", EXTENT_SCALE), ("s", SPREAD_SCALE))}
 
 
-def _body_geometry(body):
-    """Combine complete Body parts, converting explicit units once and no placements."""
-    if not body.complete:
-        return None, None, None, "not_available", "selected Body is incomplete"
-    if not body.meshes:
-        return None, None, None, "not_available", "selected Body meshes are missing"
-    known = all(mesh.units in _SI_FACTORS for mesh in body.meshes)
-    if not known and len({mesh.units for mesh in body.meshes}) != 1:
-        return None, None, None, "not_available", "Body parts lack comparable units"
+def _selected_geometry(geometry):
+    """Combine selected proxy parts with unit conversion and no extra placement."""
+    if not geometry.complete:
+        return None, None, None, "not_available", "selected geometry is incomplete"
+    if not geometry.meshes:
+        return None, None, None, "not_available", "selected geometry meshes are missing"
+    known = all(mesh.units in _SI_FACTORS for mesh in geometry.meshes)
+    if not known and len({mesh.units for mesh in geometry.meshes}) != 1:
+        return None, None, None, "not_available", "selected geometry parts lack comparable units"
     vertices, triangles, offset = [], [], 0
-    for mesh in body.meshes:
+    for mesh in geometry.meshes:
         if not mesh.vertices:
-            return None, None, None, "invalid", "a required Body part has no vertices"
+            return None, None, None, "invalid", "a required selected geometry part has no vertices"
         factor = _SI_FACTORS[mesh.units] if known else 1.
+        # The reader owns source-face reference accounting. Its full vertex
+        # inventory includes extrema from exact-zero faces removed for sampling.
         part = np.asarray(mesh.vertices, dtype=float) * factor
         vertices.extend(part.tolist())
         triangles.extend(tuple(index + offset for index in face)
@@ -186,26 +198,26 @@ def _body_geometry(body):
         offset += len(part)
     points = np.asarray(vertices, dtype=float)
     if not np.isfinite(points).all():
-        return None, None, None, "invalid", "unit conversion overflowed Body coordinates"
-    return points, np.asarray(triangles, dtype=int).reshape(-1, 3), known, None, None
+        return None, None, None, "invalid", "unit conversion overflowed selected geometry coordinates"
+    return points.reshape(-1, 3), np.asarray(triangles, dtype=int).reshape(-1, 3), known, None, None
 
 
 def _sample_geometry(vertices, triangles, recipe, *, units, complete_parts):
-    """Sample triangles by actual area and normalize a fixed seeded representation."""
+    """Sample retained source surfaces by area, including positive internal overlaps."""
     if not complete_parts:
-        return dict(status="invalid", reason="a required Body part has no triangulated surface")
+        return dict(status="invalid", reason="a required selected geometry part has no triangulated surface")
     if not len(triangles):
-        return dict(status="invalid", reason="Body has no triangulated surface")
+        return dict(status="invalid", reason="selected geometry has no triangulated surface")
     with np.errstate(over="raise", invalid="raise", divide="raise", under="ignore"):
         try:
             faces = vertices[triangles]
             areas = .5 * np.linalg.norm(np.cross(faces[:, 1] - faces[:, 0],
                                                 faces[:, 2] - faces[:, 0]), axis=1)
             if not np.isfinite(areas).all() or np.any(areas <= 0):
-                return dict(status="invalid", reason="Body contains a nonpositive-area triangle")
+                return dict(status="invalid", reason="selected geometry contains a nonpositive-area triangle")
             total_area = float(areas.sum())
             if not math.isfinite(total_area) or total_area <= 0:
-                return dict(status="invalid", reason="Body surface area is not finite and positive")
+                return dict(status="invalid", reason="selected geometry surface area is not finite and positive")
             # A fixed RNG and barycentric recipe remove tessellation vertex-density bias.
             rng = np.random.default_rng(recipe.sampling_seed)
             selected = rng.choice(len(faces), recipe.sample_count, p=areas / total_area)
@@ -226,7 +238,8 @@ def _sample_geometry(vertices, triangles, recipe, *, units, complete_parts):
         except FloatingPointError:
             return dict(status="invalid", reason="surface sampling or normalization overflowed")
     fingerprint = hashlib.sha256(json.dumps(
-        dict(points=points.tolist(), sampler=SAMPLER, numpy_version=np.__version__,
+        dict(points=points.tolist(), sampler=SAMPLER, overlap_policy=OVERLAP_POLICY,
+             numpy_version=np.__version__,
              sample_count=recipe.sample_count, sampling_seed=recipe.sampling_seed),
         separators=(",", ":"), allow_nan=False).encode()).hexdigest()
     return dict(status="computed", reason=None, points=points.tolist(),
@@ -234,23 +247,27 @@ def _sample_geometry(vertices, triangles, recipe, *, units, complete_parts):
                 coordinate_units=units, sample_count=recipe.sample_count,
                 surface_area=total_area, normalization_residual=residual,
                 normalization_valid=residual <= recipe.point_validation_tolerance,
-                fingerprint=fingerprint, sampler=SAMPLER, numpy_version=np.__version__,
+                fingerprint=fingerprint, sampler=SAMPLER, overlap_policy=OVERLAP_POLICY,
+                surface_measure="selected Analysis source surfaces including retained overlaps and internal faces",
+                numpy_version=np.__version__,
                 seed=recipe.sampling_seed)
 
 
-def sample_body_surface(body: MemberBody, *, recipe: FormScaleRecipe) -> dict:
-    """Expose finite sampled Body points for source/sample inspection and replay.
+def sample_member_surface(geometry: MemberGeometry, *, recipe: FormScaleRecipe) -> dict:
+    """Expose finite selected proxy surface samples for inspection and replay.
 
     No up is needed for intrinsic centering/RMS normalization. Coordinates are
     metres when explicit unit conversion is known, otherwise the single declared
     mesh unit; ``normalization_valid`` uses the required validation tolerance.
+    Positive overlap/internal faces remain in the source-surface area measure;
+    no Boolean union, exterior-shell reconstruction or source selection occurs.
     """
-    vertices, triangles, known, status, reason = _body_geometry(body)
+    vertices, triangles, known, status, reason = _selected_geometry(geometry)
     if status:
         return dict(status=status, reason=reason)
     return _sample_geometry(vertices, triangles, recipe,
-                            units="m" if known else body.meshes[0].units,
-                            complete_parts=all(mesh.triangle_indices for mesh in body.meshes))
+                            units="m" if known else geometry.meshes[0].units,
+                            complete_parts=all(mesh.triangle_indices for mesh in geometry.meshes))
 
 
 def _horizontal_basis(up):
@@ -286,7 +303,7 @@ def _convex_hull(points):
 
 def _rectangle(points, recipe):
     """Enumerate all hull-edge boxes and preserve paired co-optimal side candidates."""
-    # Translation removal reduces cancellation without changing any Body extent.
+    # Translation removal reduces cancellation without changing any selected geometry extent.
     hull = _convex_hull(points - points[0])
     if len(hull) == 1:
         return dict(candidates=[dict(L=0., W=0., area=0., axis=[1., 0.])],
@@ -327,7 +344,15 @@ def _rectangle(points, recipe):
 
 
 def _measure_dimensions(vertices, up, recipe, refs):
-    """Measure full-Body H/L/W independently of sampled points and point count."""
+    """Measure substitute H/L/W from the caller's full source-referenced inventory.
+
+    Sampling triangles may omit exact-zero source faces. Their retained vertices
+    still support extrema; source reference accounting belongs to the reader.
+    """
+    if not len(vertices):
+        quantities = _unavailable_measurements(refs, "invalid", "selected geometry has no referenced vertices")
+        quantities.pop("s")
+        return dict(**quantities, rectangle=None)
     try:
         with np.errstate(over="raise", invalid="raise", divide="raise"):
             centered = vertices - vertices[0]
@@ -344,24 +369,24 @@ def _measure_dimensions(vertices, up, recipe, refs):
                                             reason="co-optimal rectangles have different side extents")
             return result
     except (FloatingPointError, OverflowError):
-        quantities = _unavailable_measurements(refs, "invalid", "Body extent computation overflowed")
+        quantities = _unavailable_measurements(refs, "invalid", "selected geometry extent computation overflowed")
         quantities.pop("s")
         return dict(**quantities, rectangle=None)
 
 
-def _prepare_member(member_id, body, up, recipe):
+def _prepare_member(member_id, geometry, up, recipe):
     """Prepare one original member, preserving independent form and dimension states."""
-    if body is None:
-        reason = "original member has no supplied Body record"
+    if geometry is None:
+        reason = "original member has no supplied selected geometry record"
         return dict(member_id=member_id, type_ref=None, variant_ref=None, source_refs=[member_id],
-                    route="missing_body", complete=False, provenance={}, rectangle=None,
+                    route="missing_geometry", complete=False, provenance={}, rectangle=None,
                     sampling=dict(status="not_available", reason=reason),
                     **_unavailable_measurements((member_id,), "not_available", reason))
-    refs = body.source_refs
-    desc = dict(member_id=member_id, type_ref=body.type_ref, variant_ref=body.variant_ref,
-                source_refs=list(refs), complete=body.complete, provenance=_plain(body.provenance),
-                route="computed_geometry", mesh_ids=[mesh.id for mesh in body.meshes])
-    vertices, triangles, known, status, reason = _body_geometry(body)
+    refs = geometry.source_refs
+    desc = dict(member_id=member_id, type_ref=geometry.type_ref, variant_ref=geometry.variant_ref,
+                source_refs=list(refs), complete=geometry.complete, provenance=_plain(geometry.provenance),
+                route="computed_geometry", mesh_ids=[mesh.id for mesh in geometry.meshes])
+    vertices, triangles, known, status, reason = _selected_geometry(geometry)
     if status:
         desc.update(_unavailable_measurements(refs, status, reason))
         desc.update(rectangle=None, sampling=dict(status=status, reason=reason))
@@ -372,8 +397,8 @@ def _prepare_member(member_id, body, up, recipe):
         desc.update(_unavailable_measurements(refs, "not_available", "SI unit conversion is unknown"))
         desc["rectangle"] = None
     sampled = _sample_geometry(vertices, triangles, recipe,
-                               units="m" if known else body.meshes[0].units,
-                               complete_parts=all(mesh.triangle_indices for mesh in body.meshes))
+                               units="m" if known else geometry.meshes[0].units,
+                               complete_parts=all(mesh.triangle_indices for mesh in geometry.meshes))
     desc["sampling"] = sampled
     if sampled["status"] == "computed" and known:
         desc["s"] = _quantity(sampled["rms"], SPREAD_SCALE, refs)
@@ -428,6 +453,8 @@ def _point_form(a, b, up, recipe):
                          reason="point objective exceeds the theoretical sqrt(2) range")
     result = _quantity(best, FORM_SCALE, refs)
     result.update(route="computed_geometry", diagnostics=dict(
+        representation="selected Analysis substitute source surfaces",
+        overlap_policy=OVERLAP_POLICY,
         backend="scipy.optimize.linear_sum_assignment", scipy_version=scipy.__version__,
         objective="mean_euclidean", termination="fixed finite complete assignment at all yaw steps",
         validation_tolerance=recipe.point_validation_tolerance,
@@ -579,6 +606,8 @@ def _pair_record(group_a, group_b, up, recipe, form_cache):
                 member_ids_a=[member["member_id"] for member in a],
                 member_ids_b=[member["member_id"] for member in b])
     form["diagnostics"].update(yaw_discretization_bound=2 * math.sin(math.pi / (2 * recipe.yaw_steps)),
+                                representation="selected Analysis substitute source surfaces",
+                                overlap_policy=OVERLAP_POLICY,
                                 yaw_bound_scope="fixed normalized point sets; excludes sampling, tessellation and solver error")
     return dict(group_a=group_a["group_id"], group_b=group_b["group_id"],
                 composition=_composition(a, b), form=form, relations=relations)
@@ -587,7 +616,7 @@ def _pair_record(group_a, group_b, up, recipe, form_cache):
 def calculate_group_form_scale(groups, members, *, up, recipe, pairs=None) -> dict:
     """Describe original groups and canonical group pairs using explicit recipes.
 
-    All members are retained, including missing Body placeholders. ``pairs=None``
+    All members are retained, including missing selected geometry placeholders. ``pairs=None``
     requests the complete unordered scope; an explicit list selects only those
     distinct original pairs. No distance, spatial neighborhood or quality score is
     inferred. Source qualification and recipe provenance are caller responsibilities.
@@ -606,9 +635,9 @@ def calculate_group_form_scale(groups, members, *, up, recipe, pairs=None) -> di
     if len({group.id for group in groups}) != len(groups):
         raise ValueError("original group IDs must be unique")
     if not isinstance(members, Mapping):
-        raise TypeError("members must map original member IDs to MemberBody")
-    if any(not isinstance(body, MemberBody) or key != body.member_id for key, body in members.items()):
-        raise ValueError("member mapping keys must match MemberBody.member_id")
+        raise TypeError("members must map original member IDs to MemberGeometry")
+    if any(not isinstance(geometry, MemberGeometry) or key != geometry.member_id for key, geometry in members.items()):
+        raise ValueError("member mapping keys must match MemberGeometry.member_id")
     descriptions, prepared = {}, {}
     for group in sorted(groups, key=lambda record: record.id):
         if len(set(group.member_refs)) != len(group.member_refs):
@@ -641,6 +670,9 @@ def calculate_group_form_scale(groups, members, *, up, recipe, pairs=None) -> di
         output_pairs[pair_id] = _pair_record(descriptions[a], descriptions[b], up, recipe, form_cache)
     result = dict(groups=descriptions, pairs=output_pairs, recipe=asdict(recipe),
                   diagnostics=dict(algorithm=ALGORITHM, dimension_method=DIMENSION_METHOD,
+                                   representation="selected Analysis substitute source surfaces",
+                                   dimension_meaning="selected Analysis substitute extents",
+                                   overlap_policy=OVERLAP_POLICY,
                                    sampler=SAMPLER, numpy_version=np.__version__,
                                    scipy_version=scipy.__version__, highs_version=_HIGHS_VERSION,
                                    up=up.tolist(), input_up=input_up,

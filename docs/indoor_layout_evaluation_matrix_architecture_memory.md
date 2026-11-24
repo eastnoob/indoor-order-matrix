@@ -1,6 +1,19 @@
 # Indoor Layout Matrix Architecture Memory
 
-**Form + Scale separately authorized, 2026-11-24:** user requested readiness
+**Form + Scale source correction, 2026-11-24:** user explicitly requires sampling
+the existing Analysis/MassPatch substitute, never original Body. The
+[v2 source contract](superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)
+supersedes the Body source choice in the accepted first implementation below.
+Correction is independently accepted in the existing task workspace: original groups/member
+identity retained; area-weighted saved proxy surfaces retain overlap/internal faces;
+H/L/W mean complete substitute extents. This is not union-boundary or detailed
+Body similarity. No Boolean framework/shared adapter change. Old Body evidence
+is historical. New Analysis source/qualification/cache/real-run acceptance passes:
+122 focused tests, independent frozen-code SPEC/QUALITY and complete five-member
+source arrays/640 sample points; see the [acceptance record](project/evidence/group-form-scale-proxy-independent-acceptance.md).
+Recipe calibration, overlap sensitivity and full-scene architectural validation remain open.
+
+**Historical Body implementation separately authorized, 2026-11-24:** user requested readiness
 self-check and first implementation, superseding older package-deferral entries.
 The [execution ledger](project/evidence/group-form-scale-implementation-v1.md)
 records independently accepted pure Body/member-form math, source-bound five-channel

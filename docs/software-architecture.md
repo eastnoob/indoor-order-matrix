@@ -1,6 +1,17 @@
 # 软件架构
 
-**Form + Scale first implementation accepted locally, 2026-11-24:** the
+**Form + Scale 来源纠正，2026-11-24：**用户要求只采样已有 Analysis／MassPatch
+替身。现已在原任务工作区完成 `group_form_scale.py`、scene-input／package 和专用
+IFC runner：原组／成员身份不变，独立替身 owner 显式绑定原成员；采样保留重叠／
+内部源面的面积，H/L/W 表示完整替身范围。接口改为 MemberGeometry、
+sample_member_surface、geometry_qualification，算法／量尺／schema／cache 版本同步更新。
+不增加布尔框架，不修改共享 adapter 或 room_analysis_model。
+[合同 v2](superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)
+覆盖下方旧 Body 来源选择；更正后的 122 项专门测试、独立 SPEC／QUALITY、
+五成员完整源数组及 640 采样点核对均通过，见[新来源验收](project/evidence/group-form-scale-proxy-independent-acceptance.md)。
+历史验收不冒充新来源结果；参数标定、重叠敏感性及全场建筑学验收仍开放。
+
+**Historical Body first implementation accepted locally, 2026-11-24:** the
 [implementation plan](superpowers/plans/2026-11-24-group-form-scale-implementation.md)
 and [evidence ledger](project/evidence/group-form-scale-implementation-v1.md) own
 the work. `features/group_form_scale.py` now implements the numerical kernel

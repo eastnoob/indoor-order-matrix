@@ -12,14 +12,23 @@ One-line decisions for the furniture-group evidence work. Keep this index
 short. Each entry points to the implementation or the design record that owns
 the detail.
 
-**Form + Scale first implementation, 2026-11-24:** the user authorized readiness
+**Form + Scale source correction, 2026-11-24:** user now chooses existing
+Analysis/MassPatch as the only sampling source. The v2 contract retains saved
+overlapping/internal proxy surfaces and labels H/L/W as substitute extents;
+historical Body acceptance below does not verify the new source. Corrected
+input/package/runner and fresh designated-source verification now pass:122 focused
+tests, independent SPEC/QUALITY and all five members' full source arrays/640 points.
+See [acceptance](evidence/group-form-scale-proxy-independent-acceptance.md); no arrangement
+or Grid-position restart, overlap/calibration/full-scene architectural acceptance remains open.
+
+**Historical Body first implementation, 2026-11-24:** the user authorized readiness
 assessment and code. The numerical kernel and qualified neutral Body/five-channel
 publication and designated two-group IFC runner are independently SPEC/QUALITY PASS.
 Final focused regression passes 102 tests; unchanged shared interfaces retain
 186 passing tests. Native vertex merging failed coverage despite correct extrema;
 the accepted runner directly reads saved triangular Body facets and independently
 matches all five members' complete source arrays. The [implementation plan](../superpowers/plans/2026-11-24-group-form-scale-implementation.md)
-and [execution evidence](evidence/group-form-scale-implementation-v1.md) own current
+and [execution evidence](evidence/group-form-scale-implementation-v1.md) own historical Body
 acceptance. Calibration and whole-scene architectural validation remain open;
 this supersedes older Form + Scale deferral statements, without restarting arrangement
 or Grid final position.
@@ -52,7 +61,7 @@ retains historical technical scope, not semantic acceptance.
 
 | Decision | Meaning | Status | Code / evidence |
 | --- | --- | --- | --- |
-| Form + Scale / context | V1 describes form repetition, variation and difference alongside named H/L/W, B/A ratios, original counts and spatial references. Five raw channels preserve original-group targets and every member-pair row; DF∈[0,√2] describes member form distribution. No size winner, DS\|F, threshold or quality score. | First kernel/publication/direct-source runner independently SPEC/QUALITY PASS; real smoke is limited to two original groups/five members/six rows. Explicit recipe, source qualifications, states and cache binding are implemented. Sampling/angle calibration, whole-scene discrimination and architectural acceptance remain open; arrangement and Grid position stay paused. | [Contract](../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md); [Research](group-form-scale-context-research-note.md); [Implementation evidence](evidence/group-form-scale-implementation-v1.md) |
+| Form + Scale / context | V2 samples existing Analysis/MassPatch source surfaces with overlap/internal faces retained; H/L/W are substitute extents. It describes form repetition, variation and difference alongside named H/L/W, B/A ratios, original counts and spatial references. Five raw channels preserve original-group targets and every member-pair row; DF∈[0,√2] describes member form distribution. No size winner, DS\|F, threshold or quality score. | Corrected Analysis kernel/publication/direct-source runner independently SPEC/QUALITY PASS;122 focused tests and complete source/sample verification pass. Real smoke is limited to two original groups/five members/six rows. Explicit recipe, source qualifications, states and cache binding are implemented. Sampling/angle calibration, whole-scene discrimination and architectural acceptance remain open; arrangement and Grid position stay paused. | [Contract](../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md); [Research](group-form-scale-context-research-note.md); [Implementation evidence](evidence/group-form-scale-implementation-v1.md) |
 | Package-owned lifecycle | Complete package includes entry, algorithms, raw/processed artifacts, cache policy and storage adapter; compose existing functions/template, preserve layering, content/freshness distinction and historical raw compatibility. | Locally verified; SPEC PASS / QUALITY PASS; 353 combined tests and separate retained hierarchy acceptance | [Lifecycle plan](../superpowers/plans/2026-11-12-evidence-package-lifecycle.md); [Structure](evidence/evidence-package-structure.md#package-owned-lifecycle--approved-2026-11-12) |
 | Symmetric reciprocal distance output | Full-scope endpoint-normalized reciprocal gives .99/.01 with equal margins; fixed .01 is a trial convention. Preserve raw distance, lineage and prior processors. | Independently verified: 173 tests, 666 readings, actual PNGs; user visual judgment separate | `features/group_distance_evidence_package.py`; [Maintained checklist](group-distance-decay-development-note.md#对称反比例输出实现与模型测试2026-11-12) |
 | Linear distance comparison | Full-scope `.01+.99*(max-d)/(max-min)` preserves distance-gap ratios; fixed .01 is a trial convention. Raw/reciprocal retained; no potential integration. | Independently verified: 154 tests, 666 exact readings, actual PNGs; user visual judgment pending | `features/group_distance_evidence_package.py`; [Trial/checklist](group-distance-decay-development-note.md#线性正底座对照试验2026-11-12) |

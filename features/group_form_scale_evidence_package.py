@@ -28,12 +28,12 @@ from .scene_contract import AuthoredGroup, MeshGeometry3D
 
 PACKAGE_ID = "group_form_scale"
 OUTPUT_FUNCTION_ID = "describe_group_form_scale"
-OUTPUT_FUNCTION_VERSION = "1"
-OBSERVATION_SCHEMA = "group-form-scale-observations/v1"
+OUTPUT_FUNCTION_VERSION = "2"
+OBSERVATION_SCHEMA = "group-form-scale-observations/v2"
 SOURCE_CHANNEL = "form_scale_input"
 CHANNELS = ("group_description", "composition_comparison", "group_member_form_difference",
             "member_form_scale_relations", "spatial_context")
-PARAMETER_SCHEMA = ParameterSchema(PACKAGE_ID, "group-form-scale-parameters/v1", (
+PARAMETER_SCHEMA = ParameterSchema(PACKAGE_ID, "group-form-scale-parameters/v2", (
     ParameterSpec("sample_count", int, minimum=2),
     ParameterSpec("yaw_steps", int, minimum=1),
     ParameterSpec("sampling_seed", int, minimum=0),
@@ -43,7 +43,7 @@ PARAMETER_SCHEMA = ParameterSchema(PACKAGE_ID, "group-form-scale-parameters/v1",
     ParameterSpec("rectangle_area_relative_tolerance", float, minimum=0),
     ParameterSpec("dimension_tolerance_m", float, unit="m", minimum=0),
     *(ParameterSpec(name, dict, unit="request_context") for name in (
-        "coordinate_context", "body_qualification", "scope", "sampling_method", "solver_methods")),
+        "coordinate_context", "geometry_qualification", "scope", "sampling_method", "solver_methods")),
 ))
 
 
@@ -62,7 +62,10 @@ def _methods(recipe):
     """Describe the actual fixed implementation and backend, not pretend tuning knobs."""
     return {
         "sampling_method": {"id": kernel.SAMPLER, "numpy_version": np.__version__,
-                            "sampling_seed": recipe.sampling_seed, "sample_count": recipe.sample_count},
+                            "sampling_seed": recipe.sampling_seed, "sample_count": recipe.sample_count,
+                            "representation_identifier": "Analysis", "substitute_kind": "MassPatch",
+                            "overlap_policy": kernel.OVERLAP_POLICY,
+                            "surface_measure": "retained positive-area source faces including overlap/internal faces; not a union exterior"},
         "solver_methods": {
             "point_assignment": "scipy.optimize.linear_sum_assignment; unregularized Euclidean mean",
             "group_transport": "scipy.optimize.linprog(method=highs); unregularized balanced transport",
@@ -75,19 +78,19 @@ def _methods(recipe):
     }
 
 
-def _body_payload(body):
+def _geometry_payload(geometry):
     """Bind exact selected meshes and qualification into one finite source fact."""
-    return {"member_id": body.member_id, "meshes": [mesh.to_dict() for mesh in body.meshes],
-            "type_ref": body.type_ref, "variant_ref": body.variant_ref,
-            "source_refs": list(body.source_refs), "complete": body.complete,
-            "provenance": _json_value(body.provenance)}
+    return {"member_id": geometry.member_id, "meshes": [mesh.to_dict() for mesh in geometry.meshes],
+            "type_ref": geometry.type_ref, "variant_ref": geometry.variant_ref,
+            "source_refs": list(geometry.source_refs), "complete": geometry.complete,
+            "provenance": _json_value(geometry.provenance)}
 
 
-def _body_from_payload(payload):
+def _geometry_from_payload(payload):
     """Reconstruct the kernel input without repeating placements or unit conversion."""
     data = _json_value(payload)
     data["meshes"] = tuple(MeshGeometry3D.from_dict(mesh) for mesh in data["meshes"])
-    return kernel.MemberBody(**data)
+    return kernel.MemberGeometry(**data)
 
 
 def _quantity_scales():
@@ -96,11 +99,11 @@ def _quantity_scales():
         "group-form-scale.member-count/v1": {"units": "count", "value_range": None,
                                              "meaning": "original member count; zero means empty"},
         kernel.FORM_SCALE: {"units": "dimensionless", "value_range": [0., math.sqrt(2)],
-                            "meaning": "increasing normalized form difference",
+                            "meaning": "increasing normalized Analysis substitute form difference",
                             "endpoint_meanings": ["indistinguishable finite representations/distributions",
                                                    "universal theoretical bound; not greatest architectural difference"]},
-        kernel.HEIGHT_SCALE: {"units": "m", "value_range": None, "meaning": "Body range along explicit up; zero is valid"},
-        kernel.EXTENT_SCALE: {"units": "m", "value_range": None, "meaning": "Body horizontal long/short ranges; zero is valid"},
+        kernel.HEIGHT_SCALE: {"units": "m", "value_range": None, "meaning": "Analysis substitute range along explicit up; zero is valid"},
+        kernel.EXTENT_SCALE: {"units": "m", "value_range": None, "meaning": "Analysis substitute horizontal long/short ranges; zero is valid"},
         kernel.RATIO_SCALE: {"units": "dimensionless", "value_range": None,
                              "meaning": "positive finite B/A ratio; one means equal named dimension"},
         kernel.SPREAD_SCALE: {"units": "m when convertible; otherwise source units", "value_range": None,
@@ -136,21 +139,21 @@ def _nested_status(value):
 def _output(target, channel, observation, status, lineage, source_ids, provenance):
     """Publish one raw descriptive channel with its actual lineage and numerical scale."""
     scale_id = {
-        "group_description": "group-form-scale.group-description/v1",
-        "composition_comparison": "group-form-scale.composition-comparison/v1",
+        "group_description": "group-form-scale.group-description/v2",
+        "composition_comparison": "group-form-scale.composition-comparison/v2",
         "group_member_form_difference": kernel.FORM_SCALE,
-        "member_form_scale_relations": "group-form-scale.member-form-scale-relations/v1",
-        "spatial_context": "group-form-scale.spatial-context/v1",
+        "member_form_scale_relations": "group-form-scale.member-form-scale-relations/v2",
+        "spatial_context": "group-form-scale.spatial-context/v2",
     }[channel]
     scale = EvidenceOutputScale(
-        meaning=("Increasing complete-group normalized member form difference" if channel == CHANNELS[2]
+        meaning=("Increasing complete-group normalized Analysis substitute member form difference" if channel == CHANNELS[2]
                  else "Structured descriptive facts; nested quantities retain independent scales and states"),
         scale_id=scale_id,
         units="dimensionless" if channel == CHANNELS[2] else None,
         value_range=(0., math.sqrt(2)) if channel == CHANNELS[2] else None,
         endpoint_meanings=("indistinguishable finite representations/distributions",
                            "universal theoretical bound; not greatest architectural difference") if channel == CHANNELS[2] else None,
-        normalization_method="centered unit-RMS complete-Body samples; yaw-only mean Euclidean assignment" if channel == CHANNELS[2] else None)
+        normalization_method="centered unit-RMS complete Analysis source-surface samples; yaw-only mean Euclidean assignment" if channel == CHANNELS[2] else None)
     return EvidenceOutputChannel(target, channel, observation, status, scale, tuple(lineage),
                                  tuple(sorted(set(source_ids))), provenance,
                                  "Nested states and provenance explain unavailable or incomplete readings."
@@ -210,20 +213,24 @@ def _output_records(context, *, pairs=None, bindings=None):
     members = {}
     for _, observation in records.values():
         for payload in observation["members"]:
-            member = _body_from_payload(payload)
-            if member.member_id in members and _body_payload(members[member.member_id]) != _body_payload(member):
-                raise ValueError("shared original member Body facts conflict")
+            member = _geometry_from_payload(payload)
+            if member.member_id in members and _geometry_payload(members[member.member_id]) != _geometry_payload(member):
+                raise ValueError("shared original member Analysis substitute facts conflict")
             members[member.member_id] = member
     result = kernel.calculate_group_form_scale(
         groups, members, up=common["up"], recipe=kernel.FormScaleRecipe(**common["recipe"]), pairs=pairs)
     provenance = {"algorithm_version": kernel.ALGORITHM, "schema_version": OBSERVATION_SCHEMA,
                   "quantity_scales": _quantity_scales(), "diagnostics": result["diagnostics"],
-                  "recipe": result["recipe"], "descriptive_only": True}
+                  "recipe": result["recipe"], "descriptive_only": True,
+                  "representation_source": {"representation_identifier": "Analysis", "substitute_kind": "MassPatch",
+                                            "overlap_policy": kernel.OVERLAP_POLICY,
+                                            "surface_measure": "overlapping/internal source faces retained; not a union exterior",
+                                            "extent_measure": "complete selected Analysis referenced-vertex substitute ranges"}}
     outputs = []
     for group_id, description in result["groups"].items():
         source = records[group_id][0]
         status = _nested_status(description)
-        # Original membership/count remain known even when every Body quantity is missing.
+        # Original membership/count remain known even when every substitute quantity is missing.
         if status is not FieldResultStatus.COMPUTED:
             status = FieldResultStatus.PARTIAL
         outputs.append(_output(source.target, "group_description", description, status,
@@ -271,7 +278,7 @@ def _distance_member_binding(group, members, audit):
     """Resolve exactly one identity per authored member, excluding geometry references.
 
     Native distance preserves declared group.member_refs. A source object's explicit
-    id/source_id pair can additionally register a member alias; the broad Body
+    id/source_id pair can additionally register a member alias; the broad substitute
     source_refs list cannot, because it also contains representations and parts.
     Exact normalized membership rejects omitted, extra, duplicated or ambiguous
     identities instead of admitting a subset of the original members.
@@ -351,7 +358,7 @@ def _distance_bindings(dependencies, groups, members, query, source_identity):
                 binding["reason"] = "distance does not bind this complete revisioned source identity"
             elif (source.query.frame != query.frame or _json_value(source.query.plane) != _json_value(query.plane)
                   or source.query.domain_id is not None or source.query.height_band is not None):
-                binding["reason"] = "distance query does not bind the same full-Body frame and plane"
+                binding["reason"] = "distance query does not bind the same full-height original-group frame and plane"
             elif set(original.get("group_ids", ())) != set(ids):
                 binding["reason"] = "distance output endpoints conflict with its original source"
             elif any(not item["accepted"] for item in member_bindings.values()):
@@ -372,7 +379,7 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity):
     if not isinstance(query, FieldQuery) or not query.frame:
         raise ValueError("query must name the explicit common frame")
     if _json_value(query.plane) != plane.to_dict() or query.domain_id is not None or query.height_band is not None:
-        raise ValueError("query must bind the exact selected plane and full Body scope")
+        raise ValueError("query must bind the exact selected plane and complete Analysis substitute scope")
     vector = np.asarray(up, dtype=float)
     if vector.shape != (3,) or not np.isfinite(vector).all() or abs(float(np.linalg.norm(vector)) - 1) > 1e-12:
         raise ValueError("up must be an explicit finite unit vector")
@@ -381,36 +388,36 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity):
     if len({group.id for group in groups}) != len(groups):
         raise ValueError("original group identities must be unique")
     if not isinstance(members, Mapping):
-        raise TypeError("members must map original IDs to MemberBody")
+        raise TypeError("members must map original IDs to MemberGeometry")
     retained = {}
     for member_id in sorted({ref for group in groups for ref in group.member_refs}):
-        body = members.get(member_id)
-        if body is None:
-            body = kernel.MemberBody(member_id, (), None, None, (member_id,), False,
-                                     {"qualification_reason": "original member Body is missing", "frame": query.frame})
-        if not isinstance(body, kernel.MemberBody) or member_id != body.member_id:
-            raise ValueError("member mapping keys must match original MemberBody identities")
-        qualification = body.provenance.get("body_qualification")
-        # Nominal identity needs its own evidence even when no Body geometry exists.
-        if body.variant_ref is not None and (not isinstance(qualification, Mapping)
+        geometry = members.get(member_id)
+        if geometry is None:
+            geometry = kernel.MemberGeometry(member_id, (), None, None, (member_id,), False,
+                                     {"qualification_reason": "original member Analysis substitute is missing", "frame": query.frame})
+        if not isinstance(geometry, kernel.MemberGeometry) or member_id != geometry.member_id:
+            raise ValueError("member mapping keys must match original MemberGeometry identities")
+        qualification = geometry.provenance.get("geometry_qualification")
+        # Nominal identity needs its own evidence even when no Analysis substitute geometry exists.
+        if geometry.variant_ref is not None and (not isinstance(qualification, Mapping)
                                             or qualification.get("variant_qualified") is not True
-                                            or qualification.get("variant_ref") != body.variant_ref
+                                            or qualification.get("variant_ref") != geometry.variant_ref
                                             or not qualification.get("variant_evidence")):
             raise ValueError("variant_ref requires positive explicit variant qualification")
-        if body.meshes:
-            reason = _qualification_reason(qualification, body.meshes, frame=query.frame)
+        if geometry.meshes:
+            reason = _qualification_reason(qualification, geometry.meshes, frame=query.frame, member_id=member_id)
             if reason:
                 raise ValueError(reason)
-            if qualification["complete"] != body.complete or set(qualification["source_refs"]) != set(body.source_refs):
-                raise ValueError("Body qualification conflicts with completeness or source references")
-        retained[member_id] = body
+            if qualification["complete"] != geometry.complete or set(qualification["source_refs"]) != set(geometry.source_refs):
+                raise ValueError("Analysis substitute qualification conflicts with completeness or source references")
+        retained[member_id] = geometry
     common = {"up": vector.tolist(), "recipe": asdict(recipe), "frame": query.frame,
               "analysis_plane": plane.to_dict(), "source_identity": _json_value(source_identity),
               **_methods(recipe)}
     sources = []
     for group in sorted(groups, key=lambda item: item.id):
         target = _target(group.id)
-        observation = {"group": group.to_dict(), "members": [_body_payload(retained[key]) for key in sorted(group.member_refs)],
+        observation = {"group": group.to_dict(), "members": [_geometry_payload(retained[key]) for key in sorted(group.member_refs)],
                        "context": common}
         identity = build_field_result_cache_identity(
             target=target, query=query, channel_declarations=({"channel": SOURCE_CHANNEL, "polarity": "descriptive"},),
@@ -418,8 +425,13 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity):
             source_fingerprint=fingerprint_evidence_dependency(source_identity),
             recipe_fingerprint=fingerprint_evidence_dependency({"recipe": asdict(recipe), **_methods(recipe)}),
             algorithm_version=kernel.ALGORITHM, schema_version=OBSERVATION_SCHEMA)
-        source_ids = tuple(sorted({group.id, *([group.source_id] if group.source_id else []),
-                                   *(ref for member_id in group.member_refs for ref in retained[member_id].source_refs)}))
+        source_ids = tuple(sorted({group.id, *group.member_refs,
+                                   *([group.source_id] if group.source_id else []),
+                                   *(ref for member_id in group.member_refs for ref in retained[member_id].source_refs),
+                                   *(retained[member_id].provenance["geometry_qualification"]["substitute_object_id"]
+                                     for member_id in group.member_refs
+                                     if isinstance(retained[member_id].provenance.get("geometry_qualification"), Mapping)
+                                     and isinstance(retained[member_id].provenance["geometry_qualification"].get("substitute_object_id"), str))}))
         provenance = {"algorithm_version": kernel.ALGORITHM, "schema_version": OBSERVATION_SCHEMA}
         sources.append(FieldResultEnvelope(target, query, FieldResultStatus.COMPUTED, (SOURCE_CHANNEL,),
                        {"channels": (EvidenceChannelRecord(SOURCE_CHANNEL, True, "descriptive", observation,
@@ -452,12 +464,12 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
                          "payload_fingerprint": (serialize_evidence_package_output(item.source_output)["payload_fingerprint"]
                                                  if item.source_output is not None else None)} for item in dependencies]
     values = {**asdict(recipe), "coordinate_context": {key: common[key] for key in ("up", "frame", "analysis_plane")},
-              "body_qualification": {key: {"source_refs": list(body.source_refs), "complete": body.complete,
+              "geometry_qualification": {key: {"source_refs": list(geometry.source_refs), "complete": geometry.complete,
                                            "meshes": [{"id": mesh.id, "source_representation_id": mesh.source_representation_id,
                                                        "units": mesh.units, "tessellation_settings": _json_value(mesh.tessellation_settings),
                                                        "local_to_world_provenance": _json_value(mesh.local_to_world_provenance)}
-                                                      for mesh in body.meshes],
-                                           "provenance": _json_value(body.provenance)} for key, body in retained.items()},
+                                                      for mesh in geometry.meshes],
+                                           "provenance": _json_value(geometry.provenance)} for key, geometry in retained.items()},
               "scope": {"group_ids": sorted(ids), "pair_selection": "all_unordered" if pairs is None else "explicit",
                         "pairs": [list(pair) for pair in selected], "spatial_context": dependency_facts,
                         "spatial_bindings": [{"reference": _json_value(ref), **binding} for ref, binding in bindings.items()]},
@@ -495,3 +507,4 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
 
 __all__ = ["PACKAGE_ID", "SOURCE_CHANNEL", "CHANNELS", "PARAMETER_SCHEMA",
            "build_group_form_scale_evidence_package", "run_group_form_scale_package"]
+
