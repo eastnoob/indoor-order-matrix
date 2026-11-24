@@ -5,9 +5,12 @@ interaction/viewer-centered design: the intended result is an evidence field.
 [Research note §10](project/group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)
 proposes actual-group-anchored, full-scope multichannel fields, using pairwise
 observations as inputs rather than one-to-one group assignment. Form difference
-and identity-bound member dimensions remain explicit; a proposed physical-scale
-Euclidean kernel supplies a separate spatial weight, not membership. This is an
-unapproved design proposal, not a calibrated score or implemented field. Section 9's
+and identity-bound member dimensions remain explicit alongside raw Euclidean
+metres. The user explicitly requires no artificially set thresholds. The proposed
+length-scale/kernel is withdrawn; no radius, top-K, similarity cutoff or distance
+weight is selected. The field structure remains an unapproved design proposal,
+not a scalar support score or implemented field. Numerical tolerances concern
+computational validity only, never architectural classification. Section 9's
 viewer-first recommendation is withdrawn; its semantic-port/source/plane findings
 remain relevant. No real distance adoption occurred; all 666 spatial outputs
 remain unavailable and `.6c` stays open.

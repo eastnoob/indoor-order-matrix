@@ -15,8 +15,10 @@ the detail.
 **Form + Scale field-goal correction, 2026-11-24:** the user rejects interactive
 lookup as the design goal. [Research note §10](group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)
 proposes full-scope fields anchored by actual groups: pairwise inputs, explicit
-form/member-size channels and a physical-scale Euclidean weight. This is an
-unapproved field proposal; §9's viewer-first recommendation is withdrawn. No
+form/member-size channels and raw Euclidean metres. The user requires no
+artificial thresholds; the length-scale/kernel proposal is withdrawn. No radius,
+top-K, similarity cutoff or distance weight is selected. This is an unapproved
+field-structure proposal; §9's viewer-first recommendation is withdrawn. No
 implementation or actual distance adoption; all 666 spatial channels and `.6c`
 acceptance remain open.
 
