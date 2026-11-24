@@ -1,6 +1,6 @@
 # 家具组 Form + Scale：输出与数值合同 v1
 
-日期：2026-11-24（Europe/Berlin）。状态：**输出、数学定义、量尺、逐量状态及必填配方责任已定稿；实现、运行参数标定和真实 IFC 验收未完成。**本合同优先于[研究笔记](../../project/group-form-scale-context-research-note.md)中的早期候选；笔记 §1.8 保留旧 DS\|F 审查，§1.9 保留语义推导。定稿不代表新包已经存在于代码或 registry。
+日期：2026-11-24（Europe/Berlin）。状态：**输出、数学定义、量尺、逐量状态及必填配方责任已定稿；后续授权的第一版代码和真实两组运行见[实施证据](../../project/evidence/group-form-scale-implementation-v1.md)。参数标定和全场建筑学验收仍未完成。**本合同优先于[研究笔记](../../project/group-form-scale-context-research-note.md)中的早期候选；笔记 §1.8 保留旧 DS\|F 审查，§1.9 保留语义推导。合同审查、代码验收与现实适用性分别记录。
 
 ## 1. 建筑学语义与范围
 
@@ -32,7 +32,7 @@
 
 ## 2. 身份、方向与五个输出
 
-以下名称是冻结的设计合同，尚未注册为可调用接口：
+以下名称是冻结的设计合同；第一版已由 `features/group_form_scale_evidence_package.py` 提供可调用接口，实际验收范围见实施证据：
 
 - `package_id=group_form_scale`；`output_function=describe_group_form_scale`；`output_function_version=1`。
 - 内部 observation 语义版本 `group-form-scale-observations/v1`；主算法 `body-surface-member-emd/v1`；尺寸方法 `body-up-min-area-extents/v1`。
@@ -195,4 +195,4 @@ raw 保留源事实、派生描述及真实状态／血缘；中心化和 RMS �
 
 2026-11-24 定稿读回：`form_scale_identity_review` 对输出地址／方向、逐量状态及参数／来源责任给出 PASS，确认先前三项 blocker 关闭；`form_scale_transport_grill` 对 cF／DF 范围、均匀角网格误差界、Body 尺寸／多解和数值状态给出 PASS。两者只读，无新增实验；该结论是本设计合同审查，不覆盖代码实现或 IFC 验收。
 
-设计已定稿。后续实现仍须验证 Body／变体资格、有限采样区分力、实际误差与预算、求解精度、指定 IFC 的可解释性及首次／复用开销；不得把本文的解析检查称作这些验收。本次只写文档，不生成替身、运行新几何／数值试验、修改 IFC 或导出模型。排列 `.6d` 与 Grid final position 保持暂停，D 不变。
+设计定稿时，Body／变体资格、有限采样区分力、实际误差与预算、求解精度、指定 IFC 的可解释性及首次／复用开销尚待实施验证；本文解析检查不代替这些验收。当时仅改文档。后续明确授权后的代码、独立数值／来源检查、真实两组图面和单次开销统一记入实施证据；有限采样保真、参数标定与全场建筑学解释仍开放。未修改 IFC 或模型导出；排列 `.6d` 与 Grid final position 保持暂停，D 不变。

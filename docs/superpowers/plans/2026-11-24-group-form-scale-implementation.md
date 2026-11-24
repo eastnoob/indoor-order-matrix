@@ -17,13 +17,13 @@
 - Explicit up, uniform yaw grid, Body-derived samples and complete-Body H/L/W; preserve co-optimal rectangle ambiguity.
 - Required recipe values and sources have no hidden defaults. Finite JSON, independent per-quantity status, no missing-as-zero or changed denominator.
 - Raw-only default; existing cache/freshness and source-envelope lineage. No model export change, new registry, global cache or shared framework change.
-- Read actual adapter mesh coordinate/units provenance: native world/m meshes must not receive another placement or unit conversion. Analysis/default fallback is not qualified Body.
+- Read actual mesh coordinate/units provenance: already-world/m neutral meshes receive no further placement or unit conversion. The designated-source reader converts source coordinates and applies complete placement exactly once; it records any exact zero/duplicate treatment. Analysis/default fallback is not qualified Body.
 - English-first docstrings for every function and comments for important numerical/source handoffs.
 - Root owns jj history. No remote push, merge, workspace deletion, IFC writes, Grid D/position changes or arrangement work.
 
 ## Review Focus
 
-1. Native world-space Body must not be transformed twice; reject unqualified fallback geometry (Task 2).
+1. World-space Body must not be transformed twice; reject unqualified fallback geometry (Task 2). Task 3 additionally checks every source positive-area facet, since extrema alone missed actual native vertex welding.
 2. Equal-area rectangle ties can have different side lengths; retain alternatives rather than one Shapely winner (Task 1).
 3. Missing member/unknown type/zero dimension affect different quantities; preserve all pair rows (Tasks 1–2).
 4. Optional missing/stale distance must not contaminate intrinsic outputs or create illegal self-package lineage (Task 2).
@@ -88,14 +88,14 @@ precision alone does not certify surface-sampling or triangulation error.
 
 **Files:** create `scripts/design/group_level/run_group_form_scale_ifc.py`, `test/test_group_form_scale_ifc.py`, `docs/project/evidence/group-form-scale-implementation-v1.md`; update architecture, design index, research status and master checklist.
 
-**Consumes:** original IFC, existing native neutral adapter primitives and Task 2 entry. The runner selects exact Body representations before calling `_native_mesh_record`; it does not use the public loader's representation fallback. **Produces:** replayable explicit-recipe execution, source hashes, focused real-member measurements and minimal source/sample view.
+**Consumes:** original IFC, existing neutral group/unit/placement facts and Task 2 entry. After the first native-mesh run failed independent surface coverage, the designated-source runner directly reads its saved triangular `IfcPolygonalFaceSet` Body facets. It applies units/full placement once, keeps all source-referenced vertices for dimensions, and declares exact zero-area/duplicate-face treatment. Unsupported geometry remains unavailable; native fallback cannot certify source equivalence. **Produces:** replayable explicit-recipe execution, source hashes, focused real-member measurements and minimal source/sample view.
 
-- [ ] Resolve the existing designated IFC from current project records; preserve before/after SHA. CLI requires all numerical recipe inputs and explicit up, records their origin. Do not add empirical defaults to production APIs.
-- [ ] Run actual Body input → kernel → package on original groups, reporting requested and computed coverage, solver budgets/errors and raw cache replay. A manageable real pair may establish entry correctness; do not call a subset complete-scene validation.
-- [ ] Use actual Body vertices plus derived samples for a small labelled side/plan view; compare dimensions with independent source extrema. Record tested scope and view hashes.
-- [ ] Freeze candidate hashes. Independent verifier runs focused tests and IFC acceptance, and reviews source/view evidence; a separate whole-scope review returns SPEC/QUALITY verdicts. Resolve substantive findings before completion.
-- [ ] Update the existing master `.6c` with exact implemented/verified scope and pending calibration/architectural acceptance; run affected shared serialization/parameter tests only if the integration actually exercises them.
-- [ ] Root confirms accepted hashes and records local jj commit(s), with no push/merge. Preserve all workspaces/evidence.
+- [x] Resolve the designated IFC; preserve before/after SHA. CLI requires all numerical recipe inputs and explicit up, records their origin. No empirical defaults were added.
+- [x] Run actual Body input → kernel → package: two original groups/five members/one pair/six rows. Exact-source v2 is accepted; the first native-mesh run remains a source-fidelity failure. This is not complete-scene validation.
+- [x] Use actual Body vertices and derived samples in the labelled side/plan view. Root and independent reviewer viewed the new PNG; independent source extrema/H and full vertex/triangle arrays agree. View and source hashes are retained.
+- [x] Freeze hashes and independently verify. Final Task 3: 27 runner tests plus actual-source/artifact checks, SPEC PASS / QUALITY PASS. Whole bounded Tasks 1–3: SPEC PASS / QUALITY PASS. See final independent acceptance; old failure and verifier-schema-error logs are preserved.
+- [x] Update master `.6c`, architecture, index and research with implemented scope and open calibration/architectural acceptance. Root final affected regression: 102 focused tests; unchanged shared interfaces retain 186 passing tests. Master `.6c` stays open.
+- [x] Root confirms accepted hashes and records local jj commits. Task 3 accepted as `5fd6bc645b643200bfd1f75dbdb371948d04b683`; final status documents are a following local checkpoint. No push/merge; all workspaces/evidence preserved.
 
 **visual:** required for the actual source/sample placement and vertical-axis question; not used to establish cache/freshness or aesthetic validity.
 

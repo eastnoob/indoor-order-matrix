@@ -1,5 +1,7 @@
 # 家具组归属证据场实施计划
 
+**2026-11-24 Form + Scale 单独获准实施：**用户要求自检并尝试设计／代码实现，覆盖下方历史 `.6c` 暂缓状态。纯内核及五渠道来源／缓存发布已独立 SPEC／QUALITY PASS；指定两组 IFC 源三角面直读入口已通过最终独立验收；全部 Tasks 1–3 SPEC／QUALITY PASS，最终专门回归 102 项、共享接口回归 186 项通过，详见[执行证据](../../project/evidence/group-form-scale-implementation-v1.md)。`.6c` 整项仍不勾：参数标定、全场区分力和建筑学验收尚待完成。排列 `.6d`、Grid 最终位置维持暂停。
+
 **2026-11-23 本地主目录整合已由 owner 接受：**Grid 源码研发历史及暂停决定已接入主工作区，
 独立 SPEC／QUALITY 验收通过；[整合 checklist／回滚／图面位置](../../project/evidence/grid-owner-integration-2026-11-23.md)
 记录 G0–G5 与验收证据。D 已完成、最终位置暂停的决定不变，整体 `.6b` 不勾全完成；
@@ -15,7 +17,7 @@
 - [x] **确认两包独立及当前优先级。**依据用户本次指令“先更新大 checklist……现在我们只先做 grid”；此前建议转入 `.6c` 预审不再作为下一步。
 - [ ] **当时仅推进 `.6b` Grid（历史）。**保留 `.6b.2` 已完成的实现、缓存、指定 IFC 验证及图面认可；整体 `.6b` 仍未完成。后续 Grid 增量继续在现有设计笔记与本清单中维护，不重复已完成验收，也不因本次顺序确认自动启动超远期多网、开放网或 live UI。
   **当前增量 `.6b.3` 已完成：**Grid 包已补齐通用生命周期状态出口，核验原始输出不变，并完成指定 IFC 冷启动／重复命中／失效状态回归与结果收口。
-- [ ] **暂缓 `.6c` 形态／尺寸包。**保留待办，本轮不启动其预审、设计或实现。`.6d` 排列包继续保留为后续规划，不纳入本轮推进。
+- [ ] **当时暂缓 `.6c` 形态／尺寸包（历史）。**2026-11-24 用户已单独授权第一版实现，当前状态以上方记录及 `.6c` 为准。`.6d` 排列包继续保留为后续规划。
 
 **2026-11-02 当前执行前置（用户新增授权，距离实现暂停）：**所有分析先采用“选定墙体围合区域 → 在选定相机分析平面上的投影”。指定 IFC 的相机 → AnalysisPlane → S4 墙域投影与显式确认已在[前置实施计划](2026-11-02-wall-domain-camera-prerequisite.md)的 S4 产物中完成。本授权仅覆盖相机/选墙/确认及真实 IFC 验证所需 UI 接线，不扩展分组 UI 或提前执行距离算法；下文 `.17` 距离设计/readiness 门已于 2026-11-03 通过；独立实施计划随后执行。
 
@@ -144,9 +146,9 @@
 
 **进入条件增补：**阶段 1 与阶段 1B 均已通过，或其未决影响已记录并得到审阅；阶段 1B 的结构化几何观察不得被当作强度或现实解释性证据。
 
-**Form + Scale 输出与数值设计定稿（2026-11-24）：**[正式合同 v1](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)固定五个渠道：原组 `group_description`，原组对 `composition_comparison`、`group_member_form_difference`、`member_form_scale_relations`、`spatial_context`。表达形式重复／变化、具名高度／水平范围对比和空间参照，推导及旧方案审查留在[研究笔记](../../project/group-form-scale-context-research-note.md)。形态用归一化 Body 表面平均 EMD 与完整等成员运输，精确 cF／DF∈`[0,√2]`，数量单列。尺寸从完整 Body 测量，最小矩形同优边长不同逐项留 ambiguous；所有成员对保留 cF、H/L/W 和固定组 ID 顺序的 B/A 倍比，状态／来源逐量保存，不按最优 T 筛行，不再输出 DS|F 或第二尺度优化。合同已补齐量尺、坐标／up 输入、v1 均匀角网格和必填采样／测量／求解参数责任，不编 K／M／容差默认值。实际参数标定、Body／变体资格、实现及 IFC 验收仍待完成，`.6c` 整项不勾；无新代码、替身、数值／几何实验或计时。Analysis trend 资格不等于形态资格，原组边界、功能冲突及 raw-only 默认保留；`.6d` 和 Grid position 不恢复。
+**Form + Scale 设计定稿时记录（2026-11-24，实施前历史）：**[正式合同 v1](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)固定五个渠道：原组 `group_description`，原组对 `composition_comparison`、`group_member_form_difference`、`member_form_scale_relations`、`spatial_context`。表达形式重复／变化、具名高度／水平范围对比和空间参照，推导及旧方案审查留在[研究笔记](../../project/group-form-scale-context-research-note.md)。形态用归一化 Body 表面平均 EMD 与完整等成员运输，精确 cF／DF∈`[0,√2]`，数量单列。尺寸从完整 Body 测量，最小矩形同优边长不同逐项留 ambiguous；所有成员对保留 cF、H/L/W 和固定组 ID 顺序的 B/A 倍比，状态／来源逐量保存，不按最优 T 筛行，不再输出 DS|F 或第二尺度优化。合同已补齐量尺、坐标／up 输入、v1 均匀角网格和必填采样／测量／求解参数责任，不编 K／M／容差默认值。实际参数标定、Body／变体资格、实现及 IFC 验收仍待完成，`.6c` 整项不勾；无新代码、替身、数值／几何实验或计时。Analysis trend 资格不等于形态资格，原组边界、功能冲突及 raw-only 默认保留；`.6d` 和 Grid position 不恢复。
 
-**Form + Scale 不重复分支补充（2026-11-24）：**正式合同 §1 明确形式重复、重复中的变化及形式差异均属有效关系；形式不同仍看具名尺寸的联系／反差和空间参照，不以重复为计算门槛。不新增分类器、阈值、输出或结构部位归因；原定数值合同及实现／IFC 待验状态保持。
+**Form + Scale 不重复分支设计补充（2026-11-24，实施前历史）：**正式合同 §1 明确形式重复、重复中的变化及形式差异均属有效关系；形式不同仍看具名尺寸的联系／反差和空间参照，不以重复为计算门槛。不新增分类器、阈值、输出或结构部位归因；原定数值合同及实现／IFC 待验状态保持。
 
 **当前交接（2026-10-27）：**阶段 1B 样本审阅已获用户“合理”的答复。用户随后确认距离的软关联方向，并澄清上层组没有硬边界、不作“是否同组”的二值判定，但需可描述的组织功能以计算总体朝向。用户对“候选组织方式（这里简称组织视图）→完整 scope 软参与→总体方向/离散度”结构表示暂时同意；“组织视图”不是新增对象，只是对计划/spec 中 candidate `k` 的解释性称呼。该结构作为讨论基线，尚未批准候选 recipe、参与公式、阈值或成员对到组对的聚合；`seed/seed-set` 也只是待审提出方案，不是原计划既有机制，也不隐式加入方向相似性证据包。下一项讨论候选如何提出，以及距离怎样转成软参与程度；涉及输出/汇总边界时先增补 spec/checklist，再实施。需要用户回答时停止。下方真实比较、盲审及 recipe 等未执行项保持未勾选。
 
@@ -312,7 +314,7 @@ continuation.
   **`.6b.2` 有限参照与当地关系实施中（2026-11-19）：**用户同意继续，第 22 节记录原轴血缘随精确有限段交点/分段传递，再 polygonize 的实施路径，避免浮点回映误报，不加吸附阈值。当前并行实现真实组级计算、既有包接入及指定 IFC 图面；近期 checklist 标记实施中而不提前勾验收，不新增组、分数或 PCA。10 面/45 原子边/约 18 m 尾段仅为只读试验对照，新代码测试及运行证据尚待交回。
   **近期实现技术验证与图面认可（2026-11-19）：**`group_grid_alignment.py` 与既有证据包入口已实现；GEOS 共享交点/原轴血缘、原始单元并集覆盖（算法 `/2`）、独立渠道及缓存前 PCA 来源/成员/查询校验均已落地。Core **4 passed**，包 **6 passed＋新增单项 1 passed**；指定 IFC v2 得到 **37 原组／9 轴／10 单元／222 raw 输出／74 来源**，六渠道均为 37 computed，首次计算后原样重复命中，原 IFC 不变。22 组直接面积加权、15 组整轮三角重心求积（预算 4096）；不是通用非正交/曲轴误差证明。[笔记第 23 节与图面](../../project/group-grid-alignment-design-note.md)记录用户认可所展示 v2 结果及 checklist 同步；`user_visual_review=accepted`，整体 `.6b` 未勾完成。
 - [x] **阶段 2B.6b.3：Grid 包状态接口与首版收口（已完成，2026-11-19）。**沿用既有 `evaluate_evidence_package_freshness`，为真实入口补 `status`、`cache_status`、`cache_key`，分别表达返回结果的当前状态与读取缓存时的重算决定；其中保留 `recompute_required`、原因和受影响组。不实现 UI、不新增加工公式或缓存框架。指定 IFC 重放验证首次计算、原样命中、输入声明变化失效，且预算不足不抹掉独立覆盖读数；37 组、222 条 raw 输出、10 个单元与 74 个来源保持与 v2 一致。定向测试 `14 passed`，Python 编译检查通过；结果目录为 `outputs/design/group_grid_alignment_ifc/run_20261119_grid_lifecycle_v1/`，并与已验收 v2 图面／raw 对照一致。持续记录见[设计笔记第 24 节](../../project/group-grid-alignment-design-note.md)。
-- [ ] **阶段 2B.6c：家具组 Form + Scale 形态／尺寸证据包（输出与数值合同已定稿；实现与现实验证未完成）。**独立于 `.6b` Grid。[正式合同 v1](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)冻结五渠道／target／版本、A/B 方向、cF／DF 精确范围、Body H/L/W 与矩形多解、逐量状态／来源和无默认的必填执行配方。[研究笔记](../../project/group-form-scale-context-research-note.md)保留建筑学推导、论文及三椅对圆桌等裁决。全部原成员参与，数量单列；所有成员对保留形态与真实尺寸倍比，不由 T 筛行，DS\|F／第二尺度 LP／独立边际撤回。实际实现仍需验证来源变体、采样／角预算、测量／求解精度及真实区分力，不能把设计 PASS 当 IFC 验收。Body／Analysis、raw／processed 及原组单位边界保留；没有新包代码、替身或性能／图面试验。不恢复 `.6d` 或 Grid position，也不成为 Grid 前置依赖。
+- [ ] **阶段 2B.6c：家具组 Form + Scale 形态／尺寸证据包（第一版内核／发布／指定 IFC 入口已验收；标定与全场建筑学验证开放）。**独立于 `.6b` Grid。[正式合同 v1](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)及[研究笔记](../../project/group-form-scale-context-research-note.md)保留五渠道、论文及三椅对圆桌等裁决；[实施证据](../../project/evidence/group-form-scale-implementation-v1.md)记录实际代码、独立验收、真实源面失败及修复。全部原成员参与，数量单列；所有成员对保留 cF、H/L/W 和有方向倍比，不由 T 筛行，不新增条件尺度标量、尺度优化、重复阈值或质量分。Tasks 1–3 已独立 SPEC／QUALITY PASS；最终专门回归 102 项、共享接口回归 186 项通过。两原组／五成员／六行的完整源面数组、图面及真实缓存重放已核对，详见 ledger。参数标定、37 组区分力及建筑学验收未完成，不把有限配方 smoke 当整项完成。Body／Analysis、raw／processed 及原组单位边界保留；不恢复 `.6d` 或 Grid position，也不成为 Grid 前置依赖。
 - [ ] **阶段 2B.6d：指定 IFC 全空间排列模式包实现。**仅在 axis-only 势所需方向输入完成审阅后恢复；全部合格家具组共享同一比较规则，方向来自已审阅的组轴势。依最终契约输出独立模式 hypotheses、状态、来源、cache identity、完整平面可视化和 manifest，不生成 membership、potential、strength 或 winner。Frame 与 form/scale 不自动成为排列输入。
 - [ ] **BLOCKED — 资料和规则不足：**对指定 IFC 中可观测的三种对照读法做数值比较：全部当前证据同时使用；暂时移除用于提出候选的证据后再读归属；以及使用独立或留出的证据（若真实 IFC 中存在）。当前仍没有批准的唯一候选提议 recipe、归属读数映射或独立/留出归属证据，因此不能产生可辩护的数值比较；强度 `M` 保持未决。并行 geometry-only 候选诊断已完成，但它只比较提议形状，不构成 recipe 选择或归属读数。已完成可行性与来源重合审阅，证据见 [`group-attribution-readout-comparison-preflight-v1.md`](../../project/evidence/group-attribution-readout-comparison-preflight-v1.md) 和 [`group-candidate-recipe-diagnostic-v1.md`](../../project/evidence/group-candidate-recipe-diagnostic-v1.md)。不得使用合成预置读数估计膨胀效应。依赖此项的 recipe 决策、搜索成本和 profile 决策停止，直到规则或证据边界经用户审阅。
 - [ ] 仅用指定 IFC 选择未参与规则设计、来源可追且可遮蔽 authored-group 名称的真实场景进行盲审；审阅材料及记录都由该 IFC 的平面图呈现，并记录证据链是否可理解、异议、缺失和冲突。场景不合适或无法盲化时，记录原因并保持现实解释性未决，不换用或构造其他场景。

@@ -1,6 +1,6 @@
 # 软件架构
 
-**Form + Scale implementation authorized and in progress, 2026-11-24:** the
+**Form + Scale first implementation accepted locally, 2026-11-24:** the
 [implementation plan](superpowers/plans/2026-11-24-group-form-scale-implementation.md)
 and [evidence ledger](project/evidence/group-form-scale-implementation-v1.md) own
 the work. `features/group_form_scale.py` now implements the numerical kernel
@@ -14,7 +14,16 @@ distance-member identity findings. Intrinsic outputs depend only on their actual
 group inputs. Optional combined raw distance is read only when source revision,
 full membership, frame/plane and freshness bind; unsupported semantic distance
 ports remain audit-only. No distance calculation is duplicated. The existing
-IFC neutral adapter remains the source reader; actual IFC smoke is Task 3.
+IFC adapter still owns neutral group/unit/placement facts. Task 3's designated-source
+runner directly reads saved triangular `IfcPolygonalFaceSet` Body surfaces after
+independent checking found native meshing merged near vertices. It keeps all
+referenced source vertices for dimensions and records exact zero-area/duplicate
+face handling; unsupported geometry remains unavailable. Task 3 and the bounded
+Tasks 1–3 scope independently pass SPEC/QUALITY. The tested two groups/five members
+match independent full source arrays; all six member rows remain. Root final
+regression is 102 focused tests; unchanged shared interfaces retain 186 passing
+tests. Real-source acceptance is recorded in the same ledger, separate from the
+first rejected native run. Full 37-group discrimination remains untested.
 No room_analysis_model/shared framework change was made. Numerical implementation
 acceptance does not establish sampling calibration or architectural validity.
 
@@ -43,9 +52,10 @@ recipes without invented K/M/tolerance defaults. Mandatory runtime values and th
 source remain implementation inputs; calibration and Body/variant qualification
 still need actual validation. Raw/processed remain separate; processing defaults off.
 Context references existing distance evidence and does not add support votes.
-The design does not register a package or change code, consumers, cache frameworks,
-or model exports. Implementation, sampling precision, IFC acceptance and performance
-remain pending. Analysis trend qualification is not automatic Body-form fidelity.
+The design freeze itself did not register a package or change code, consumers,
+cache frameworks or model exports. Later implementation is recorded above;
+sampling calibration and complete-scene architectural acceptance remain pending.
+Analysis trend qualification is not automatic Body-form fidelity.
 Member rows are nested explanations; 2D and whole-group configuration stay separate.
 Arrangement and Grid final position stay paused; D is unchanged.
 

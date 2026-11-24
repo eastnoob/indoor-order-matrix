@@ -1,5 +1,17 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Form + Scale separately authorized, 2026-11-24:** user requested readiness
+self-check and first implementation, superseding older package-deferral entries.
+The [execution ledger](project/evidence/group-form-scale-implementation-v1.md)
+records independently accepted pure Body/member-form math, source-bound five-channel
+raw publication and the designated-source runner (Tasks 1–3 SPEC/QUALITY PASS;
+102 focused and 186 shared regression tests passed). The first native-mesh run
+failed positive-face coverage; its direct-source replacement independently matches
+all vertices and retained triangles in the tested two groups/five members.
+The shared adapter is unchanged. Calibration and full-scene architectural acceptance remain open. Original
+groups remain public units; no quality/winner, arrangement or Grid-position work
+is authorized by this continuation.
+
 **Owner-accepted local integration, 2026-11-23:** full Grid source history and the
 position-pause decision are now in the main workspace. Independent SPEC PASS /
 QUALITY PASS and owner acceptance are recorded in the [integration gates and rollback record](project/evidence/grid-owner-integration-2026-11-23.md).
