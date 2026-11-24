@@ -1,5 +1,13 @@
 # 软件架构
 
+**Form + Scale 欧氏语境设计续作，2026-11-24：**用户要求第三项先用欧氏距离，
+只设计／写笔记，暂不实现。[研究笔记 §9](project/group-form-scale-context-research-note.md#9-第三项先用欧氏距离设计续作2026-11-24)
+推荐完整组对 raw 米数／DF／具名尺度关系与位置图联动。未来接入复用独立 Euclidean
+semantic raw 口、`load_raw_port` 和现有 dependency，在本包增加显式来源／成员／平面准入；
+旧 combined 校验无法直接接现存真实 runner 输出，不能通过改旧 query 绕过。
+不选择 processed proximity 或邻域均值。当前实现、缓存行为及 666 个 unavailable 空间渠道
+保持原状态；没有新代码、真实注册或图面验收。
+
 **Form + Scale 来源纠正，2026-11-24：**用户要求只采样已有 Analysis／MassPatch
 替身。现已在原任务工作区完成 `group_form_scale.py`、scene-input／package 和专用
 IFC runner：原组／成员身份不变，独立替身 owner 显式绑定原成员；采样保留重叠／

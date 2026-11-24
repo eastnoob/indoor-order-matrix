@@ -12,6 +12,12 @@ One-line decisions for the furniture-group evidence work. Keep this index
 short. Each entry points to the implementation or the design record that owns
 the detail.
 
+**Euclidean context design only, 2026-11-24:** the user chooses Euclidean distance
+for the third Form + Scale reading and defers implementation. [Research note §9](group-form-scale-context-research-note.md#9-第三项先用欧氏距离设计续作2026-11-24)
+specifies complete pairwise raw metres and linked form/size/position views, plus
+the missing semantic-port source/plane admission. No weighted summary or actual
+distance adoption; all 666 spatial channels and `.6c` acceptance remain open.
+
 **Form + Scale source correction, 2026-11-24:** user now chooses existing
 Analysis/MassPatch as the only sampling source. The v2 contract retains saved
 overlapping/internal proxy surfaces and labels H/L/W as substitute extents;

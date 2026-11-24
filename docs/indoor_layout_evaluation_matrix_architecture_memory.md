@@ -1,5 +1,14 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Form + Scale Euclidean-context design, 2026-11-24:** the user requests design
+and notes only for the third architectural reading, using Euclidean distance
+first. [Research note §9](project/group-form-scale-context-research-note.md#9-第三项先用欧氏距离设计续作2026-11-24)
+recommends complete pairwise raw metres, form/size references and a registered
+position view. Existing combined admission cannot directly bind the real runner;
+the proposed semantic-raw consumer must retain current source/member/plane proof
+and exact port identity. No processing weights, implementation or actual distance
+adoption occurred. All 666 spatial outputs remain unavailable; `.6c` stays open.
+
 **Form + Scale source correction, 2026-11-24:** user explicitly requires sampling
 the existing Analysis/MassPatch substitute, never original Body. The
 [v2 source contract](superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)
