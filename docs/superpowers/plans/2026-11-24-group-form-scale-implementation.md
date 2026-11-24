@@ -149,3 +149,32 @@ precision alone does not certify surface-sampling or triangulation error.
 ## Execution ledger
 
 Use [implementation evidence/ledger](../../project/evidence/group-form-scale-implementation-v1.md) as the single durable record. Formal Spec Kit feature artifacts do not exist for this slice; perform a requirement/plan/task coverage assessment, not a claimed Spec Kit command run.
+
+## Continuation: four explicit result-chart types, 2026-11-24
+
+User request: provide actual DF matrix, composition matrix, group-description
+overview and member form/scale detail charts outside the evidence package.
+This is a display-only continuation of the saved real37 delivery. The field
+proposal remains unimplemented and Grid position remains paused.
+
+- [x] `view_group_form_scale_results.py`: show DF by default, add categorical
+  composition matrix, all-group description overview, and selected-pair cF,
+  endpoint dimensions and B/A charts. Preserve all 666 pair options and tables.
+- [x] `plot_group_form_scale_results.py`: consume the existing reader's
+  `published-data` JSON and receipt; export four PNG/SVG figure types plus exact
+  plotted facts and a provenance manifest to a new directory.
+- [x] Independent verifier checks all matrix entries/statuses, all 95 member
+  dimensions, all 4386 relation rows, fixed ranges, artifact links and unchanged
+  inputs. Actually run commands and issue SPEC / QUALITY verdicts.
+- [x] Root views the rendered page and standalone images, checks tested hashes,
+  records limits in the existing ledger and accepts only task-owned local jj edits.
+
+**visual:** required. Resolve whether the user can see each promised result
+chart without unfolding hidden sections or mistaking a source-sampling image
+for a result. Static member detail uses the first canonical original pair;
+the interactive chart must cover every saved pair, without selecting winners.
+
+**Coverage assessment:** unknown composition stays distinct from same/different;
+self-pairs stay unpublished; DF/cF use 0…√2; size ratios remain directed B/A;
+missing quantities do not become zero; no new numerical/architectural threshold,
+package API, dependency, source extraction, field or spatial score is introduced.

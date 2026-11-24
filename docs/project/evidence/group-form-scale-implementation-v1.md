@@ -361,3 +361,94 @@ saved results and the readable artifact. Final architectural/user visual
 acceptance, sampling/overlap calibration and actual spatial-context connection
 remain separate open work. No production code/dependency/shared model changes,
 Grid position, arrangement, remote push or mainline integration occurred.
+
+## Four result-chart delivery correction — 2026-11-24
+
+Resume point: the user asked whether the cited image and four promised result
+views actually exist. Read-only audit found the source/sample PNG exists, but
+the old reader has only a folded DF SVG, A/B sample panels and numerical tables.
+Composition matrix, all-group description overview and member relation charts
+are missing. Earlier statements that imply all four were visually delivered
+are superseded by this finding.
+
+Workline: jj workspace `form-scale-context-research-20261123`, absolute path
+`D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/form-scale-context-research-20261123`.
+Base `6a682d58dcd1024d3e73d1509d7825ea33727c28`; initial current change
+`loxkxwovwmmxoprzuokrzosmktlloltu`, commit `ee267e8ff57e029c50edf54c39c9fb7f2dea4910`.
+Root is the sole version writer. Installed jj help checked; initial read-only
+status was clean. Reuse this task-owned workspace; preserve all prior outputs.
+
+Task briefs and assertions are appended to the existing implementation plan.
+Root maintains architecture and delivery, separate agents implement independent
+static and interactive display files, and a third agent independently accepts
+the final bytes. Visual required: inspect all four chart types and actual pair
+switching. No source IFC/metric/distance computation, package changes, field
+implementation, Grid-position iteration, push, merge or workspace cleanup.
+
+### Delivered charts and independent acceptance
+
+Static figures are generated from the old authenticated `published-data` JSON
+and receipt, preserving previous files:
+
+```powershell
+pixi run python -B scripts/design/group_level/plot_group_form_scale_results.py --view-dir outputs/design/group_form_scale_view/real37-20261124 --output-dir outputs/design/group_form_scale_view/real37-20261124-figures-v2
+pixi run python -B scripts/design/group_level/view_group_form_scale_results.py --input-dir outputs/design/group_form_scale_ifc/real37-20261124-analysis-k128m36 --output-dir outputs/design/group_form_scale_view/real37-20261124-visible-v2
+```
+
+Both commands exit 0. The static directory contains four PNG/SVG types:
+`df_matrix`, `composition_matrix`, `group_description_overview`, and
+`member_form_scale_detail`; it also contains a four-panel `delivery_preview.png`,
+an HTML gallery, exact `source_values.json` and `figure_manifest.json`.
+The static member figure shows all six rows of the first canonical G01/G02
+pair; the interactive member chart and tables cover all 666 saved pairs.
+The first static-render directory is retained as iteration history; final
+delivery is the `-figures-v2` directory above.
+
+Frozen script SHA256:
+
+- Viewer: `aae9920db055a3f93af13f929566c617b522b14531d1b99def122d7da6ee52fe`.
+- Static exporter: `e23bb7abe6b014a861306ac91f8df36265841df0dbc6d195e3e4006898db24ad`.
+- Final HTML: `75595d6e758a5783dfa814582ffcc9ec832f6a1df1721709c231c0e48a983569`.
+- Static manifest: `7aaea33283483c01bf9d41ae3571ff6338808d2a85594f4cf80566907b02942f`.
+
+A different agent actually ran:
+
+```powershell
+pixi run python -B outputs/design/group_form_scale_acceptance/visual-20261124/independent_acceptance.py
+```
+
+Cwd is this workline; environment is Pixi Python 3.12.13. Exit 0, explicit
+**SPEC PASS / QUALITY PASS**. `independent-report.json` and
+`independent-acceptance.log` in the same acceptance directory record:
+
+- Exact new/old embedded facts and exact static facts: 37 groups, 95 members,
+  666 pairs, 4386 rows, 12160 samples and 219300 member quantity fields.
+- All 2738 matrix cells (two 37×37 matrices), original labels, missing states
+  and unpublished diagonals. Composition remains 336 different / 330 unknown /
+  zero same; mirrored cells do not double the reported pair counts.
+- Actual Matplotlib artist values, fixed DF/cF 0…√2, all PNG/SVG dimensions and
+  hashes, Python function docstrings, JS syntax and display-only imports.
+- Actual JS execution for all 666 member charts / 4386 rows, 285 member H/L/W
+  dots, pointer/keyboard pair choice and missing-quantity controls. This is
+  an independent DOM harness, not a browser-visual claim.
+- Twelve protected core/runner/source/cache/old-output files remain unchanged.
+
+Root independently re-read the report and both final script hashes. Root
+viewed the static four-panel preview and full member chart, then actually
+opened the gallery and interactive view in the in-app browser. All four
+gallery images loaded with nonzero native sizes. The rendered interactive
+DF/composition matrices and group overview were inspected; selecting G01/G04
+updated the member plot/title/table from six to all nine rows. Browser DOM
+confirmed 666 pair options and 1332 selectable cells per mirrored matrix.
+The local server initially had connection resets; restarting the same
+loopback-only server with HTTP/1.1 resolved delivery and the final visual
+checks succeeded. Both final browser tabs are marked as deliverables.
+
+`root-browser-visual-check.json` records the observed UI outcome separately
+from the independent numerical report. Root is the sole local version writer;
+the accepted jj identity is recorded after checkpointing in
+`outputs/design/group_form_scale_acceptance/visual-20261124/local-checkpoint.json`.
+No production package, saved numerical result, source IFC or dependence was
+changed. Spatial contexts remain unavailable. Sampling calibration,
+architectural interpretation, new reference-field implementation and user
+visual acceptance are not claimed by this display delivery.

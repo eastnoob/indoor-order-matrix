@@ -1,5 +1,17 @@
 # 软件架构
 
+**Form + Scale 包外可视化补齐，2026-11-24（已验证交付）：**完成原任务的四类结果图交付。
+旧阅读器仅有折叠 DF 矩阵、所选组对采样图与成员数值表；构成矩阵、全组描述总览和
+成员形态—尺度图尚缺。`view_group_form_scale_results.py` 负责只读发布结果的交互 SVG；
+新增 `plot_group_form_scale_results.py` 只读旧阅读器内嵌结果并输出独立 PNG/SVG 与来源清单。
+两者均位于 design 脚本层，不成为证据包功能，不重新计算指标、读取 IFC 或推断距离。
+保留 0…√2 量尺、unknown、未发布对角线和原成员身份；视觉交付与数值/建筑学验收分别记录。
+独立 SPEC / QUALITY 通过，逐项核对 37 组 / 95 成员 / 666 对 / 4386 行及 12 个保护文件。
+Root 实际查看四类图并在浏览器切换至 G01/G04，完整 9 行随之更新。静态 PNG/SVG 与画廊在
+`outputs/design/group_form_scale_view/real37-20261124-figures-v2/`，全组对交互页面在
+`outputs/design/group_form_scale_view/real37-20261124-visible-v2/`。这更新了旧版浏览器验收未完成的
+状态；采样标定、建筑学解释及用户视觉接受仍是另外的事项。详见原执行账本的补图记录。
+
 **Form + Scale 场目标纠正，2026-11-24：**用户明确目标是证据场，撤回以交互查阅
 为终点的 §9 推荐。[研究笔记 §10](project/group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)
 现提出真实原组锚定的全作用域多通道场：两两比较供底料，按参照 k 组织全部 g 的

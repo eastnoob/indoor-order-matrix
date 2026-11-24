@@ -1,5 +1,21 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Form + Scale visual-delivery correction, 2026-11-24 (verified delivery):** the old
+standalone reader contains a collapsed DF matrix and selected-pair sample plots,
+but composition is text and member dimensions are tables. Continue the existing
+design-only workline with four visible result-chart types and independent
+PNG/SVG files. No package channel, metric, IFC read or distance inference is
+added. The actual source/sample PNG exists but is not those result charts.
+Preserve unknown composition and unpublished self-pairs; independent data and
+visual checks remain separate from user/architectural acceptance.
+The four static PNG/SVG types and gallery are delivered in
+`outputs/design/group_form_scale_view/real37-20261124-figures-v2/`; the all-pair
+interactive view is `real37-20261124-visible-v2/` beside it. Independent
+SPEC/QUALITY PASS checks all saved facts, chart values and 12 protected files.
+Root actually viewed the rendered matrices/group overview/member chart and
+switched to G01/G04's complete nine rows. Earlier browser-failure entries retain
+their history; the new page is now visually checked. No user acceptance is inferred.
+
 **Form + Scale field-goal correction, 2026-11-24:** the user rejects an
 interaction/viewer-centered design: the intended result is an evidence field.
 [Research note §10](project/group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)
