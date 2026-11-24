@@ -27,6 +27,13 @@ places the proposed reference field in core raw alongside the five existing
 channels; optional processed remains separate. Final semantic CacheStore binding
 is not yet implemented; current ordinary raw receipts contain no new field.
 
+**Form + Scale numerical output port, 2026-11-24:** the raw five-channel
+publication remains the default. An explicit `group_form_scale_standardize_form_values`
+processor now provides DF/cF divided by the theoretical `sqrt(2)` bound while
+retaining H/L/W, ratios, composition and spatial references in their native
+scales. It has an independent processed identity/cache and introduces no
+threshold, distance weighting or fused score; the reference field remains deferred.
+
 **Form + Scale source correction, 2026-11-24:** user now chooses existing
 Analysis/MassPatch as the only sampling source. The v2 contract retains saved
 overlapping/internal proxy surfaces and labels H/L/W as substitute extents;
