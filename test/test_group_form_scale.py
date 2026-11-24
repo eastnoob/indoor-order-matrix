@@ -1,0 +1,414 @@
+"""Arithmetic controls for the form/scale kernel, not furniture acceptance."""
+
+from dataclasses import FrozenInstanceError, replace
+import json
+import math
+
+import numpy as np
+import pytest
+
+from features.group_form_scale import (
+    FormScaleRecipe,
+    MemberBody,
+    calculate_group_form_scale,
+)
+from features.scene_contract import AuthoredGroup, MeshGeometry3D
+
+
+def recipe(**changes):
+    """Supply explicit mathematical-control parameters without production defaults."""
+    values = dict(sample_count=32, yaw_steps=8, sampling_seed=11,
+                  point_validation_tolerance=1e-10, transport_tolerance=1e-9,
+                  transport_max_iterations=200,
+                  rectangle_area_relative_tolerance=1e-12, dimension_tolerance_m=1e-9)
+    values.update(changes)
+    return FormScaleRecipe(**values)
+
+
+def body(member_id, *, vertices=None, triangles=None, scale=1., yaw=0.,
+         rotation=None, units="m", complete=True, type_ref="type:control",
+         variant_ref="variant:control"):
+    """Build a labelled triangular arithmetic mesh with explicit source facts."""
+    if vertices is None:
+        vertices = [(0, 0, 0), (4, 0, 0), (4, 2, 0), (0, 2, 0),
+                    (0, 0, 3), (4, 0, 3), (4, 2, 3), (0, 2, 3)]
+        triangles = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7),
+                     (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5),
+                     (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)]
+    matrix = np.array([[math.cos(yaw), -math.sin(yaw), 0],
+                       [math.sin(yaw), math.cos(yaw), 0], [0, 0, 1.]])
+    if rotation is not None:
+        matrix = np.asarray(rotation) @ matrix
+    points = scale * np.asarray(vertices) @ matrix.T
+    mesh = MeshGeometry3D(
+        id=f"mesh:{member_id}", vertices=tuple(map(tuple, points)),
+        triangle_indices=tuple(triangles), normals=(), is_manifold=None,
+        is_closed=None, local_to_world_provenance={"frame": "control-world"},
+        source_representation_id=f"body:{member_id}",
+        tessellation_settings={"method": "exact arithmetic control"}, units=units)
+    return MemberBody(member_id, (mesh,), type_ref, variant_ref,
+                      (f"source:{member_id}",), complete,
+                      {"frame": "control-world", "body_complete": complete})
+
+
+def group(group_id, *members):
+    """Create one original group without inferred membership."""
+    return AuthoredGroup(group_id, f"source:{group_id}", tuple(members), "furniture")
+
+
+def run_pair(a, b, *, configured=None, up=(0., 0., 1.)):
+    """Compute two original singleton groups and return the canonical pair."""
+    result = calculate_group_form_scale(
+        (group("A", a.member_id), group("B", b.member_id)),
+        {a.member_id: a, b.member_id: b}, up=up, recipe=configured or recipe())
+    return result, result["pairs"]['["A","B"]']
+
+
+@pytest.mark.parametrize("field,value", [
+    ("sample_count", 1), ("sample_count", True), ("yaw_steps", 0),
+    ("sampling_seed", None), ("point_validation_tolerance", -1),
+    ("transport_tolerance", float("nan")), ("transport_tolerance", 0),
+    ("transport_tolerance", 1e-12), ("transport_max_iterations", 0),
+    ("rectangle_area_relative_tolerance", -1), ("dimension_tolerance_m", float("inf")),
+])
+def test_recipe_rejects_invalid_required_values(field, value):
+    """Reject invalid execution controls before any numerical computation."""
+    with pytest.raises((TypeError, ValueError)):
+        recipe(**{field: value})
+
+
+def test_recipe_has_no_defaults_and_is_immutable():
+    """Require every recipe value and prevent mutation after identity binding."""
+    with pytest.raises(TypeError):
+        FormScaleRecipe()
+    with pytest.raises(FrozenInstanceError):
+        recipe().sample_count = 10
+
+
+def test_same_representation_zero_replay_and_finite_json():
+    """The same sampled representation has exact self-zero and stable replay."""
+    member = body("x")
+    result, pair = run_pair(member, member)
+    assert pair["form"]["status"] == "computed"
+    assert pair["form"]["value"] == 0
+    assert pair["relations"][0]["cF"]["value"] == 0
+    assert run_pair(member, member)[0] == result
+    json.dumps(result, allow_nan=False)
+
+
+def test_uniform_scale_preserves_form_and_scales_each_dimension():
+    """Uniform scaling changes complete-Body dimensions but not normalized form."""
+    result, pair = run_pair(body("x"), body("y", scale=3))
+    assert pair["form"]["value"] == pytest.approx(0, abs=1e-12)
+    row = pair["relations"][0]
+    for key in ("rH", "rL", "rW"):
+        assert row[key]["value"] == pytest.approx(3)
+    desc = result["groups"]["A"]["members"][0]
+    assert [desc[k]["value"] for k in ("H", "L", "W")] == pytest.approx([3, 4, 2])
+
+
+def test_uniform_yaw_grid_alignment_and_error_disclosure():
+    """Grid-aligned yaw has a zero minimum and exposes the continuous-grid bound."""
+    _, pair = run_pair(body("x"), body("y", yaw=math.pi / 4))
+    assert pair["form"]["value"] == pytest.approx(0, abs=1e-12)
+    assert pair["form"]["diagnostics"]["yaw_discretization_bound"] == pytest.approx(
+        2 * math.sin(math.pi / 16))
+
+
+def test_up_is_explicit_and_not_world_z():
+    """Measure and rotate around the declared building up vector."""
+    rotation = [[1., 0, 0], [0, 0, -1.], [0, 1., 0]]
+    result, pair = run_pair(body("x", rotation=rotation),
+                            body("y", rotation=rotation, yaw=math.pi / 2),
+                            up=(0., -1., 0.))
+    assert pair["form"]["value"] == pytest.approx(0, abs=1e-12)
+    assert result["groups"]["A"]["members"][0]["H"]["value"] == 3
+    with pytest.raises(ValueError, match="up"):
+        run_pair(body("x"), body("y"), up=(0., 0., 2.))
+
+
+def test_three_to_one_mass_keeps_count_and_all_relations():
+    """Equal original-member masses reproduce the explicit three-to-one formula."""
+    members = {k: body(k, scale=index + 1) for index, k in enumerate("abcd")}
+    result = calculate_group_form_scale(
+        [group("A", "a", "b", "c"), group("B", "d")], members,
+        up=(0, 0, 1), recipe=recipe())
+    pair = result["pairs"]['["A","B"]']
+    assert len(pair["relations"]) == 3
+    assert pair["composition"]["count_a"] == 3
+    assert pair["composition"]["count_b"] == 1
+    assert pair["composition"]["conclusion"] == "different"
+    assert pair["form"]["value"] == pytest.approx(
+        sum(row["cF"]["value"] for row in pair["relations"]) / 3)
+    assert np.asarray(pair["form"]["transport_plan"]).ravel() == pytest.approx([1/3]*3)
+    assert pair["form"]["diagnostics"]["uniqueness"] == "not_assessed"
+
+
+def test_missing_member_never_changes_denominator_or_erases_rows():
+    """Unavailable form nulls full DF while retaining original mass and size facts."""
+    result = calculate_group_form_scale(
+        [group("A", "a", "missing"), group("B", "b")],
+        {"a": body("a"), "b": body("b")}, up=(0, 0, 1), recipe=recipe())
+    pair = result["pairs"]['["A","B"]']
+    assert pair["form"]["value"] is None
+    assert pair["form"]["status"] == "partial"
+    assert pair["form"]["mass_a"] == [.5, .5]
+    assert len(pair["relations"]) == 2
+    assert pair["relations"][0]["rH"]["value"] == 1
+    assert pair["relations"][1]["cF"]["status"] == "not_available"
+
+
+def test_all_cartesian_size_rows_keep_ownership_and_canonical_orientation():
+    """Crossed sizes cannot cancel in a mean or disappear behind optimal transport."""
+    members = {k: body(k, scale=s, type_ref=t) for k, s, t in
+               [("a", 1, "chair"), ("b", 3, "table"),
+                ("c", 3, "chair"), ("d", 1, "table")]}
+    result = calculate_group_form_scale(
+        [group("B", "d", "c"), group("A", "b", "a")], members,
+        up=(0, 0, 1), recipe=recipe(), pairs=[("B", "A")])
+    rows = result["pairs"]['["A","B"]']["relations"]
+    assert [(r["member_a"], r["member_b"]) for r in rows] == [
+        ("a", "c"), ("a", "d"), ("b", "c"), ("b", "d")]
+    assert [r["rH"]["value"] for r in rows] == pytest.approx([3, 1, 1, 1/3])
+    assert all((r["group_a"], r["group_b"]) == ("A", "B") for r in rows)
+
+
+def test_zero_height_is_valid_but_ratio_is_unavailable():
+    """Planar positive-area Body has measurable zero height without infinite ratios."""
+    planar = dict(vertices=[(0, 0, 0), (4, 0, 0), (4, 2, 0), (0, 2, 0)],
+                  triangles=[(0, 1, 2), (0, 2, 3)])
+    _, pair = run_pair(body("a", **planar), body("b", **planar))
+    row = pair["relations"][0]
+    assert row["H_A"]["value"] == 0
+    assert row["H_A"]["status"] == "computed"
+    assert row["rH"]["status"] == "not_available"
+    assert row["rL"]["value"] == 1
+
+
+def test_rectangle_axis_ties_keep_equal_sides_computed():
+    """A square's nonunique physical axes do not invalidate its sorted extents."""
+    square = dict(vertices=[(0, 0, 0), (2, 0, 0), (2, 2, 0), (0, 2, 0)],
+                  triangles=[(0, 1, 2), (0, 2, 3)])
+    result, _ = run_pair(body("a", **square), body("b", **square))
+    desc = result["groups"]["A"]["members"][0]
+    assert desc["L"]["status"] == desc["W"]["status"] == "computed"
+    assert desc["L"]["value"] == desc["W"]["value"] == 2
+    assert desc["rectangle"]["axis_uniqueness"] == "not_unique"
+
+
+def test_equal_area_rectangles_with_different_extents_remain_ambiguous():
+    """The right triangle has equal-area boxes with different paired side lengths."""
+    triangle = dict(vertices=[(0, 0, 0), (4, 0, 0), (0, 2, 0)], triangles=[(0, 1, 2)])
+    result, pair = run_pair(body("a", **triangle), body("b", **triangle))
+    desc = result["groups"]["A"]["members"][0]
+    assert desc["L"]["status"] == desc["W"]["status"] == "ambiguous"
+    assert desc["H"]["status"] == "computed"
+    assert len(desc["rectangle"]["candidates"]) >= 2
+    assert pair["relations"][0]["rL"]["status"] == "ambiguous"
+    assert pair["form"]["status"] == "computed"
+
+
+def test_dimensions_do_not_depend_on_sampling_or_unrelated_group():
+    """Complete-Body measurements ignore sampling K/seed and unrelated inventory."""
+    a, b, far = body("a"), body("b", scale=2), body("far", scale=100)
+    base, pair = run_pair(a, b)
+    other, _ = run_pair(a, b, configured=recipe(sample_count=9, sampling_seed=71))
+    for key in ("H", "L", "W"):
+        assert base["groups"]["A"]["members"][0][key] == other["groups"]["A"]["members"][0][key]
+    expanded = calculate_group_form_scale(
+        [group("Z", "far"), group("B", "b"), group("A", "a")],
+        {"a": a, "b": b, "far": far}, up=(0, 0, 1), recipe=recipe())
+    assert expanded["pairs"]['["A","B"]'] == pair
+
+
+def test_unknown_type_does_not_block_geometry_or_fake_composition():
+    """Geometry remains measurable when reliable nominal identity is unknown."""
+    _, pair = run_pair(body("a", type_ref=None), body("b", type_ref=None))
+    assert pair["composition"]["conclusion"] == "unknown"
+    assert pair["form"]["status"] == "computed"
+
+
+def test_incomplete_body_cannot_publish_geometry_as_complete():
+    """An explicit missing-part declaration blocks shape and whole-Body extents."""
+    _, pair = run_pair(body("a", complete=False), body("b"))
+    row = pair["relations"][0]
+    assert row["cF"]["value"] is None
+    assert row["H_A"]["value"] is None
+    assert row["H_B"]["status"] == "computed"
+
+
+def test_unknown_units_keep_dimensionless_form_without_faking_metres():
+    """Uniform custom-coordinate units support form but not SI dimensions."""
+    _, pair = run_pair(body("a", units="custom"), body("b", units="custom"))
+    assert pair["form"]["status"] == "computed"
+    assert pair["relations"][0]["H_A"]["status"] == "not_available"
+
+
+def test_known_unit_conversion_is_applied_once():
+    """A millimetre mesh agrees with the corresponding metre mesh."""
+    _, pair = run_pair(body("a"), body("b", units="mm", scale=1000))
+    assert pair["relations"][0]["rH"]["value"] == 1
+    assert pair["form"]["value"] == pytest.approx(0, abs=1e-12)
+
+
+def test_empty_group_has_invalid_df():
+    """Empty original groups remain described but cannot define balanced DF."""
+    result = calculate_group_form_scale([group("A"), group("B", "b")],
+                                        {"b": body("b")}, up=(0, 0, 1), recipe=recipe())
+    assert result["pairs"]['["A","B"]']["form"]["status"] == "invalid"
+
+
+def test_transport_controls_and_residuals_are_real(monkeypatch):
+    """HiGHS receives the declared budget; returned feasibility is independently checked."""
+    import features.group_form_scale as kernel
+    actual = kernel.linprog
+    observed = {}
+
+    def capture(*args, **kwargs):
+        """Observe actual backend controls while preserving its real solve."""
+        observed.update(kwargs)
+        return actual(*args, **kwargs)
+
+    monkeypatch.setattr(kernel, "linprog", capture)
+    _, pair = run_pair(body("a"), body("b"), configured=recipe(transport_max_iterations=37))
+    assert observed["method"] == "highs"
+    assert observed["options"]["maxiter"] == 37
+    assert observed["options"]["primal_feasibility_tolerance"] == 1e-9
+    assert pair["form"]["diagnostics"]["max_marginal_residual"] <= 1e-9
+
+
+def test_nonoptimal_point_assignment_fails_validation(monkeypatch):
+    """An invalid point-level incumbent cannot masquerade as a solved minimum."""
+    import features.group_form_scale as kernel
+
+    def duplicate_assignment(cost):
+        """Return an impossible permutation to exercise backend-output validation."""
+        return np.zeros(cost.shape[0], dtype=int), np.arange(cost.shape[0])
+
+    monkeypatch.setattr(kernel, "linear_sum_assignment", duplicate_assignment)
+    _, pair = run_pair(body("a"), body("b"))
+    assert pair["form"]["value"] is None
+    assert pair["relations"][0]["cF"]["status"] == "invalid"
+
+
+def test_nonzero_three_to_one_is_mean_euclidean_not_sum_or_squared():
+    """A nonzero three-to-one control fixes both point and group normalizations."""
+    a, b, c, d = body("a"), body("b"), body("c"), body("d")
+    b = replace(b, meshes=(replace(b.meshes[0], vertices=tuple(
+        (x, y, z * 5) for x, y, z in b.meshes[0].vertices)),))
+    c = replace(c, meshes=(replace(c.meshes[0], vertices=tuple(
+        (x, y * 4, z) for x, y, z in c.meshes[0].vertices)),))
+    result = calculate_group_form_scale([group("A", "a", "b", "c"), group("B", "d")],
+                                        {k.member_id: k for k in (a, b, c, d)},
+                                        up=(0, 0, 1), recipe=recipe(yaw_steps=1))
+    pair = result["pairs"]['["A","B"]']
+    from scipy.optimize import linear_sum_assignment
+    from scipy.spatial.distance import cdist
+    target = np.asarray(result["groups"]["B"]["members"][0]["sampling"]["normalized_points"])
+    independent_costs = []
+    for member in result["groups"]["A"]["members"]:
+        points = np.asarray(member["sampling"]["normalized_points"])
+        costs = cdist(points, target)
+        rows, columns = linear_sum_assignment(costs)
+        independent_costs.append(float(costs[rows, columns].sum() / len(points)))
+    assert max(independent_costs) > .1
+    assert [row["cF"]["value"] for row in pair["relations"]] == pytest.approx(independent_costs)
+    assert pair["form"]["value"] == pytest.approx(sum(independent_costs) / 3)
+
+
+def test_actual_highs_iteration_budget_can_stop_without_publishing_incumbent():
+    """A real finite-budget LP stop leaves the scalar null instead of using an incumbent."""
+    from features.group_form_scale import _balanced_transport
+    costs = np.random.default_rng(19).random((12, 13))
+    stopped = _balanced_transport(costs, recipe(transport_max_iterations=1))
+    assert stopped["value"] is None
+    assert stopped["status"] == "partial"
+    assert stopped["diagnostics"]["solver_status"] == 1
+    solved = _balanced_transport(costs, recipe(transport_max_iterations=500))
+    assert solved["status"] == "computed"
+    plan = np.asarray(solved["transport_plan"])
+    assert plan.sum(axis=1) == pytest.approx(np.full(12, 1 / 12))
+    assert plan.sum(axis=0) == pytest.approx(np.full(13, 1 / 13))
+    assert solved["diagnostics"]["duality_gap"] <= 1e-9
+
+
+def test_point_tolerance_validates_normalization_and_is_not_a_solver_budget():
+    """The required point tolerance changes validation of floating normalization residuals."""
+    result, pair = run_pair(body("a"), body("b"), configured=recipe(point_validation_tolerance=0))
+    sample = result["groups"]["A"]["members"][0]["sampling"]
+    assert sample["normalization_residual"] > 0
+    assert pair["form"]["value"] is None
+    assert pair["relations"][0]["cF"]["reason"] == "normalization residual exceeds point_validation_tolerance"
+    assert run_pair(body("a"), body("b"))[1]["form"]["status"] == "computed"
+
+
+def test_surface_sampling_is_area_uniform_and_keeps_open_surfaces():
+    """Disconnected open triangles are weighted by area, rather than vertex count."""
+    from features.group_form_scale import sample_body_surface
+    triangles = body("a", vertices=[(0, 0, 0), (2, 0, 0), (0, 2, 0),
+                                    (100, 0, 0), (101, 0, 0), (100, 1, 0)],
+                     triangles=[(0, 1, 2), (3, 4, 5)])
+    sampled = sample_body_surface(triangles, recipe=recipe(sample_count=4000))
+    assert sampled["status"] == "computed"
+    points = np.asarray(sampled["points"])
+    # The deterministic control has areas 2 and .5; broad bounds test weighting.
+    assert .77 < np.mean(points[:, 0] < 50) < .83
+    normalized = np.asarray(sampled["normalized_points"])
+    assert normalized.mean(axis=0) == pytest.approx([0, 0, 0], abs=1e-12)
+    assert np.mean(np.sum(normalized**2, axis=1)) == pytest.approx(1.)
+
+
+def test_missing_surface_part_blocks_form_but_retains_full_vertex_dimensions():
+    """A vertex-only required part is never silently dropped from the surface Body."""
+    a = body("a")
+    vertex_only = replace(a.meshes[0], id="vertex-only-part", triangle_indices=())
+    a = replace(a, meshes=(a.meshes[0], vertex_only))
+    _, pair = run_pair(a, body("b"))
+    assert pair["relations"][0]["cF"]["status"] == "invalid"
+    assert pair["relations"][0]["H_A"]["status"] == "computed"
+
+
+def test_degenerate_line_projection_can_keep_zero_width():
+    """A vertical surface projects to a line with valid zero short-side extent."""
+    vertical = dict(vertices=[(0, 0, 0), (4, 0, 0), (0, 0, 2)], triangles=[(0, 1, 2)])
+    result, pair = run_pair(body("a", **vertical), body("b", **vertical))
+    desc = result["groups"]["A"]["members"][0]
+    assert desc["L"]["value"] == 4
+    assert desc["W"]["value"] == 0
+    assert desc["W"]["status"] == "computed"
+    assert pair["relations"][0]["rW"]["status"] == "not_available"
+
+
+def test_requested_scope_pairs_and_duplicate_members_are_validated():
+    """Scope selection never silently invents groups or changes original masses."""
+    with pytest.raises(ValueError, match="scoped"):
+        calculate_group_form_scale([group("A", "a")], {"a": body("a")},
+                                   up=(0, 0, 1), recipe=recipe(), pairs=[("A", "missing")])
+    with pytest.raises(ValueError, match="repeats"):
+        calculate_group_form_scale([group("A", "a", "a")], {"a": body("a")},
+                                   up=(0, 0, 1), recipe=recipe())
+
+
+def test_count_mismatch_proves_different_composition_with_unknown_models():
+    """Known unequal original counts disprove identical composition independently of labels."""
+    result = calculate_group_form_scale([group("A", "a", "missing"), group("B", "b")],
+                                        {"a": body("a", type_ref=None), "b": body("b", type_ref=None)},
+                                        up=(0, 0, 1), recipe=recipe())
+    pair = result["pairs"]['["A","B"]']
+    assert pair["composition"]["conclusion"] == "different"
+    assert pair["composition"]["reason"] == "original member counts differ"
+    missing = result["groups"]["A"]["members"][1]
+    assert missing["source_refs"] == ["missing"]
+    assert missing["H"]["source_refs"] == ["missing"]
+
+
+def test_nominal_identity_never_shortcuts_actual_form():
+    """Same nominal metadata cannot force zero when effective geometric proportions differ."""
+    a, b = body("a"), body("b")
+    b = replace(b, meshes=(replace(b.meshes[0], vertices=tuple(
+        (x, y, 10*z) for x, y, z in b.meshes[0].vertices)),))
+    _, pair = run_pair(a, b)
+    assert pair["composition"]["conclusion"] == "same"
+    assert pair["form"]["value"] > .1
+    assert pair["relations"][0]["cF"]["route"] == "computed_geometry"
+

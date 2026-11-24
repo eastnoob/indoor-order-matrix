@@ -1,0 +1,93 @@
+# Group Form + Scale Implementation Plan
+
+> **For agentic workers:** Use superpowers:subagent-driven-development with the project verified-agent-workflow. Root is the only jj writer; dependent tasks reuse this existing jj workspace. User has authorized implementation; proceed through verification without another method-selection question.
+
+**Goal:** Implement the finalized five-output Form + Scale contract on neutral original-group Body facts, with reproducible numerical computation and the existing evidence-package lifecycle.
+
+**Architecture:** Keep sampling, geometry measurements and transport outside adapters/builders. Reuse NeutralSceneV2/AuthoredGroup/MeshGeometry3D; a focused scene-input adapter qualifies Body and preserves missing members. A package module supplies genuine source envelopes, descriptive outputs and shared raw cache/freshness.
+
+**Tech Stack:** Pixi Python 3.12.13, NumPy 2.4.3, SciPy 1.17.1, Shapely 2.1.2; existing shared evidence contracts. No new dependency or Blender process.
+
+**Spec:** [Final output/numerical contract](../specs/2026-11-24-group-form-scale-output-numerical-contract.md).
+
+## Global Constraints
+
+- Original furniture groups are the public units; member rows are nested explanations. Preserve all original members and n×m rows.
+- Exact cF/DF∈[0,√2], mean Euclidean point assignment and balanced equal-member transport; no DS|F, second scale LP, threshold/classifier or support.
+- Explicit up, uniform yaw grid, Body-derived samples and complete-Body H/L/W; preserve co-optimal rectangle ambiguity.
+- Required recipe values and sources have no hidden defaults. Finite JSON, independent per-quantity status, no missing-as-zero or changed denominator.
+- Raw-only default; existing cache/freshness and source-envelope lineage. No model export change, new registry, global cache or shared framework change.
+- Read actual adapter mesh coordinate/units provenance: native world/m meshes must not receive another placement or unit conversion. Analysis/default fallback is not qualified Body.
+- English-first docstrings for every function and comments for important numerical/source handoffs.
+- Root owns jj history. No remote push, merge, workspace deletion, IFC writes, Grid D/position changes or arrangement work.
+
+## Review Focus
+
+1. Native world-space Body must not be transformed twice; reject unqualified fallback geometry (Task 2).
+2. Equal-area rectangle ties can have different side lengths; retain alternatives rather than one Shapely winner (Task 1).
+3. Missing member/unknown type/zero dimension affect different quantities; preserve all pair rows (Tasks 1–2).
+4. Optional missing/stale distance must not contaminate intrinsic outputs or create illegal self-package lineage (Task 2).
+5. Solver controls must be used: point assignment finite termination is fixed, tolerance validates its output; group LP has real residual/budget controls (Task 1).
+
+## Shared Interfaces
+
+Task 1 owns `features/group_form_scale.py`:
+
+- `FormScaleRecipe(sample_count, yaw_steps, sampling_seed, point_validation_tolerance, transport_tolerance, transport_max_iterations, rectangle_area_relative_tolerance, dimension_tolerance_m)` — all required, immutable validated fields.
+- `MemberBody(member_id, meshes, type_ref, variant_ref, source_refs, complete, provenance)` — meshes is tuple[MeshGeometry3D,...]; absent/partial Body stays explicit. Metadata has no numerical shortcut authority by itself.
+- `calculate_group_form_scale(groups, members, *, up, recipe, pairs=None) -> dict` — groups are AuthoredGroup records; members maps original member ID to MemberBody; result contains `groups` keyed by original ID and `pairs` keyed by canonical JSON pair ID.
+- Group description contains original members/count and prepared measurements. Pair records contain `group_a/group_b`, `composition`, `form` (`value/status/reason` plus diagnostics), and `relations` (all member rows). Quantities are `{value,status,reason,scale_id,source_refs}`; no private NumPy arrays leak into JSON.
+
+Task 2 owns `features/group_form_scale_scene_input.py` and `features/group_form_scale_evidence_package.py`:
+
+- `form_scale_scene_inputs(scene, *, body_qualification) -> (groups, members)` — explicit per-member qualification where the neutral source cannot itself prove selected Body completeness. Input resolution does not measure geometry.
+- `build_group_form_scale_evidence_package()` and `run_group_form_scale_package(groups, members, *, up, recipe, parameter_sources, query, source_identity, cache_path=None, spatial_context=None, analysis_context=None, package_planes=None)`.
+- `spatial_context` is optional source-bound existing distance context; it must retain actual references/status and freshness, never recompute distance. A missing context is a valid unavailable spatial reading.
+- Stable package/function/channel/scale IDs exactly follow the spec. Reuse source envelopes and storage utilities. Pair source refs point to the two actual group inputs, not sibling outputs.
+
+## Task 1: Reproducible geometry and transport kernel
+
+**Files:** create `features/group_form_scale.py`, `test/test_group_form_scale.py`.
+
+**Consumes:** existing neutral records and the shared interfaces above. **Produces:** validated recipe/member facts and finite structured kernel results for Task 2.
+
+- [x] Write behavior tests for required values, same representation self-zero/replay, uniform scale, yaw-grid alignment, explicit up, three-to-one mass and count differences, missing members, all-pair size ownership, zero height, rectangle equal-side ties and unequal-side ties, independence from K/seed for dimensions and unrelated groups.
+- [x] Run `pixi run pytest test/test_group_form_scale.py -q`; record initial failure before implementation.
+- [x] Implement area-uniform seeded surface sampling, RMS normalization, uniform yaw + `linear_sum_assignment`, unregularized balanced `linprog(method="highs")` with actual budget/feasibility checks. Enumerate convex-hull edge orientations for minimum-area rectangle alternatives.
+- [x] Run the focused test command; record result, implementation report and file hashes. Tests of mathematical meshes prove arithmetic only, not architectural calibration. Implementer: 39 passed; independent acceptance pending.
+- [x] Different verifier runs acceptance and gives specification/quality verdicts; root accepts task-owned bytes with jj. Task 1: 39 tests plus 9 independent controls, SPEC PASS / QUALITY PASS; root hash readback matched.
+
+**visual:** omitted. Analytic controls establish this task's arithmetic; no invented scene diagram is evidence of real validity.
+
+## Task 2: Neutral Body handoff and five-channel publication
+
+**Files:** create `features/group_form_scale_scene_input.py`, `features/group_form_scale_evidence_package.py`, `test/test_group_form_scale_evidence_package.py`; necessary source-specific metadata fix only if actual neutral adapter facts are insufficient.
+
+**Consumes:** Task 1 types/result. **Produces:** a callable package entry, actual input envelopes, raw output, contract/cache_status/status/cache_key, optional processing via existing extension points if supplied.
+
+- [ ] Write failing tests for actual original-group target kinds, exact five channels, canonical orientation, nested quantity scales/statuses, source lineage, required parameter provenance, finite serialization, raw cache hit skipping kernel, relevant recipe/geometry invalidation and optional absent/stale distance isolation.
+- [ ] Add neutral scene handoff tests covering Body completeness, world-space transform/units, unknown classification and shared/missing members.
+- [ ] Implement the focused adapter and package using existing parameter/storage/freshness APIs; do not change shared classes or room_analysis_model.
+- [ ] Run `pixi run pytest test/test_group_form_scale.py test/test_group_form_scale_evidence_package.py -q`; record report/hashes.
+- [ ] Different verifier runs acceptance and supplies explicit spec/quality verdicts; root accepts task-owned bytes with jj.
+
+**visual:** omitted for metadata/cache/serialization; actual source-to-mesh placement is checked in Task 3.
+
+## Task 3: Designated IFC smoke, independent acceptance and delivery
+
+**Files:** create `scripts/design/group_level/run_group_form_scale_ifc.py`, `test/test_group_form_scale_ifc.py`, `docs/project/evidence/group-form-scale-implementation-v1.md`; update architecture, design index, research status and master checklist.
+
+**Consumes:** existing `load_ifc_neutral_scene`, original IFC and Task 2 entry. **Produces:** replayable explicit-recipe execution, source hashes, focused real-member measurements and minimal source/sample view.
+
+- [ ] Resolve the existing designated IFC from current project records; preserve before/after SHA. CLI requires all numerical recipe inputs and explicit up, records their origin. Do not add empirical defaults to production APIs.
+- [ ] Run actual Body input → kernel → package on original groups, reporting requested and computed coverage, solver budgets/errors and raw cache replay. A manageable real pair may establish entry correctness; do not call a subset complete-scene validation.
+- [ ] Use actual Body vertices plus derived samples for a small labelled side/plan view; compare dimensions with independent source extrema. Record tested scope and view hashes.
+- [ ] Freeze candidate hashes. Independent verifier runs focused tests and IFC acceptance, and reviews source/view evidence; a separate whole-scope review returns SPEC/QUALITY verdicts. Resolve substantive findings before completion.
+- [ ] Update the existing master `.6c` with exact implemented/verified scope and pending calibration/architectural acceptance; run affected shared serialization/parameter tests only if the integration actually exercises them.
+- [ ] Root confirms accepted hashes and records local jj commit(s), with no push/merge. Preserve all workspaces/evidence.
+
+**visual:** required for the actual source/sample placement and vertical-axis question; not used to establish cache/freshness or aesthetic validity.
+
+## Execution ledger
+
+Use [implementation evidence/ledger](../../project/evidence/group-form-scale-implementation-v1.md) as the single durable record. Formal Spec Kit feature artifacts do not exist for this slice; perform a requirement/plan/task coverage assessment, not a claimed Spec Kit command run.

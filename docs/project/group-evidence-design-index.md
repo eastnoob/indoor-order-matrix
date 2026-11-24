@@ -12,6 +12,12 @@ One-line decisions for the furniture-group evidence work. Keep this index
 short. Each entry points to the implementation or the design record that owns
 the detail.
 
+**Form + Scale implementation started, 2026-11-24:** the user authorized the
+readiness assessment and first implementation. The [implementation plan](../superpowers/plans/2026-11-24-group-form-scale-implementation.md)
+and [execution evidence](evidence/group-form-scale-implementation-v1.md) track the
+kernel, qualified neutral Body handoff, five-channel package and designated IFC
+smoke. Design acceptance does not replace implementation or architectural validation.
+
 **Form + Scale semantic clarification, 2026-11-24:** non-repeating forms remain
 valid relations: compare their form difference and each named dimension, preserving
 scale links or contrasts and spatial references. Repetition is not an admission
