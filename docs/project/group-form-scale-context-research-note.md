@@ -644,8 +644,9 @@ scope、原始输出内容及精确距离 port 的指纹另外进入依赖／缓
 
 ### 10.4 下一步设计收口与当前状态
 
-现有五个 raw 渠道继续提供底料；上述参照场属于拟议加工层。复用现有证据输出／场承载、
-依赖与缓存机制，在本包定义场配方，不把评分塞入共享场景 builder。发布的 target、
+现有五个 raw 渠道继续保留；参照场拟作为本包新增的核心 raw 发布渠道，不归入默认关闭
+的可选 processed。raw 本就允许包自身算法派生的结构化结果，详见 §10.6 的规范对照。
+复用现有证据输出、依赖与缓存机制，在本包定义场配方，不把评分塞入共享场景 builder。发布的 target、
 量尺／状态和配方版本须在获准实施前同步到正式合同；不先增加共享 schema 或模型字段。
 §9.3 的真实来源、成员、物理平面注册与 semantic raw 准入缺口仍须解决。
 
@@ -676,3 +677,61 @@ scope、原始输出内容及精确距离 port 的指纹另外进入依赖／缓
 全流程不人为设置判别阈值，不引入邻域半径、最近 K、相似分类或距离衰减核；保留
 连续差异及原始米数。现阶段提出的是结构化参照证据场，标量支持／最终归属尚未定义。
 本节补全设计记录，没有实现上述流程，也没有接入真实距离或改变现有结果。
+
+### 10.6 正式输出及证据包缓存落点（规范核对，2026-11-24）
+
+本次重新阅读并对照了[证据包最小通用规范](../superpowers/specs/2026-10-30-evidence-package-minimal-standard.md)、
+[统一输出合同](../superpowers/specs/2026-10-28-evidence-package-output-contract.md)、
+[现行结构与生命周期](evidence/evidence-package-structure.md)、
+[freshness 协议](../superpowers/specs/2026-10-28-evidence-package-freshness-cache-status-protocol.md)
+及[模型侧缓存设计](../superpowers/specs/2026-11-15-parameter-owned-sidecar-cache-design.md)，
+并核对 `field_core.py`、本包入口和 `evidence_package_storage.py` 的实际实现。
+
+**层级决定：参照场是本包的核心 raw 输出。**前述聊天中将新场先归为 processed 的判断
+撤回。规范中的 raw 已包含包自身算法发布的派生渠道；processed 是显式配置、默认关闭
+的可选后处理，不能让本包承诺的核心场依赖这个开关。
+
+| 输出 | 目标及内容 | 设计／实现状态 |
+| --- | --- | --- |
+| `group_description` | 每个原组的成员、构成、具名尺寸及来源 | 现有 raw |
+| `composition_comparison` | 原组对的数量与构成关系 | 现有 raw |
+| `group_member_form_difference` | 原组对的连续 DF 与计算解释 | 现有 raw |
+| `member_form_scale_relations` | 全部具名成员对的 cF、两端 H/L/W、有方向倍比及逐量状态 | 现有 raw |
+| `spatial_context` | 原组对的真实位置／欧氏距离引用及各自状态 | 现有 raw；真实距离仍缺失 |
+| `reference_field`（暂名） | 以原组 k 为 target，保存该参照的完整结构化场列 | 拟新增核心 raw 渠道，尚未实现 |
+
+建议 `reference_field.observation` 包含 `field_id`、`anchor_group_id`、完整 `scope`、
+有来源的位置引用、`cells[g]` 及逐渠道覆盖／缺失计数。每个 cell 关联 `(field_id,g)`，
+保留 §10.2 的连续形态／具名尺寸／构成／原始距离及各自状态；不人为设置阈值，
+不强压为支持或归属总分。公开 target 仍为真实参照原组，无须增加共享模型层。
+完整成员关系可在同一发布对象内以显式 locator 去重保存，必须能恢复实际具名行。
+
+`derived_from` 追溯真实 source envelopes 和已声明、合格的外部欧氏渠道。
+本包其他 raw 结果只作内部 locator，不伪造同包外部依赖；共享核心拒绝包自依赖。
+失败／过期距离引用只留审计与缺失原因，不作为有效数值来源。只有空间渠道缺失时，
+场保留已知形态／尺寸并标相应 partial／逐量状态，不以零代填，也不抹掉其他渠道。
+
+**最终必须由证据包入口保存和读回缓存。**拟复用现有 `EvidencePackageOutput`，完整
+保留 source envelopes、原五渠道、新场渠道及紧凑外部 dependencies；不另造场／缓存
+框架。新增渠道与场语义进入本包输出／算法／schema／缓存版本，不能按旧五渠道身份
+接受历史缓存为新场结果。
+
+现有实现与最终落点分开记录：
+
+- 当前 `run_group_form_scale_package` 使用 `cache_path` 读取／校验／保存普通 raw receipt，
+  返回 `raw_output`、`processed_output=None`、`contract`、`status`、`cache_key`、
+  `cache_hit` 和 `cache_status`；真实 design runner 传入 `output/raw_cache.json`，另存
+  `raw_output.json` 作发布导出。`cache_path=None` 不持久化。这条路径已存在，新场不在其中。
+- 最终场的存储绑定应复用已有 `OutputPortContract`／`CacheStore`，按来源、包、语义输出、
+  raw 层级和计算身份寻址；语义输出暂称 `form_scale_reference_field`，与渠道名分别声明。
+  保存模型默认遵循既有模型旁 sidecar／显式缓存目录规则；设计 run 导出目录不自动等于
+  模型侧缓存。这是本包尚待实现的接线，不声称当前已完成迁移。
+- 缓存身份绑定真正影响结果的来源内容、原组与成员、scope／参照、平面／坐标注册、
+  有效计算参数、精确欧氏 port／payload 依赖和算法／输出版本。路径、时间戳、显示选择
+  不改变计算身份。保留输出内容指纹；复用前独立重建 current contract 并核验真实依赖。
+- `status` 报告返回结果是否当前有效；`cache_status` 保留查缓存时的命中／重算理由。
+  fresh 与各渠道 computed／partial／unavailable 分开。源或相关版本变化按实际依赖失效；
+  旧快照留作审计，不作为当前场。现有 combined 入口允许整包失效，不承诺局部免算重绑。
+
+只有未来另有具名加工需求才配置 processed，并使用独立加工身份／缓存，保留核心 raw。
+现阶段没有实现新场发布、semantic 缓存接线、来源注册或新数据验证。

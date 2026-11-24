@@ -15,6 +15,16 @@ viewer-first recommendation is withdrawn; its semantic-port/source/plane finding
 remain relevant. No real distance adoption occurred; all 666 spatial outputs
 remain unavailable and `.6c` stays open.
 
+**Form + Scale output/cache contract audit, 2026-11-24:**
+[Research note §10.6](project/group-form-scale-context-research-note.md#106-正式输出及证据包缓存落点规范核对2026-11-24)
+proposes an additive core raw reference-field channel, retaining all five existing
+raw channels. Raw already permits package-derived structured results; the earlier
+chat suggestion to require optional processed is withdrawn. Each real anchor
+group publishes its complete field column. Final semantic-output/CacheStore
+binding is designed, not implemented: current FormScale uses ordinary explicit
+cache_path raw receipts and returns processed_output=None. No new field/cache
+wiring or current distance proof has been implemented.
+
 **Form + Scale source correction, 2026-11-24:** user explicitly requires sampling
 the existing Analysis/MassPatch substitute, never original Body. The
 [v2 source contract](superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)

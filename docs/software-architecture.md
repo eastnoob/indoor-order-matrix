@@ -10,6 +10,12 @@
 平面准入，复用现有 output／dependency／cache；不修改共享模型或框架。当前代码、
 缓存与 666 个 unavailable 空间渠道未变，`.6c` 仍开放。
 
+**Form + Scale 正式输出／缓存规范核对，2026-11-24：**[研究笔记 §10.6](project/group-form-scale-context-research-note.md#106-正式输出及证据包缓存落点规范核对2026-11-24)
+明确参照场拟作为新增核心 raw 渠道，保留既有五渠道；撤回聊天中先归入可选 processed
+的判断。每个真实参照组 k 发布完整场列，逐单元保留形态／具名尺寸／原始欧氏量及状态。
+最终接已有 semantic-output／CacheStore 模型侧缓存；当前代码仍只有普通 `cache_path`
+raw receipt，`processed_output=None`，未实现新场或模型侧存储绑定。只更新设计，未改代码。
+
 **Form + Scale 来源纠正，2026-11-24：**用户要求只采样已有 Analysis／MassPatch
 替身。现已在原任务工作区完成 `group_form_scale.py`、scene-input／package 和专用
 IFC runner：原组／成员身份不变，独立替身 owner 显式绑定原成员；采样保留重叠／

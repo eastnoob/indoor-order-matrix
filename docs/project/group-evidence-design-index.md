@@ -22,6 +22,11 @@ field-structure proposal; §9's viewer-first recommendation is withdrawn. No
 implementation or actual distance adoption; all 666 spatial channels and `.6c`
 acceptance remain open.
 
+**Form + Scale output/cache audit, 2026-11-24:** [Research note §10.6](group-form-scale-context-research-note.md#106-正式输出及证据包缓存落点规范核对2026-11-24)
+places the proposed reference field in core raw alongside the five existing
+channels; optional processed remains separate. Final semantic CacheStore binding
+is not yet implemented; current ordinary raw receipts contain no new field.
+
 **Form + Scale source correction, 2026-11-24:** user now chooses existing
 Analysis/MassPatch as the only sampling source. The v2 contract retains saved
 overlapping/internal proxy surfaces and labels H/L/W as substitute extents;
