@@ -178,3 +178,44 @@ the interactive chart must cover every saved pair, without selecting winners.
 self-pairs stay unpublished; DF/cF use 0…√2; size ratios remain directed B/A;
 missing quantities do not become zero; no new numerical/architectural threshold,
 package API, dependency, source extraction, field or spatial score is introduced.
+
+## Continuation: actual model-plan overlays, 2026-11-24
+
+User correction: the required visualization is directly over the actual model
+plan. The previous chart completion does not complete this requirement.
+Workspace: `form-scale-context-research-20261123` at
+`D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/form-scale-context-research-20261123`;
+base `26ac9556a93129eb96a32315a3f7522bf6393d7b`, current change `wqllylmn`,
+initial commit `045b12e1`. Root is the sole version writer; jj remains required.
+
+- [x] Geometry helper: authenticate complete saved Analysis geometry, preserve
+  all original IDs, and project world metres once to the published plane.
+  If source rereading is necessary, verify the exact source SHA and document it.
+- [x] Interactive viewer: one actual plan with all 37 groups / 95 members;
+  explicit reference selection maps existing DF/composition to real footprints.
+  Group descriptions, member H/L/W and selected canonical member relations stay
+  attached to actual positions. Preserve every pair and member-row option.
+- [x] Static renderer: directly visible plan PNG/SVG, with fixed DF/cF ruler,
+  categorical unknown/self states, readable group labels and source manifest.
+- [x] Independent acceptance: verify geometry/source/coordinate frame and saved
+  values separately from rendering; inspect actual plan and interaction; issue
+  SPEC and QUALITY verdicts. Root records verified bytes and local jj checkpoint.
+
+**visual: required.** Resolve whether the visible result depicts furniture in
+the model's actual shared plan, with values directly on their footprints and
+legible reference/identity. No per-group recentering, sample convex-hull stand-in,
+distance inference, interpolated field, new package channel or Grid work.
+
+Allowed code: three new design scripts above. Consumed interfaces: authenticated
+old viewer payload and saved source/cache facts; produced: authenticated
+`plan_geometry.json`, plan HTML, PNG/SVG and manifests in the new plan directory.
+Protected: production metrics/package/shared model, source IFC/raw/cache and all
+old visual artifacts. Pixi executes checks; root owns documentation and versions.
+
+Completed evidence: `outputs/design/group_form_scale_acceptance/plan-20261124/`.
+Independent SPEC / QUALITY pass for the final three script hashes; all source
+coordinates and triangle unions match exactly, including 70 holes per plot.
+Root actually viewed four PNGs and all interactive modes, G04 reference/G01
+target/all nine rows, original member clicking and zoom/reset. Static files use
+G01 reference and G01/G02 row 0; the interactive plan retains every saved option.
+Only source-envelope Analysis furniture is shown; no room wall data was invented.

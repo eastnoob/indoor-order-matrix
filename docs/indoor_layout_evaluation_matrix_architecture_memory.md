@@ -1,5 +1,23 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Model-plan correction delivered, 2026-11-24:** the user requires results
+directly over the actual model plan. The four previous statistical chart types
+were technically delivered but did not satisfy this target. Continue the same
+Form + Scale design workline with authenticated Analysis footprints in one
+world/metre plane; display saved DF/composition for an explicit original-group
+reference and show member dimensions/relations at their true locations. New
+design-only geometry/view/plot scripts and `real37-20261124-plan/` artifacts
+belong outside the package. Do not average pair values into a new group score,
+invent distance/thresholds, or resume Grid position. Preserve prior artifacts;
+source identity, geometry projection and values independently pass SPEC/QUALITY
+with 31 protected paths unchanged. The cache supplies 36,744 world vertices and
+39,744 triangles; 95 exact projected footprints retain 70 holes, coordinate and
+area deltas both zero. Root viewed all four static overlays and the live plan,
+including four modes, reference/member-row changes and zoom/reset. The map legend
+stays outside furniture; screen labels remain readable during zoom. The existing
+implementation ledger owns exact receipts and local checkpoint. This furniture
+Analysis plan does not add unsaved walls or claim architectural/user acceptance.
+
 **Form + Scale visual-delivery correction, 2026-11-24 (verified delivery):** the old
 standalone reader contains a collapsed DF matrix and selected-pair sample plots,
 but composition is text and member dimensions are tables. Continue the existing

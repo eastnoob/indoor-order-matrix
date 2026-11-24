@@ -452,3 +452,100 @@ No production package, saved numerical result, source IFC or dependence was
 changed. Spatial contexts remain unavailable. Sampling calibration,
 architectural interpretation, new reference-field implementation and user
 visual acceptance are not claimed by this display delivery.
+
+## User correction: actual model-plan overlay, 2026-11-24
+
+The user clarified that results must be visualized directly on the real model
+plan. The preceding statistical-chart delivery did not satisfy this goal;
+its SPEC/QUALITY verdicts cover those charts only.
+
+Continue the same task-owned jj workspace
+`D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/form-scale-context-research-20261123`.
+Base `26ac9556a93129eb96a32315a3f7522bf6393d7b`; initial empty change
+`wqllylmn`, commit `045b12e1`. Root remains sole version writer. Installed jj
+help was inspected; no Git fallback, remote push, merge or cleanup is needed.
+
+Implementation brief: add only three design scripts, a geometry JSON, actual
+plan PNG/SVG and an interactive SVG plan in `real37-20261124-plan/`. Inputs are
+the authenticated old viewer payload and complete world/metre Analysis meshes
+saved in raw-cache source envelopes. No IFC reread or metric calculation is
+needed. All original identities and placement are preserved; triangle projection
+and union only construct display footprints, not a new metric or sampling source.
+One explicit original reference controls the existing DF/composition relation
+colors. The plan also shows group descriptions and member H/L/W; selecting a
+member relation highlights its real endpoints with saved cF/canonical B/A.
+
+Visual: required, to establish the actual shared model plane and readable
+placement of result overlays. Independent source reconstruction, exact values,
+protected-byte checks and actual browser/image inspection precede completion.
+The independent verifier has frozen 31 protected paths and independently read
+37 groups / 95 members / 36,744 world vertices / 39,744 source triangles.
+No threshold, distance, interpolation, group-average score or new reference-field
+package channel is introduced. Grid position stays paused.
+
+### Final model-plan implementation and acceptance
+
+Executed in this workline with Pixi Python 3.12.13 (all exit 0):
+
+```text
+pixi run python -B scripts/design/group_level/form_scale_plan_geometry.py --input-dir outputs/design/group_form_scale_ifc/real37-20261124-analysis-k128m36 --view-dir outputs/design/group_form_scale_view/real37-20261124 --output-dir outputs/design/group_form_scale_view/real37-20261124-plan
+pixi run python -B scripts/design/group_level/view_group_form_scale_plan.py --view-dir outputs/design/group_form_scale_view/real37-20261124 --geometry outputs/design/group_form_scale_view/real37-20261124-plan/plan_geometry.json --output-dir outputs/design/group_form_scale_view/real37-20261124-plan
+pixi run python -B scripts/design/group_level/plot_group_form_scale_plan.py --view-dir outputs/design/group_form_scale_view/real37-20261124 --geometry outputs/design/group_form_scale_view/real37-20261124-plan/plan_geometry.json --output-dir outputs/design/group_form_scale_view/real37-20261124-plan
+pixi run python -B outputs/design/group_form_scale_acceptance/plan-20261124/independent_plan_acceptance.py
+```
+
+The geometry/viewer generation commands and independent Node/artist execution
+are recorded with their exact arguments in the acceptance directory logs and
+receipts. Complete geometry is read from `raw_cache.json` source envelopes,
+authenticated against the accepted publication. No IFC reread is needed.
+37 groups / 95 members / 36,744 world vertices / 39,744 source triangles match
+the independent source reconstruction exactly. Projection is `(world-origin)`
+against the declared basis once, with zero coordinate delta and zero projected
+union symmetric difference. All 70 holes survive. Matplotlib nonzero fill uses
+robust ring orientation rather than cancellation-prone world-coordinate area.
+
+New artifacts in `real37-20261124-plan/`:
+
+- `df_plan.png/svg`: full original furniture plan, existing DF against G01,
+  fixed 0…sqrt(2), reference itself explicitly unpublished.
+- `composition_plan.png/svg`: same plan with published categories and unknown.
+- `group_description_plan.png/svg`: original group/count labels and individual
+  published member H in metres; complete H/L/W retained in the manifest.
+- `member_form_scale_plan.png/svg`: real endpoints of canonical G01/G02 row 0,
+  annotated H/L/W, cF and original B/A.
+- `index.html`: interactive real plan, all four modes, 37 possible references,
+  all 666 pairs / 4386 member rows, member selection, zoom and pan.
+- `plan_geometry.json`, `plan_view_receipt.json`, `plan_static_manifest.json`:
+  exact geometry, inputs and outputs bound by content hashes.
+
+Independent final **SPEC PASS / QUALITY PASS** is recorded in
+`plan-20261124/independent-plan-report.json` and
+`independent-plan-final-readable-labels.log`. Actual checks include 380
+Matplotlib member paths (95 per image), all four sets of 70 hole windings,
+all static facts and hashes, 7030 reference/mode fill checks, all 666 canonical
+pairs in both reference directions, all 285 member dimension fills and 3945
+screen-font checks at three viewports and three zoom levels. The 31 protected
+paths remain unchanged. This is fresh model-plan acceptance, distinct from
+the previous statistical-chart verdicts.
+
+Final script SHA256 values:
+
+```text
+form_scale_plan_geometry.py  6d97e5d41cae6be79440519c03073409a32426d536a06fea8fd8279e47c00e0d
+view_group_form_scale_plan.py 37fe8c5e7c59f106ad2dae61e3a8b623cf46a6c15e1bfc8d45f2f4e111b0ae72
+plot_group_form_scale_plan.py 6e7a9fb05a2e6ef1600e798c5241481bb868c844483c47dac921c9b3cd2bb5a4
+```
+
+Root opened and inspected all four PNGs. In the actual in-app browser, root
+viewed DF/composition/group-description/member-L modes, switched to G04
+reference, clicked the original G01 member, selected the last of all nine
+G01/G04 rows, zoomed and restored the full plane. The final page is restored to
+G01/G02 row 0 and marked as a deliverable. Readable labels stay 11/10/8.5 screen
+pixels and the legend stays in normal document flow outside the plan, so it
+cannot cover bottom-row furniture. The observed outcome is separately recorded
+in `root-browser-visual-check.json`; it does not imply user acceptance.
+
+The plan deliberately shows only source-envelope furniture Analysis substitutes;
+unsaved room walls are not invented. No numerical result, package API, metric,
+source IFC, shared model or dependency changed. Spatial outputs stay unavailable.
+Local jj checkpoint identity is recorded separately in `local-checkpoint.json`.
