@@ -1,12 +1,13 @@
 # 软件架构
 
-**Form + Scale 欧氏语境设计续作，2026-11-24：**用户要求第三项先用欧氏距离，
-只设计／写笔记，暂不实现。[研究笔记 §9](project/group-form-scale-context-research-note.md#9-第三项先用欧氏距离设计续作2026-11-24)
-推荐完整组对 raw 米数／DF／具名尺度关系与位置图联动。未来接入复用独立 Euclidean
-semantic raw 口、`load_raw_port` 和现有 dependency，在本包增加显式来源／成员／平面准入；
-旧 combined 校验无法直接接现存真实 runner 输出，不能通过改旧 query 绕过。
-不选择 processed proximity 或邻域均值。当前实现、缓存行为及 666 个 unavailable 空间渠道
-保持原状态；没有新代码、真实注册或图面验收。
+**Form + Scale 场目标纠正，2026-11-24：**用户明确目标是证据场，撤回以交互查阅
+为终点的 §9 推荐。[研究笔记 §10](project/group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)
+现提出真实原组锚定的全作用域多通道场：两两比较供底料，按参照 k 组织全部 g 的
+形式差异、具名成员尺寸关系及显式物理尺度下的欧氏空间权重；不做组间一对一分配。
+该场层仍属待用户审阅的设计，不是现有五渠道已实现的能力。空间核及作用尺度属于
+显式提案，不是已标定近接／归属分数。未来 semantic raw 接入仍须补本包来源／成员／
+平面准入，复用现有 output／dependency／cache；不修改共享模型或框架。当前代码、
+缓存与 666 个 unavailable 空间渠道未变，`.6c` 仍开放。
 
 **Form + Scale 来源纠正，2026-11-24：**用户要求只采样已有 Analysis／MassPatch
 替身。现已在原任务工作区完成 `group_form_scale.py`、scene-input／package 和专用
