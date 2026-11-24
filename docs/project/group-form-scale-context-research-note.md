@@ -726,9 +726,11 @@ scope、原始输出内容及精确距离 port 的指纹另外进入依赖／缓
 现有实现与最终落点分开记录：
 
 - 当前 `run_group_form_scale_package` 使用 `cache_path` 读取／校验／保存普通 raw receipt，
-  返回 `raw_output`、`processed_output=None`、`contract`、`status`、`cache_key`、
-  `cache_hit` 和 `cache_status`；真实 design runner 传入 `output/raw_cache.json`，另存
-  `raw_output.json` 作发布导出。`cache_path=None` 不持久化。这条路径已存在，新场不在其中。
+  默认仍返回 `processed_output=None`；若显式传入
+  `build_group_form_scale_standardization_processor()`，则按现有 lifecycle 生成独立
+  `processed_output`，并在 raw cache 同目录以 `processed-<processed_cache_key>.json` 保存／读回。
+  返回值同时包含 `processed_cache_hit`；`cache_path=None` 仍不持久化。这条路径只处理现有
+  数值渠道，参照场不在其中。
 - 最终场的存储绑定应复用已有 `OutputPortContract`／`CacheStore`，按来源、包、语义输出、
   raw 层级和计算身份寻址；语义输出暂称 `form_scale_reference_field`，与渠道名分别声明。
   保存模型默认遵循既有模型旁 sidecar／显式缓存目录规则；设计 run 导出目录不自动等于
@@ -740,8 +742,11 @@ scope、原始输出内容及精确距离 port 的指纹另外进入依赖／缓
   fresh 与各渠道 computed／partial／unavailable 分开。源或相关版本变化按实际依赖失效；
   旧快照留作审计，不作为当前场。现有 combined 入口允许整包失效，不承诺局部免算重绑。
 
-只有未来另有具名加工需求才配置 processed，并使用独立加工身份／缓存，保留核心 raw。
-现阶段没有实现新场发布、semantic 缓存接线、来源注册或新数据验证。
+当前已有一个具名、显式 opt-in 的 processed 函数：
+`group_form_scale_standardize_form_values`。它只把 DF／cF 除以固定理论上界
+`sqrt(2)`，形成独立的 unit-interval 形态差异读法；H/L/W、B/A 倍比、构成事实和距离
+引用保留各自原量尺，不引入阈值、距离权重或融合分数。它不改变 raw，使用独立 processor
+身份／缓存；默认仍关闭。参照场发布、semantic 场缓存接线、来源注册和新数据验证仍未实现。
 
 ### 10.7 三类计算、五个输出与尚缺的场强算法（2026-11-24）
 

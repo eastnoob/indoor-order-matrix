@@ -6,16 +6,21 @@ from functools import partial
 from itertools import combinations
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 import scipy
 
 from . import group_form_scale as kernel
 from .evidence_package_parameters import ParameterSchema, ParameterSpec
-from .evidence_package_storage import load_raw_entry, save_raw_output
+from .evidence_package_storage import (
+    load_processed_entry, load_raw_entry, processed_cache_key,
+    save_processed_output, save_raw_output,
+)
 from .field_core import (
     EvidenceChannelRecord, EvidenceChannelReference, EvidenceOutputChannel,
-    EvidenceOutputScale, EvidencePackage, EvidencePackageDependency, FieldQuery,
+    EvidenceOutputProcessor, EvidenceOutputScale, EvidencePackage,
+    EvidencePackageChannelReference, EvidencePackageDependency, FieldQuery,
     FieldResultEnvelope, FieldResultStatus, _json_value,
     build_evidence_package_contract, build_field_result_cache_identity,
     evaluate_evidence_package_freshness, fingerprint_evidence_dependency,
@@ -33,6 +38,9 @@ OBSERVATION_SCHEMA = "group-form-scale-observations/v2"
 SOURCE_CHANNEL = "form_scale_input"
 CHANNELS = ("group_description", "composition_comparison", "group_member_form_difference",
             "member_form_scale_relations", "spatial_context")
+STANDARDIZATION_PROCESSOR_ID = "group_form_scale_standardize_form_values"
+STANDARDIZATION_PROCESSOR_VERSION = "group-form-scale-standardized-values/1"
+STANDARDIZATION_FORM_SCALE_ID = "group-form-scale.member-form-emd-unit-interval/v1"
 PARAMETER_SCHEMA = ParameterSchema(PACKAGE_ID, "group-form-scale-parameters/v2", (
     ParameterSpec("sample_count", int, minimum=2),
     ParameterSpec("yaw_steps", int, minimum=1),
@@ -259,10 +267,122 @@ def _output_records(context, *, pairs=None, bindings=None):
     return tuple(outputs)
 
 
-def build_group_form_scale_evidence_package():
-    """Return the five-channel raw publisher with no optional scoring processor."""
+def _raw_package_reference(raw_output, output):
+    """Point a processed channel at the exact raw target/channel it transforms."""
+    return EvidencePackageChannelReference(
+        raw_output.package_id, raw_output.output_identity,
+        output.target["identity"], output.channel,
+    )
+
+
+def _normalize_form_quantity(quantity):
+    """Add a unit-interval view for one finite cF quantity without changing its raw value."""
+    item = _json_value(quantity)
+    if not isinstance(item, Mapping):
+        return {"value": None, "status": "invalid", "reason": "form quantity is not structured"}
+    normalized = dict(item)
+    value = item.get("value")
+    if item.get("status") == FieldResultStatus.COMPUTED.value and isinstance(value, (int, float)):
+        if math.isfinite(float(value)) and 0 <= float(value) <= math.sqrt(2):
+            normalized["value"] = float(value) / math.sqrt(2)
+            normalized["scale_id"] = STANDARDIZATION_FORM_SCALE_ID
+            normalized["normalization"] = "value / sqrt(2); theoretical cF/DF upper bound"
+            return normalized
+    normalized["value"] = None
+    normalized["reason"] = item.get("reason") or "form quantity is unavailable for normalization"
+    return normalized
+
+
+def _standardize_form_scale(raw_output, parameters):
+    """Project only form-difference quantities to a reviewed unit interval.
+
+    Dimensions, ratios, composition facts and distance references remain in their
+    native declared scales; no threshold, fusion score or distance weighting is
+    introduced by this optional processed port.
+    """
+    del parameters
+    outputs = []
+    for raw in raw_output.outputs:
+        reference = (_raw_package_reference(raw_output, raw),)
+        if raw.channel == "group_member_form_difference":
+            value = raw.observation
+            usable = (raw.status in {FieldResultStatus.COMPUTED, FieldResultStatus.PARTIAL}
+                      and isinstance(value, (int, float)) and math.isfinite(float(value)))
+            observation = (float(value) / math.sqrt(2) if usable else None)
+            status = raw.status if usable else (FieldResultStatus.PARTIAL if raw.status is FieldResultStatus.PARTIAL
+                                                else raw.status)
+            outputs.append(EvidenceOutputChannel(
+                target=raw.target, channel="standardized_group_member_form_difference",
+                observation=observation, status=status,
+                scale=EvidenceOutputScale(
+                    meaning="Dimensionless group form difference on the fixed theoretical cF/DF bound",
+                    scale_id=STANDARDIZATION_FORM_SCALE_ID,
+                    units="dimensionless", value_range=(0., 1.),
+                    endpoint_meanings=("zero finite normalized form difference",
+                                       "theoretical cF/DF upper bound"),
+                    normalization_method="value / sqrt(2); no threshold or cross-channel fusion",
+                ),
+                derived_from=reference, source_ids=raw.source_ids,
+                provenance={"method": "form_difference_bound_normalization",
+                            "algorithm_version": STANDARDIZATION_PROCESSOR_VERSION,
+                            "source_scale_id": raw.scale.scale_id,
+                            "theoretical_upper_bound": math.sqrt(2),
+                            "preserves_native_scales": True},
+                explanation=("Raw DF is unavailable; no normalized value was manufactured."
+                             if observation is None else ""),
+            ))
+        elif raw.channel == "member_form_scale_relations":
+            observation = _json_value(raw.observation)
+            usable = raw.status in {FieldResultStatus.COMPUTED, FieldResultStatus.PARTIAL}
+            if usable and isinstance(observation, Mapping):
+                observation = dict(observation)
+                rows = []
+                for row in observation.get("relations", ()):
+                    normalized_row = dict(row)
+                    if isinstance(row, Mapping) and "cF" in row:
+                        normalized_row["cF_normalized"] = _normalize_form_quantity(row["cF"])
+                    rows.append(normalized_row)
+                observation["relations"] = rows
+                observation["normalization"] = {
+                    "form_quantity": "cF / sqrt(2)",
+                    "theoretical_upper_bound": math.sqrt(2),
+                    "dimensions_and_ratios": "preserved in native declared scales",
+                }
+            elif not usable:
+                observation = None
+            outputs.append(EvidenceOutputChannel(
+                target=raw.target, channel="standardized_member_form_scale_relations",
+                observation=observation, status=raw.status,
+                scale=EvidenceOutputScale(
+                    meaning="Structured member form/scale relations with cF unit-interval view",
+                    scale_id="group-form-scale.member-form-scale-relations-standardized/v1",
+                    normalization_method="nested cF values divided by sqrt(2); H/L/W and B/A ratios unchanged",
+                ),
+                derived_from=reference, source_ids=raw.source_ids,
+                provenance={"method": "member_relation_form_normalization",
+                            "algorithm_version": STANDARDIZATION_PROCESSOR_VERSION,
+                            "theoretical_upper_bound": math.sqrt(2),
+                            "preserves_native_scales": True},
+                explanation=("Some nested cF values remain unavailable; native quantities are retained."
+                             if raw.status is not FieldResultStatus.COMPUTED else ""),
+            ))
+    return tuple(outputs)
+
+
+def build_group_form_scale_standardization_processor():
+    """Configure the opt-in processed port for independent form-value normalization."""
+    return EvidenceOutputProcessor(
+        function_id=STANDARDIZATION_PROCESSOR_ID,
+        version=STANDARDIZATION_PROCESSOR_VERSION,
+        function=_standardize_form_scale,
+    )
+
+
+def build_group_form_scale_evidence_package(*, output_processor: EvidenceOutputProcessor | None = None):
+    """Return the five-channel raw publisher with an optional processed port."""
     return EvidencePackage(PACKAGE_ID, OUTPUT_FUNCTION_ID, OUTPUT_FUNCTION_VERSION,
-                           output_function=None, context_output_function=_output_records)
+                           output_function=None, context_output_function=_output_records,
+                           output_processor=output_processor)
 
 
 def _versioned_source(source_identity):
@@ -442,7 +562,9 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity):
 
 def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sources,
                                  query, source_identity, cache_path=None, spatial_context=None,
-                                 analysis_context=None, package_planes=None, pairs=None):
+                                 analysis_context=None, package_planes=None, pairs=None,
+                                 output_processor: EvidenceOutputProcessor | None = None,
+                                 require_raw_cache_hit: bool = False):
     """Own qualified input publication, explicit parameters and shared raw receipt reuse."""
     groups = tuple(groups)
     context = resolve_package_analysis_context((), analysis_context=analysis_context, package_planes=package_planes)
@@ -475,7 +597,7 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
                         "spatial_bindings": [{"reference": _json_value(ref), **binding} for ref, binding in bindings.items()]},
               **methods}
     parameters = PARAMETER_SCHEMA.capture_calculated(values, sources=parameter_sources)
-    package = replace(build_group_form_scale_evidence_package(),
+    package = replace(build_group_form_scale_evidence_package(output_processor=output_processor),
                       context_output_function=partial(_output_records, pairs=None if pairs is None else selected, bindings=bindings))
     contract = build_evidence_package_contract(
         package_id=PACKAGE_ID, package_schema=OBSERVATION_SCHEMA, producer=__name__,
@@ -492,6 +614,8 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
     cached = load_raw_entry(cache_path, cache_key=cache_key, contract=contract, package=package) if cache_path is not None else None
     expected_sources = tuple(sorted(sources, key=lambda source: source.cache_identity["identity"]))
     hit = cached is not None and cached.raw_output.source_envelopes == expected_sources
+    if require_raw_cache_hit and not hit:
+        raise ValueError("Form + Scale replay requires a current raw cache hit")
     cache_status = evaluate_evidence_package_freshness(cached_contract=cached.cached_contract if hit else None,
                                                      current_contract=contract)
     if hit:
@@ -500,11 +624,30 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
     if cache_path is not None and not hit:
         save_raw_output(cache_path, cache_key=cache_key, contract=contract, raw_output=raw)
     status = evaluate_evidence_package_freshness(cached_contract=contract, current_contract=contract)
-    return {"raw_output": raw, "processed_output": None, "contract": contract, "status": status,
+    processed_output, processed_lookup = None, None
+    if output_processor is not None:
+        processed_path = (None if cache_path is None else Path(cache_path).parent /
+                          ("processed-" + processed_cache_key(raw, output_processor) + ".json"))
+        processed_lookup = (load_processed_entry(processed_path, raw_output=raw, processor=output_processor)
+                            if processed_path is not None and status["freshness"] == "fresh" else None)
+        processed_output = (processed_lookup.processed_output if processed_lookup is not None else
+                            package.process_output(raw, package_freshness=status["freshness"],
+                                                    analysis_context=context))
+        if processed_path is not None and processed_lookup is None and processed_output.error_code is None:
+            save_processed_output(processed_path, processed_output)
+        if processed_lookup is not None:
+            cache_status["processed_parameter_status"] = (
+                None if processed_lookup.parameter_status is None else dict(processed_lookup.parameter_status))
+            cache_status["processed_reuse_origin"] = dict(processed_lookup.reuse_origin)
+    return {"raw_output": raw, "processed_output": processed_output, "contract": contract, "status": status,
             "cache_key": cache_key, "cache_hit": hit, "cache_status": cache_status,
+            "processed_cache_hit": processed_lookup is not None,
             "package_freshness": status["freshness"], "analysis_context": context}
 
 
 __all__ = ["PACKAGE_ID", "SOURCE_CHANNEL", "CHANNELS", "PARAMETER_SCHEMA",
-           "build_group_form_scale_evidence_package", "run_group_form_scale_package"]
+           "STANDARDIZATION_PROCESSOR_ID", "STANDARDIZATION_PROCESSOR_VERSION",
+           "STANDARDIZATION_FORM_SCALE_ID",
+           "build_group_form_scale_evidence_package", "build_group_form_scale_standardization_processor",
+           "run_group_form_scale_package"]
 

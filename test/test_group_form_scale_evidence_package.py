@@ -116,6 +116,51 @@ def test_raw_cache_hit_skips_kernel_and_recipe_change_invalidates(tmp_path, monk
     assert third["processed_output"] is None
 
 
+def test_optional_standardized_port_preserves_raw_and_normalizes_only_form_values(tmp_path):
+    """The processed port is opt-in, independently cached, and never fuses channels."""
+    processor = package.build_group_form_scale_standardization_processor()
+    result = run(output_processor=processor, cache_path=tmp_path / "raw.json")
+    processed = result["processed_output"]
+    assert processed is not None and processed.error_code is None
+    assert result["processed_cache_hit"] is False
+    raw_df = channel(result, "group_member_form_difference")
+    normalized = next(item for item in processed.outputs
+                      if item.channel == "standardized_group_member_form_difference")
+    assert normalized.observation == pytest.approx(raw_df.observation / math.sqrt(2))
+    assert normalized.scale.value_range == (0., 1.)
+    assert normalized.scale.scale_id == "group-form-scale.member-form-emd-unit-interval/v1"
+    relations = channel(result, "member_form_scale_relations")
+    standardized_relations = next(item for item in processed.outputs
+                                  if item.channel == "standardized_member_form_scale_relations")
+    assert standardized_relations.observation["normalization"]["dimensions_and_ratios"] == (
+        "preserved in native declared scales")
+    for raw_row, std_row in zip(relations.observation["relations"],
+                                standardized_relations.observation["relations"]):
+        assert std_row["cF"]["value"] == raw_row["cF"]["value"]
+        if raw_row["cF"]["status"] == "computed":
+            assert std_row["cF_normalized"]["value"] == pytest.approx(
+                raw_row["cF"]["value"] / math.sqrt(2))
+        assert std_row["rH"] == raw_row["rH"]
+        assert std_row["H_A"] == raw_row["H_A"]
+
+
+def test_standardized_port_has_its_own_cache_identity_and_reuses_without_callback(tmp_path):
+    """Changing the processor recipe identity isolates processed cache reuse from raw cache reuse."""
+    processor = package.build_group_form_scale_standardization_processor()
+    cache = tmp_path / "raw.json"
+    first = run(output_processor=processor, cache_path=cache)
+    second = run(output_processor=processor, cache_path=cache)
+    assert second["cache_hit"] and second["processed_cache_hit"]
+    assert second["processed_output"] == first["processed_output"]
+    from dataclasses import replace
+    def forbidden(*_args, **_kwargs):
+        """Make an accidental callback on a processed cache hit observable."""
+        raise AssertionError("processed callback executed")
+    forbidden_processor = replace(processor, function=forbidden)
+    third = run(output_processor=forbidden_processor, cache_path=cache)
+    assert third["processed_cache_hit"]
+
+
 def test_parameter_snapshot_contains_thirteen_actual_explicit_sources():
     """Expose numerical controls and actual source/method context with no hidden defaults."""
     result = run()
