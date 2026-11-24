@@ -2,6 +2,70 @@
 
 Plan: [2026-11-24 implementation](../../superpowers/plans/2026-11-24-group-form-scale-implementation.md). Spec: [final contract](../../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md).
 
+## Type / nominal composition / placement instance correction — 2026-11-25 (verified delivery)
+
+User identified that the real plan appears to classify a few repeating furniture
+types into many classes, and explicitly authorized a code correction across the
+affected flow. Work continues in the same task-owned jj workspace. Parent is
+`b64320c8c43f38bf69b6e174aba828fe95695b1c`; initial empty change `zurqnqtk`,
+commit `2d530d2f`. Installed jj is verified and its commit help inspected. Root
+remains sole version writer; no remote push, merge or cleanup is authorized.
+
+Source findings: 37 original group instances, 95 original member instances;
+three nominal type refs (37 tables, 44 Cozy chairs, 14 Normal chairs); three exact
+type/count compositions (16 one-Cozy+table, 14 two-Cozy+table, 7 two-Normal+table).
+All 95 effective variants are absent. G labels are assigned by sorted original
+group ID in the reader, not by a clustering algorithm. Some older sample and
+dimension views color identity by group-local member index, causing the same
+type to receive different identity colors. A shared source-bound display catalog
+and all four renderer updates repair that inconsistency.
+
+Ruling: nominal types and nominal type/count compositions may be displayed from
+existing exact refs without adding a geometric classifier or changing public
+analysis targets. Unknown effective variants stay unknown, and display metadata
+never overwrites existing numerical or categorical publication. Audit the
+production composition path separately before deciding whether it needs a fix.
+
+Production audit decision: `_composition` returns false `unknown` when member
+counts match and all nominal type refs are known but their multiplicities differ,
+solely because effective variants are absent. Root authorizes the minimal proof
+of difference before the qualified effective-variant equality branch. Same type
+with missing variants stays unknown. The real fixture has 98 such pairs; expected
+fresh outcomes are 434 different / 232 unknown / 0 same. Package output function,
+observation schema and composition scale advance to v3 to invalidate old raw
+cache reuse. Numeric algorithm/sampler/scales remain unchanged. Audit implements
+and self-tests this repair, then replays saved source envelopes without IFC
+access into `real37-20261125-semantics/`, with exact old/new numeric/state checks.
+
+Delegated ownership: `audit_visuals` audits the production path and implements
+the shared helper/tests; `viewer_charts` owns both viewers; `static_figures` owns
+both plot scripts. Their write sets are disjoint. Static independently accepts
+the helper; audit independently accepts the renderers. Root reviews evidence,
+maintains documentation and performs only accepted local version operations.
+Visual: required for the actual-plane type/combination views and legibility.
+Implementation and technical acceptance are complete; no user acceptance is inferred.
+
+Fresh all-group execution succeeded in
+`outputs/design/group_form_scale_ifc/real37-20261125-semantics-run/` with 37
+placement groups, 95 members, 666 pairs and 4386 member rows. The package
+published 434 `different` and 232 `unknown` composition conclusions, with no
+`same` result. The source IFC was unchanged and the warm replay skipped the
+kernel. The saved-source replay in
+`outputs/design/group_form_scale_ifc/real37-20261125-semantics-replay/` read
+only retained source envelopes, rejected the legacy v2 cache, made one cold
+kernel call, made zero warm calls, and proved all geometric readings, original
+source observations, and canonical B/A relations exact. The prior delivery
+directory stayed byte-for-byte unchanged.
+
+The independent renderer audit is
+`outputs/design/group_form_scale_acceptance/semantics-20261125/independent-renderer-audit-v2.json`.
+It verifies all published quantities and states, all 37/95 identities, all
+666 pairs and 4386 relation rows, the actual-plan geometry membership, and the
+v3 display counts. Root inspected the result reader, actual-plan viewer and
+static gallery in the browser. The earlier interrupted replay log is retained
+as history; the corrected receipt is
+`saved-source-replay-acceptance.json`.
+
 ## Workline and authority
 
 - Date: 2026-11-24, Europe/Berlin. User authorized readiness self-check, implementation design and code.

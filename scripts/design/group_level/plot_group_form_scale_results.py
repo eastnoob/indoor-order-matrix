@@ -19,21 +19,39 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 from matplotlib.colors import BoundaryNorm, ListedColormap
+from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+try:
+    from . import form_scale_display_semantics as display_semantics
+except ImportError:
+    import form_scale_display_semantics as display_semantics
 
 
 INK = "#203448"
 MISSING = "#dfb6c7"
 DIAGONAL = "#e2e6eb"
-TYPE_COLORS = ("#0072b2", "#d55e00", "#009e73", "#cc79a7")
+SAME = "#b7dcca"
+DIFFERENT = "#9fc9e4"
+UNKNOWN = "#fff1cc"
 
 
 def _hash(path):
     """Authenticate exact saved file bytes without following their source links."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _font():
+    """Keep shared Unicode nominal labels readable in exported figures."""
+    candidate = Path("C:/Windows/Fonts/msyh.ttc")
+    if candidate.exists():
+        font_manager.fontManager.addfont(str(candidate))
+        return font_manager.FontProperties(fname=str(candidate)).get_name()
+    return "DejaVu Sans"
 
 
 def _reject_constant(value):
@@ -82,14 +100,31 @@ def _save(fig, output_dir, stem, caption, records):
 
 
 def _matrix_axes(ax, groups):
-    """Label both matrix axes with every original group's stable viewer label."""
+    """Label original placement instances and their separate nominal composition."""
     ticks = np.arange(len(groups))
-    labels = [group["label"] for group in groups]
+    labels = [f"{group['label']} / {group['display']['nominal_composition_id'] or '?'}" for group in groups]
     ax.set_xticks(ticks, labels, rotation=90, fontsize=8)
     ax.set_yticks(ticks, labels, fontsize=8)
     ax.tick_params(length=0)
-    ax.set_xlabel("Original furniture group")
-    ax.set_ylabel("Original furniture group")
+    ax.set_xlabel("G = original placement group instance; C = nominal type-count composition")
+    ax.set_ylabel("Original placement group instance / nominal composition")
+
+
+def _scope_summary(payload):
+    """State nominal catalogs separately from original instance coverage."""
+    counts = payload["display_semantics"]["counts"]
+    return (f"{counts['nominal_types']} nominal furniture types | "
+            f"{counts['nominal_compositions']} nominal compositions | "
+            f"{counts['group_instances']} placement group instances | "
+            f"{counts['member_instances']} member instances")
+
+
+def _df_range(payload):
+    """Summarize saved DF observations without changing their theoretical ruler."""
+    values = [_value({"status": pair["form"]["status"], "value": pair["form"]["observation"]})
+              for pair in payload["pairs"]]
+    finite = [value for value in values if np.isfinite(value)]
+    return [min(finite), max(finite)] if finite else [None, None]
 
 
 def _matrices(payload):
@@ -128,18 +163,22 @@ def _plot_df(payload, values, output_dir, records):
     for i in range(len(payload["groups"])):
         ax.add_patch(plt.Rectangle((i - .5, i - .5), 1, 1, color=DIAGONAL, linewidth=0))
     _matrix_axes(ax, payload["groups"])
-    ax.set_title("Group form difference DF | all original group pairs\nAnalysis / MassPatch substitute surfaces; fixed scale", loc="left", fontsize=14, pad=16)
+    observed = _df_range(payload)
+    observed_text = f"{observed[0]:.6g}…{observed[1]:.6g}" if observed[0] is not None else "unavailable"
+    ax.set_title("Continuous form difference DF | original placement group instance pairs\n"
+                 f"Theoretical ruler 0…sqrt(2); saved observed range {observed_text}",
+                 loc="left", fontsize=13, pad=16)
     fig.colorbar(image, ax=ax, fraction=.04, pad=.03, label="DF (dimensionless)", ticks=[0, .25, .5, .75, 1, math.sqrt(2)])
     ax.legend(handles=[Patch(color=DIAGONAL, label="Diagonal: no self-pair output"),
                        Patch(color=MISSING, label="Unavailable / not computed")],
               loc="upper center", bbox_to_anchor=(.5, -.11), frameon=False, ncol=2, fontsize=9)
-    _save(fig, output_dir, "df_matrix", "All published original-group DF observations; symmetric display only; no thresholds, min-max rescaling or invented diagonal zeros.", records)
+    _save(fig, output_dir, "df_matrix", "Continuous saved DF between original placement group instances on Analysis / MassPatch surfaces. G identifies an instance and C its nominal composition. The theoretical 0…sqrt(2) ruler does not classify furniture types or compositions; diagonal self-comparisons remain unpublished.", records)
 
 
 def _plot_composition(payload, categories, output_dir, records):
     """Preserve same, different and unknown as distinct categorical observations."""
     fig, ax = plt.subplots(figsize=(11, 10), layout="constrained")
-    colors = ["#b7dcca", "#9fc9e4", "#fff1cc", MISSING, DIAGONAL]
+    colors = [SAME, DIFFERENT, UNKNOWN, MISSING, DIAGONAL]
     cmap = ListedColormap(colors)
     ax.imshow(categories, cmap=cmap, norm=BoundaryNorm(np.arange(-.5, 5, 1), 5), interpolation="nearest")
     symbols = ["S", "D", "?", "!", ""]
@@ -148,23 +187,18 @@ def _plot_composition(payload, categories, output_dir, records):
             ax.text(j, i, symbols[categories[i, j]], ha="center", va="center", fontsize=7, color=INK)
     _matrix_axes(ax, payload["groups"])
     counts = Counter((pair["composition"].get("observation") or {}).get("conclusion", "unavailable") for pair in payload["pairs"])
-    ax.set_title("Composition comparison | all original group pairs\n"
+    ax.set_title("Published type / effective-variant comparison | placement instance pairs\n"
                  f"Published pairs: same {counts['same']} / different {counts['different']} / unknown {counts['unknown']}",
                  loc="left", fontsize=14, pad=16)
     handles = [Patch(color=color, label=label) for color, label in zip(colors,
                ("S: same", "D: different", "?: unknown", "!: unavailable", "Diagonal: unpublished"))]
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, -.11), frameon=False, ncol=3, fontsize=9)
-    _save(fig, output_dir, "composition_matrix", "Published composition conclusions only. Unknown effective variants remain unknown; D does not mean a DF threshold was crossed.", records)
+    _save(fig, output_dir, "composition_matrix", "Saved type / effective-variant conclusions between placement instances, separate from nominal C combinations. Equal nominal type counts do not establish equal effective variants; D is the published different conclusion, never a DF threshold.", records)
 
 
 def _type_key(payload):
-    """Assign stable display codes to nominal types while retaining their full IDs."""
-    refs = sorted({item.get("type_ref") or "unknown" for group in payload["groups"]
-                   for item in group.get("type_counts") or ()})
-    return [{"code": f"T{i+1:02d}", "type_ref": ref,
-             "source_names": sorted({member.get("source_name") or "unnamed" for group in payload["groups"]
-                                      for member in group["members"] if (member.get("type_ref") or "unknown") == ref})}
-            for i, ref in enumerate(refs)]
+    """Expose the shared nominal catalog instead of defining local identities."""
+    return payload["display_semantics"]["types"]
 
 
 def _plot_groups(payload, types, output_dir, records):
@@ -178,16 +212,25 @@ def _plot_groups(payload, types, output_dir, records):
     for i, count in enumerate(counts):
         axes[0].text(count + .05, i, str(count), va="center", fontsize=9)
     axes[0].set_xlim(0, max(counts) * 1.3)
-    axes[0].set_yticks(y, [group["label"] for group in groups])
+    axes[0].set_yticks(y, [f"{group['label']} / {group['display']['nominal_composition_id'] or '?'}" for group in groups])
+    axes[0].set_ylabel("Placement group instance / nominal composition")
     axes[0].set_title("Member count")
     left = np.zeros(len(groups))
-    for k, item in enumerate(types):
-        values = [sum(t["count"] for t in group.get("type_counts") or () if (t.get("type_ref") or "unknown") == item["type_ref"]) for group in groups]
-        axes[1].barh(y, values, left=left, color=TYPE_COLORS[k % len(TYPE_COLORS)], height=.55, label=item["code"])
+    for item in types:
+        # Shared member identities define the nominal inventory consistently
+        # across the overview, type map and categorical composition catalog.
+        values = [sum(member["display"]["nominal_type_id"] == item["id"] for member in group["members"])
+                  for group in groups]
+        axes[1].barh(y, values, left=left, color=item["color"], height=.55, label=item["id"])
         left += values
+    unknown_counts = [sum(member["display"]["nominal_type_id"] is None for member in group["members"])
+                      for group in groups]
+    if any(unknown_counts):
+        axes[1].barh(y, unknown_counts, left=left, color=MISSING, hatch="..", height=.55, label="Unknown type")
     axes[1].set_xlim(0, max(counts) * 1.1)
     axes[1].set_title("Nominal types")
     axes[1].legend(loc="upper right", frameon=False, fontsize=9)
+    type_colors = {item["id"]: item["color"] for item in types}
     for ax, dimension in zip(axes[2:], ("H", "L", "W")):
         valid_values = []
         for i, group in enumerate(groups):
@@ -199,7 +242,9 @@ def _plot_groups(payload, types, output_dir, records):
                 value = _value(member.get(dimension))
                 if np.isfinite(value):
                     valid_values.append(value)
-                    ax.scatter(value, i + offset, s=20, color="#214d77", marker="o", alpha=.85)
+                    ax.scatter(value, i + offset, s=20,
+                               color=type_colors.get(member["display"]["nominal_type_id"], MISSING),
+                               marker="o", alpha=.85)
                 else:
                     ax.text(.02, i + offset, "?", color="#8b3556", va="center")
         ax.set_title(f"Each member: {dimension}")
@@ -210,17 +255,20 @@ def _plot_groups(payload, types, output_dir, records):
     for ax in axes[:2]:
         ax.set_xlabel("count")
         ax.grid(axis="x", alpha=.2)
-    fig.suptitle("Group descriptions | all original groups and members\nAnalysis substitute dimensions; dots are individual members, not group extents", x=.02, ha="left", fontsize=16)
-    key = " | ".join(f"{item['code']} = {' / '.join(item['source_names'])}" for item in types)
-    fig.supxlabel(key + "\nNominal type colors do not establish an effective variant. Full identity/status/value tables: source_values.json", fontsize=10)
-    _save(fig, output_dir, "group_description_overview", "All original groups and members; no dimension averages, group-envelope reinterpretation or effective-variant inference. Vertical member offsets serve display only.", records)
+    fig.suptitle("Original placement group instances | nominal types and member dimensions\n"
+                 + _scope_summary(payload), x=.02, ha="left", fontsize=14)
+    key = " | ".join(f"{item['id']} = {item['name']}" for item in types)
+    compositions = " | ".join(f"{item['label']} ({item['group_count']} instances)"
+                               for item in payload["display_semantics"]["compositions"])
+    fig.supxlabel(key + "\n" + compositions + "\nDots use nominal type colors; each dot is one member. Effective variants remain unqualified.", fontsize=9)
+    _save(fig, output_dir, "group_description_overview", "All original placement instances, with nominal T type colors and C type-count composition labels. Individual H/L/W describe Analysis substitutes; offsets serve display only. Equal nominal composition does not infer equal effective variants.", records)
 
 
 def _member_label(group, identity):
     """Give source members stable group-local labels for the displayed detail pair."""
-    for i, member in enumerate(group["members"], 1):
+    for member in group["members"]:
         if member["id"] == identity:
-            return f"{group['label']}.{i}", member.get("source_name") or identity
+            return member["display"]["label"], member["display"]["nominal_type_label"]
     return identity, identity
 
 
@@ -229,6 +277,8 @@ def _plot_member_detail(payload, pair, output_dir, records):
     groups = {group["id"]: group for group in payload["groups"]}
     ga, gb = groups[pair["group_a"]], groups[pair["group_b"]]
     rows = pair["relations"]["rows"]
+    members = {member["id"]: member for group in payload["groups"] for member in group["members"]}
+    types = {item["id"]: item for item in payload["display_semantics"]["types"]}
     labels = []
     for row in rows:
         a, aname = _member_label(ga, row["member_a"])
@@ -251,9 +301,13 @@ def _plot_member_detail(payload, pair, output_dir, records):
             axes[0].text(.03, i, "unavailable", fontsize=8, va="center")
     for ax, key in zip(axes[1:4], ("H", "L", "W")):
         valid_values = []
-        for offset, side, color, marker in ((-.12, "A", "#0072b2", "o"), (.12, "B", "#d55e00", "s")):
+        for offset, side, marker in ((-.12, "A", "o"), (.12, "B", "s")):
             values = [_value(row[f"{key}_{side}"]) for row in rows]
-            ax.scatter(values, y + offset, color=color, marker=marker, s=35, label=side)
+            # Endpoint roles use marker shapes; identity colors retain the same
+            # nominal type meaning as the overview and actual-position plans.
+            colors = [types.get(members[row[f"member_{side.lower()}"]]["display"]["nominal_type_id"], {}).get("color", MISSING)
+                      for row in rows]
+            ax.scatter(values, y + offset, color=colors, marker=marker, s=35, label=side)
             for i, value in enumerate(values):
                 if np.isfinite(value):
                     valid_values.append(value)
@@ -263,7 +317,9 @@ def _plot_member_detail(payload, pair, output_dir, records):
         ax.set_xlim(0, max(valid_values, default=1) * 1.25)
         ax.set_title(f"{key} endpoints")
         ax.set_xlabel("metres")
-        ax.legend(frameon=False, fontsize=9)
+        ax.legend(handles=[Line2D([], [], color=INK, marker="o", linestyle="", label="A endpoint"),
+                           Line2D([], [], color=INK, marker="s", linestyle="", label="B endpoint")],
+                  frameon=False, fontsize=9)
     for offset, key, color, marker in ((-.18, "rH", "#0072b2", "o"), (0, "rL", "#d55e00", "s"), (.18, "rW", "#009e73", "^")):
         values = [_value(row[key]) for row in rows]
         axes[4].scatter(values, y + offset, color=color, marker=marker, s=32, label=key[1:])
@@ -281,15 +337,20 @@ def _plot_member_detail(payload, pair, output_dir, records):
     for ax in axes:
         ax.grid(axis="x", alpha=.2)
     axes[0].invert_yaxis()
-    fig.suptitle(f"Member form and scale | {ga['label']} (A) / {gb['label']} (B)\nAll {len(rows)} published member-pair rows; DF = {pair['form']['observation']:.6f}; no unique member correspondence implied", x=.02, ha="left", fontsize=15)
-    fig.supxlabel("Deterministic first original group pair; display precision only. Exact values, IDs, statuses and reasons: source_values.json", fontsize=10)
-    _save(fig, output_dir, "member_form_scale_detail", f"First published original pair {ga['label']} / {gb['label']}; every member relation retained. H/L/W are full Analysis substitute ranges, ratios retain canonical B/A direction.", records)
+    fig.suptitle(f"Member form and scale | placement instance {ga['label']} (A) / {gb['label']} (B)\nAll {len(rows)} published member-pair rows; DF = {pair['form']['observation']:.6f}; no unique member correspondence implied", x=.02, ha="left", fontsize=14)
+    fig.supxlabel("Endpoint dots use nominal T type colors; A/B use marker shapes. Ratios retain canonical B/A direction.\n"
+                  "H/L/W describe full Analysis substitute ranges. Exact identities and statuses: source_values.json", fontsize=10)
+    _save(fig, output_dir, "member_form_scale_detail", f"First published original placement instance pair {ga['label']} / {gb['label']}; every member relation retained. Endpoint colors identify nominal furniture types, and A/B marker roles retain canonical B/A direction. Effective variants remain unqualified.", records)
 
 
-def _delivery_assets(output_dir, records):
+def _delivery_assets(output_dir, records, payload, selected):
     """Create a labeled thumbnail sheet and an ordinary image gallery for opening."""
-    titles = {"df_matrix": "1  DF relationship matrix", "composition_matrix": "2  Composition relationship matrix",
-              "group_description_overview": "3  Group descriptions: all 37 groups", "member_form_scale_detail": "4  Member form and scale: G01 / G02"}
+    groups = {group["id"]: group for group in payload["groups"]}
+    pair_label = f"{groups[selected['group_a']]['label']} / {groups[selected['group_b']]['label']}"
+    titles = {"df_matrix": "1  Continuous DF: placement instance pairs",
+              "composition_matrix": "2  Published effective-composition conclusions",
+              "group_description_overview": "3  Nominal types and original placement instances",
+              "member_form_scale_detail": f"4  Member form and scale: instances {pair_label}"}
     canvas = Image.new("RGB", (1800, 1440), "#f1f5f9")
     draw = ImageDraw.Draw(canvas)
     try:
@@ -304,7 +365,7 @@ def _delivery_assets(output_dir, records):
         with Image.open(output_dir / f"{record['id']}.png") as image:
             image.thumbnail((850, 600), Image.Resampling.LANCZOS)
             canvas.paste(image.convert("RGB"), (x + (900 - image.width) // 2, y + 75 + (600 - image.height) // 2))
-    draw.text((25, 1405), "Four saved-result views | open the separate PNG / SVG files for readable full-size figures", fill=INK, font=small_font)
+    draw.text((25, 1405), _scope_summary(payload), fill=INK, font=small_font)
     preview_path = output_dir / "delivery_preview.png"
     canvas.save(preview_path)
     sections = []
@@ -313,11 +374,19 @@ def _delivery_assets(output_dir, records):
         sections.append(f'<section><h2>{html.escape(titles[stem])}</h2><p>{html.escape(record["caption"])}</p>'
                         f'<p><a href="{stem}.png">Open full PNG</a> · <a href="{stem}.svg">Open vector SVG</a></p>'
                         f'<a href="{stem}.png"><img src="{stem}.png" alt="{html.escape(record["caption"], quote=True)}"></a></section>')
+    counts = payload["display_semantics"]["counts"]
+    type_catalog = ''.join(f"<li><span style=\"display:inline-block;width:1em;height:1em;background:{item['color']};border:1px solid #203448\"></span> {html.escape(item['label'])}: {item['member_count']} member instances</li>"
+                           for item in payload["display_semantics"]["types"])
+    composition_catalog = ''.join(f"<li><span style=\"display:inline-block;width:1em;height:1em;background:{item['color']};border:1px solid #203448\"></span> {html.escape(item['label'])}: {item['group_count']} placement group instances</li>"
+                                  for item in payload["display_semantics"]["compositions"])
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>Form + Scale | Four result views</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#203448;background:#f1f5f9;margin:0}main{max-width:1250px;margin:auto;padding:24px}'
             'section{background:white;padding:24px;margin:24px 0;border:1px solid #ccd7e2;border-radius:12px}img{display:block;max-width:100%;height:auto}a{color:#125b96}h1,h2{line-height:1.3}</style></head><body><main>'
-            '<h1>Form + Scale: four actual result views</h1><p>37 original groups · 95 original members · 666 group pairs · 4386 member-pair rows.</p>'
-            '<p>DF and cF use the fixed 0 to √2 range. Composition preserves unknown. Dimensions describe Analysis / MassPatch substitutes. Member detail shows every row of G01 / G02.</p>'
+            '<h1>Form + Scale: saved result charts</h1>'
+            f'<p>{html.escape(_scope_summary(payload))} · {len(payload["pairs"])} published instance pairs · {payload["member_row_count"]} member-pair rows.</p>'
+            f'<p>G labels identify original placement group instances. T labels identify nominal furniture types; C labels identify exact nominal type-count compositions. {counts["unqualified_variant_members"]} member instances have unqualified effective variants. Equal nominal composition does not establish equal effective variants.</p>'
+            f'<details open><summary>Shared nominal catalogs</summary><ul>{type_catalog}</ul><ul>{composition_catalog}</ul></details>'
+            f'<p>DF and cF are continuous observations on the theoretical 0 to √2 ruler. Published effective-composition conclusions preserve unknown. Dimensions describe Analysis / MassPatch substitutes. Member detail retains every row of instances {html.escape(pair_label)}.</p>'
             '<p><a href="source_values.json">Exact plotted values, IDs and statuses</a> · <a href="figure_manifest.json">Source and file hash manifest</a></p>'
             + ''.join(sections) + '<p>Spatial contexts remain unavailable; no spatial relationship plot is inferred. The saved sampling recipe is exploratory, not a calibrated architectural scale.</p></main></body></html>')
     gallery_path = output_dir / "index.html"
@@ -336,6 +405,7 @@ def main(argv=None):
         raise FileExistsError("choose a new output directory to preserve existing artifacts")
     output_dir.mkdir(parents=True, exist_ok=True)
     payload, receipt = _load_view(view_dir)
+    payload = display_semantics.with_display_semantics(payload)
     if not payload["groups"] or not payload["pairs"]:
         raise ValueError("static delivery requires saved groups and pairs")
     types = _type_key(payload)
@@ -346,24 +416,30 @@ def main(argv=None):
                                                         for member in group["members"]]} for group in payload["groups"]],
                      "pairs": [{key: value for key, value in pair.items() if key != "form_details"} for pair in payload["pairs"]],
                      "selected_pair_id": selected["id"], "nominal_type_key": types,
+                     "display_semantics": payload["display_semantics"],
                      "recipe": payload["recipe"], "input_files": payload["files"]}
     data_path = output_dir / "source_values.json"
     data_path.write_text(json.dumps(source_values, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     records = []
-    with plt.rc_context({"font.family": "DejaVu Sans", "font.size": 10, "text.color": INK,
-                         "axes.labelcolor": INK, "axes.titlecolor": INK, "svg.fonttype": "none"}):
+    with plt.rc_context({"font.family": _font(), "font.size": 10, "text.color": INK,
+                         "axes.labelcolor": INK, "axes.titlecolor": INK, "svg.fonttype": "none",
+                         "axes.unicode_minus": False, "text.parse_math": False}):
         _plot_df(payload, values, output_dir, records)
         _plot_composition(payload, categories, output_dir, records)
         _plot_groups(payload, types, output_dir, records)
         _plot_member_detail(payload, selected, output_dir, records)
-    delivery_assets = _delivery_assets(output_dir, records)
+    delivery_assets = _delivery_assets(output_dir, records, payload, selected)
     manifest = {"schema": "group-form-scale-static-figures/v1", "script_sha256": _hash(Path(__file__)),
                 "source_view": str(view_dir / "index.html"), "source_view_sha256": _hash(view_dir / "index.html"),
                 "source_receipt_sha256": _hash(view_dir / "view_receipt.json"), "source_values_sha256": _hash(data_path),
                 "original_groups": len(payload["groups"]), "original_members": sum(len(group["members"]) for group in payload["groups"]),
                 "published_pairs": len(payload["pairs"]), "published_member_rows": payload["member_row_count"],
                 "selected_pair_id": selected["id"], "selected_pair_member_rows": len(selected["relations"]["rows"]),
-                "DF_display_range": [0, math.sqrt(2)], "diagonal": "unpublished; never substituted with zero",
+                "DF_display_range": [0, math.sqrt(2)], "DF_observed_range": _df_range(payload),
+                "DF_color_meaning": "continuous saved DF, never furniture classification",
+                "display_semantics": payload["display_semantics"],
+                "display_semantics_helper_sha256": _hash(Path(display_semantics.__file__)),
+                "diagonal": "unpublished; never substituted with zero",
                 "composition_counts": dict(Counter((pair["composition"].get("observation") or {}).get("conclusion", "unavailable") for pair in payload["pairs"])),
                 "spatial_status_counts": dict(Counter(pair["spatial"]["status"] for pair in payload["pairs"])),
                 "metric_recomputation": False, "source_ifc_read": False, "input_artifacts": receipt["input_artifacts"],

@@ -1,5 +1,26 @@
 # 软件架构
 
+**家具类型／摆放实例口径修复，2026-11-25（已验证交付）：**用户授权统一修正所有 Form + Scale
+展示中的层级混淆。现有内核使用原摆放组与原成员作为分析目标，并未聚类出 37 类家具；
+真实保存数据含 3 个名义 `type_ref`、3 种精确的型号数量组合、37 个组实例与 95 个成员实例。
+新增 design-only `form_scale_display_semantics.py`，以同一来源下的完整型号引用和数量多重集
+产生 T（名义型号）／C（名义组合）目录；G 始终是摆放组实例索引。两个 viewer 与两个 plot
+共同消费目录、计数、标签与身份色，补齐真实平面上的名义型号／组合显示。
+型号缺失保留未知；型号相同不证明有效规格相同，95 个缺失 variant 不得被目录补成 same。
+DF／cF 与尺寸仍是独立连续量，颜色不能解读成分类；保留原 ID、666 组对、4386 成员行、
+既有几何数值和逐量状态。计算链另发现 `_composition` 对已知不同型号多重集的假 unknown：
+即使有效规格缺失，完整型号数量不同仍足够判 different；同型号但规格不明仍保留 unknown。
+该判断修复随 package output／observation／composition scale v3 发布并使旧缓存失效，
+不改变形态算法／量尺／采样器。由保存源包重放生成新日期证据及图页，旧证据保留；
+真实 666 对预期为 434 different／232 unknown／0 same，其中 98 对由已有型号事实修正。
+实现、几何数值逐项比较与交叉独立验收记录在原计划／账本。新鲜全场重放、
+保存源无 IFC 重放和独立 renderer audit 均通过。真实平面、结果阅读器与静态四图
+已在浏览器查看，T/C/G 标识与连续 DF 量尺保持分离。新产物位于
+`outputs/design/group_form_scale_ifc/real37-20261125-semantics-run/`、
+`outputs/design/group_form_scale_ifc/real37-20261125-semantics-replay/` 和
+`outputs/design/group_form_scale_view/real37-20261125-semantics*`；验收收据位于
+`outputs/design/group_form_scale_acceptance/semantics-20261125/`。
+
 **用户纠正后的模型平面叠图交付，2026-11-24：**下方四类统计图技术交付未满足用户
 要求的真实模型平面可视化，不能据此声称该目标完成。继续在同一 Form + Scale 工作区，
 由 `scripts/design/group_level/form_scale_plan_geometry.py` 认证保存的 Analysis 几何并统一投影；

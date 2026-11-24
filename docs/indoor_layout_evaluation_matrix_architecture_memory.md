@@ -1,5 +1,30 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Form + Scale type/instance correction, 2026-11-25 (verified delivery):** user
+authorizes a code correction across all affected views. G01--G37 index original
+placement-group instances, never discovered furniture classes. Saved evidence
+has three nominal type references, three exact type/count compositions, 37 group
+instances and 95 member instances. A shared design-only display catalog owns
+T/type and C/nominal-composition codes, counts and categorical identity colors;
+all four renderers consume it. Unknown type remains unknown and absent effective
+variants cannot become a published composition `same`. Numerical DF/cF/dimension
+colors remain separate rulers. Keep source/group/member IDs, all pair/member
+rows and prior artifacts. The production audit additionally finds a false
+`unknown` when complete nominal type multiplicities already differ. Correct
+that proof of difference without inferring equality from absent variants;
+version package output/observation/composition scale to v3 and replay saved
+source envelopes into new artifacts. The geometric algorithm and scales stay
+unchanged; require exact old/new DF, cF, dimension and ratio comparisons.
+The existing plan/ledger owns the code audit, new actual-plan views and
+independent acceptance. Fresh all-group output, saved-source replay and renderer
+audit pass with 37 groups, 95 members, 666 pairs and 4386 rows. Composition is
+434 `different` / 232 `unknown`; old geometric readings and canonical B/A are
+exact. Root viewed the result reader, real-plane viewer and static gallery.
+Artifacts and receipts are under `outputs/design/group_form_scale_ifc/real37-20261125-*`,
+`outputs/design/group_form_scale_view/real37-20261125-*` and
+`outputs/design/group_form_scale_acceptance/semantics-20261125/`. This does not
+resume Grid position or implement a new field/metric.
+
 **Model-plan correction delivered, 2026-11-24:** the user requires results
 directly over the actual model plan. The four previous statistical chart types
 were technically delivered but did not satisfy this target. Continue the same

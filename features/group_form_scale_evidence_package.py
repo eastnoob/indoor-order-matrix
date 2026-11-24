@@ -33,8 +33,8 @@ from .scene_contract import AuthoredGroup, MeshGeometry3D
 
 PACKAGE_ID = "group_form_scale"
 OUTPUT_FUNCTION_ID = "describe_group_form_scale"
-OUTPUT_FUNCTION_VERSION = "2"
-OBSERVATION_SCHEMA = "group-form-scale-observations/v2"
+OUTPUT_FUNCTION_VERSION = "3"
+OBSERVATION_SCHEMA = "group-form-scale-observations/v3"
 SOURCE_CHANNEL = "form_scale_input"
 CHANNELS = ("group_description", "composition_comparison", "group_member_form_difference",
             "member_form_scale_relations", "spatial_context")
@@ -148,7 +148,7 @@ def _output(target, channel, observation, status, lineage, source_ids, provenanc
     """Publish one raw descriptive channel with its actual lineage and numerical scale."""
     scale_id = {
         "group_description": "group-form-scale.group-description/v2",
-        "composition_comparison": "group-form-scale.composition-comparison/v2",
+        "composition_comparison": "group-form-scale.composition-comparison/v3",
         "group_member_form_difference": kernel.FORM_SCALE,
         "member_form_scale_relations": "group-form-scale.member-form-scale-relations/v2",
         "spatial_context": "group-form-scale.spatial-context/v2",
@@ -254,7 +254,7 @@ def _output_records(context, *, pairs=None, bindings=None):
         composition_status = (FieldResultStatus.PARTIAL if composition["conclusion"] == "unknown"
                               else FieldResultStatus.COMPUTED)
         outputs.append(_output(target, "composition_comparison", composition, composition_status,
-                               refs, source_ids, provenance))
+                               refs, source_ids, {**provenance, "composition_method": kernel.COMPOSITION_METHOD}))
         outputs.append(_output(target, "group_member_form_difference", pair["form"]["value"],
                                FieldResultStatus(pair["form"]["status"]), refs, source_ids,
                                {**provenance, "form": pair["form"],

@@ -37,6 +37,7 @@ RATIO_SCALE = "group-form-scale.directed-dimension-ratio/v1"
 SPREAD_SCALE = "group-form-scale.analysis-source-sample-rms-spread/v2"
 SAMPLER = "analysis-source-triangle-area-uniform/v2"
 ALGORITHM = "analysis-source-surface-member-emd/v2"
+COMPOSITION_METHOD = "nominal-type-effective-variant-multiset/v3"
 DIMENSION_METHOD = "analysis-substitute-up-min-area-extents/v2"
 OVERLAP_POLICY = "source-surfaces-retain-overlap/v1"
 # SciPy bundles a different HiGHS than standalone highspy in the locked environment.
@@ -549,13 +550,23 @@ def _composition(members_a, members_b):
                     for member in members_a + members_b)
     # A known original-count mismatch alone disproves identical composition,
     # even when some nominal entries remain unknown; those unknowns stay listed.
-    conclusion = ("different" if len(members_a) != len(members_b)
-                  else ("same" if a == b else "different") if qualified else "unknown")
+    if len(members_a) != len(members_b):
+        conclusion, reason = "different", "original member counts differ"
+    elif (all(member["type_ref"] is not None for member in members_a + members_b)
+          and Counter(member["type_ref"] for member in members_a)
+          != Counter(member["type_ref"] for member in members_b)):
+        # Unequal complete type multiplicities already disprove equality;
+        # missing effective variants cannot restore an identical composition.
+        conclusion, reason = "different", "nominal type multiplicities differ"
+    elif qualified:
+        conclusion = "same" if a == b else "different"
+        reason = "complete type and effective-variant multiset"
+    else:
+        conclusion = "unknown"
+        reason = "one or more reliable type/effective-variant references are missing"
     return dict(conclusion=conclusion, count_a=len(members_a), count_b=len(members_b),
                 type_counts_a=a, type_counts_b=b, route="nominal_multiset_only",
-                reason=("original member counts differ" if len(members_a) != len(members_b)
-                        else "complete type and effective-variant multiset" if qualified
-                        else "one or more reliable type/effective-variant references are missing"),
+                reason=reason,
                 geometric_shortcut=False)
 
 

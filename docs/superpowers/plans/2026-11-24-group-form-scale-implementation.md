@@ -1,5 +1,48 @@
 # Group Form + Scale Implementation Plan
 
+## Type/instance semantics correction — 2026-11-25 (verified delivery)
+
+User authorizes code fixes across the affected Form + Scale flow. Continue the
+existing jj workspace `form-scale-context-research-20261123` at
+`D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/form-scale-context-research-20261123`.
+Base: `b64320c8c43f38bf69b6e174aba828fe95695b1c`; initial empty change
+`zurqnqtk`, commit `2d530d2f`. Root owns architecture/spec/ledger and is the sole
+version writer. File-disjoint delegated tasks share the frozen display interface.
+No push, merge, workspace cleanup, new classification threshold or Grid work.
+
+- [x] Trace source → kernel → package/cache → reader → static/interactive plots;
+  distinguish actual computation defects from display-instance/type ambiguity.
+- [x] Repair false composition `unknown` for complete differing nominal type
+  multiplicities; preserve unknown for unqualified equality, version raw output
+  and cache, replay saved sources and compare every geometric value/state.
+- [x] Add one shared design-only catalog and meaningful behavioral tests:
+  source-bound nominal T/type refs, exact type/count C/compositions, original G
+  group and member instances, explicit missingness, no mutation of numeric facts.
+- [x] Update both viewers and both plot scripts with shared identity colors and
+  dynamic counts; add actual-plan type/composition modes and standalone figures;
+  retain independent DF/cF/metre rulers, published effective-composition states,
+  37 instances / 95 members / 666 pairs / 4386 rows in the real-source fixture.
+- [x] Generate new-date artifacts, independently verify helper and renderers
+  through different agents, inspect actual visuals, and checkpoint task files.
+
+Verified delivery uses the fresh IFC run in
+`outputs/design/group_form_scale_ifc/real37-20261125-semantics-run/`, the
+saved-source replay in `real37-20261125-semantics-replay/`, the interactive
+reader and real-plane view under `outputs/design/group_form_scale_view/`, and
+the independent receipts under `outputs/design/group_form_scale_acceptance/semantics-20261125/`.
+The two independent receipts establish 37 placement groups, 95 members, 666
+published pairs, 4386 relation rows, 434 `different` and 232 `unknown`
+composition conclusions, exact preservation of all geometric readings and
+canonical B/A directions, and unchanged prior delivery files. Root inspected
+the result reader, actual-plan viewer and static gallery in the browser.
+
+Visual: required and completed, establishing that three repeated nominal combinations are
+legible on the real shared plane and that T/C/G labels cannot be confused with
+continuous DF colors. Reuse the authenticated source geometry and published
+numbers; preserve old artifacts. Tests must also cover unknown types, missing
+variants, repeated/same-named types, order changes and unchanged canonical B/A.
+The existing evidence ledger records execution, frozen bytes, review and limits.
+
 ## Actual delivery continuation — 2026-11-24
 
 User authorizes sensitivity/full-scope publication and emphasizes that tests are

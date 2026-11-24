@@ -430,10 +430,12 @@ def _coverage(result):
 
 
 def _plot(scene, result, *, recipe, source_identity, path):
-    """Show selected world substitute vertices, samples and complete proxy extents."""
+    """Show saved substitute samples with shared nominal-type identity colors."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+    from scripts.design.group_level import form_scale_display_semantics as display_semantics
 
     # IFC GlobalIds contain '$'; literal labels must not become math markup.
     plt.rcParams["text.parse_math"] = False
@@ -443,13 +445,31 @@ def _plot(scene, result, *, recipe, source_identity, path):
     objects = {item.id: item for item in scene.source_objects}
     basis = np.asarray(scene.context.analysis_plane.basis)
     groups = scene.authored_groups
+    # Use the same authoritative type references and sorted instance labels as
+    # the result readers; group-local member order must not redefine identity color.
+    group_labels = {identity: f"G{index:02d}" for index, identity in enumerate(sorted(group.id for group in groups), 1)}
+    display = display_semantics.with_display_semantics({"groups": [
+        {"id": group.id, "label": group_labels[group.id], "members": [
+            {"id": member["member_id"], "type_ref": member.get("type_ref"),
+             "variant_ref": member.get("variant_ref"),
+             "source_name": objects[member["member_id"]].factual_properties.get("source_name")
+                            if member["member_id"] in objects else None}
+            for member in descriptions[group.id]["members"]]}
+        for group in groups]})
+    display_members = {group["id"]: {member["id"]: member["display"] for member in group["members"]}
+                       for group in display["groups"]}
+    types = display["display_semantics"]["types"]
+    type_colors = {item["id"]: item["color"] for item in types}
     fig, axes = plt.subplots(len(groups), 2, figsize=(16, 5 * len(groups) + 1), squeeze=False)
     table = []
     for index, group in enumerate(groups):
         description = descriptions[group.id]
-        for number, member in enumerate(description["members"], 1):
+        for member in description["members"]:
             member_id = member["member_id"]
-            color = plt.get_cmap("tab10")((number - 1) % 10)
+            identity = display_members[group.id][member_id]
+            type_id = identity["nominal_type_id"]
+            color = type_colors.get(type_id, "#dfb6c7")
+            member_label = f"{identity['label']} / {type_id or '?'}"
             qualification = member.get("provenance", {}).get("geometry_qualification") or {}
             substitute = objects.get(qualification.get("substitute_object_id"))
             # The original member deliberately owns no geometry. Draw only the
@@ -464,7 +484,7 @@ def _plot(scene, result, *, recipe, source_identity, path):
                     ax.scatter(projected[:, coordinate_pair[0]], projected[:, coordinate_pair[1]],
                                s=.4, color=color, alpha=.25, rasterized=True)
                     center = np.mean(projected, axis=0)
-                    ax.annotate(f"{number}", (center[coordinate_pair[0]], center[coordinate_pair[1]]),
+                    ax.annotate(member_label, (center[coordinate_pair[0]], center[coordinate_pair[1]]),
                                 fontsize=10, weight="bold")
                 if samples:
                     points = np.asarray(samples) @ basis.T
@@ -472,22 +492,27 @@ def _plot(scene, result, *, recipe, source_identity, path):
                                s=8, color=color, marker="x", alpha=.85, linewidths=.5)
             quantities = [f"{member[dim]['value']:.6g}" if member[dim]["value"] is not None
                           else member[dim]["status"] for dim in ("H", "L", "W")]
-            table.append([f"G{index + 1}.{number}", member_id, *quantities])
+            table.append([member_label, member_id, *quantities])
         for column, title in enumerate(("Plan", "Side along explicit up")):
             ax = axes[index, column]
-            ax.set_title(f"G{index + 1} {group.id}\n{title}; Analysis substitute vertices + surface samples", fontsize=9)
+            ax.set_title(f"Placement instance {group_labels[group.id]} · {group.id}\n{title}; Analysis substitute vertices + surface samples", fontsize=9)
             ax.set_xlabel("horizontal basis 1 [m]")
             ax.set_ylabel("horizontal basis 2 [m]" if column == 0 else "explicit up [m]")
             ax.set_aspect("equal", adjustable="datalim")
             ax.grid(alpha=.2)
+    counts = display["display_semantics"]["counts"]
     fig.suptitle(f"Actual IFC Analysis substitute/source samples | SHA256 {source_identity['sha256']}\n"
-                 f"K={recipe.sample_count}, M={recipe.yaw_steps}, seed={recipe.sampling_seed}; source scale + full placement once", fontsize=10)
+                 f"K={recipe.sample_count}, M={recipe.yaw_steps}, seed={recipe.sampling_seed}; "
+                 f"{counts['nominal_types']} nominal types / {counts['group_instances']} placement group instances / {counts['member_instances']} member instances", fontsize=10)
+    fig.legend(handles=[Patch(facecolor=item["color"], label=item["label"]) for item in types],
+               title="T = nominal furniture type from type_ref; effective variants remain separate",
+               loc="upper center", bbox_to_anchor=(.5, .955), frameon=False, fontsize=9, ncol=3)
     bottom = min(.32, .08 + .023 * len(table))
-    fig.subplots_adjust(bottom=bottom, top=.90, hspace=.35, wspace=.2)
+    fig.subplots_adjust(bottom=bottom, top=.88, hspace=.35, wspace=.2)
     table_ax = fig.add_axes([.08, .015, .84, bottom - .04])
     table_ax.axis("off")
-    artist = table_ax.table(cellText=table, colLabels=["Label", "Original member ID", "Proxy H [m]", "Proxy L [m]", "Proxy W [m]"],
-                            cellLoc="left", loc="center", colWidths=[.08, .52, .13, .13, .13])
+    artist = table_ax.table(cellText=table, colLabels=["Member instance / type", "Original member ID", "Proxy H [m]", "Proxy L [m]", "Proxy W [m]"],
+                            cellLoc="left", loc="center", colWidths=[.14, .45, .13, .13, .13])
     artist.auto_set_font_size(False)
     artist.set_fontsize(8)
     artist.scale(1, 1.25)
@@ -499,7 +524,9 @@ def _plot(scene, result, *, recipe, source_identity, path):
             "dimension_scope": "complete selected Analysis substitute extents, not original Body dimensions",
             "overlap_policy": OVERLAP_POLICY,
             "frame": scene.context.world_coordinate_system["frame_declaration"],
-            "basis": scene.context.analysis_plane.to_dict(), "dimension_table": table}
+            "basis": scene.context.analysis_plane.to_dict(), "dimension_table": table,
+            "display_semantics": display["display_semantics"],
+            "display_semantics_helper_sha256": _fingerprint(Path(display_semantics.__file__))["sha256"]}
 
 
 def _positive_int(value):

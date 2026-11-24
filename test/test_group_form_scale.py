@@ -402,6 +402,40 @@ def test_count_mismatch_proves_different_composition_with_unknown_models():
     assert missing["H"]["source_refs"] == ["missing"]
 
 
+@pytest.mark.parametrize("types_a,types_b,expected", [
+    (("chair",), ("table",), "different"),
+    (("chair", "chair", "table"), ("chair", "table", "table"), "different"),
+    (("chair", "table"), ("table", "chair"), "unknown"),
+    (("chair", None), ("table", "table"), "unknown"),
+])
+def test_nominal_type_multiplicities_with_missing_variants(types_a, types_b, expected):
+    """Complete unequal type counts disprove equality before effective variants are known."""
+    identities_a = tuple(f"a{i}" for i in range(len(types_a)))
+    identities_b = tuple(f"b{i}" for i in range(len(types_b)))
+    members = {identity: geometry(identity, type_ref=type_ref, variant_ref=None)
+               for identity, type_ref in zip(identities_a + identities_b, types_a + types_b)}
+    result = calculate_group_form_scale(
+        (group("A", *identities_a), group("B", *identities_b)), members,
+        up=(0, 0, 1), recipe=recipe())
+    comparison = result["pairs"]['["A","B"]']["composition"]
+    assert comparison["conclusion"] == expected
+    if expected == "different":
+        assert comparison["reason"] == "nominal type multiplicities differ"
+    else:
+        assert "missing" in comparison["reason"]
+
+
+def test_nominal_type_change_leaves_all_geometric_pair_readings_exact():
+    """A composition-only source change cannot alter DF, cF, extents, ratios or diagnostics."""
+    a, b = geometry("a", variant_ref=None), geometry("b", variant_ref=None, scale=2)
+    _, initial = run_pair(a, b)
+    _, changed = run_pair(a, replace(b, type_ref="different-type"))
+    assert initial["composition"]["conclusion"] == "unknown"
+    assert changed["composition"]["conclusion"] == "different"
+    assert initial["form"] == changed["form"]
+    assert initial["relations"] == changed["relations"]
+
+
 def test_nominal_identity_never_shortcuts_actual_form():
     """Same nominal metadata cannot force zero when effective geometric proportions differ."""
     a, b = geometry("a"), geometry("b")

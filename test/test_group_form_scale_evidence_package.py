@@ -67,7 +67,7 @@ def test_exact_channels_and_scalar_df_contract():
                           (("a", 1), ("shared", 1), ("b", 2))})
     raw = result["raw_output"]
     assert (raw.package_id, raw.output_function, raw.output_function_version) == (
-        "group_form_scale", "describe_group_form_scale", "2")
+        "group_form_scale", "describe_group_form_scale", "3")
     assert {item.channel for item in raw.outputs} == set(package.CHANNELS)
     assert len(raw.outputs) == 6
     assert {item.target["kind"] for item in raw.outputs} == {"furniture_group", "furniture_group_pair"}
@@ -78,6 +78,9 @@ def test_exact_channels_and_scalar_df_contract():
     assert df.scale.endpoint_meanings
     assert df.scale.scale_id == "group-form-scale.member-form-emd/v2"
     assert df.provenance["representation_source"]["overlap_policy"] == package.kernel.OVERLAP_POLICY
+    composition = channel(result, "composition_comparison")
+    assert composition.scale.scale_id == "group-form-scale.composition-comparison/v3"
+    assert composition.observation["schema"] == "group-form-scale-observations/v3"
     relations = channel(result, "member_form_scale_relations")
     assert len(relations.observation["relations"]) == 2
     assert all(row["rH"]["value"] == 2 for row in relations.observation["relations"])
@@ -114,6 +117,48 @@ def test_raw_cache_hit_skips_kernel_and_recipe_change_invalidates(tmp_path, monk
     third = run(cache_path=cache, configured=recipe(sample_count=40))
     assert not third["cache_hit"] and third["cache_key"] != first["cache_key"]
     assert third["processed_output"] is None
+
+
+def test_legacy_v2_raw_cache_cannot_supply_current_composition(tmp_path, monkeypatch):
+    """The changed composition contract invalidates a genuine prior-version package receipt."""
+    cache = tmp_path / "raw.json"
+    with monkeypatch.context() as legacy:
+        legacy.setattr(package, "OUTPUT_FUNCTION_VERSION", "2")
+        legacy.setattr(package, "OBSERVATION_SCHEMA", "group-form-scale-observations/v2")
+        prior = run(cache_path=cache)
+    original = package.kernel.calculate_group_form_scale
+    calls = []
+
+    def counted(*args, **kwargs):
+        """Record whether the current contract actually recomputes the prior receipt."""
+        calls.append(True)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(package.kernel, "calculate_group_form_scale", counted)
+    current = run(cache_path=cache)
+    assert not current["cache_hit"]
+    assert len(calls) == 1
+    assert current["cache_key"] != prior["cache_key"]
+    assert current["raw_output"].output_identity != prior["raw_output"].output_identity
+    assert current["raw_output"].output_function_version == "3"
+
+
+@pytest.mark.parametrize("type_a,type_b,expected", [
+    ("chair", "table", "different"),
+    ("chair", "chair", "unknown"),
+    (None, "table", "unknown"),
+])
+def test_published_composition_uses_complete_type_counts_without_variants(type_a, type_b, expected):
+    """Publication preserves conservative missing facts while exposing proven type differences."""
+    members = {"a": qualified(geometry("a", type_ref=type_a)),
+               "b": qualified(geometry("b", type_ref=type_b, scale=2))}
+    result = run(members=members)
+    output = channel(result, "composition_comparison")
+    assert output.observation["conclusion"] == expected
+    assert output.status == (FieldResultStatus.COMPUTED if expected == "different" else FieldResultStatus.PARTIAL)
+    assert channel(result, "group_member_form_difference").observation == pytest.approx(0, abs=1e-12)
+    if expected == "different":
+        assert output.observation["reason"] == "nominal type multiplicities differ"
 
 
 def test_optional_standardized_port_preserves_raw_and_normalizes_only_form_values(tmp_path):
