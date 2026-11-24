@@ -1,5 +1,13 @@
 # 家具组归属证据场实施计划
 
+**2026-11-24 Form + Scale 实际交付续作：**按用户“进行，但测试不是最终”的要求，
+已完成 14 种真实替身采样／角预算对照，并用现有包发布全部 37 组／95 成员／666 组对／
+4386 成员关系及缓存重放。新增仅设计脚本和独立 HTML 结果阅读器，详见同一
+[执行证据](../../project/evidence/group-form-scale-implementation-v1.md)及
+[实际结果页](../../../outputs/design/group_form_scale_view/real37-20261124/index.html)。
+数据嵌入／JS 检查通过；浏览器因 URL 无法验证而停止，视觉检查尚未完成。
+工程配方未标定，真实距离仍未接入；`.6c` 整项仍开放，`.6d`／Grid 最终位置继续暂停。
+
 **2026-11-24 Form + Scale 来源更正：**用户要求只采样既有 Analysis／MassPatch 替身，不采样原始 Body。本包保留源面的重叠／内部面积，H/L/W 明确为替身范围；不是并集外皮或精细本体相似。[合同 v2](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)覆盖下方历史来源选择。更正代码、资格、量尺和缓存已通过 122 项专门测试、独立 SPEC／QUALITY 及两组五成员全部源数组／640 采样点核对；旧 Body 产物／验收仍保留。`.6c` 标定及全场建筑学验收开放；`.6d` 与 Grid 最终位置维持暂停。
 
 **2026-11-24 Form + Scale 单独获准实施（Body 来源历史）：**用户要求自检并尝试设计／代码实现，覆盖下方历史 `.6c` 暂缓状态。纯内核及五渠道来源／缓存发布已独立 SPEC／QUALITY PASS；指定两组 IFC 源三角面直读入口已通过最终独立验收；全部 Tasks 1–3 SPEC／QUALITY PASS，最终专门回归 102 项、共享接口回归 186 项通过，详见[执行证据](../../project/evidence/group-form-scale-implementation-v1.md)。`.6c` 整项仍不勾：参数标定、全场区分力和建筑学验收尚待完成。排列 `.6d`、Grid 最终位置维持暂停。

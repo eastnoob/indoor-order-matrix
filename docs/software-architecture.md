@@ -11,6 +11,16 @@ sample_member_surface、geometry_qualification，算法／量尺／schema／cach
 五成员完整源数组及 640 采样点核对均通过，见[新来源验收](project/evidence/group-form-scale-proxy-independent-acceptance.md)。
 历史验收不冒充新来源结果；参数标定、重叠敏感性及全场建筑学验收仍开放。
 
+**实际交付续作，2026-11-24：**新增两个 design 脚本：
+`probe_group_form_scale_sampling.py` 从已验收 source envelopes 复建相同输入，
+调用现有内核检查 14 种有限配方；`view_group_form_scale_results.py` 只读发布 JSON，
+不打开 IFC／采样／测距或重算指标，生成独立 HTML 结果阅读器。
+现有 runner 已执行全 37 组／95 成员／666 组对／4386 行并验证缓存重放。
+结果页保留具名尺寸／B:A、逐量状态与完整成员解释，数据嵌入及 JS 核对通过；
+浏览器 URL 验证受阻，视觉检查未完成。真实距离未输入，空间渠道 unavailable。
+详见同一[执行证据](project/evidence/group-form-scale-implementation-v1.md)。
+无生产算法、共享 adapter／框架、模型导出或依赖变更。
+
 **Historical Body first implementation accepted locally, 2026-11-24:** the
 [implementation plan](superpowers/plans/2026-11-24-group-form-scale-implementation.md)
 and [evidence ledger](project/evidence/group-form-scale-implementation-v1.md) own

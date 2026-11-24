@@ -227,3 +227,137 @@ all four already occur in the accepted parent and did not rewrite their history.
 No in-scope implementation blocker remains. Next work, if selected by the owner,
 is actual-source sampling/yaw sensitivity and 37-group architectural interpretation,
 not a restart of algorithm design or automatic implementation of another package.
+
+## Actual delivery continuation — 2026-11-24
+
+The user authorizes the next steps and explicitly points out that tests are not
+the package's final deliverable. This continuation produces actual complete-scope
+saved evidence and a readable group/pair view using the existing five-channel
+API. It does not substitute test counts for semantic or visual acceptance.
+No production algorithm, source choice, channel or threshold is changed.
+
+### Bounded sampling and yaw experiment
+
+`scripts/design/group_level/probe_group_form_scale_sampling.py` reuses the frozen
+two-group/five-member exact source envelopes in the accepted proxy-v3 raw cache.
+The cache/source manifest hashes are checked before reconstructing the existing
+MemberGeometry inputs; no Body is read, no IFC is parsed for geometry, and no
+placement is replayed. Original IFC pre/post hashes match. Existing kernel
+execution covers all six member rows in each of 14 explicit recipes:
+
+```powershell
+pixi run python -B scripts/design/group_level/probe_group_form_scale_sampling.py --input-dir outputs/design/group_form_scale_ifc/smoke-20261124-analysis-proxy-v3 --accepted-manifest outputs/design/group_form_scale_acceptance/proxy-v2/candidate-sha256.json --output-dir outputs/design/group_form_scale_sampling/run-20261124 --sample-counts 64 128 256 512 --seeds 20261124 20261125 20261126 --yaw-steps 36 72 144
+```
+
+Execution exits 0. Baseline K128/M36/seed20261124 exactly reproduces accepted
+DF=`0.07982685852243544`. Across three seeds at M36:
+
+| K | Observed DF minimum–maximum | Observed range width |
+| --- | --- | --- |
+| 64 | 0.076512–0.097655 | 0.021143 |
+| 128 | 0.074554–0.084909 | 0.010355 |
+| 256 | 0.074356–0.080569 | 0.006214 |
+| 512 | 0.071522–0.072283 | 0.000761 |
+
+These are observed spreads for this one real pair, not certified error bounds,
+monotone convergence or a full-scene calibration. The K512 mean also differs
+from K128, so a narrower three-seed spread does not establish accuracy. H/L/W
+are identical across all 14 runs (maximum difference 0m), as intended for full
+proxy-derived extents. Fixed K128/seed20261124 samples have identical fingerprints
+at M36/72/144: DF is unchanged, while one of six cF rows decreases by
+`0.000582895` at M144. This does not certify other pairs' angle error.
+
+The engineering K128/M36 recipe is retained for complete-scene exploratory
+publication and browsing; small numerical gaps are not promoted to reliable
+architectural ranks or repeated/nonrepeated classes. The experiment does not
+isolate retained overlap/internal-face representation effects.
+
+Artifacts: `outputs/design/group_form_scale_sampling/run-20261124/` contains all
+14 per-recipe JSONs, `report.json` and the actually viewed
+`sampling_sensitivity.png`. Script SHA256
+`0e95ec58d43a99254548d464ec838eb1950294db5014fcd295e1db3af9ae17f6`;
+report SHA256 `d892473bb04f9963402c81a194a2e2a05d56602b0d0138683b4b39e3eb5e9d2a`.
+The script's functions all have English docstrings; root checked the saved run
+count and baseline reproduction, reusing actual experiment evidence rather than
+rerunning unchanged production tests.
+
+### Complete original-group publication and readable delivery
+
+The unchanged accepted runner was executed on all original groups:
+
+```powershell
+pixi run python -B scripts/design/group_level/run_group_form_scale_ifc.py --all-groups --output-dir outputs/design/group_form_scale_ifc/real37-20261124-analysis-k128m36 --up 0 0 1 --up-source 'Designated IFC context #8 world axis; explicit user-selected horizontal layout frame' --sample-count 128 --yaw-steps 36 --sampling-seed 20261124 --point-validation-tolerance 1e-10 --transport-tolerance 1e-9 --transport-max-iterations 10000 --rectangle-area-relative-tolerance 1e-10 --dimension-tolerance-m 1e-6
+```
+
+Exit 0; log `outputs/design/group_form_scale_acceptance/real37-20261124-run.log`.
+Actual source selection is `all_groups=true`: **37 original groups / 95 members /
+666 group pairs / 4386 member rows / 12160 samples**. Every DF and cF row is
+computed. All member rows equal the sum of the complete n×m products over the
+666 original group pairs. Source SHA remains
+`1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`.
+Root checked the source selection, complete counts, all DF states/ranges and
+unchanged source identities against the saved report, facts and manifest.
+
+DF minimum=`1.3677380376379934e-15`, maximum=`0.3212331677642545`,
+median=`0.07982671491348847`. These describe this saved representation/recipe;
+they are not repeat/nonrepeat cutoffs. Channel counts/statuses are:
+
+- `group_description`: 37 computed.
+- `composition_comparison`: 336 computed / 330 partial; unknown effective
+  variants remain unknown even when nominal types/counts are present.
+- `group_member_form_difference`: 666 computed.
+- `member_form_scale_relations`: 666 computed, all 4386 rows retained.
+- `spatial_context`: 666 not_available because no actual distance input was supplied.
+
+Observed source parse/extraction=18.0171s; cold package/cache=141.0062s;
+warm package/cache=23.0524s with **kernel calls=0**, fresh hit and identical
+payload. This is one actual full-scope run, not a speed benchmark or proof of
+an optimized production memory budget. `raw_output.json` is 326826110 bytes and
+`raw_cache.json` is 174235774 bytes; the standalone view embeds only the facts
+needed to read the results. The existing runner's generic `scope_limit` string
+still calls the run engineering smoke/not whole-scene calibration. The actual
+selection and counts above establish complete authored-group scope; neither
+that string nor all-group execution establishes architectural calibration.
+
+The saved delivery includes raw output/cache, source/input/report/view manifests,
+and a full source/sample PNG in the new real37 directory. Prior Body/proxy-smoke
+and failed artifacts are retained.
+
+`scripts/design/group_level/view_group_form_scale_results.py` reads only those
+published JSON artifacts, never geometry/IFC or another package. It generates
+`outputs/design/group_form_scale_view/real37-20261124/index.html` using:
+
+```powershell
+pixi run python -B scripts/design/group_level/view_group_form_scale_results.py --input-dir outputs/design/group_form_scale_ifc/real37-20261124-analysis-k128m36 --output-dir outputs/design/group_form_scale_view/real37-20261124
+```
+
+The standalone HTML offers all group pairs, fixed 0…√2 DF matrix, same-scale
+plan/side sample displays, original count/type/unknown facts, every member cF,
+both H/L/W endpoints in metres and B/A ratios, plus saved equal-member masses/
+transport-plan explanation. Transport does not imply unique furniture identity.
+No threshold, winner, quality score or new distance is computed in the view.
+Sample plots preserve within-group placement but translate groups for layout;
+they do not show between-group distance or exact substitute boundaries.
+
+The view implementer compared **219300 scalar fact fields**, all member IDs,
+all 4386 rows, 12160 points, 666 transport plans/masses/uniqueness states and
+composition/spatial facts with the original raw output. Every pair retains its
+n×m rows. Finite JSON, JavaScript `node --check` and Python function docstrings
+pass. `view_receipt.json` records input hashes and coverage.
+Viewer script SHA256=`329eec144f6f5e21ce4d03b2a2ef2e5184018b43cb3d92763768b93e47740ebb`;
+HTML=`892f3b57519fb74ad71f51737a1e32d7743cb56da99414dc02a657fa54453444`;
+receipt=`2c7bbf5f80397cf99e9540eac48959dbba810083b82a620017ace275daee0b0a`.
+
+**Browser visual review remains uncompleted.** The local server returned HTTP
+200 but the in-app browser encountered a connection reset; Computer Use then
+stopped because it could not verify whether the current browser URL was allowed.
+Root did not bypass that boundary or claim the page was seen/accepted. The
+self-contained HTML is retained for local opening. The temporary server was
+stopped. This transport/UI limitation does not invalidate the saved numerical
+and source-to-view data checks, but those checks do not replace visual review.
+
+Current usable delivery is the callable raw evidence package plus full-scope
+saved results and the readable artifact. Final architectural/user visual
+acceptance, sampling/overlap calibration and actual spatial-context connection
+remain separate open work. No production code/dependency/shared model changes,
+Grid position, arrangement, remote push or mainline integration occurred.

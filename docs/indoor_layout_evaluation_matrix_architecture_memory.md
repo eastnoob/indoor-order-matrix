@@ -13,6 +13,20 @@ is historical. New Analysis source/qualification/cache/real-run acceptance passe
 source arrays/640 sample points; see the [acceptance record](project/evidence/group-form-scale-proxy-independent-acceptance.md).
 Recipe calibration, overlap sensitivity and full-scene architectural validation remain open.
 
+**Form + Scale actual delivery continuation, 2026-11-24:** user authorizes the
+next experiments but emphasizes tests are not the final package. Fourteen bounded
+real-source sampling/yaw recipes are recorded; K128 remains an explicit exploratory
+recipe, not a calibrated default. Existing runner publishes all37/95 members/
+666pairs/4386rows, with fresh kernel-free cache replay and unchanged IFC.
+New design-only `probe_group_form_scale_sampling.py` and
+`view_group_form_scale_results.py` reuse existing computation/saved outputs;
+no production algorithm/shared model change. Standalone real37 HTML retains
+all rows, fixed scale, substitute samples/dimensions and transport explanation.
+Data/JS checks pass; browser visual review stopped at an unverifiable URL and
+remains incomplete. All666 spatial contexts remain unavailable. See the same
+[execution ledger](project/evidence/group-form-scale-implementation-v1.md).
+Calibration/architectural acceptance and other-package pauses remain unchanged.
+
 **Historical Body implementation separately authorized, 2026-11-24:** user requested readiness
 self-check and first implementation, superseding older package-deferral entries.
 The [execution ledger](project/evidence/group-form-scale-implementation-v1.md)

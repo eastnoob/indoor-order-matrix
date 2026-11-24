@@ -1,5 +1,26 @@
 # Group Form + Scale Implementation Plan
 
+## Actual delivery continuation — 2026-11-24
+
+User authorizes sensitivity/full-scope publication and emphasizes that tests are
+supporting evidence, not the final package. Existing five-channel callable API
+plus saved real results/readable view are the concrete delivery.
+
+- [x] Bounded14 real-source K/seed/M recipes; exact baseline replay and invariant
+  proxy dimensions; K128 remains an uncalibrated exploratory recipe.
+- [x] Existing runner publishes complete37groups/95members/666pairs/4386rows;
+  all DF/cF rows computed, source unchanged, warm cache skips kernel.
+- [x] Standalone HTML preserves all real rows/12160points, type states, metre
+  H/L/W and directed ratios with saved transport explanation; exact embedded
+  facts and JavaScript syntax checked. No new metric/distance calculation.
+- [ ] Browser/user visual interpretation: Computer Use stopped because the
+  browser URL could not be verified; no visual acceptance is claimed.
+
+Actual artifacts/commands/hashes/limits are recorded in the same
+[execution ledger](../../project/evidence/group-form-scale-implementation-v1.md).
+Real spatial context, full architectural calibration and master `.6c` remain
+open. No production algorithm or other-package work is added here.
+
 ## User-directed proxy correction — 2026-11-24
 
 The [contract v2 source correction](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)
