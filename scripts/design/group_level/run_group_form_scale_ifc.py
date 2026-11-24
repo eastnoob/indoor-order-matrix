@@ -1,0 +1,555 @@
+"""Run explicit complete-Body form/scale recipes on original IFC furniture groups."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict, replace
+from datetime import datetime, timezone
+import hashlib
+import importlib
+import json
+from pathlib import Path
+import sys
+from time import perf_counter
+from unittest.mock import patch
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from adapters.ifc_bonsai import (  # noqa: E402
+    _native_container_type_facts, _native_group_records, _native_length_unit,
+    _native_source_id, _native_world_transform, _scene_from_records,
+)
+from features import group_form_scale_evidence_package as package  # noqa: E402
+from features.field_core import FieldQuery, _json_value, serialize_evidence_package_output  # noqa: E402
+from features.group_form_scale import FormScaleRecipe  # noqa: E402
+from features.group_form_scale_scene_input import form_scale_scene_inputs  # noqa: E402
+from features.scene_contract import AnalysisPlane, MeshGeometry3D, SourceObject, UncertaintyRecord  # noqa: E402
+
+SOURCE_ROOT = ROOT.parent.parent if ROOT.parent.name == ".worktrees" else ROOT
+DEFAULT_IFC = SOURCE_ROOT / "outputs/full-rhino-ifc-2026-09-23/live-rhino-10500-furniture-groups.ifc"
+EXTRACTION_VERSION = "exact-body-source-triangles-world/v2"
+RECIPE_NAMES = tuple(FormScaleRecipe.__dataclass_fields__)
+
+
+def _fingerprint(path):
+    """Read a content revision without writing the original source."""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    sha = digest.hexdigest()
+    return {"path": str(Path(path).resolve()), "bytes": Path(path).stat().st_size,
+            "sha256": sha, "revision": "sha256:" + sha}
+
+
+def _write_json(path, payload):
+    """Persist finite JSON so missing quantities cannot become NaN or Infinity."""
+    Path(path).write_text(json.dumps(_json_value(payload), indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def _entity_ref(entity):
+    """Retain the actual STEP reference of a selected source record."""
+    return f"ifc-step:{entity.id()}"
+
+
+def _source_contexts(source):
+    """Read authored coordinate facts without treating IFC precision as mesh error."""
+    contexts = []
+    for context in source.by_type("IfcGeometricRepresentationContext"):
+        placement = getattr(context, "WorldCoordinateSystem", None)
+        location = getattr(placement, "Location", None)
+        axis = getattr(placement, "Axis", None)
+        reference = getattr(placement, "RefDirection", None)
+        contexts.append({"source_ref": _entity_ref(context), "ifc_class": context.is_a(),
+                         "identifier": getattr(context, "ContextIdentifier", None),
+                         "context_type": getattr(context, "ContextType", None),
+                         "coordinate_space_dimension": getattr(context, "CoordinateSpaceDimension", None),
+                         "precision_source_units": getattr(context, "Precision", None),
+                         "world_coordinate_system": {
+                             "location": list(location.Coordinates) if location else None,
+                             "axis": list(axis.DirectionRatios) if axis else None,
+                             "reference_direction": list(reference.DirectionRatios) if reference else None}})
+    return contexts
+
+
+def _plane(up):
+    """Construct a right-handed horizontal display basis from an explicit unit up."""
+    vertical = np.asarray(up, dtype=float)
+    if (vertical.shape != (3,) or not np.isfinite(vertical).all()
+            or abs(float(np.linalg.norm(vertical)) - 1.) > 1e-12):
+        raise ValueError("up must be an explicit finite unit 3-vector")
+    vertical = vertical / np.linalg.norm(vertical)
+    axis = np.eye(3)[int(np.argmin(np.abs(vertical)))]
+    horizontal = axis - np.dot(axis, vertical) * vertical
+    horizontal /= np.linalg.norm(horizontal)
+    second = np.cross(vertical, horizontal)
+    return AnalysisPlane("explicit-up-horizontal", (0., 0., 0.),
+                         tuple(tuple(float(x) for x in row) for row in (horizontal, second, vertical)),
+                         "group-form-scale-explicit-up-horizontal/v1")
+
+
+def _missing(member_id, reason):
+    """Keep a source-bearing missing geometry record for an original member."""
+    return UncertaintyRecord("missing_geometry", reason, (member_id,),
+                             "group_form_scale_exact_body_extraction", "warning")
+
+
+def _identity_context(rep):
+    """Qualify the reader's bounded identity-WCS support, including a parent context."""
+    context = getattr(rep, "ContextOfItems", None)
+    visited = set()
+    while context is not None and id(context) not in visited:
+        visited.add(id(context))
+        placement = getattr(context, "WorldCoordinateSystem", None)
+        if placement is not None:
+            location = getattr(placement, "Location", None)
+            axis = getattr(placement, "Axis", None)
+            reference = getattr(placement, "RefDirection", None)
+            # Omitted directions have these identity defaults under IFC semantics.
+            origin = tuple(location.Coordinates) if location is not None else ()
+            up = tuple(axis.DirectionRatios) if axis is not None else (0., 0., 1.)
+            first = tuple(reference.DirectionRatios) if reference is not None else (1., 0., 0.)
+            if origin != (0., 0., 0.) or up != (0., 0., 1.) or first != (1., 0., 0.):
+                raise ValueError("nonidentity source context WCS is outside the exact reader")
+            return _entity_ref(context)
+        context = getattr(context, "ParentContext", None)
+    raise ValueError("source context WCS could not be qualified")
+
+
+def read_exact_body_part(part, *, source_id, representation_ref, length_scale, world_transform):
+    """Read direct original triangle faces without welding or retessellation.
+
+    Degeneracy is tested in the exact binary-float source coordinates, before
+    units or placement. Every face-referenced coordinate survives for dimensions;
+    only exact-zero and exact physical duplicate triangles leave the surface list.
+    """
+    if part.is_a() != "IfcPolygonalFaceSet":
+        raise ValueError("only direct IfcPolygonalFaceSet source parts are supported")
+    if getattr(part, "PnIndex", None) is not None:
+        raise ValueError("PnIndex indirection is outside the exact reader")
+    coordinates = np.asarray(part.Coordinates.CoordList, dtype=float)
+    if coordinates.ndim != 2 or coordinates.shape[1] != 3 or not len(coordinates) or not np.isfinite(coordinates).all():
+        raise ValueError("source coordinates must be a nonempty finite 3D sequence")
+    scale = float(length_scale)
+    matrix = np.asarray(world_transform, dtype=float)
+    if not np.isfinite(scale) or scale <= 0 or matrix.shape != (4, 4) or not np.isfinite(matrix).all():
+        raise ValueError("source scale and complete placement must be finite and valid")
+    if not np.array_equal(matrix[3], (0., 0., 0., 1.)):
+        raise ValueError("source placement must be an affine 4x4 matrix")
+    faces = tuple(getattr(part, "Faces", ()) or ())
+    if not faces:
+        raise ValueError("source Body part has no faces")
+
+    # Binary-float denominators are powers of two: a common integer lattice
+    # permits exact zero-area tests without epsilon, scaling or float cross loss.
+    ratios = [[float(value).as_integer_ratio() for value in point] for point in coordinates]
+    denominator = max(pair[1] for point in ratios for pair in point)
+    exact = [tuple(numerator * (denominator // divisor) for numerator, divisor in point) for point in ratios]
+    referenced, zero_faces, duplicates, unique, retained = set(), [], {}, {}, []
+    for face_number, face in enumerate(faces, 1):
+        if getattr(face, "InnerCoordIndices", None):
+            raise ValueError("source face holes are outside the exact reader")
+        indices = tuple(getattr(face, "CoordIndex", ()) or ())
+        if len(indices) != 3:
+            raise ValueError("nontriangular source faces are outside the exact reader")
+        if any(isinstance(index, bool) or not isinstance(index, int) or index < 1 or index > len(coordinates) for index in indices):
+            raise ValueError("source face index is outside its coordinate pool")
+        triangle = tuple(index - 1 for index in indices)
+        referenced.update(triangle)
+        a, b, c = (exact[index] for index in triangle)
+        u, v = tuple(b[i] - a[i] for i in range(3)), tuple(c[i] - a[i] for i in range(3))
+        cross = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        if cross == (0, 0, 0):
+            zero_faces.append(face_number)
+            continue
+        key = tuple(sorted((a, b, c)))
+        if key in unique:
+            duplicates[str(face_number)] = unique[key]
+            continue
+        unique[key] = face_number
+        retained.append(triangle)
+    if not retained:
+        raise ValueError("source Body part has no distinct positive-area triangles")
+
+    # Preserve source coordinate order, including coordinates referenced only by
+    # zero/duplicate faces. Unused pool entries must not enlarge Body dimensions.
+    source_indices = sorted(referenced)
+    remap = {index: new for new, index in enumerate(source_indices)}
+    triangles = tuple(tuple(remap[index] for index in triangle) for triangle in retained)
+    world = (coordinates[source_indices] * scale) @ matrix[:3, :3].T + matrix[:3, 3]
+    if not np.isfinite(world).all():
+        raise ValueError("source coordinate conversion produced nonfinite world coordinates")
+    world_triangles = world[np.asarray(triangles)]
+    areas = np.linalg.norm(np.cross(world_triangles[:, 1] - world_triangles[:, 0],
+                                    world_triangles[:, 2] - world_triangles[:, 0]), axis=1)
+    if not np.isfinite(areas).all() or np.any(areas == 0):
+        raise ValueError("a positive source triangle became numerically degenerate in world coordinates")
+    audit = {
+        "source_part_ref": _entity_ref(part), "source_class": part.is_a(),
+        "source_coordinate_count": len(coordinates), "referenced_coordinate_count": len(source_indices),
+        "unreferenced_coordinate_numbers": [index + 1 for index in range(len(coordinates)) if index not in referenced],
+        "source_face_count": len(faces), "exact_zero_face_numbers": zero_faces,
+        "exact_duplicate_aliases": duplicates, "source_positive_face_instance_count": len(faces) - len(zero_faces),
+        "retained_triangle_count": len(triangles),
+        "zero_test": "exact binary-float source coordinates; common-power-of-two-denominator integer cross; before unit/placement conversion",
+        "duplicate_test": "exact source-coordinate triangle equality ignoring winding; positive faces only; alias to first source face",
+        "vertex_mapping": "mesh vertices follow source coordinate order excluding unreferenced_coordinate_numbers; numbers are 1-based",
+        "triangle_mapping": "mesh triangles follow source face order excluding exact_zero_face_numbers and exact_duplicate_aliases keys; numbers are 1-based",
+        "surface_operations": "no welding, tolerance removal, vertex replacement, remeshing or numerical-area threshold",
+    }
+    mesh = MeshGeometry3D(
+        id=f"mesh:ifc-body:{source_id}:{representation_ref}:{part.id()}",
+        vertices=tuple(tuple(float(value) for value in point) for point in world),
+        triangle_indices=triangles, normals=(), is_manifold=None,
+        is_closed=getattr(part, "Closed", None),
+        local_to_world_provenance={"method": EXTRACTION_VERSION, "source_scale_to_metres": scale,
+                                   "world_transform_with_metre_translation": matrix.tolist(),
+                                   "operation": "source coordinates times scale, then placement basis and metre translation exactly once"},
+        source_representation_id=representation_ref,
+        tessellation_settings={"method": "original direct source triangles", "version": EXTRACTION_VERSION,
+                               "surface_accounting": audit}, units="m")
+    return mesh, audit
+
+
+def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_source):
+    """Extract every selected exact Body part and retain original membership.
+
+    Original direct source triangles bypass native tessellation. Source vertices
+    enter metres once and then the complete placement, whose translation is
+    already metres. Unsupported parts remain incomplete without a mesh fallback.
+    """
+    if (all_groups is not True and group_limit is None) or (all_groups is True and group_limit is not None):
+        raise ValueError("select --group-limit or --all-groups explicitly")
+    if group_limit is not None and (isinstance(group_limit, bool) or group_limit < 1):
+        raise ValueError("group_limit must be a positive integer")
+    if not isinstance(frame, str) or not frame.strip() or not up_source.strip():
+        raise ValueError("frame and up_source must be explicit nonempty strings")
+    plane = _plane(up)
+    units, scale, present, unit_facts = _native_length_unit(source)
+    if not present:
+        raise ValueError("the IFC does not declare a length unit; no metre fallback is qualified")
+    all_authored = sorted((group for group in _native_group_records(source)
+                           if group.group_role == "furniture_group"), key=lambda item: item.id)
+    authored = tuple(all_authored if all_groups else all_authored[:group_limit])
+    if not authored:
+        raise ValueError("explicit selection contains no authored furniture groups")
+    products = {_native_source_id(entity): entity for entity in source.by_type("IfcProduct")}
+    member_ids = sorted({ref for group in authored for ref in group.member_refs})
+    geometries, objects, qualification, audits, missing = [], [], {}, {}, []
+    for member_id in member_ids:
+        global_id = member_id.removeprefix("ifc-object:")
+        entity = products.get(global_id)
+        if entity is None:
+            missing.append(member_id)
+            objects.append(SourceObject(member_id, source_id=global_id, source_role="furniture",
+                                        group_refs=tuple(group.id for group in authored if member_id in group.member_refs),
+                                        uncertainties=(_missing(member_id, "original IFC product is missing"),)))
+            audits[member_id] = {"status": "not_available", "reason": "original IFC product is missing"}
+            continue
+        product_rep = getattr(entity, "Representation", None)
+        bodies = tuple(rep for rep in (getattr(product_rep, "Representations", ()) or ())
+                       if getattr(rep, "RepresentationIdentifier", None) == "Body")
+        meshes, errors, parts, complete_bodies = [], [], [], 0
+        transform, placement_error = _native_world_transform(entity, float(scale), global_id)
+        if placement_error is not None:
+            errors.append(placement_error)
+        for rep in bodies:
+            rep_ref = _entity_ref(rep)
+            source_parts = tuple(getattr(rep, "Items", ()) or ())
+            rep_complete = bool(source_parts)
+            if not source_parts:
+                errors.append(_missing(member_id, f"{rep_ref}: exact Body representation has no parts"))
+            for part in source_parts:
+                audit = {"selected_representation_ref": rep_ref, "source_part_ref": _entity_ref(part),
+                         "representation_identifier": "Body", "representation_type": getattr(rep, "RepresentationType", None),
+                         "context_ref": _entity_ref(rep.ContextOfItems) if getattr(rep, "ContextOfItems", None) else None}
+                try:
+                    if placement_error is not None:
+                        raise ValueError("complete source placement failed; identity fallback is unqualified")
+                    audit["qualified_identity_wcs_context_ref"] = _identity_context(rep)
+                    mesh, surface = read_exact_body_part(part, source_id=global_id, representation_ref=rep_ref,
+                                                         length_scale=scale, world_transform=transform)
+                    meshes.append(mesh)
+                    audit.update(mesh_ref=mesh.id, actual_mesh_representation_ref=mesh.source_representation_id,
+                                 status="extracted", surface_accounting=surface)
+                except (ValueError, TypeError, AttributeError, OverflowError) as error:
+                    rep_complete = False
+                    audit.update(mesh_ref=None, status="not_available", reason=str(error))
+                    errors.append(_missing(member_id, f"{rep_ref}/{_entity_ref(part)}: {error}"))
+                parts.append(audit)
+            complete_bodies += int(rep_complete)
+        complete = bool(bodies and complete_bodies == len(bodies) and placement_error is None)
+        if not complete:
+            errors.append(_missing(member_id, "one or more exact Body representations are missing or failed"))
+        containers, level, type_ref = _native_container_type_facts(entity)
+        objects.append(SourceObject(member_id, source_id=global_id, source_role="furniture",
+            source_class=entity.is_a(), world_transform=transform, level_ref=level,
+            container_refs=containers, geometry_refs=tuple(mesh.id for mesh in meshes), type_ref=type_ref,
+            group_refs=tuple(group.id for group in authored if member_id in group.member_refs),
+            factual_properties={"source_name": getattr(entity, "Name", None)},
+            provenance={"method": EXTRACTION_VERSION, "body_parts": parts,
+                        "placement_policy": "source coordinate scale once; full basis and metre translation once"},
+            uncertainties=tuple(errors)))
+        geometries.extend(meshes)
+        refs = list(dict.fromkeys([member_id, global_id, *(_entity_ref(rep) for rep in bodies),
+                                   *(_entity_ref(part) for rep in bodies for part in (getattr(rep, "Items", ()) or ())),
+                                   *(mesh.source_representation_id for mesh in meshes if mesh.source_representation_id)]))
+        qualification[member_id] = {
+            "geometry_refs": [mesh.id for mesh in meshes],
+            "representation_refs": list(dict.fromkeys(mesh.source_representation_id for mesh in meshes)),
+            "representation_identifier": "Body", "complete": complete,
+            "coordinate_space": "world", "transform_applied": placement_error is None, "frame": frame,
+            "method": "direct original triangular IfcPolygonalFaceSet; exact zero/duplicate accounting; SI/world conversion once",
+            "version": EXTRACTION_VERSION, "source_refs": refs,
+            "geometry_error": {"source_surface_conversion": ("all referenced coordinates and distinct positive source triangles retained; exact zero/duplicate accounting in source audit"
+                                                                 if complete else "incomplete; inspect failed source parts and placement qualification"),
+                               "floating_point_conversion": "binary-float metre and placement operations; no certified error bound",
+                               "original_export_error": "unknown; original source triangles have no certified export error bound",
+                               "finite_sampling_error": "unknown; source context precision is not a sampling bound"}}
+        audits[member_id] = {"selected_body_count": len(bodies), "extracted_body_count": complete_bodies,
+                            "selected_part_count": len(parts), "extracted_part_count": len(meshes),
+                            "complete": complete, "parts": parts,
+                            "type_ref": type_ref, "source_name": getattr(entity, "Name", None)}
+    scene = _scene_from_records(units, objects, geometries, authored_groups=authored, analysis_units="m")
+    source_contexts = _source_contexts(source)
+    world = {"method": "ifc_placement_resolution", "source_contexts": source_contexts,
+             "source_body_coordinates": "world", "source_body_units": "m", "frame_declaration": frame,
+             "source_unit_facts": unit_facts, "source_scale_to_metres_applied_once": float(scale),
+             "explicit_up": list(up), "explicit_up_source": up_source}
+    scene = replace(scene, context=replace(scene.context, world_coordinate_system=world, analysis_plane=plane))
+    facts = {"ifc_schema": str(source.schema), "ifcopenshell_version": getattr(ifc_module, "version", None),
+             "source_group_count": len(all_authored), "selected_group_ids": [group.id for group in authored],
+             "selection": {"all_groups": all_groups, "stable_id_group_limit": group_limit,
+                           "method": "original authored furniture groups sorted by stable ID"},
+             "original_member_count": len(member_ids), "missing_original_member_ids": missing,
+             "source_length_unit": units, "analysis_unit": "m", "extraction_version": EXTRACTION_VERSION,
+             "source_contexts": source_contexts, "member_extraction": audits}
+    return scene, qualification, facts
+
+
+def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, source_identity, cache_path):
+    """Demonstrate a cold computation and warm raw hit with a forbidden warm kernel."""
+    cache_path = Path(cache_path)
+    if cache_path.exists():
+        raise FileExistsError("cold replay requires a fresh cache path; choose a new output directory")
+    query = FieldQuery(frame=frame, plane=scene.context.analysis_plane.to_dict(), revision=source_identity["revision"])
+    sources = {name: f"CLI:--{name.replace('_', '-')} explicit engineering recipe; uncalibrated"
+               for name in RECIPE_NAMES}
+    sources.update(coordinate_context=f"explicit --up/--up-source ({up_source}); original source-context facts",
+                   body_qualification=f"original exact source Body producer {EXTRACTION_VERSION}",
+                   scope="CLI:explicit original-group selection; all unordered pairs in selected scope; no distance supplied",
+                   sampling_method="locked kernel triangle-area-uniform-barycentric/v1 and recorded NumPy version",
+                   solver_methods="locked kernel SciPy assignment/HiGHS versions and explicit numerical controls")
+    arguments = dict(up=up, recipe=recipe, parameter_sources=sources, query=query,
+                     source_identity=source_identity, cache_path=cache_path, analysis_context=scene.context)
+    started = perf_counter()
+    with patch.object(package.kernel, "calculate_group_form_scale", wraps=package.kernel.calculate_group_form_scale) as counted:
+        cold = package.run_group_form_scale_package(groups, members, **arguments)
+        cold_call_count = counted.call_count
+    cold_seconds = perf_counter() - started
+    if cold["cache_hit"]:
+        raise AssertionError("fresh raw cache unexpectedly reported a hit")
+    started = perf_counter()
+    # A hit flag alone does not prove the numerical kernel was actually skipped.
+    with patch.object(package.kernel, "calculate_group_form_scale", side_effect=AssertionError("warm replay executed kernel")) as forbidden:
+        warm = package.run_group_form_scale_package(groups, members, **arguments)
+        warm_call_count = forbidden.call_count
+    warm_seconds = perf_counter() - started
+    cold_raw = serialize_evidence_package_output(cold["raw_output"])
+    warm_raw = serialize_evidence_package_output(warm["raw_output"])
+    same_payload = cold_raw["payload_fingerprint"] == warm_raw["payload_fingerprint"]
+    if not warm["cache_hit"] or warm_call_count or not same_payload:
+        raise AssertionError("warm raw replay did not preserve the exact numerical receipt")
+    return cold, {"cold_seconds": cold_seconds, "warm_seconds": warm_seconds,
+                  "cold_cache_hit": cold["cache_hit"], "warm_cache_hit": warm["cache_hit"],
+                  "cold_kernel_call_count": cold_call_count,
+                  "warm_kernel_call_count": warm_call_count, "same_payload_fingerprint": same_payload,
+                  "warm_cache_status": warm["cache_status"], "parameter_sources": sources,
+                  "timing_scope": "package publication/cache only; excludes IFC extraction, hashing and plotting"}
+
+
+def _input_facts(scene, qualification):
+    """Summarize actual input identity, coordinates and coverage without duplicating mesh payloads."""
+    return {"context": scene.context.to_dict(), "groups": [group.to_dict() for group in scene.authored_groups],
+            "source_objects": [item.to_dict() for item in scene.source_objects],
+            "body_qualification": qualification,
+            "meshes": [{"id": mesh.id, "source_representation_id": mesh.source_representation_id,
+                        "units": mesh.units, "vertex_count": len(mesh.vertices),
+                        "triangle_count": len(mesh.triangle_indices),
+                        "world_coordinate_min": np.min(mesh.vertices, axis=0).tolist(),
+                        "world_coordinate_max": np.max(mesh.vertices, axis=0).tolist(),
+                        "local_to_world_provenance": dict(mesh.local_to_world_provenance),
+                        "tessellation_settings": dict(mesh.tessellation_settings)} for mesh in scene.geometries]}
+
+
+def _coverage(result):
+    """Read published coverage and solver diagnostics rather than recomputing geometry."""
+    raw = result["raw_output"]
+    descriptions = [item for item in raw.outputs if item.channel == "group_description"]
+    forms = [item for item in raw.outputs if item.channel == "group_member_form_difference"]
+    rows = [row for item in raw.outputs if item.channel == "member_form_scale_relations"
+            for row in item.observation["relations"]]
+    return {"original_group_count": len(descriptions),
+            "distinct_original_member_count": len({member["member_id"] for item in descriptions for member in item.observation["members"]}),
+            "requested_group_pairs": len(forms), "requested_member_rows": len(rows),
+            "computed_member_form_rows": sum(row["cF"]["status"] == "computed" for row in rows),
+            "pairs": [{"pair_id": item.target["identity"], "DF": item.observation,
+                       "status": item.status.value, "form": dict(item.provenance["form"])} for item in forms],
+            "spatial_context": [{"pair_id": item.target["identity"], "status": item.status.value,
+                                 "observation": dict(item.observation)} for item in raw.outputs if item.channel == "spatial_context"]}
+
+
+def _plot(scene, result, *, recipe, source_identity, path):
+    """Show actual world Body vertices, derived world samples and complete-Body dimensions."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    # IFC GlobalIds contain '$'; literal labels must not become math markup.
+    plt.rcParams["text.parse_math"] = False
+    descriptions = {item.target["identity"]: item.observation for item in result["raw_output"].outputs
+                    if item.channel == "group_description"}
+    mesh_lookup = {mesh.id: mesh for mesh in scene.geometries}
+    objects = {item.id: item for item in scene.source_objects}
+    basis = np.asarray(scene.context.analysis_plane.basis)
+    groups = scene.authored_groups
+    fig, axes = plt.subplots(len(groups), 2, figsize=(16, 5 * len(groups) + 1), squeeze=False)
+    table = []
+    for index, group in enumerate(groups):
+        description = descriptions[group.id]
+        for number, member in enumerate(description["members"], 1):
+            member_id = member["member_id"]
+            color = plt.get_cmap("tab10")((number - 1) % 10)
+            vertices = [vertex for ref in objects[member_id].geometry_refs for vertex in mesh_lookup[ref].vertices]
+            samples = member["sampling"].get("points", ())
+            for column, coordinate_pair in enumerate(((0, 1), (0, 2))):
+                ax = axes[index, column]
+                if vertices:
+                    projected = np.asarray(vertices) @ basis.T
+                    ax.scatter(projected[:, coordinate_pair[0]], projected[:, coordinate_pair[1]],
+                               s=.4, color=color, alpha=.25, rasterized=True)
+                    center = np.mean(projected, axis=0)
+                    ax.annotate(f"{number}", (center[coordinate_pair[0]], center[coordinate_pair[1]]),
+                                fontsize=10, weight="bold")
+                if samples:
+                    points = np.asarray(samples) @ basis.T
+                    ax.scatter(points[:, coordinate_pair[0]], points[:, coordinate_pair[1]],
+                               s=8, color=color, marker="x", alpha=.85, linewidths=.5)
+            quantities = [f"{member[dim]['value']:.6g}" if member[dim]["value"] is not None
+                          else member[dim]["status"] for dim in ("H", "L", "W")]
+            table.append([f"G{index + 1}.{number}", member_id, *quantities])
+        for column, title in enumerate(("Plan", "Side along explicit up")):
+            ax = axes[index, column]
+            ax.set_title(f"G{index + 1} {group.id}\n{title}; Body vertices + surface samples", fontsize=9)
+            ax.set_xlabel("horizontal basis 1 [m]")
+            ax.set_ylabel("horizontal basis 2 [m]" if column == 0 else "explicit up [m]")
+            ax.set_aspect("equal", adjustable="datalim")
+            ax.grid(alpha=.2)
+    fig.suptitle(f"Actual IFC Body/source samples | SHA256 {source_identity['sha256']}\n"
+                 f"K={recipe.sample_count}, M={recipe.yaw_steps}, seed={recipe.sampling_seed}; source scale + full placement once", fontsize=10)
+    bottom = min(.32, .08 + .023 * len(table))
+    fig.subplots_adjust(bottom=bottom, top=.90, hspace=.35, wspace=.2)
+    table_ax = fig.add_axes([.08, .015, .84, bottom - .04])
+    table_ax.axis("off")
+    artist = table_ax.table(cellText=table, colLabels=["Label", "Original member ID", "H [m]", "L [m]", "W [m]"],
+                            cellLoc="left", loc="center", colWidths=[.08, .52, .13, .13, .13])
+    artist.auto_set_font_size(False)
+    artist.set_fontsize(8)
+    artist.scale(1, 1.25)
+    fig.savefig(path, dpi=140)
+    plt.close(fig)
+    return {"path": str(Path(path).resolve()), "sha256": _fingerprint(path)["sha256"],
+            "body_layer": "all extracted world/metre Body vertices; completeness retained per member",
+            "sample_layer": "published sampling.points in world metres, not normalized_points",
+            "frame": scene.context.world_coordinate_system["frame_declaration"],
+            "basis": scene.context.analysis_plane.to_dict(), "dimension_table": table}
+
+
+def _positive_int(value):
+    """Reject a scope limit that would silently select no source groups."""
+    result = int(value)
+    if result < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return result
+
+
+def _nonempty(value):
+    """Require a usable human-readable source for the explicit vertical choice."""
+    if not value.strip():
+        raise argparse.ArgumentTypeError("must be a nonempty source explanation")
+    return value
+
+
+def build_parser():
+    """Expose every numerical recipe control with no hidden all-scene or up default."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ifc", type=Path, default=DEFAULT_IFC)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    scope = parser.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--group-limit", type=_positive_int)
+    scope.add_argument("--all-groups", action="store_true")
+    parser.add_argument("--up", type=float, nargs=3, required=True)
+    parser.add_argument("--up-source", type=_nonempty, required=True)
+    integer_names = {"sample_count", "yaw_steps", "sampling_seed", "transport_max_iterations"}
+    for name in RECIPE_NAMES:
+        parser.add_argument("--" + name.replace("_", "-"), type=int if name in integer_names else float, required=True)
+    return parser
+
+
+def main(argv=None):
+    """Execute the explicit IFC scope, emit reproducible raw evidence and verify replay."""
+    args = build_parser().parse_args(argv)
+    recipe = FormScaleRecipe(**{name: getattr(args, name) for name in RECIPE_NAMES})
+    _plane(args.up)
+    output = args.output_dir.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    if any(output.iterdir()):
+        raise FileExistsError("choose an empty output directory to preserve prior evidence")
+    source_before = _fingerprint(args.ifc)
+    frame = "ifc-common-world:" + source_before["sha256"]
+    module = importlib.import_module("ifcopenshell")
+    started = perf_counter()
+    source = module.open(str(args.ifc))
+    scene, qualification, extraction = extract_scene(source, ifc_module=module,
+        group_limit=args.group_limit, all_groups=args.all_groups, frame=frame,
+        up=tuple(args.up), up_source=args.up_source)
+    extraction_seconds = perf_counter() - started
+    groups, members = form_scale_scene_inputs(scene, body_qualification=qualification)
+    _write_json(output / "source_manifest.json", {"schema": "group-form-scale-ifc-source/v1",
+                "source_identity": source_before, **extraction})
+    _write_json(output / "input_facts.json", _input_facts(scene, qualification))
+    result, replay = run_package_replay(groups, members, recipe=recipe, up=tuple(args.up),
+        up_source=args.up_source, scene=scene, frame=frame, source_identity=source_before,
+        cache_path=output / "raw_cache.json")
+    _write_json(output / "raw_output.json", serialize_evidence_package_output(result["raw_output"]))
+    view = _plot(scene, result, recipe=recipe, source_identity=source_before, path=output / "body_samples_plan_side.png")
+    source_after = _fingerprint(args.ifc)
+    if source_before != source_after:
+        raise AssertionError("source IFC identity changed during the read-only run")
+    report = {"schema": "group-form-scale-ifc-run/v1", "created_utc": datetime.now(timezone.utc).isoformat(),
+              "source_before": source_before, "source_after": source_after, "source_unchanged": True,
+              "python_version": sys.version, "recipe": asdict(recipe), "explicit_up": args.up,
+              "up_source": args.up_source, "frame": frame, "extraction_seconds": extraction_seconds,
+              "replay": replay, "coverage": _coverage(result), "cache_key": result["cache_key"],
+              "status": result["status"], "view": view,
+              "scope_limit": "selected original groups only; engineering smoke, not whole-scene or architectural calibration",
+              "geometry_error": {"source_surface_conversion": EXTRACTION_VERSION + "; exact face accounting in source_manifest and input_facts",
+                                 "original_export_error": "unknown; no certified original source tessellation error bound",
+                                 "floating_point_conversion_error": "unknown; no certified bound for metre/placement arithmetic",
+                                 "finite_sampling_error": "unknown; source precision does not certify sampling error"}}
+    _write_json(output / "report.json", report)
+    _write_json(output / "view_manifest.json", view)
+    print(json.dumps({"output_directory": str(output), "source_unchanged": True,
+                      "groups": len(groups), "members": len(members),
+                      "member_rows": report["coverage"]["requested_member_rows"],
+                      "cold_seconds": replay["cold_seconds"], "warm_seconds": replay["warm_seconds"],
+                      "warm_kernel_call_count": replay["warm_kernel_call_count"]}, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
