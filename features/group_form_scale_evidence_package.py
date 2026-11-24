@@ -1,0 +1,497 @@
+"""Publish descriptive original-group form, dimensions and external spatial refs."""
+
+from collections.abc import Mapping
+from dataclasses import asdict, replace
+from functools import partial
+from itertools import combinations
+import json
+import math
+
+import numpy as np
+import scipy
+
+from . import group_form_scale as kernel
+from .evidence_package_parameters import ParameterSchema, ParameterSpec
+from .evidence_package_storage import load_raw_entry, save_raw_output
+from .field_core import (
+    EvidenceChannelRecord, EvidenceChannelReference, EvidenceOutputChannel,
+    EvidenceOutputScale, EvidencePackage, EvidencePackageDependency, FieldQuery,
+    FieldResultEnvelope, FieldResultStatus, _json_value,
+    build_evidence_package_contract, build_field_result_cache_identity,
+    evaluate_evidence_package_freshness, fingerprint_evidence_dependency,
+    serialize_evidence_package_output,
+)
+from .group_form_scale_scene_input import _qualification_reason
+from .package_analysis_context import resolve_package_analysis_context
+from .scene_contract import AuthoredGroup, MeshGeometry3D
+
+
+PACKAGE_ID = "group_form_scale"
+OUTPUT_FUNCTION_ID = "describe_group_form_scale"
+OUTPUT_FUNCTION_VERSION = "1"
+OBSERVATION_SCHEMA = "group-form-scale-observations/v1"
+SOURCE_CHANNEL = "form_scale_input"
+CHANNELS = ("group_description", "composition_comparison", "group_member_form_difference",
+            "member_form_scale_relations", "spatial_context")
+PARAMETER_SCHEMA = ParameterSchema(PACKAGE_ID, "group-form-scale-parameters/v1", (
+    ParameterSpec("sample_count", int, minimum=2),
+    ParameterSpec("yaw_steps", int, minimum=1),
+    ParameterSpec("sampling_seed", int, minimum=0),
+    ParameterSpec("point_validation_tolerance", float, minimum=0),
+    ParameterSpec("transport_tolerance", float, minimum=1e-10),
+    ParameterSpec("transport_max_iterations", int, minimum=1),
+    ParameterSpec("rectangle_area_relative_tolerance", float, minimum=0),
+    ParameterSpec("dimension_tolerance_m", float, unit="m", minimum=0),
+    *(ParameterSpec(name, dict, unit="request_context") for name in (
+        "coordinate_context", "body_qualification", "scope", "sampling_method", "solver_methods")),
+))
+
+
+def _pair_id(a, b):
+    """Address a canonical pair inside the source namespace without delimiter ambiguity."""
+    return json.dumps(sorted((a, b)), ensure_ascii=False, separators=(",", ":"))
+
+
+def _target(identity, *, pair=False):
+    """Preserve the original source identity as the public analysis target."""
+    return {"kind": "furniture_group_pair" if pair else "furniture_group",
+            "id": identity, "identity": identity}
+
+
+def _methods(recipe):
+    """Describe the actual fixed implementation and backend, not pretend tuning knobs."""
+    return {
+        "sampling_method": {"id": kernel.SAMPLER, "numpy_version": np.__version__,
+                            "sampling_seed": recipe.sampling_seed, "sample_count": recipe.sample_count},
+        "solver_methods": {
+            "point_assignment": "scipy.optimize.linear_sum_assignment; unregularized Euclidean mean",
+            "group_transport": "scipy.optimize.linprog(method=highs); unregularized balanced transport",
+            "scipy_version": scipy.__version__, "highs_version": kernel._HIGHS_VERSION,
+            "point_termination": "finite exact assignment on each declared yaw-grid cost matrix",
+            "transport_max_iterations": recipe.transport_max_iterations,
+            "transport_feasibility_tolerance": recipe.transport_tolerance,
+            "dimension_method": kernel.DIMENSION_METHOD,
+        },
+    }
+
+
+def _body_payload(body):
+    """Bind exact selected meshes and qualification into one finite source fact."""
+    return {"member_id": body.member_id, "meshes": [mesh.to_dict() for mesh in body.meshes],
+            "type_ref": body.type_ref, "variant_ref": body.variant_ref,
+            "source_refs": list(body.source_refs), "complete": body.complete,
+            "provenance": _json_value(body.provenance)}
+
+
+def _body_from_payload(payload):
+    """Reconstruct the kernel input without repeating placements or unit conversion."""
+    data = _json_value(payload)
+    data["meshes"] = tuple(MeshGeometry3D.from_dict(mesh) for mesh in data["meshes"])
+    return kernel.MemberBody(**data)
+
+
+def _quantity_scales():
+    """Declare each nested number's meaning instead of assigning a table a fake axis."""
+    return {
+        "group-form-scale.member-count/v1": {"units": "count", "value_range": None,
+                                             "meaning": "original member count; zero means empty"},
+        kernel.FORM_SCALE: {"units": "dimensionless", "value_range": [0., math.sqrt(2)],
+                            "meaning": "increasing normalized form difference",
+                            "endpoint_meanings": ["indistinguishable finite representations/distributions",
+                                                   "universal theoretical bound; not greatest architectural difference"]},
+        kernel.HEIGHT_SCALE: {"units": "m", "value_range": None, "meaning": "Body range along explicit up; zero is valid"},
+        kernel.EXTENT_SCALE: {"units": "m", "value_range": None, "meaning": "Body horizontal long/short ranges; zero is valid"},
+        kernel.RATIO_SCALE: {"units": "dimensionless", "value_range": None,
+                             "meaning": "positive finite B/A ratio; one means equal named dimension"},
+        kernel.SPREAD_SCALE: {"units": "m when convertible; otherwise source units", "value_range": None,
+                              "meaning": "surface-sample RMS diagnostic; not a replacement for H/L/W"},
+        "group-form-scale.form-transport-mass/v1": {"units": "dimensionless", "value_range": [0, 1],
+                                                   "endpoint_meanings": ["no mass", "all mass"],
+                                                   "meaning": "balanced member mass, not confidence or support"},
+    }
+
+
+def _nested_status(value):
+    """Aggregate quantity states without discarding any independently usable subquantity."""
+    states = []
+    def collect(item):
+        """Visit only explicit quantity/status records, leaving categorical facts alone."""
+        if isinstance(item, Mapping):
+            if "value" in item and "status" in item:
+                states.append(item["status"])
+            else:
+                for nested in item.values():
+                    collect(nested)
+        elif isinstance(item, (list, tuple)):
+            for nested in item:
+                collect(nested)
+    collect(value)
+    if not states or all(state == "computed" for state in states):
+        return FieldResultStatus.COMPUTED
+    if len(set(states)) == 1:
+        return FieldResultStatus(states[0])
+    return FieldResultStatus.PARTIAL
+
+
+def _output(target, channel, observation, status, lineage, source_ids, provenance):
+    """Publish one raw descriptive channel with its actual lineage and numerical scale."""
+    scale_id = {
+        "group_description": "group-form-scale.group-description/v1",
+        "composition_comparison": "group-form-scale.composition-comparison/v1",
+        "group_member_form_difference": kernel.FORM_SCALE,
+        "member_form_scale_relations": "group-form-scale.member-form-scale-relations/v1",
+        "spatial_context": "group-form-scale.spatial-context/v1",
+    }[channel]
+    scale = EvidenceOutputScale(
+        meaning=("Increasing complete-group normalized member form difference" if channel == CHANNELS[2]
+                 else "Structured descriptive facts; nested quantities retain independent scales and states"),
+        scale_id=scale_id,
+        units="dimensionless" if channel == CHANNELS[2] else None,
+        value_range=(0., math.sqrt(2)) if channel == CHANNELS[2] else None,
+        endpoint_meanings=("indistinguishable finite representations/distributions",
+                           "universal theoretical bound; not greatest architectural difference") if channel == CHANNELS[2] else None,
+        normalization_method="centered unit-RMS complete-Body samples; yaw-only mean Euclidean assignment" if channel == CHANNELS[2] else None)
+    return EvidenceOutputChannel(target, channel, observation, status, scale, tuple(lineage),
+                                 tuple(sorted(set(source_ids))), provenance,
+                                 "Nested states and provenance explain unavailable or incomplete readings."
+                                 if status is not FieldResultStatus.COMPUTED else "")
+
+
+def _spatial(pair, intrinsic_refs, source_ids, provenance, resolved, bindings):
+    """Read only current source-bound distance channels, keeping failed refs audit-only."""
+    pair_id = _pair_id(pair["group_a"], pair["group_b"])
+    rows, external_refs = [], []
+    for dependency in resolved:
+        binding = bindings.get(dependency.ref, {})
+        if binding.get("pair_id") not in {None, pair_id}:
+            continue
+        accepted = bool(binding.get("accepted") and dependency.channel is not None)
+        current = dependency.channel if accepted else None
+        status = current.status if current else FieldResultStatus.NOT_AVAILABLE
+        if current is not None:
+            external_refs.append(dependency.ref)
+        rows.append({"reference": _json_value(dependency.ref), "status": status.value,
+                     "value": _json_value(current.observation) if current else None,
+                     "scale": _json_value(current.scale) if current else None,
+                     "package_freshness": dependency.package_freshness,
+                     "historical_status": dependency.channel_status.value if dependency.channel_status else None,
+                     "binding": binding,
+                     "reason": (None if status is FieldResultStatus.COMPUTED else current.explanation)
+                     if current else (binding.get("reason") or dependency.explanation or "distance is unavailable")})
+    states = [row["status"] for row in rows]
+    status = (FieldResultStatus.COMPUTED if states and all(state == "computed" for state in states)
+              else FieldResultStatus.PARTIAL if "computed" in states
+              else FieldResultStatus(states[0]) if states and len(set(states)) == 1
+              else FieldResultStatus.PARTIAL if states else FieldResultStatus.NOT_AVAILABLE)
+    observation = {
+        "schema": OBSERVATION_SCHEMA, "group_a": pair["group_a"], "group_b": pair["group_b"],
+        "relations_locator": {"package_id": PACKAGE_ID, "output_function": OUTPUT_FUNCTION_ID,
+                              "target_identity": pair_id, "channel": "member_form_scale_relations"},
+        "position_source_refs": _json_value(intrinsic_refs), "distances": rows,
+        "reason": "distance context is absent" if not rows else None,
+    }
+    return _output(_target(pair_id, pair=True), "spatial_context", observation, status,
+                   tuple(intrinsic_refs) + tuple(external_refs), source_ids, provenance)
+
+
+def _output_records(context, *, pairs=None, bindings=None):
+    """Compute intrinsic channels once and append independent external spatial references."""
+    sources = context.source_envelopes
+    records = {}
+    for source in sources:
+        if source.channel_set != (SOURCE_CHANNEL,):
+            raise ValueError("form/scale requires its exact qualified input channel")
+        record = next(item for item in source.value["channels"] if item.channel == SOURCE_CHANNEL)
+        records[source.target["id"]] = (source, record.observation)
+    common = next(iter(records.values()))[1]["context"]
+    if any(observation["context"] != common for _, observation in records.values()):
+        raise ValueError("form/scale groups must share explicit source/coordinate/recipe facts")
+    groups = [AuthoredGroup.from_dict(_json_value(observation["group"])) for _, observation in records.values()]
+    members = {}
+    for _, observation in records.values():
+        for payload in observation["members"]:
+            member = _body_from_payload(payload)
+            if member.member_id in members and _body_payload(members[member.member_id]) != _body_payload(member):
+                raise ValueError("shared original member Body facts conflict")
+            members[member.member_id] = member
+    result = kernel.calculate_group_form_scale(
+        groups, members, up=common["up"], recipe=kernel.FormScaleRecipe(**common["recipe"]), pairs=pairs)
+    provenance = {"algorithm_version": kernel.ALGORITHM, "schema_version": OBSERVATION_SCHEMA,
+                  "quantity_scales": _quantity_scales(), "diagnostics": result["diagnostics"],
+                  "recipe": result["recipe"], "descriptive_only": True}
+    outputs = []
+    for group_id, description in result["groups"].items():
+        source = records[group_id][0]
+        status = _nested_status(description)
+        # Original membership/count remain known even when every Body quantity is missing.
+        if status is not FieldResultStatus.COMPUTED:
+            status = FieldResultStatus.PARTIAL
+        outputs.append(_output(source.target, "group_description", description, status,
+                               (EvidenceChannelReference.from_envelope(source, SOURCE_CHANNEL),),
+                               source.source_ids, provenance))
+    for pair_id, pair in result["pairs"].items():
+        endpoints = [records[pair[key]][0] for key in ("group_a", "group_b")]
+        refs = tuple(EvidenceChannelReference.from_envelope(source, SOURCE_CHANNEL) for source in endpoints)
+        source_ids = tuple(ref for source in endpoints for ref in source.source_ids)
+        target = _target(pair_id, pair=True)
+        composition = {"schema": OBSERVATION_SCHEMA, "group_a": pair["group_a"],
+                       "group_b": pair["group_b"], **pair["composition"]}
+        composition_status = (FieldResultStatus.PARTIAL if composition["conclusion"] == "unknown"
+                              else FieldResultStatus.COMPUTED)
+        outputs.append(_output(target, "composition_comparison", composition, composition_status,
+                               refs, source_ids, provenance))
+        outputs.append(_output(target, "group_member_form_difference", pair["form"]["value"],
+                               FieldResultStatus(pair["form"]["status"]), refs, source_ids,
+                               {**provenance, "form": pair["form"],
+                                "relations_locator": {"target_identity": pair_id, "channel": CHANNELS[3]}}))
+        relations = {"schema": OBSERVATION_SCHEMA, "group_a": pair["group_a"],
+                     "group_b": pair["group_b"], "ratio_direction": "B/A", "relations": pair["relations"]}
+        outputs.append(_output(target, "member_form_scale_relations", relations, _nested_status(relations),
+                               refs, source_ids, provenance))
+        outputs.append(_spatial(pair, refs, source_ids, provenance, context.resolved_dependencies, bindings or {}))
+    return tuple(outputs)
+
+
+def build_group_form_scale_evidence_package():
+    """Return the five-channel raw publisher with no optional scoring processor."""
+    return EvidencePackage(PACKAGE_ID, OUTPUT_FUNCTION_ID, OUTPUT_FUNCTION_VERSION,
+                           output_function=None, context_output_function=_output_records)
+
+
+def _versioned_source(source_identity):
+    """Require revision facts before accepting external distance as current context."""
+    if not isinstance(source_identity, Mapping):
+        return False
+    return bool(source_identity.get("sha256") or source_identity.get("revision")
+                or source_identity.get("content_fingerprint")
+                or any(_versioned_source(value) for value in source_identity.values() if isinstance(value, Mapping)))
+
+
+def _distance_member_binding(group, members, audit):
+    """Resolve exactly one identity per authored member, excluding geometry references.
+
+    Native distance preserves declared group.member_refs. A source object's explicit
+    id/source_id pair can additionally register a member alias; the broad Body
+    source_refs list cannot, because it also contains representations and parts.
+    Exact normalized membership rejects omitted, extra, duplicated or ambiguous
+    identities instead of admitting a subset of the original members.
+    """
+    aliases = {}
+    for member_id in group.member_refs:
+        aliases.setdefault(member_id, set()).add(member_id)
+        source = members[member_id].provenance.get("source_object")
+        if isinstance(source, Mapping) and source.get("id") == member_id:
+            alias = source.get("source_id")
+            if isinstance(alias, str) and alias:
+                aliases.setdefault(alias, set()).add(member_id)
+    refs = audit.get(group.id, {}).get("source_refs", ())
+    normalized = []
+    if not isinstance(refs, (list, tuple)):
+        return {"accepted": False, "reason": "distance member references are not an identity sequence"}
+    for ref in refs:
+        candidates = aliases.get(ref, ()) if isinstance(ref, str) else ()
+        if len(candidates) != 1:
+            return {"accepted": False, "reason": "distance contains an unknown or ambiguous original member identity"}
+        normalized.append(next(iter(candidates)))
+    if sorted(normalized) != sorted(group.member_refs):
+        return {"accepted": False, "reason": "distance does not retain each original member exactly once"}
+    return {"accepted": True, "reason": None, "distance_refs": list(refs),
+            "original_member_ids": sorted(group.member_refs), "normalized_member_ids": sorted(normalized),
+            "method": "exact authored member IDs or explicit source_object.id/source_id aliases"}
+
+
+def _distance_bindings(dependencies, groups, members, query, source_identity):
+    """Authenticate existing combined raw distance sources beyond target names/freshness.
+
+    Independent semantic ports can omit document revision in their registration.
+    This first producer accepts the existing combined source path with its full
+    source-identity fingerprint and keeps unsupported bindings audit-only.
+    """
+    bindings = {}
+    expected_source = fingerprint_evidence_dependency(source_identity)
+    original_groups = {group.id: group for group in groups}
+    for dependency in dependencies:
+        upstream = dependency.source_output
+        for ref in dependency.channels:
+            binding = {"pair_id": None, "accepted": False, "reason": "unsupported or missing combined raw distance source"}
+            bindings[ref] = binding
+            if (upstream is None or dependency.package_id != "group-walk-distance"
+                    or upstream.output_function != "group_walk_distance"
+                    or upstream.output_function_version != "group-walk-distance-output/2"
+                    or ref.port != "raw" or ref.channel not in {"euclidean_distance", "path_distance"}):
+                continue
+            output = next((item for item in upstream.outputs if item.target["identity"] == ref.target_identity
+                           and item.channel == ref.channel), None)
+            if output is None:
+                continue
+            observation = output.observation if isinstance(output.observation, Mapping) else {}
+            ids = observation.get("group_ids", ())
+            if len(ids) != 2 or any(identity not in original_groups for identity in ids) or ids[0] == ids[1]:
+                binding["reason"] = "distance endpoints are not this original group scope"
+                continue
+            binding["pair_id"] = _pair_id(*ids)
+            candidates = []
+            for derived in output.derived_from:
+                if not isinstance(derived, EvidenceChannelReference) or derived.channel != "group_distance_observation":
+                    continue
+                for source in upstream.source_envelopes:
+                    if source.cache_identity["identity"] == derived.result_identity and source.target["identity"] == derived.target_identity:
+                        candidates.append(source)
+            if len(candidates) != 1:
+                continue
+            source = candidates[0]
+            record = next(item for item in source.value["channels"] if item.channel == "group_distance_observation")
+            original = record.observation
+            audit = original.get("geometry_audit", {})
+            member_bindings = {identity: _distance_member_binding(original_groups[identity], members, audit)
+                               for identity in ids}
+            if (not _versioned_source(source_identity)
+                    or source.cache_identity["source_fingerprint"] != expected_source
+                    or source.provenance.get("dependency_fingerprints", {}).get("source") != expected_source):
+                binding["reason"] = "distance does not bind this complete revisioned source identity"
+            elif (source.query.frame != query.frame or _json_value(source.query.plane) != _json_value(query.plane)
+                  or source.query.domain_id is not None or source.query.height_band is not None):
+                binding["reason"] = "distance query does not bind the same full-Body frame and plane"
+            elif set(original.get("group_ids", ())) != set(ids):
+                binding["reason"] = "distance output endpoints conflict with its original source"
+            elif any(not item["accepted"] for item in member_bindings.values()):
+                binding.update(reason="distance original member identity binding failed", member_bindings=member_bindings)
+            else:
+                binding.update(accepted=True, reason=None,
+                               source_result_identity=source.cache_identity["identity"],
+                               source_fingerprint=expected_source, member_bindings=member_bindings)
+    return bindings
+
+
+def _inputs(groups, members, *, up, recipe, query, plane, source_identity):
+    """Validate and bind only each group's geometry plus common execution context."""
+    if not isinstance(recipe, kernel.FormScaleRecipe):
+        raise TypeError("recipe must be a FormScaleRecipe")
+    if not isinstance(source_identity, Mapping) or not source_identity:
+        raise ValueError("source_identity must contain explicit source facts")
+    if not isinstance(query, FieldQuery) or not query.frame:
+        raise ValueError("query must name the explicit common frame")
+    if _json_value(query.plane) != plane.to_dict() or query.domain_id is not None or query.height_band is not None:
+        raise ValueError("query must bind the exact selected plane and full Body scope")
+    vector = np.asarray(up, dtype=float)
+    if vector.shape != (3,) or not np.isfinite(vector).all() or abs(float(np.linalg.norm(vector)) - 1) > 1e-12:
+        raise ValueError("up must be an explicit finite unit vector")
+    if not groups or any(not isinstance(group, AuthoredGroup) or group.group_role not in {"furniture", "furniture_group"} for group in groups):
+        raise ValueError("groups must contain original authored furniture groups")
+    if len({group.id for group in groups}) != len(groups):
+        raise ValueError("original group identities must be unique")
+    if not isinstance(members, Mapping):
+        raise TypeError("members must map original IDs to MemberBody")
+    retained = {}
+    for member_id in sorted({ref for group in groups for ref in group.member_refs}):
+        body = members.get(member_id)
+        if body is None:
+            body = kernel.MemberBody(member_id, (), None, None, (member_id,), False,
+                                     {"qualification_reason": "original member Body is missing", "frame": query.frame})
+        if not isinstance(body, kernel.MemberBody) or member_id != body.member_id:
+            raise ValueError("member mapping keys must match original MemberBody identities")
+        qualification = body.provenance.get("body_qualification")
+        # Nominal identity needs its own evidence even when no Body geometry exists.
+        if body.variant_ref is not None and (not isinstance(qualification, Mapping)
+                                            or qualification.get("variant_qualified") is not True
+                                            or qualification.get("variant_ref") != body.variant_ref
+                                            or not qualification.get("variant_evidence")):
+            raise ValueError("variant_ref requires positive explicit variant qualification")
+        if body.meshes:
+            reason = _qualification_reason(qualification, body.meshes, frame=query.frame)
+            if reason:
+                raise ValueError(reason)
+            if qualification["complete"] != body.complete or set(qualification["source_refs"]) != set(body.source_refs):
+                raise ValueError("Body qualification conflicts with completeness or source references")
+        retained[member_id] = body
+    common = {"up": vector.tolist(), "recipe": asdict(recipe), "frame": query.frame,
+              "analysis_plane": plane.to_dict(), "source_identity": _json_value(source_identity),
+              **_methods(recipe)}
+    sources = []
+    for group in sorted(groups, key=lambda item: item.id):
+        target = _target(group.id)
+        observation = {"group": group.to_dict(), "members": [_body_payload(retained[key]) for key in sorted(group.member_refs)],
+                       "context": common}
+        identity = build_field_result_cache_identity(
+            target=target, query=query, channel_declarations=({"channel": SOURCE_CHANNEL, "polarity": "descriptive"},),
+            input_fingerprint=fingerprint_evidence_dependency(observation),
+            source_fingerprint=fingerprint_evidence_dependency(source_identity),
+            recipe_fingerprint=fingerprint_evidence_dependency({"recipe": asdict(recipe), **_methods(recipe)}),
+            algorithm_version=kernel.ALGORITHM, schema_version=OBSERVATION_SCHEMA)
+        source_ids = tuple(sorted({group.id, *([group.source_id] if group.source_id else []),
+                                   *(ref for member_id in group.member_refs for ref in retained[member_id].source_refs)}))
+        provenance = {"algorithm_version": kernel.ALGORITHM, "schema_version": OBSERVATION_SCHEMA}
+        sources.append(FieldResultEnvelope(target, query, FieldResultStatus.COMPUTED, (SOURCE_CHANNEL,),
+                       {"channels": (EvidenceChannelRecord(SOURCE_CHANNEL, True, "descriptive", observation,
+                                                            source_ids=source_ids, provenance=provenance),)},
+                       source_ids=source_ids, provenance=provenance, cache_identity=identity))
+    return tuple(sources), retained, common
+
+
+def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sources,
+                                 query, source_identity, cache_path=None, spatial_context=None,
+                                 analysis_context=None, package_planes=None, pairs=None):
+    """Own qualified input publication, explicit parameters and shared raw receipt reuse."""
+    groups = tuple(groups)
+    context = resolve_package_analysis_context((), analysis_context=analysis_context, package_planes=package_planes)
+    sources, retained, common = _inputs(groups, members, up=up, recipe=recipe, query=query,
+                                        plane=context.primary_plane, source_identity=source_identity)
+    ids = {group.id for group in groups}
+    selected = list(combinations(sorted(ids), 2)) if pairs is None else list(pairs)
+    if any(not isinstance(pair, (tuple, list)) or len(pair) != 2 or pair[0] == pair[1]
+           or any(identity not in ids for identity in pair) for pair in selected):
+        raise ValueError("pairs must select two distinct scoped original group IDs")
+    selected = sorted({tuple(sorted(pair)) for pair in selected})
+    dependencies = tuple(spatial_context or ())
+    if any(not isinstance(item, EvidencePackageDependency) for item in dependencies):
+        raise TypeError("spatial_context must contain typed EvidencePackageDependency records")
+    bindings = _distance_bindings(dependencies, groups, retained, query, source_identity)
+    methods = _methods(recipe)
+    dependency_facts = [{"package_id": item.package_id, "output_identity": item.output_identity,
+                         "package_freshness": item.package_freshness, "channels": _json_value(item.channels),
+                         "payload_fingerprint": (serialize_evidence_package_output(item.source_output)["payload_fingerprint"]
+                                                 if item.source_output is not None else None)} for item in dependencies]
+    values = {**asdict(recipe), "coordinate_context": {key: common[key] for key in ("up", "frame", "analysis_plane")},
+              "body_qualification": {key: {"source_refs": list(body.source_refs), "complete": body.complete,
+                                           "meshes": [{"id": mesh.id, "source_representation_id": mesh.source_representation_id,
+                                                       "units": mesh.units, "tessellation_settings": _json_value(mesh.tessellation_settings),
+                                                       "local_to_world_provenance": _json_value(mesh.local_to_world_provenance)}
+                                                      for mesh in body.meshes],
+                                           "provenance": _json_value(body.provenance)} for key, body in retained.items()},
+              "scope": {"group_ids": sorted(ids), "pair_selection": "all_unordered" if pairs is None else "explicit",
+                        "pairs": [list(pair) for pair in selected], "spatial_context": dependency_facts,
+                        "spatial_bindings": [{"reference": _json_value(ref), **binding} for ref, binding in bindings.items()]},
+              **methods}
+    parameters = PARAMETER_SCHEMA.capture_calculated(values, sources=parameter_sources)
+    package = replace(build_group_form_scale_evidence_package(),
+                      context_output_function=partial(_output_records, pairs=None if pairs is None else selected, bindings=bindings))
+    contract = build_evidence_package_contract(
+        package_id=PACKAGE_ID, package_schema=OBSERVATION_SCHEMA, producer=__name__,
+        target_ids=tuple(sorted(ids | {_pair_id(*pair) for pair in selected})),
+        dependencies={"scene": fingerprint_evidence_dependency(source_identity),
+                      "model": fingerprint_evidence_dependency(sources),
+                      "source": fingerprint_evidence_dependency([source.cache_identity for source in sources]),
+                      "plane": fingerprint_evidence_dependency(context.primary_plane.to_dict()),
+                      "recipe": fingerprint_evidence_dependency(parameters.identity_payload()),
+                      "query": fingerprint_evidence_dependency(query),
+                      "channels": fingerprint_evidence_dependency(CHANNELS)},
+        algorithm_version=kernel.ALGORITHM, schema_version=OBSERVATION_SCHEMA, parameter_snapshot=parameters)
+    cache_key = contract["package_identity"]
+    cached = load_raw_entry(cache_path, cache_key=cache_key, contract=contract, package=package) if cache_path is not None else None
+    expected_sources = tuple(sorted(sources, key=lambda source: source.cache_identity["identity"]))
+    hit = cached is not None and cached.raw_output.source_envelopes == expected_sources
+    cache_status = evaluate_evidence_package_freshness(cached_contract=cached.cached_contract if hit else None,
+                                                     current_contract=contract)
+    if hit:
+        cache_status.update(parameter_status=dict(cached.parameter_status), reuse_origin=dict(cached.reuse_origin))
+    raw = cached.raw_output if hit else package.evaluate(sources, dependencies=dependencies, analysis_context=context)
+    if cache_path is not None and not hit:
+        save_raw_output(cache_path, cache_key=cache_key, contract=contract, raw_output=raw)
+    status = evaluate_evidence_package_freshness(cached_contract=contract, current_contract=contract)
+    return {"raw_output": raw, "processed_output": None, "contract": contract, "status": status,
+            "cache_key": cache_key, "cache_hit": hit, "cache_status": cache_status,
+            "package_freshness": status["freshness"], "analysis_context": context}
+
+
+__all__ = ["PACKAGE_ID", "SOURCE_CHANNEL", "CHANNELS", "PARAMETER_SCHEMA",
+           "build_group_form_scale_evidence_package", "run_group_form_scale_package"]

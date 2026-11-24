@@ -45,6 +45,17 @@ Task 2 owns `features/group_form_scale_scene_input.py` and `features/group_form_
 - `spatial_context` is optional source-bound existing distance context; it must retain actual references/status and freshness, never recompute distance. A missing context is a valid unavailable spatial reading.
 - Stable package/function/channel/scale IDs exactly follow the spec. Reuse source envelopes and storage utilities. Pair source refs point to the two actual group inputs, not sibling outputs.
 
+Task 2 handoff clarification: each supplied member qualification names `geometry_refs`,
+actual `representation_refs`, `representation_identifier="Body"`, `complete`,
+`coordinate_space="world"`, `transform_applied=True`, the scene's `frame`, a
+nonempty extraction `method` and `version`, explicit `geometry_error` facts (including unknown),
+and `source_refs`. `variant_ref` requires separate positive qualification and
+source evidence. Missing qualification retains the member as unavailable.
+The runtime parameter snapshot records the eight recipe controls plus
+`coordinate_context`, `body_qualification`, `scope`, `sampling_method`, and
+`solver_methods`; all thirteen require actual source labels. A source context's
+precision alone does not certify surface-sampling or triangulation error.
+
 ## Task 1: Reproducible geometry and transport kernel
 
 **Files:** create `features/group_form_scale.py`, `test/test_group_form_scale.py`.
@@ -54,7 +65,7 @@ Task 2 owns `features/group_form_scale_scene_input.py` and `features/group_form_
 - [x] Write behavior tests for required values, same representation self-zero/replay, uniform scale, yaw-grid alignment, explicit up, three-to-one mass and count differences, missing members, all-pair size ownership, zero height, rectangle equal-side ties and unequal-side ties, independence from K/seed for dimensions and unrelated groups.
 - [x] Run `pixi run pytest test/test_group_form_scale.py -q`; record initial failure before implementation.
 - [x] Implement area-uniform seeded surface sampling, RMS normalization, uniform yaw + `linear_sum_assignment`, unregularized balanced `linprog(method="highs")` with actual budget/feasibility checks. Enumerate convex-hull edge orientations for minimum-area rectangle alternatives.
-- [x] Run the focused test command; record result, implementation report and file hashes. Tests of mathematical meshes prove arithmetic only, not architectural calibration. Implementer: 39 passed; independent acceptance pending.
+- [x] Run the focused test command; record result, implementation report and file hashes. Tests of mathematical meshes prove arithmetic only, not architectural calibration. Implementer and independent verifier: 39 passed.
 - [x] Different verifier runs acceptance and gives specification/quality verdicts; root accepts task-owned bytes with jj. Task 1: 39 tests plus 9 independent controls, SPEC PASS / QUALITY PASS; root hash readback matched.
 
 **visual:** omitted. Analytic controls establish this task's arithmetic; no invented scene diagram is evidence of real validity.
@@ -63,13 +74,13 @@ Task 2 owns `features/group_form_scale_scene_input.py` and `features/group_form_
 
 **Files:** create `features/group_form_scale_scene_input.py`, `features/group_form_scale_evidence_package.py`, `test/test_group_form_scale_evidence_package.py`; necessary source-specific metadata fix only if actual neutral adapter facts are insufficient.
 
-**Consumes:** Task 1 types/result. **Produces:** a callable package entry, actual input envelopes, raw output, contract/cache_status/status/cache_key, optional processing via existing extension points if supplied.
+**Consumes:** Task 1 types/result. **Produces:** a callable raw-only package entry, actual input envelopes, raw output, contract/cache_status/status/cache_key. No new processor is supplied by v1.
 
-- [ ] Write failing tests for actual original-group target kinds, exact five channels, canonical orientation, nested quantity scales/statuses, source lineage, required parameter provenance, finite serialization, raw cache hit skipping kernel, relevant recipe/geometry invalidation and optional absent/stale distance isolation.
-- [ ] Add neutral scene handoff tests covering Body completeness, world-space transform/units, unknown classification and shared/missing members.
-- [ ] Implement the focused adapter and package using existing parameter/storage/freshness APIs; do not change shared classes or room_analysis_model.
-- [ ] Run `pixi run pytest test/test_group_form_scale.py test/test_group_form_scale_evidence_package.py -q`; record report/hashes.
-- [ ] Different verifier runs acceptance and supplies explicit spec/quality verdicts; root accepts task-owned bytes with jj.
+- [x] Write failing tests for actual original-group target kinds, exact five channels, canonical orientation, nested quantity scales/statuses, source lineage, required parameter provenance, finite serialization, raw cache hit skipping kernel, relevant recipe/geometry invalidation and optional absent/stale distance isolation.
+- [x] Add neutral scene handoff tests covering Body completeness, world-space transform/units, unknown classification and shared/missing members.
+- [x] Implement the focused adapter and package using existing parameter/storage/freshness APIs; do not change shared classes or room_analysis_model.
+- [x] Run `pixi run pytest test/test_group_form_scale.py test/test_group_form_scale_evidence_package.py -q`; record report/hashes. Revised candidate: 75 passed; independent acceptance is recorded separately after variant/member-binding repairs.
+- [x] Different verifier runs acceptance and supplies explicit spec/quality verdicts; root accepts task-owned bytes with jj. Revised candidate: 75 tests plus six independent controls, SPEC PASS / QUALITY PASS; root hash readback matched. Exact accepted version is recorded in the ledger after the local version operation.
 
 **visual:** omitted for metadata/cache/serialization; actual source-to-mesh placement is checked in Task 3.
 
@@ -77,7 +88,7 @@ Task 2 owns `features/group_form_scale_scene_input.py` and `features/group_form_
 
 **Files:** create `scripts/design/group_level/run_group_form_scale_ifc.py`, `test/test_group_form_scale_ifc.py`, `docs/project/evidence/group-form-scale-implementation-v1.md`; update architecture, design index, research status and master checklist.
 
-**Consumes:** existing `load_ifc_neutral_scene`, original IFC and Task 2 entry. **Produces:** replayable explicit-recipe execution, source hashes, focused real-member measurements and minimal source/sample view.
+**Consumes:** original IFC, existing native neutral adapter primitives and Task 2 entry. The runner selects exact Body representations before calling `_native_mesh_record`; it does not use the public loader's representation fallback. **Produces:** replayable explicit-recipe execution, source hashes, focused real-member measurements and minimal source/sample view.
 
 - [ ] Resolve the existing designated IFC from current project records; preserve before/after SHA. CLI requires all numerical recipe inputs and explicit up, records their origin. Do not add empirical defaults to production APIs.
 - [ ] Run actual Body input → kernel → package on original groups, reporting requested and computed coverage, solver budgets/errors and raw cache replay. A manageable real pair may establish entry correctness; do not call a subset complete-scene validation.

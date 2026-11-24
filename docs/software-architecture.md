@@ -5,13 +5,18 @@
 and [evidence ledger](project/evidence/group-form-scale-implementation-v1.md) own
 the work. `features/group_form_scale.py` now implements the numerical kernel
 (Task 1: 39 focused tests plus 9 independent controls, SPEC/QUALITY PASS).
-Planned remaining modules are
-`features/group_form_scale_scene_input.py` (qualified neutral Body handoff) and
-`features/group_form_scale_evidence_package.py` (source envelopes, five outputs,
-parameters and existing raw-cache lifecycle). The existing IFC neutral adapter
-remains the source reader. No room_analysis_model/shared framework change is planned.
-Code and actual acceptance status will be recorded as tasks finish; the frozen
-design below does not itself establish implementation or calibration.
+`features/group_form_scale_scene_input.py` now qualifies neutral Body handoffs;
+`features/group_form_scale_evidence_package.py` publishes five raw descriptive
+outputs with 13 explicit parameter sources and the existing raw-cache lifecycle.
+Task 2 independently passes 75 focused tests and six additional controls,
+SPEC/QUALITY PASS, after closing missing-Body variant qualification and original
+distance-member identity findings. Intrinsic outputs depend only on their actual
+group inputs. Optional combined raw distance is read only when source revision,
+full membership, frame/plane and freshness bind; unsupported semantic distance
+ports remain audit-only. No distance calculation is duplicated. The existing
+IFC neutral adapter remains the source reader; actual IFC smoke is Task 3.
+No room_analysis_model/shared framework change was made. Numerical implementation
+acceptance does not establish sampling calibration or architectural validity.
 
 **Form + Scale output/numerical contract finalized, 2026-11-24:** the
 [v1 contract](superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)
