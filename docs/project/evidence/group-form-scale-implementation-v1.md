@@ -127,7 +127,15 @@ Root accepts the bounded correction after these independent gates. No new Boolea
 union, detailed-Body equivalence, overlap-smallness, full37 architectural or recipe
 calibration claim follows. The user's selected proxy is the sampling target;
 retained-overlap representation dependence is part of the published meaning.
-Accepted local version is recorded after the root-only version operation below.
+Accepted local correction: change `zkmnysxxlqxzmuxpoxwzvmlkrxkwrozr`, commit
+`37acea88a928b283c2e79067c111f009499f5eec`
+(`fix(form-scale): sample existing Analysis substitutes and preserve source overlap semantics`).
+Root alone wrote this local checkpoint after confirming all 14 frozen code/test/run
+hashes and independent acceptance SHA256
+`5b2d22bd269e669d06f2445db2f98d626f997af89bd33f1c8765cf38765ba3ad`.
+The following documentation-only checkpoint records this accepted version;
+`codex/form-scale-context-research` advances locally to that checkpoint. No push,
+merge, shared-master change or other-workspace write is part of this correction.
 
 ## Task progress
 
