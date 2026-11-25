@@ -66,6 +66,12 @@ static gallery in the browser. The earlier interrupted replay log is retained
 as history; the corrected receipt is
 `saved-source-replay-acceptance.json`.
 
+Root accepted the task-owned local jj checkpoint at commit
+`3cfefd37ce179af8c9053412ba2258f0686d32c0`
+(`fix(form-scale): separate nominal types from placement instances`). The
+workspace is clean after that checkpoint. No push, merge, mainline integration,
+or workspace cleanup was performed.
+
 ## Workline and authority
 
 - Date: 2026-11-24, Europe/Berlin. User authorized readiness self-check, implementation design and code.
