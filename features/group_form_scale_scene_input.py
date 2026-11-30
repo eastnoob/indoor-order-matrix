@@ -105,6 +105,9 @@ def form_scale_scene_inputs(scene, *, geometry_qualification):
                                "meaning": "retained source surfaces include overlapping/internal faces; not a union exterior"},
             "transform_policy": "neutral substitute meshes already transformed; no placement or source-unit replay",
         }
+        if source is not None and "form_scale_family" in source.factual_properties:
+            # The family is a source fact on the original member, independent of the substitute.
+            provenance["form_scale_family"] = _json_value(source.factual_properties["form_scale_family"])
         refs = tuple(qualification["source_refs"]) if reason is None else tuple(
             ref for ref in ((source.source_id if source else None), member_id,
                             substitute_id, substitute.source_id if substitute else None) if isinstance(ref, str) and ref)

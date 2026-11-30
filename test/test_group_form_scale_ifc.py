@@ -346,3 +346,47 @@ def test_positive_surface_lost_by_world_rounding_is_explicitly_incomplete():
     with pytest.raises(ValueError, match="positive source triangle became numerically degenerate"):
         runner.read_exact_analysis_part(part, source_id="original", representation_ref="ifc-step:11",
                                     length_scale=1., world_transform=transform)
+
+
+def native_family_occurrence(key, type_id, *labels):
+    """Provide explicit IFC property definition and optional occurrence-type references."""
+    relating_type = SimpleNamespace(GlobalId=type_id) if type_id is not None else None
+    relations = [SimpleNamespace(RelatingType=relating_type)] if relating_type is not None else []
+    props = [SimpleNamespace(Name="TypeFamilyId", NominalValue=SimpleNamespace(wrappedValue=label),
+                             id=lambda: 100 + i) for i, label in enumerate(labels)]
+    pset = SimpleNamespace(Name="OM_Layout", is_a=lambda: "IfcPropertySet", id=lambda: 51, HasProperties=props)
+    return SimpleNamespace(GlobalId=key, IsTypedBy=relations,
+                           IsDefinedBy=[SimpleNamespace(RelatingPropertyDefinition=pset)])
+
+
+def test_native_family_mapping_uses_qualified_refs_and_quarantines_conflicts():
+    """A source with conflicting labels neither identifies nor merges those families."""
+    members = [
+        native_family_occurrence("a", "chair", "CozyChair"),
+        native_family_occurrence("b", "chair"),
+        native_family_occurrence("c", None, "CozyChair"),
+        native_family_occurrence("d", "bad", "WrongOne"),
+        native_family_occurrence("e", "bad", "WrongTwo"),
+        native_family_occurrence("f", "table", "CoffeeTable"),
+        native_family_occurrence("g", None, "Unverified"),
+    ]
+    facts = runner._native_family_facts({e.GlobalId: e for e in members}, "source-revision")
+    assert {facts[key]["family_id"] for key in ("a", "b", "c")} == {"CozyChair"}
+    assert facts["f"]["family_id"] == "CoffeeTable"
+    assert facts["d"]["status"] == facts["e"]["status"] == "conflict"
+    assert facts["g"]["status"] == "missing"
+
+
+def test_native_labels_mode_keeps_family_without_reading_analysis(monkeypatch):
+    """The IFC entry still emits group/member identity and never opens Analysis faces."""
+    source, calls = fake_source(monkeypatch)
+    product = source.by_type("IfcProduct")[0]
+    facts = native_family_occurrence("a", "real-ref", "CozyChair")
+    product.IsTypedBy, product.IsDefinedBy = facts.IsTypedBy, facts.IsDefinedBy
+    scene, qualification, extraction = runner.extract_scene(
+        source, ifc_module=object(), group_limit=None, all_groups=True, frame="fixture-world", up=(0., 0., 1.),
+        up_source="test:up", family_namespace="source-revision", numeric_mode="labels")
+    groups, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    assert calls == [] and not scene.geometries and len(groups) == 1
+    assert members["ifc-object:a"].provenance["form_scale_family"]["family_id"] == "CozyChair"
+    assert extraction["member_extraction"]["ifc-object:a"]["status"] == "not_evaluated"

@@ -12,6 +12,7 @@ import numpy as np
 import scipy
 
 from . import group_form_scale as kernel
+from . import group_form_scale_v4 as v4
 from .evidence_package_parameters import ParameterSchema, ParameterSpec
 from .evidence_package_storage import (
     load_processed_entry, load_raw_entry, processed_cache_key,
@@ -35,9 +36,13 @@ PACKAGE_ID = "group_form_scale"
 OUTPUT_FUNCTION_ID = "describe_group_form_scale"
 OUTPUT_FUNCTION_VERSION = "3"
 OBSERVATION_SCHEMA = "group-form-scale-observations/v3"
+V4_OUTPUT_FUNCTION_VERSION = "4"
+V4_OBSERVATION_SCHEMA = "group-form-scale-observations/v4"
+V4_SCORE_CHANNELS = ("group_member_form_similarity", "group_composition_similarity")
 SOURCE_CHANNEL = "form_scale_input"
 CHANNELS = ("group_description", "composition_comparison", "group_member_form_difference",
             "member_form_scale_relations", "spatial_context")
+V4_CHANNELS = CHANNELS + V4_SCORE_CHANNELS
 STANDARDIZATION_PROCESSOR_ID = "group_form_scale_standardize_form_values"
 STANDARDIZATION_PROCESSOR_VERSION = "group-form-scale-standardized-values/1"
 STANDARDIZATION_FORM_SCALE_ID = "group-form-scale.member-form-emd-unit-interval/v1"
@@ -79,6 +84,24 @@ def _methods(recipe):
             "group_transport": "scipy.optimize.linprog(method=highs); unregularized balanced transport",
             "scipy_version": scipy.__version__, "highs_version": kernel._HIGHS_VERSION,
             "point_termination": "finite exact assignment on each declared yaw-grid cost matrix",
+            "transport_max_iterations": recipe.transport_max_iterations,
+            "transport_feasibility_tolerance": recipe.transport_tolerance,
+            "dimension_method": kernel.DIMENSION_METHOD,
+        },
+    }
+
+
+def _v4_methods(recipe):
+    """Bind the actual trial method, its numerical backends and dimension policy."""
+    return {
+        "sampling_method": {"id": v4.ALGORITHM, "calibration": v4.CALIBRATION,
+                            "surface_moment_order": v4.DEGREE, "numpy_version": np.__version__,
+                            "representation_identifier": "Analysis", "substitute_kind": "MassPatch",
+                            "overlap_policy": kernel.OVERLAP_POLICY},
+        "solver_methods": {
+            "group_transport": "scipy.optimize.linprog(method=highs); equal member mass",
+            "composition_assignment": v4.ASSIGNMENT_METHOD, "family_identity": v4.FAMILY_METHOD,
+            "scipy_version": scipy.__version__, "highs_version": kernel._HIGHS_VERSION,
             "transport_max_iterations": recipe.transport_max_iterations,
             "transport_feasibility_tolerance": recipe.transport_tolerance,
             "dimension_method": kernel.DIMENSION_METHOD,
@@ -146,6 +169,13 @@ def _nested_status(value):
 
 def _output(target, channel, observation, status, lineage, source_ids, provenance):
     """Publish one raw descriptive channel with its actual lineage and numerical scale."""
+    if provenance["schema_version"] == V4_OBSERVATION_SCHEMA and channel != "spatial_context":
+        scale = _v4_scale(channel)
+        explanation = provenance.get("quantity_reason")
+        if not explanation and status is not FieldResultStatus.COMPUTED:
+            explanation = "Nested states and provenance explain unavailable or incomplete readings."
+        return EvidenceOutputChannel(target, channel, observation, status, scale, tuple(lineage),
+                                     tuple(sorted(set(source_ids))), provenance, explanation or "")
     scale_id = {
         "group_description": "group-form-scale.group-description/v2",
         "composition_comparison": "group-form-scale.composition-comparison/v3",
@@ -166,6 +196,36 @@ def _output(target, channel, observation, status, lineage, source_ids, provenanc
                                  tuple(sorted(set(source_ids))), provenance,
                                  "Nested states and provenance explain unavailable or incomplete readings."
                                  if status is not FieldResultStatus.COMPUTED else "")
+
+
+def _v4_scale(channel):
+    """Declare the trial numeric rulers and keep structured facts off scalar axes."""
+    numeric = {
+        "group_member_form_difference": (
+            v4.FORM_DISTANCE_SCALE, "Order-four surface moment distance transported across member distributions",
+            ("equal finite moment distributions", "theoretical normalized distance bound"),
+            "centered area moments with continuous horizontal alignment, then equal-member transport"),
+        V4_SCORE_CHANNELS[0]: (
+            v4.FORM_SIMILARITY_SCALE, "Trial member form similarity of the original groups",
+            ("theoretical least similarity on the selected ruler", "zero transported moment distance"),
+            "one minus the transported order-four moment distance"),
+        V4_SCORE_CHANNELS[1]: (
+            v4.COMPOSITION_SCALE, "Trial composition similarity of the original groups",
+            ("zero total edge contribution", "all matched edges contribute one with equal original counts"),
+            "maximum same-family assignment, then form and named extent closeness divided by larger count"),
+    }
+    if channel in numeric:
+        identity, meaning, endpoints, method = numeric[channel]
+        return EvidenceOutputScale(meaning, scale_id=identity, units="dimensionless",
+                                   value_range=(0., 1.), endpoint_meanings=endpoints,
+                                   normalization_method=method)
+    scale_id = {
+        "group_description": "group-form-scale.group-description/v4",
+        "composition_comparison": "group-form-scale.composition-comparison/v4",
+        "member_form_scale_relations": "group-form-scale.member-form-scale-relations/v4",
+    }[channel]
+    return EvidenceOutputScale("Structured original-member evidence with independent nested states",
+                               scale_id=scale_id)
 
 
 def _spatial(pair, intrinsic_refs, source_ids, provenance, resolved, bindings):
@@ -195,7 +255,7 @@ def _spatial(pair, intrinsic_refs, source_ids, provenance, resolved, bindings):
               else FieldResultStatus(states[0]) if states and len(set(states)) == 1
               else FieldResultStatus.PARTIAL if states else FieldResultStatus.NOT_AVAILABLE)
     observation = {
-        "schema": OBSERVATION_SCHEMA, "group_a": pair["group_a"], "group_b": pair["group_b"],
+        "schema": provenance["schema_version"], "group_a": pair["group_a"], "group_b": pair["group_b"],
         "relations_locator": {"package_id": PACKAGE_ID, "output_function": OUTPUT_FUNCTION_ID,
                               "target_identity": pair_id, "channel": "member_form_scale_relations"},
         "position_source_refs": _json_value(intrinsic_refs), "distances": rows,
@@ -205,7 +265,7 @@ def _spatial(pair, intrinsic_refs, source_ids, provenance, resolved, bindings):
                    tuple(intrinsic_refs) + tuple(external_refs), source_ids, provenance)
 
 
-def _output_records(context, *, pairs=None, bindings=None):
+def _output_records(context, *, pairs=None, bindings=None, version=OUTPUT_FUNCTION_VERSION, runtime=None, prior_memo=None):
     """Compute intrinsic channels once and append independent external spatial references."""
     sources = context.source_envelopes
     records = {}
@@ -225,15 +285,30 @@ def _output_records(context, *, pairs=None, bindings=None):
             if member.member_id in members and _geometry_payload(members[member.member_id]) != _geometry_payload(member):
                 raise ValueError("shared original member Analysis substitute facts conflict")
             members[member.member_id] = member
-    result = kernel.calculate_group_form_scale(
-        groups, members, up=common["up"], recipe=kernel.FormScaleRecipe(**common["recipe"]), pairs=pairs)
-    provenance = {"algorithm_version": kernel.ALGORITHM, "schema_version": OBSERVATION_SCHEMA,
-                  "quantity_scales": _quantity_scales(), "diagnostics": result["diagnostics"],
+    recipe = kernel.FormScaleRecipe(**common["recipe"])
+    is_v4 = version == V4_OUTPUT_FUNCTION_VERSION
+    schema = V4_OBSERVATION_SCHEMA if is_v4 else OBSERVATION_SCHEMA
+    quantity_scales = _quantity_scales()
+    if is_v4:
+        result = v4.calculate_group_form_scale_v4(groups, members, up=common["up"], recipe=recipe,
+                                                  pairs=pairs, runtime=runtime, prior_memo=prior_memo,
+                                                  **common["numeric_request"])
+        quantity_scales.pop(kernel.FORM_SCALE)
+        quantity_scales.pop(kernel.SPREAD_SCALE)
+        for name in (CHANNELS[2], *V4_SCORE_CHANNELS):
+            scale = _v4_scale(name)
+            quantity_scales[scale.scale_id] = _json_value(scale)
+    else:
+        result = kernel.calculate_group_form_scale(groups, members, up=common["up"], recipe=recipe, pairs=pairs)
+    provenance = {"algorithm_version": v4.ALGORITHM if is_v4 else kernel.ALGORITHM, "schema_version": schema,
+                  "quantity_scales": quantity_scales, "diagnostics": result["diagnostics"],
                   "recipe": result["recipe"], "descriptive_only": True,
                   "representation_source": {"representation_identifier": "Analysis", "substitute_kind": "MassPatch",
                                             "overlap_policy": kernel.OVERLAP_POLICY,
                                             "surface_measure": "overlapping/internal source faces retained; not a union exterior",
                                             "extent_measure": "complete selected Analysis referenced-vertex substitute ranges"}}
+    if is_v4:
+        provenance["calibration"] = v4.CALIBRATION
     outputs = []
     for group_id, description in result["groups"].items():
         source = records[group_id][0]
@@ -249,18 +324,31 @@ def _output_records(context, *, pairs=None, bindings=None):
         refs = tuple(EvidenceChannelReference.from_envelope(source, SOURCE_CHANNEL) for source in endpoints)
         source_ids = tuple(ref for source in endpoints for ref in source.source_ids)
         target = _target(pair_id, pair=True)
-        composition = {"schema": OBSERVATION_SCHEMA, "group_a": pair["group_a"],
+        composition = {"schema": schema, "group_a": pair["group_a"],
                        "group_b": pair["group_b"], **pair["composition"]}
-        composition_status = (FieldResultStatus.PARTIAL if composition["conclusion"] == "unknown"
-                              else FieldResultStatus.COMPUTED)
+        incomplete = (composition["conclusion"] == "unknown" or
+                      (is_v4 and composition["family_composition"]["conclusion"] == "unknown"))
+        composition_status = FieldResultStatus.PARTIAL if incomplete else FieldResultStatus.COMPUTED
+        composition_provenance = {**provenance, "composition_method": kernel.COMPOSITION_METHOD}
+        if is_v4:
+            composition_provenance.update(family_method=v4.FAMILY_METHOD, assignment_method=v4.ASSIGNMENT_METHOD)
         outputs.append(_output(target, "composition_comparison", composition, composition_status,
-                               refs, source_ids, {**provenance, "composition_method": kernel.COMPOSITION_METHOD}))
+                               refs, source_ids, composition_provenance))
         outputs.append(_output(target, "group_member_form_difference", pair["form"]["value"],
                                FieldResultStatus(pair["form"]["status"]), refs, source_ids,
                                {**provenance, "form": pair["form"],
+                                **({"quantity_reason": pair["form"]["reason"]} if is_v4 else {}),
                                 "relations_locator": {"target_identity": pair_id, "channel": CHANNELS[3]}}))
-        relations = {"schema": OBSERVATION_SCHEMA, "group_a": pair["group_a"],
+        relations = {"schema": schema, "group_a": pair["group_a"],
                      "group_b": pair["group_b"], "ratio_direction": "B/A", "relations": pair["relations"]}
+        if is_v4:
+            for name, key, basis in zip(V4_SCORE_CHANNELS, ("form_similarity", "composition_similarity"),
+                                        (CHANNELS[2], CHANNELS[1])):
+                quantity = pair[key]
+                explanation = {**provenance, "quantity_reason": quantity["reason"],
+                               "evidence_locator": {"target_identity": pair_id, "channel": basis}}
+                outputs.append(_output(target, name, quantity["value"], FieldResultStatus(quantity["status"]),
+                                       refs, source_ids, explanation))
         outputs.append(_output(target, "member_form_scale_relations", relations, _nested_status(relations),
                                refs, source_ids, provenance))
         outputs.append(_spatial(pair, refs, source_ids, provenance, context.resolved_dependencies, bindings or {}))
@@ -378,10 +466,17 @@ def build_group_form_scale_standardization_processor():
     )
 
 
-def build_group_form_scale_evidence_package(*, output_processor: EvidenceOutputProcessor | None = None):
-    """Return the five-channel raw publisher with an optional processed port."""
-    return EvidencePackage(PACKAGE_ID, OUTPUT_FUNCTION_ID, OUTPUT_FUNCTION_VERSION,
-                           output_function=None, context_output_function=_output_records,
+def build_group_form_scale_evidence_package(*, output_processor: EvidenceOutputProcessor | None = None,
+                                            version=None):
+    """Return the explicitly selected raw publisher and compatible processed port."""
+    version = OUTPUT_FUNCTION_VERSION if version is None else version
+    if version not in (OUTPUT_FUNCTION_VERSION, V4_OUTPUT_FUNCTION_VERSION):
+        raise ValueError("unsupported Form + Scale output function version")
+    if (version == V4_OUTPUT_FUNCTION_VERSION and output_processor is not None
+            and output_processor.function_id == STANDARDIZATION_PROCESSOR_ID):
+        raise ValueError("the legacy Form + Scale normalization processor requires v3")
+    return EvidencePackage(PACKAGE_ID, OUTPUT_FUNCTION_ID, version,
+                           output_function=None, context_output_function=partial(_output_records, version=version),
                            output_processor=output_processor)
 
 
@@ -490,7 +585,7 @@ def _distance_bindings(dependencies, groups, members, query, source_identity):
     return bindings
 
 
-def _inputs(groups, members, *, up, recipe, query, plane, source_identity):
+def _inputs(groups, members, *, up, recipe, query, plane, source_identity, numeric_request=None):
     """Validate and bind only each group's geometry plus common execution context."""
     if not isinstance(recipe, kernel.FormScaleRecipe):
         raise TypeError("recipe must be a FormScaleRecipe")
@@ -532,8 +627,13 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity):
                 raise ValueError("Analysis substitute qualification conflicts with completeness or source references")
         retained[member_id] = geometry
     common = {"up": vector.tolist(), "recipe": asdict(recipe), "frame": query.frame,
-              "analysis_plane": plane.to_dict(), "source_identity": _json_value(source_identity),
-              **_methods(recipe)}
+              "analysis_plane": plane.to_dict(), "source_identity": _json_value(source_identity)}
+    if numeric_request is None:
+        algorithm, schema = kernel.ALGORITHM, OBSERVATION_SCHEMA
+        common.update(_methods(recipe))
+    else:
+        algorithm, schema = v4.ALGORITHM, V4_OBSERVATION_SCHEMA
+        common.update(_v4_methods(recipe), numeric_request=numeric_request)
     sources = []
     for group in sorted(groups, key=lambda item: item.id):
         target = _target(group.id)
@@ -543,8 +643,10 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity):
             target=target, query=query, channel_declarations=({"channel": SOURCE_CHANNEL, "polarity": "descriptive"},),
             input_fingerprint=fingerprint_evidence_dependency(observation),
             source_fingerprint=fingerprint_evidence_dependency(source_identity),
-            recipe_fingerprint=fingerprint_evidence_dependency({"recipe": asdict(recipe), **_methods(recipe)}),
-            algorithm_version=kernel.ALGORITHM, schema_version=OBSERVATION_SCHEMA)
+            recipe_fingerprint=fingerprint_evidence_dependency({
+                "recipe": asdict(recipe), "sampling_method": common["sampling_method"],
+                "solver_methods": common["solver_methods"]}),
+            algorithm_version=algorithm, schema_version=schema)
         source_ids = tuple(sorted({group.id, *group.member_refs,
                                    *([group.source_id] if group.source_id else []),
                                    *(ref for member_id in group.member_refs for ref in retained[member_id].source_refs),
@@ -552,7 +654,7 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity):
                                      for member_id in group.member_refs
                                      if isinstance(retained[member_id].provenance.get("geometry_qualification"), Mapping)
                                      and isinstance(retained[member_id].provenance["geometry_qualification"].get("substitute_object_id"), str))}))
-        provenance = {"algorithm_version": kernel.ALGORITHM, "schema_version": OBSERVATION_SCHEMA}
+        provenance = {"algorithm_version": algorithm, "schema_version": schema}
         sources.append(FieldResultEnvelope(target, query, FieldResultStatus.COMPUTED, (SOURCE_CHANNEL,),
                        {"channels": (EvidenceChannelRecord(SOURCE_CHANNEL, True, "descriptive", observation,
                                                             source_ids=source_ids, provenance=provenance),)},
@@ -564,23 +666,59 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
                                  query, source_identity, cache_path=None, spatial_context=None,
                                  analysis_context=None, package_planes=None, pairs=None,
                                  output_processor: EvidenceOutputProcessor | None = None,
-                                 require_raw_cache_hit: bool = False):
-    """Own qualified input publication, explicit parameters and shared raw receipt reuse."""
+                                 require_raw_cache_hit: bool = False, version=None,
+                                 numeric_mode=None, numeric_pairs=(), prior_memo=None):
+    """Own qualified input publication, versioned pair requests and shared raw receipt reuse."""
     groups = tuple(groups)
     context = resolve_package_analysis_context((), analysis_context=analysis_context, package_planes=package_planes)
-    sources, retained, common = _inputs(groups, members, up=up, recipe=recipe, query=query,
-                                        plane=context.primary_plane, source_identity=source_identity)
+    version = OUTPUT_FUNCTION_VERSION if version is None else version
+    package = build_group_form_scale_evidence_package(output_processor=output_processor, version=version)
+    is_v4 = version == V4_OUTPUT_FUNCTION_VERSION
+    if prior_memo is not None and not isinstance(prior_memo, v4.MetricMemo):
+        raise TypeError("prior_memo must be a Form + Scale metric memo")
+    if not is_v4 and (numeric_mode is not None or numeric_pairs or prior_memo is not None):
+        raise ValueError("explicit numeric requests require Form + Scale v4")
+    if not groups or any(not isinstance(group, AuthoredGroup) for group in groups):
+        raise ValueError("groups must contain original authored furniture groups")
+    if not isinstance(source_identity, Mapping):
+        raise ValueError("source_identity must contain explicit source facts")
+    if not isinstance(members, Mapping):
+        raise ValueError("members must map original IDs to MemberGeometry")
     ids = {group.id for group in groups}
     selected = list(combinations(sorted(ids), 2)) if pairs is None else list(pairs)
     if any(not isinstance(pair, (tuple, list)) or len(pair) != 2 or pair[0] == pair[1]
            or any(identity not in ids for identity in pair) for pair in selected):
         raise ValueError("pairs must select two distinct scoped original group IDs")
     selected = sorted({tuple(sorted(pair)) for pair in selected})
+    numeric_request = None
+    runtime = {}
+    if is_v4:
+        if any(not isinstance(item, kernel.MemberGeometry) or item.member_id != key
+               for key, item in members.items()):
+            raise ValueError("member mapping keys must match original MemberGeometry identities")
+        namespace = source_identity.get("sha256") or source_identity.get("family_namespace")
+        if namespace is not None and (not isinstance(namespace, str) or not namespace.strip()):
+            raise ValueError("source family namespace must be a nonempty string")
+        mode = "auto" if numeric_mode is None else numeric_mode
+        extra = v4._pairs(numeric_pairs, ids)
+        _, _, _, _, needed = v4.plan_requests(groups, members, source_namespace=namespace,
+                                                numeric_mode=mode, pairs=selected, numeric_pairs=extra)
+        # Keep original metadata in the label path without materializing unused mesh bytes.
+        members = {key: replace(item, meshes=(), complete=False) if key not in needed and item.meshes else item
+                   for key, item in members.items()}
+        numeric_request = {"source_namespace": namespace, "numeric_mode": mode,
+                           "numeric_pairs": [list(pair) for pair in extra]}
+    sources, retained, common = _inputs(groups, members, up=up, recipe=recipe, query=query,
+                                        plane=context.primary_plane, source_identity=source_identity,
+                                        numeric_request=numeric_request)
     dependencies = tuple(spatial_context or ())
     if any(not isinstance(item, EvidencePackageDependency) for item in dependencies):
         raise TypeError("spatial_context must contain typed EvidencePackageDependency records")
     bindings = _distance_bindings(dependencies, groups, retained, query, source_identity)
-    methods = _methods(recipe)
+    methods = _v4_methods(recipe) if is_v4 else _methods(recipe)
+    schema = V4_OBSERVATION_SCHEMA if is_v4 else OBSERVATION_SCHEMA
+    channels = V4_CHANNELS if is_v4 else CHANNELS
+    algorithm = v4.ALGORITHM if is_v4 else kernel.ALGORITHM
     dependency_facts = [{"package_id": item.package_id, "output_identity": item.output_identity,
                          "package_freshness": item.package_freshness, "channels": _json_value(item.channels),
                          "payload_fingerprint": (serialize_evidence_package_output(item.source_output)["payload_fingerprint"]
@@ -596,11 +734,14 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
                         "pairs": [list(pair) for pair in selected], "spatial_context": dependency_facts,
                         "spatial_bindings": [{"reference": _json_value(ref), **binding} for ref, binding in bindings.items()]},
               **methods}
+    if is_v4:
+        values["scope"]["numeric_request"] = numeric_request
     parameters = PARAMETER_SCHEMA.capture_calculated(values, sources=parameter_sources)
-    package = replace(build_group_form_scale_evidence_package(output_processor=output_processor),
-                      context_output_function=partial(_output_records, pairs=None if pairs is None else selected, bindings=bindings))
+    package = replace(package, context_output_function=partial(
+        _output_records, pairs=None if pairs is None else selected, bindings=bindings, version=version,
+        runtime=runtime, prior_memo=prior_memo))
     contract = build_evidence_package_contract(
-        package_id=PACKAGE_ID, package_schema=OBSERVATION_SCHEMA, producer=__name__,
+        package_id=PACKAGE_ID, package_schema=schema, producer=__name__,
         target_ids=tuple(sorted(ids | {_pair_id(*pair) for pair in selected})),
         dependencies={"scene": fingerprint_evidence_dependency(source_identity),
                       "model": fingerprint_evidence_dependency(sources),
@@ -608,8 +749,8 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
                       "plane": fingerprint_evidence_dependency(context.primary_plane.to_dict()),
                       "recipe": fingerprint_evidence_dependency(parameters.identity_payload()),
                       "query": fingerprint_evidence_dependency(query),
-                      "channels": fingerprint_evidence_dependency(CHANNELS)},
-        algorithm_version=kernel.ALGORITHM, schema_version=OBSERVATION_SCHEMA, parameter_snapshot=parameters)
+                      "channels": fingerprint_evidence_dependency(channels)},
+        algorithm_version=algorithm, schema_version=schema, parameter_snapshot=parameters)
     cache_key = contract["package_identity"]
     cached = load_raw_entry(cache_path, cache_key=cache_key, contract=contract, package=package) if cache_path is not None else None
     expected_sources = tuple(sorted(sources, key=lambda source: source.cache_identity["identity"]))
@@ -642,7 +783,8 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
     return {"raw_output": raw, "processed_output": processed_output, "contract": contract, "status": status,
             "cache_key": cache_key, "cache_hit": hit, "cache_status": cache_status,
             "processed_cache_hit": processed_lookup is not None,
-            "package_freshness": status["freshness"], "analysis_context": context}
+            "package_freshness": status["freshness"], "analysis_context": context,
+            **({"runtime": runtime} if is_v4 else {})}
 
 
 __all__ = ["PACKAGE_ID", "SOURCE_CHANNEL", "CHANNELS", "PARAMETER_SCHEMA",

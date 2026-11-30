@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 import hashlib
@@ -21,11 +22,13 @@ if str(ROOT) not in sys.path:
 
 from adapters.ifc_bonsai import (  # noqa: E402
     _native_container_type_facts, _native_group_records, _native_length_unit,
-    _native_source_id, _native_world_transform, _scene_from_records,
+    _native_property_definition_sources, _native_property_value, _native_source_id,
+    _native_world_transform, _scene_from_records,
 )
 from features import group_form_scale_evidence_package as package  # noqa: E402
+from features import group_form_scale_v4 as v4  # noqa: E402
 from features.field_core import FieldQuery, _json_value, serialize_evidence_package_output  # noqa: E402
-from features.group_form_scale import FormScaleRecipe, OVERLAP_POLICY, SAMPLER  # noqa: E402
+from features.group_form_scale import FormScaleRecipe, MemberGeometry, OVERLAP_POLICY, SAMPLER  # noqa: E402
 from features.group_form_scale_scene_input import form_scale_scene_inputs  # noqa: E402
 from features.scene_contract import AnalysisPlane, MeshGeometry3D, SourceObject, UncertaintyRecord  # noqa: E402
 
@@ -120,7 +123,8 @@ def _identity_context(rep):
     raise ValueError("source context WCS could not be qualified")
 
 
-def read_exact_analysis_part(part, *, source_id, representation_ref, length_scale, world_transform):
+def read_exact_analysis_part(part, *, source_id, representation_ref, length_scale, world_transform,
+                             retain_local_witness=False):
     """Read existing Analysis source triangles without welding or retessellation.
 
     Degeneracy is tested in the exact binary-float source coordinates, before
@@ -181,7 +185,8 @@ def read_exact_analysis_part(part, *, source_id, representation_ref, length_scal
     source_indices = sorted(referenced)
     remap = {index: new for new, index in enumerate(source_indices)}
     triangles = tuple(tuple(remap[index] for index in triangle) for triangle in retained)
-    world = (coordinates[source_indices] * scale) @ matrix[:3, :3].T + matrix[:3, 3]
+    local_m = coordinates[source_indices] * scale
+    world = local_m @ matrix[:3, :3].T + matrix[:3, 3]
     if not np.isfinite(world).all():
         raise ValueError("source coordinate conversion produced nonfinite world coordinates")
     world_triangles = world[np.asarray(triangles)]
@@ -211,7 +216,8 @@ def read_exact_analysis_part(part, *, source_id, representation_ref, length_scal
         is_closed=getattr(part, "Closed", None),
         local_to_world_provenance={"method": EXTRACTION_VERSION, "source_scale_to_metres": scale,
                                    "world_transform_with_metre_translation": matrix.tolist(),
-                                   "operation": "source coordinates times scale, then placement basis and metre translation exactly once"},
+                                   "operation": "source coordinates times scale, then placement basis and metre translation exactly once",
+                                   **({"form_scale_local_vertices_m": local_m.tolist()} if retain_local_witness else {})},
         source_representation_id=representation_ref,
         tessellation_settings={"method": "existing Analysis direct source triangles", "version": EXTRACTION_VERSION,
                                "representation_identifier": "Analysis", "overlap_policy": OVERLAP_POLICY,
@@ -219,7 +225,54 @@ def read_exact_analysis_part(part, *, source_id, representation_ref, length_scal
     return mesh, audit
 
 
-def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_source):
+def _native_family_facts(products, namespace):
+    """Read source family properties and corroborate them against occurrence type links."""
+    by_type, by_family = defaultdict(set), defaultdict(set)
+    rows = {}
+    for source_id, product in products.items():
+        types = {f"ifc-type:{_native_source_id(relating)}"
+                 for relation in (getattr(product, "IsTypedBy", ()) or ())
+                 if (relating := getattr(relation, "RelatingType", None)) is not None
+                 and getattr(relating, "GlobalId", None)}
+        labels, refs = set(), [source_id]
+        for definition, _, _ in _native_property_definition_sources(product, "OM_Layout"):
+            for prop in getattr(definition, "HasProperties", ()) or ():
+                if getattr(prop, "Name", None) == "TypeFamilyId":
+                    value = _native_property_value(prop)
+                    if isinstance(value, str) and value.strip():
+                        labels.add(value.strip())
+                        refs.extend((_entity_ref(definition), _entity_ref(prop)))
+        # A conflict on a typed occurrence also prevents using that type as a fallback elsewhere.
+        for type_ref in types:
+            by_type[type_ref].update(labels)
+        for label in labels:
+            by_family[label].update(types)
+        type_ref = next(iter(types)) if len(types) == 1 else None
+        rows[source_id] = (type_ref, labels, len(types) > 1, sorted(set(refs)))
+    facts = {}
+    for source_id, (type_ref, labels, multiple_types, refs) in rows.items():
+        label = next(iter(labels)) if len(labels) == 1 else None
+        linked = by_type[type_ref] if type_ref is not None else set()
+        candidate = label if label is not None else next(iter(linked)) if len(linked) == 1 else None
+        refs.extend([type_ref] if type_ref else [])
+        corroborated = by_family[candidate] if candidate is not None else set()
+        conflict = multiple_types or len(labels) > 1 or len(linked) > 1 or len(corroborated) > 1
+        qualified = not conflict and candidate is not None and len(corroborated) == 1
+        if qualified:
+            refs.extend(corroborated)
+        facts[source_id] = {
+            "source_namespace": namespace, "family_id": candidate if qualified else None,
+            "status": "conflict" if conflict else "qualified" if qualified else "missing",
+            "source_refs": sorted(set(refs)), "type_ref": type_ref,
+            "source_labels": sorted(labels), "method": "IFC OM_Layout.TypeFamilyId corroborated by source type links",
+            "reason": ("source family and IFC type relations disagree" if conflict else
+                       None if qualified else "no source-qualified family mapping"),
+        }
+    return facts
+
+
+def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_source,
+                  family_namespace=None, numeric_mode=None, pairs=None, numeric_pairs=()):
     """Extract only existing Analysis parts under separate substitute ownership.
 
     Direct substitute source triangles bypass native tessellation. Source vertices
@@ -244,6 +297,23 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
         raise ValueError("explicit selection contains no authored furniture groups")
     products = {_native_source_id(entity): entity for entity in source.by_type("IfcProduct")}
     member_ids = sorted({ref for group in authored for ref in group.member_refs})
+    family_facts, family_objects = {}, {}
+    needed = set(member_ids)
+    if family_namespace is not None:
+        # Corroborate a type over the source grouping scope before selecting any requested geometry.
+        group_names = {_native_source_id(item): getattr(item, "Name", None) for item in source.by_type("IfcGroup")}
+        authored = tuple(replace(group, provenance={**group.provenance, "source_name": group_names.get(group.source_id)})
+                         for group in authored)
+        source_member_ids = {ref.removeprefix("ifc-object:") for group in all_authored for ref in group.member_refs}
+        family_facts = _native_family_facts(
+            {key: products[key] for key in sorted(source_member_ids & products.keys())}, family_namespace)
+        family_objects = {key: MemberGeometry(key, (), fact["type_ref"], None, (key,), False,
+                                             {v4.FAMILY_FACT: fact})
+                          for key in member_ids
+                          if (fact := family_facts.get(key.removeprefix("ifc-object:"))) is not None}
+        _, _, _, numeric_groups, needed = v4.plan_requests(
+            authored, family_objects, source_namespace=family_namespace, numeric_mode=numeric_mode,
+            pairs=pairs, numeric_pairs=numeric_pairs)
     geometries, objects, qualification, audits, missing = [], [], {}, {}, []
     for member_id in member_ids:
         global_id = member_id.removeprefix("ifc-object:")
@@ -256,6 +326,18 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
                                         group_refs=group_refs,
                                         uncertainties=(_missing(member_id, "original IFC product is missing"),)))
             audits[member_id] = {"status": "not_available", "reason": "original IFC product is missing"}
+            continue
+        containers, level, type_ref = _native_container_type_facts(entity)
+        factual_properties = {"source_name": getattr(entity, "Name", None)}
+        if family_namespace is not None:
+            factual_properties[v4.FAMILY_FACT] = family_facts[global_id]
+        if member_id not in needed:
+            reason = "Analysis geometry is outside the numeric request"
+            objects.append(SourceObject(
+                member_id, source_id=global_id, source_role="furniture", source_class=entity.is_a(),
+                level_ref=level, container_refs=containers, type_ref=type_ref, group_refs=group_refs,
+                factual_properties=factual_properties, uncertainties=(_missing(member_id, reason),)))
+            audits[member_id] = {"status": "not_evaluated", "reason": reason, "type_ref": type_ref}
             continue
         product_rep = getattr(entity, "Representation", None)
         analyses = tuple(rep for rep in (getattr(product_rep, "Representations", ()) or ())
@@ -278,8 +360,9 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
                     if placement_error is not None:
                         raise ValueError("complete source placement failed; identity fallback is unqualified")
                     audit["qualified_identity_wcs_context_ref"] = _identity_context(rep)
-                    mesh, surface = read_exact_analysis_part(part, source_id=global_id, representation_ref=rep_ref,
-                                                         length_scale=scale, world_transform=transform)
+                    mesh, surface = read_exact_analysis_part(
+                        part, source_id=global_id, representation_ref=rep_ref, length_scale=scale,
+                        world_transform=transform, **({"retain_local_witness": True} if family_namespace is not None else {}))
                     meshes.append(mesh)
                     audit.update(mesh_ref=mesh.id, actual_mesh_representation_ref=mesh.source_representation_id,
                                  status="extracted", surface_accounting=surface)
@@ -292,13 +375,12 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
         complete = bool(analyses and complete_analyses == len(analyses) and placement_error is None)
         if not complete:
             errors.append(_missing(member_id, "one or more exact Analysis representations are missing or failed"))
-        containers, level, type_ref = _native_container_type_facts(entity)
         # The public original member is an identity-bearing owner, not a second
         # geometry owner. NeutralScene requires an explicit reason for no mesh.
         objects.append(SourceObject(member_id, source_id=global_id, source_role="furniture",
             source_class=entity.is_a(), world_transform=transform, level_ref=level,
             container_refs=containers, geometry_refs=(), type_ref=type_ref, group_refs=group_refs,
-            factual_properties={"source_name": getattr(entity, "Name", None)},
+            factual_properties=factual_properties,
             provenance={"method": EXTRACTION_VERSION, "consumer": "group_form_scale",
                         "substitute_object_id": substitute_id, "original_geometry_policy": "identity only; Body is not read"},
             uncertainties=(_missing(member_id, "original identity retained; selected Analysis geometry is owned by a separate substitute"),)))
@@ -352,6 +434,11 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
              "original_member_count": len(member_ids), "missing_original_member_ids": missing,
              "source_length_unit": units, "analysis_unit": "m", "extraction_version": EXTRACTION_VERSION,
              "source_contexts": source_contexts, "member_extraction": audits}
+    if family_namespace is not None:
+        facts.update(family_namespace=family_namespace, numeric_mode=numeric_mode,
+                     family_facts={key: family_facts[key] for key in sorted(family_facts)},
+                     selected_numeric_pair_count=len(numeric_groups),
+                     geometry_requested_member_count=len(needed))
     return scene, qualification, facts
 
 
