@@ -203,7 +203,7 @@ def _plot_score(payload, key, output_dir, records):
     index = {group["id"]: i for i, group in enumerate(groups)}
     values = np.full((len(groups), len(groups)), np.nan)
     fig, ax = plt.subplots(figsize=(11, 10), layout="constrained")
-    symbols = {"not_evaluated": "·", "not_available": "×", "invalid": "!"}
+    symbols = {"not_evaluated": "·", "not_available": "×", "invalid": "!", "partial": "P"}
     for pair in payload["pairs"]:
         i, j = index[pair["group_a"]], index[pair["group_b"]]
         score = pair["scores"][key]
@@ -218,7 +218,7 @@ def _plot_score(payload, key, output_dir, records):
         ax.add_patch(plt.Rectangle((i - .5, i - .5), 1, 1, color=DIAGONAL, linewidth=0))
     _matrix_axes(ax, groups)
     title = SCORE_TITLES[key]
-    ax.set_title(f"{title} | trial results\n· Not evaluated   × Unavailable   ! Invalid   Gray diagonal: unpublished", loc="left", pad=16)
+    ax.set_title(f"{title} | trial results\n· Not evaluated   P Partial   × Unavailable   ! Invalid", loc="left", pad=16)
     fig.colorbar(image, ax=ax, fraction=.04, pad=.03, label="Similarity (higher is more similar)", ticks=[0, .25, .5, .75, 1])
     _save(fig, output_dir, f"{key}_similarity_matrix",
           f"{title} on a fixed 0–1 scale. Each cell reads a saved trial score for an original placement group pair.", records)
@@ -317,7 +317,7 @@ def _plot_member_detail(payload, pair, output_dir, records):
                              gridspec_kw={"width_ratios": [1, 1, 1, 1, 1.4]})
     y = np.arange(len(rows))
     cf = [_value(row["cF"]) for row in rows]
-    trial = payload["output_function_version"] == "4"
+    trial = payload["output_function_version"] in {"4", "5"}
     axes[0].barh(y, cf, height=.45, color="#315f91")
     axes[0].set_xlim(0, 1 if trial else math.sqrt(2))
     axes[0].set_title("cF | fixed 0 to 1" if trial else "cF | fixed 0 to sqrt(2)")
@@ -327,7 +327,9 @@ def _plot_member_detail(payload, pair, output_dir, records):
         if np.isfinite(value):
             axes[0].text(value + .02, i, f"{value:.4f}", fontsize=8, va="center")
         else:
-            axes[0].text(.03, i, "unavailable", fontsize=8, va="center")
+            status = rows[i]["cF"].get("status")
+            axes[0].text(.03, i, {"not_evaluated": "not evaluated", "invalid": "invalid"}.get(status, "unavailable"),
+                         fontsize=8, va="center")
     for ax, key in zip(axes[1:4], ("H", "L", "W")):
         valid_values = []
         for offset, side, marker in ((-.12, "A", "o"), (.12, "B", "s")):
@@ -418,7 +420,7 @@ def _delivery_assets(output_dir, records, payload, selected):
     composition_catalog = ''.join(f"<li><span style=\"display:inline-block;width:1em;height:1em;background:{item['color']};border:1px solid #203448\"></span> {html.escape(item['label'])}: {item['group_count']} placement group instances</li>"
                                   for item in payload["display_semantics"]["compositions"])
     explanation = ("Both trial scores use a fixed 0–1 scale. Higher values indicate more similarity. "
-                   if payload["output_function_version"] == "4" else
+                   if payload["output_function_version"] in {"4", "5"} else
                    "DF and cF use the theoretical 0 to √2 ruler. Published effective-composition conclusions preserve unknown. ")
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>Form + Scale | Four result views</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#203448;background:#f1f5f9;margin:0}main{max-width:1250px;margin:auto;padding:24px}'
@@ -450,7 +452,7 @@ def main(argv=None):
     if not payload["groups"] or not payload["pairs"]:
         raise ValueError("static delivery requires saved groups and pairs")
     types = _type_key(payload)
-    trial = payload["output_function_version"] == "4"
+    trial = payload["output_function_version"] in {"4", "5"}
     selected = payload["pairs"][0]
     source_values = {"schema": "group-form-scale-static-source-values/v1",
                      "groups": [{**group, "members": [{key: value for key, value in member.items() if key != "sampling"}

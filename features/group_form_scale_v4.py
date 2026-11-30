@@ -292,7 +292,8 @@ def _metric_geometry(member, vertices, indices, up, source_fingerprint, recipe):
     return shape, dims, vertices, triangles, up, frame
 
 
-def _prepare(member_id, member, fact, requested, up, recipe, source_fingerprint, memo):
+def _prepare(member_id, member, fact, requested, up, recipe, source_fingerprint, memo, *,
+             shape_tasks=None, measure=True):
     """Materialize the needed metric facts while retaining original source references."""
     refs = list(member.source_refs) if member is not None else [member_id]
     desc = dict(member_id=member_id, source_refs=refs, type_ref=member.type_ref if member else None,
@@ -331,12 +332,23 @@ def _prepare(member_id, member, fact, requested, up, recipe, source_fingerprint,
         except (ValueError, FloatingPointError, OverflowError) as error:
             return None, "invalid", str(error)
 
-    measured = memo.get(memo.dimensions, dim_key, "dimension_measurements", dimensions)
-    rectangle = measured["rectangle"]
-    desc.update({dim: {**measured[dim], "source_refs": refs} for dim in DIMS},
-                rectangle={**rectangle, "measurement_frame": frame} if rectangle is not None else None)
-    signature, status, reason = memo.get(memo.surfaces, shape_key, "surface_integrations", integrate)
-    return desc, (shape_key, signature, status, reason)
+    if measure:
+        measured = memo.get(memo.dimensions, dim_key, "dimension_measurements", dimensions)
+        rectangle = measured["rectangle"]
+        desc.update({dim: {**measured[dim], "source_refs": refs} for dim in DIMS},
+                    rectangle={**rectangle, "measurement_frame": frame} if rectangle is not None else None)
+    else:
+        desc.update(_empty_dimensions(refs, "not_evaluated", "no extent measurement was requested"))
+
+    def prepare_surface():
+        """Materialize the same authenticated shape computation only on demand."""
+        signature, state, explanation = memo.get(memo.surfaces, shape_key, "surface_integrations", integrate)
+        return shape_key, signature, state, explanation
+
+    if shape_tasks is not None:
+        shape_tasks[member_id] = prepare_surface
+        return desc, (shape_key, None, "not_evaluated", "no surface integration was requested")
+    return desc, prepare_surface()
 
 
 def _failure(quantities, fallback):

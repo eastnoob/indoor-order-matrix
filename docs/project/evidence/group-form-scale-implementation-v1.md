@@ -2,6 +2,27 @@
 
 Plan: [2026-11-24 implementation](../../superpowers/plans/2026-11-24-group-form-scale-implementation.md). Spec: [final contract](../../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md).
 
+<a id="category-first-v5-trial"></a>
+
+## v5 类别优先试算（2026-11-30）
+
+以原家具组为比较单位，按可信类别计数并决定是否进入形态复核。构成在同类内优先同族配对，边权来自经核实的等价规格或实测高、长、宽。分母取两组原件数的较大值。类别件数缺证时复核两侧共有的已知类别。形态按类计算，覆盖两组所有原成员后才发布全组分。两个试算指标各用独立的固定 0–1 量尺。[决策图与分支](../group-form-scale-real-furniture-shape-audit.md#category-first-evidence)
+
+实施工作区为 `form-scale-label-priority-20261130`，以 `6f4ef778` 为父提交，本地变更为 `vlymyuwq`。显式选择 `--output-version 5`，其缓存身份覆盖类别和来源事实、所选组对、尺寸规则及算法。源文件 SHA-256 `1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`。按该源核实的族映射得到 58 把椅子和 37 张桌子。通用 `IfcFurniture` 和误填的 `ObjectType=chair` 均无判类资格。
+
+| 实物全场重放 | 构成分已算组对 | 形态分已算组对 | 已算成员形态行 | 跨类形态行 |
+| --- | ---: | ---: | ---: | ---: |
+| 默认 v5 | 666 | 0 | 0 | 0 |
+| 显式试算判据 | 666 | 232 | 800 | 0 |
+
+两遍都保留 37 个原组、95 件、666 个组对和 4,386 条原成员关系。336 对类别件数已证不同。其余 330 对中，试算判据用尺寸区分了 98 对，同类形态复核覆盖 232 对。两遍每一对的构成分逐值一致，范围 0.634176–1。试算形态分集中在 0.999999856–1，对应本场由尺寸筛入的近似家具。两遍独立关闭数值复用后与发布结果一致，暖缓存沿用相同结果指纹，内核进入次数均为零。试算重放实际执行 80 次尺寸测量、80 次表面积分和 635 次成员形态比较，另复用 15、15 和 165 次。
+
+规格等价要求原件归属和来源引用匹配，并明确覆盖尺寸。已有同一组对要求的双端测量时，实测可揭示与规格的冲突。仅凭完整有效规格即可结束的组对省去额外测量。同族优先的多个可行配对若对尺寸接近给出不同结论，保留待核实。类别不全时，当前实现能证明的完整分数包括同族满权配对覆盖较小组的情形。数值 memo 只复用形态积分和成员距离，覆盖范围由本组对的证据请求确定。采用早期已决类别的既有形态证据，需要独立认证并纳入请求身份；当前接口没有这项输入。
+
+集中回归 172 项通过，覆盖类别缺证情况下的形态部分覆盖、配对歧义、跨组对尺寸隔离、规格归属与冲突、版本量尺校验。真实结果页与原位图的 666 组对读数已逐项核对。在 Edge 中切换形态、构成和参照，核对 95 个实物轮廓、A/B 覆盖、成员行和 B/A。浏览器验证及重放汇总位于 `outputs/design/group_form_scale_view/category-first-v5-20261130-plan-final-control/{browser_validation,acceptance}.json`。同目录保存原位 HTML 和六组 PNG/SVG，双矩阵在同级 `category-first-v5-20261130-results-static-final-control`。两次原包和收据在 `outputs/design/group_form_scale_ifc/category-first-v5-20261130-final` 与同级 `-final-control` 目录。
+
+重放沿用下节的 IFC 源和参数，将 `--output-version` 改为 `5` 并保留 `--verify-exhaustive`。试算对照另传 `--dimension-policy outputs/design/group_form_scale_ifc/category-first-v5-20261130-control-policy.json`。其中 `close=0.001`、`different=0.1`、`uncertainty=0.0002` 用于激活并核对本场尺寸分支。默认 v5 无尺寸判据，仍可发布构成分。正式使用的尺寸判据、真实同类外形排序和 0–1 量尺继续由实物定标任务验收。
+
 <a id="family-first-v4-trial"></a>
 
 ## v4 家具族优先试算（2026-11-30）

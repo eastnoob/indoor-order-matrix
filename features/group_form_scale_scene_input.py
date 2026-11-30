@@ -119,9 +119,11 @@ def form_scale_scene_inputs(scene, *, geometry_qualification):
                 provenance[GEOMETRY_FAILURE] = reason
             elif failed_part:
                 provenance[GEOMETRY_FAILURE] = failed_part
-        if source is not None and "form_scale_family" in source.factual_properties:
-            # The family is a source fact on the original member, independent of the substitute.
-            provenance["form_scale_family"] = _json_value(source.factual_properties["form_scale_family"])
+        if source is not None:
+            # Semantic evidence belongs to the original member, independent of the substitute.
+            for key in ("form_scale_family", "form_scale_category"):
+                if key in source.factual_properties:
+                    provenance[key] = _json_value(source.factual_properties[key])
         refs = tuple(qualification["source_refs"]) if reason is None else tuple(
             ref for ref in ((source.source_id if source else None), member_id,
                             substitute_id, substitute.source_id if substitute else None) if isinstance(ref, str) and ref)

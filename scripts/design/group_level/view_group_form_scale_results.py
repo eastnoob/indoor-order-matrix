@@ -31,6 +31,12 @@ CHANNELS = (
 FILES = ("raw_output.json", "input_facts.json", "report.json", "source_manifest.json")
 SCORE_CHANNELS = {"form": "group_member_form_similarity",
                   "composition": "group_composition_similarity"}
+SCORE_SCALES = {
+    "4": {"group_member_form_similarity": "group-form-scale.member-form-similarity-trial/v1",
+          "group_composition_similarity": "group-form-scale.composition-similarity-trial/v1"},
+    "5": {"group_member_form_similarity": "group-form-scale.category-form-similarity-trial/v1",
+          "group_composition_similarity": "group-form-scale.category-composition-similarity-trial/v1"},
+}
 
 
 def _reject_constant(value):
@@ -62,19 +68,20 @@ def _channel(record):
     return {key: record.get(key) for key in ("status", "observation", "explanation", "scale")}
 
 
-def _score(record, identity, name):
-    """Require an explicit, valid unit-interval publication for each v4 score."""
+def _score(record, identity, name, version="4"):
+    """Require a valid trial scalar or an explicit, value-free evidence state."""
     if record is None:
-        raise ValueError(f"missing v4 score {name}: {identity}")
+        raise ValueError(f"missing v{version} score {name}: {identity}")
     score = _channel(record)
     status, value = score["status"], score["observation"]
     numeric = (type(value) in (float, int) and 0 <= value <= 1 and math.isfinite(value))
     scale = score["scale"]
     if (not isinstance(scale, dict) or scale.get("value_range") != [0, 1]
-            or status not in {"computed", "not_evaluated", "not_available", "invalid"}
+            or scale.get("scale_id") != SCORE_SCALES[version][name]
+            or status not in {"computed", "not_evaluated", "not_available", "invalid", "partial"}
             or (status == "computed" and not numeric)
             or (status != "computed" and value is not None)):
-        raise ValueError(f"malformed v4 score {name}: {identity}")
+        raise ValueError(f"malformed v{version} score {name}: {identity}")
     return score
 
 
@@ -82,7 +89,8 @@ def build_payload(input_dir, output_path):
     """Collect all published groups, pairs and member rows without selecting winners."""
     loaded = {name: _load(input_dir / name) for name in FILES}
     raw, facts, report, manifest = (loaded[name] for name in FILES)
-    is_v4 = raw.get("output_function_version") == "4"
+    is_trial = raw.get("output_function_version") in {"4", "5"}
+    is_v5 = raw.get("output_function_version") == "5"
     records = {}
     for record in raw.get("outputs", ()):
         target = record.get("target", {}).get("identity")
@@ -115,12 +123,13 @@ def build_payload(input_dir, output_path):
                             "W": _quantity(member.get("W")),
                             "sampling": {key: sampling.get(key) for key in
                                          ("status", "reason", "points", "coordinate_units", "fingerprint")},
-                            **({"family": member.get("family")} if is_v4 else {})})
+                            **({"family": member.get("family")} if is_trial else {}),
+                            **({"category": member.get("category")} if is_v5 else {})})
         groups.append({"id": identity, "label": f"G{index:02d}",
                        "source_name": original.get(identity, {}).get("provenance", {}).get("source_name"),
                        "status": description["status"], "member_count": observation.get("member_count"),
                        "type_counts": observation.get("type_counts"), "members": members})
-    pair_channels = set(CHANNELS[1:]) | (set(SCORE_CHANNELS.values()) if is_v4 else set())
+    pair_channels = set(CHANNELS[1:]) | (set(SCORE_CHANNELS.values()) if is_trial else set())
     pair_ids = sorted({target for (target, channel) in records if channel in pair_channels})
     pairs = []
     row_count = 0
@@ -140,7 +149,9 @@ def build_payload(input_dir, output_path):
         rows = []
         for row in relations.get("relations", ()):
             rows.append({"member_a": row.get("member_a"), "member_b": row.get("member_b"),
-                         **({"family_relation": row.get("family_relation")} if is_v4 else {}),
+                         **({"family_relation": row.get("family_relation")} if is_trial else {}),
+                         **({key: row.get(key) for key in ("category_a", "category_b", "category_relation",
+                                                          "extent_conclusion", "extent_reason")} if is_v5 else {}),
                          **{key: _quantity(row.get(key)) for key in
                             ("cF", "H_A", "L_A", "W_A", "H_B", "L_B", "W_B", "rH", "rL", "rW")}})
         row_count += len(rows)
@@ -152,12 +163,15 @@ def build_payload(input_dir, output_path):
                       "form_details": {**{key: form_provenance.get(key) for key in
                                        ("mass_a", "mass_b", "member_ids_a", "member_ids_b",
                                         "coverage", "reason", "route", "transport_plan")},
-                                       "uniqueness": form_provenance.get("diagnostics", {}).get("uniqueness")},
+                                       "uniqueness": form_provenance.get("diagnostics", {}).get("uniqueness"),
+                                       **({key: form_provenance.get(key) for key in
+                                           ("categories", "form_trigger", "requested_categories")} if is_v5 else {})},
                       "relations": {"status": channels["member_form_scale_relations"]["status"],
                                     "ratio_direction": relations.get("ratio_direction"), "rows": rows},
                       "spatial": channels["spatial_context"],
-                      **({"scores": {key: _score(records.get((identity, name)), identity, name)
-                                     for key, name in SCORE_CHANNELS.items()}} if is_v4 else {})})
+                      **({"scores": {key: _score(records.get((identity, name)), identity, name,
+                                                raw["output_function_version"])
+                                     for key, name in SCORE_CHANNELS.items()}} if is_trial else {})})
     files = []
     for name in FILES:
         path = input_dir / name
@@ -175,7 +189,7 @@ def build_payload(input_dir, output_path):
                "output_function_version": raw.get("output_function_version"),
                "channel_counts": dict(Counter(record.get("channel") for record in raw.get("outputs", ()))),
                "member_row_count": row_count, "files": files}
-    if is_v4:
+    if is_trial:
         payload.update(calibration=report.get("calibration"), numeric_mode=report.get("numeric_mode"))
     payload = with_display_semantics(payload)
     # Finite serialization validates nested sample points as well as headline values.
@@ -210,7 +224,8 @@ p{margin:6px 0 12px}.muted,small{color:var(--muted)}.intro{max-width:950px}.card
 </main><script id="published-data" type="application/json">__DATA__</script><script>
 'use strict';
 const data=JSON.parse(document.getElementById('published-data').textContent);
-const trial=data.output_function_version==='4';
+const trial=['4','5'].includes(data.output_function_version);
+const categoryFirst=data.output_function_version==='5';
 const scoreNames={form:'成员形态相似度',composition:'构成相似度'};
 const groups=new Map(data.groups.map(g=>[g.id,g]));
 const pairs=new Map(data.pairs.map(p=>[p.id,p]));
@@ -248,12 +263,19 @@ function formReading(pair){return trial?pair.scores.form:pair.form;}
 function scoreText(score){return score.status==='computed'?num(score.observation):state(score.status);}
 /** Format the verified counts from the original member signatures. */
 function familyCounts(signature){return Object.entries(signature?.counts||{}).map(([key,count])=>`${key} × ${count}`).join('，')||'无已核实族';}
+/** Read category and coverage decisions from the saved evidence. */
+function categoryFacts(pair){
+    const proof=pair.composition.observation.category_composition;
+    const outcome={same:'一致',different:'不同',unknown:'证据不足'}[proof.conclusion];
+    const counts=side=>Object.entries(side.counts).map(([key,count])=>`${key} × ${count}`).concat(side.unknown_members.length?`未知 × ${side.unknown_members.length}`:[]).join('，')||'无已核实类别';
+    return `<strong>类别件数${outcome}</strong><br>A · ${esc(counts(proof.a))}<br>B · ${esc(counts(proof.b))}<br>`;
+}
 /** Present both scores and preserve the independent family/assignment evidence. */
 function renderTrialPair(pair,ga,gb){
     const c=pair.composition.observation,family=c?.family_composition,assignment=c?.assignment;
     $('stats').innerHTML=Object.entries(pair.scores).map(([key,q])=>`<div class="stat"><strong>${esc(scoreText(q))}</strong><span>${scoreNames[key]} · ${esc(state(q.status))}${q.explanation?' · '+esc(q.explanation):''}</span></div>`).join('');
     const outcome={same:'相同',different:'不同',unknown:'待核实'}[family?.conclusion]||'未提供';
-    $('composition').innerHTML=`<strong>家具族构成${outcome}</strong><br>A · ${esc(familyCounts(family?.a))}<br>B · ${esc(familyCounts(family?.b))}<br>有效规格构成 · ${esc(({same:'相同',different:'不同',unknown:'待核实'})[c?.conclusion]||state(pair.composition.status))}`;
+    $('composition').innerHTML=`${categoryFirst?categoryFacts(pair):''}<strong>家具族构成${outcome}</strong><br>A · ${esc(familyCounts(family?.a))}<br>B · ${esc(familyCounts(family?.b))}<br>有效规格构成 · ${esc(({same:'相同',different:'不同',unknown:'待核实'})[c?.conclusion]||state(pair.composition.status))}`;
     $('formReason').innerHTML=assignment?`已核实的同族配对上限 ${assignment.maximum_same_family_count} · 原件数 ${ga?.member_count??'—'} : ${gb?.member_count??'—'}<details><summary>查看族签名、配对与未配对成员</summary><pre>${esc(JSON.stringify({family,assignment},null,2))}</pre></details>`:'';
 }
 /** Switch the result headings and legends to the numerical v4 publication. */
@@ -263,7 +285,7 @@ function setupTrial(){
     const guide=$('scope').closest('section');
     guide.querySelector('h2').textContent='这两个分数怎么看';
     const [first,second]=guide.querySelectorAll('p');
-    first.textContent='形态分比较两组全部家具的外形和比例。构成分先尽量配对同族家具，再比较每对的形态和实测高、长、宽，并计入多出的件数。';
+    first.textContent=categoryFirst?'先比较两组的类别件数。构成分在同类中优先配同族，再核对有效规格和实测尺寸。触发形态复核时，按同类发布形态结果及覆盖范围。':'形态分比较两组全部家具的外形和比例。构成分先尽量配对同族家具，再比较每对的形态和实测高、长、宽，并计入多出的件数。';
     second.textContent='两项各用固定 0–1 量尺，越高越相似。形态来自 Analysis / MassPatch 源表面。当前配方仍在校准。';
     document.querySelector('a[href="#matrices"]').textContent='双指标矩阵';
     document.querySelector('a[href="#pairCard"]').textContent='组对证据';
@@ -272,7 +294,7 @@ function setupTrial(){
     $('sort').options[2].text='按形态相似度从大到小';
     for(const [index,article] of [...$('matrices').querySelectorAll('article')].entries()){
         article.querySelector('h2').textContent=Object.values(scoreNames)[index];
-        article.querySelector('p').textContent='固定量尺 0–1，越深越相似。— 未发布自比较，· 未计算，× 不可用或无效。';
+        article.querySelector('p').textContent='固定量尺 0–1，越深越相似。— 未发布自比较，· 未计算，◐ 部分覆盖，× 不可用或无效。';
     }
     $('matrices').querySelector('small').textContent='0 → 1';
     $('matrices').querySelector('.chart-key').outerHTML='<div class="key"></div><small>0 → 1</small>';
@@ -299,6 +321,13 @@ function renderSpatial(pair){const channel=pair.spatial,ob=channel.observation;l
 /** Explain the saved balanced transport plan without solving a new matching. */
 function renderTransport(pair) {
     const details=pair.form_details, plan=details.transport_plan;
+    if(categoryFirst){
+        const coverage=details.coverage;
+        if(!details.form_trigger){$('transport').textContent='形态未计算';return;}
+        const categories=details.categories.map(q=>`<li>${esc(q.category_id)} · ${q.status==='computed'?num(q.similarity):esc(state(q.status))}</li>`).join('');
+        $('transport').innerHTML=`<p>形态覆盖 · A ${coverage.member_ids_a.length}/${coverage.original_member_count_a} · B ${coverage.member_ids_b.length}/${coverage.original_member_count_b}</p>${categories?`<ul>${categories}</ul>`:''}<details><summary>查看类别、原成员与求解依据</summary><pre>${esc(JSON.stringify(details,null,2))}</pre></details>`;
+        return;
+    }
     const ga=groups.get(pair.group_a), gb=groups.get(pair.group_b);
     const idsA=details.member_ids_a||ga?.members.map(m=>m.id)||[];
     const idsB=details.member_ids_b||gb?.members.map(m=>m.id)||[];
@@ -342,6 +371,7 @@ function renderMatrix(){
                     const q=p.scores[kind];
                     if(q.status==='computed'){fill=color(q.observation);symbol='';}
                     else if(q.status==='not_evaluated')symbol='·';
+                    else if(q.status==='partial')symbol='◐';
                     description=`${scoreNames[kind]} · ${q.status==='computed'?num(q.observation):state(q.status)}`;
                 }else if(p&&kind==='form'){
                     const q=p.form;

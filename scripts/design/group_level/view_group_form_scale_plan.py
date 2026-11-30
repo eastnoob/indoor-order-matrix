@@ -106,7 +106,8 @@ HTML = r'''<!doctype html>
 <script id="plan-data" type="application/json">__DATA__</script><script>
 'use strict';
 const data=JSON.parse(document.getElementById('plan-data').textContent),published=data.published,geometry=data.geometry;
-const trial=published.output_function_version==='4';
+const trial=['4','5'].includes(published.output_function_version);
+const categoryFirst=published.output_function_version==='5';
 const scoreNames={form:'成员形态相似度',composition:'构成相似度'};
 const groups=new Map(published.groups.map(g=>[g.id,g])),pairs=new Map(published.pairs.map(p=>[p.id,p]));
 const shapeMembers=new Map(geometry.members.map(m=>[m.id,m])),memberOwners=new Map(published.groups.flatMap(g=>g.members.map(m=>[m.id,g.id])));
@@ -139,7 +140,10 @@ function trialPairFacts(pair){
     const c=pair.composition.observation,family=c?.family_composition,assignment=c?.assignment;
     const familyOutcome={same:'相同',different:'不同',unknown:'待核实'}[family?.conclusion]||'未提供';
     const scores=Object.entries(pair.scores).map(([key,q])=>`<p><strong>${scoreNames[key]} · ${esc(scoreText(q))}</strong>${q.explanation?`<br><span class="muted">${esc(q.explanation)}</span>`:''}</p>`).join('');
-    return `${scores}<p class="muted">固定 0–1 · 越高越相似 · 试算</p><p><strong>家具族构成${familyOutcome}</strong><br>A · ${esc(familyCounts(family?.a))}<br>B · ${esc(familyCounts(family?.b))}</p><p>有效规格构成 · ${esc(({same:'相同',different:'不同',unknown:'待核实'})[c?.conclusion]||state(pair.composition.status))}</p><details><summary>查看族签名、配对与未配对成员</summary><pre class="id">${esc(JSON.stringify({family,assignment},null,2))}</pre></details><p class="muted">A = ${esc(groups.get(pair.group_a).display.label)}，B = ${esc(groups.get(pair.group_b).display.label)} · 空间距离 ${esc(state(pair.spatial.status))}</p>`;
+    const category=c?.category_composition,shape=pair.form_details,coverage=shape.coverage;
+    const outcome={same:'一致',different:'不同',unknown:'证据不足'}[category?.conclusion];
+    const review=categoryFirst&&shape.form_trigger?`<p>形态覆盖 · A ${coverage.member_ids_a.length}/${coverage.original_member_count_a} · B ${coverage.member_ids_b.length}/${coverage.original_member_count_b}</p>${shape.categories.map(q=>`<p>${esc(q.category_id)} · ${q.status==='computed'?num(q.similarity):esc(state(q.status))}</p>`).join('')}`:'';
+    return `${scores}<p class="muted">固定 0–1 · 越高越相似 · 试算</p>${categoryFirst?`<p><strong>类别件数${outcome}</strong></p>${review}`:''}<p><strong>家具族构成${familyOutcome}</strong><br>A · ${esc(familyCounts(family?.a))}<br>B · ${esc(familyCounts(family?.b))}</p><p>有效规格构成 · ${esc(({same:'相同',different:'不同',unknown:'待核实'})[c?.conclusion]||state(pair.composition.status))}</p><details><summary>查看计数、配对与未配对成员</summary><pre class="id">${esc(JSON.stringify({category,family,assignment},null,2))}</pre></details><p class="muted">A = ${esc(groups.get(pair.group_a).display.label)}，B = ${esc(groups.get(pair.group_b).display.label)} · 空间距离 ${esc(state(pair.spatial.status))}</p>`;
 }
 /** Use one declared numerical ruler for colors, without thresholds or new scores. */
 function color(value,maximum=Math.SQRT2){if(typeof value!=='number'||!Number.isFinite(value))return 'url(#missingHatch)';const t=Math.max(0,Math.min(1,value/maximum));return `rgb(${[237,245,255].map((v,i)=>Math.round(v+([35,77,151][i]-v)*t)).join(',')})`;}
