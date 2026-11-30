@@ -14,6 +14,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from . import group_form_scale as base
+from .group_form_scale_scene_input import GEOMETRY_FAILURE
 
 ALGORITHM = "analysis-surface-moments-member-transport/v1"
 FAMILY_METHOD = "source-qualified-family-and-count/v1"
@@ -36,6 +37,7 @@ def family_fact(member, namespace):
         label = fact.get("family_id")
         if (fact.get("status") == "qualified" and
                 namespace and fact.get("source_namespace") == namespace and
+                fact.get("member_id") == member.member_id and
                 isinstance(label, str) and label.strip() == label and label and
                 fact.get("type_ref") == member.type_ref and
                 isinstance(fact.get("method"), str) and fact["method"].strip() and
@@ -271,7 +273,7 @@ def _verified_local_frame(member, up):
     return np.concatenate(local_parts), local_up / np.linalg.norm(local_up)
 
 
-def _metric_geometry(member, vertices, indices, up, namespace, recipe):
+def _metric_geometry(member, vertices, indices, up, source_fingerprint, recipe):
     """Build separate exact shape and extent keys from the actual inputs consumed."""
     local = _verified_local_frame(member, up)
     if local is not None:
@@ -282,7 +284,7 @@ def _metric_geometry(member, vertices, indices, up, namespace, recipe):
     # vertex inventory includes points on removed zero-area faces.
     units = tuple(mesh.units for mesh in member.meshes)
     frame = "verified_source_local" if local is not None else "qualified_world"
-    shared = (namespace, frame, tuple(up), units, base.OVERLAP_POLICY)
+    shared = (source_fingerprint, frame, tuple(up), units, base.OVERLAP_POLICY)
     shape = (shared, ALGORITHM, all(mesh.triangle_indices for mesh in member.meshes),
              _digest(triangles, "<f8"))
     dims = (shared, base.DIMENSION_METHOD, recipe.dimension_tolerance_m,
@@ -290,7 +292,7 @@ def _metric_geometry(member, vertices, indices, up, namespace, recipe):
     return shape, dims, vertices, triangles, up, frame
 
 
-def _prepare(member_id, member, fact, requested, up, recipe, namespace, memo):
+def _prepare(member_id, member, fact, requested, up, recipe, source_fingerprint, memo):
     """Materialize the needed metric facts while retaining original source references."""
     refs = list(member.source_refs) if member is not None else [member_id]
     desc = dict(member_id=member_id, source_refs=refs, type_ref=member.type_ref if member else None,
@@ -302,6 +304,8 @@ def _prepare(member_id, member, fact, requested, up, recipe, namespace, memo):
         status, reason = "not_evaluated", "member is outside the numeric request"
     elif member is None:
         status, reason = "not_available", "original member has no Analysis substitute"
+    elif isinstance(failure := member.provenance.get(GEOMETRY_FAILURE), str) and failure:
+        status, reason = "invalid", failure
     else:
         start = perf_counter()
         vertices, indices, known, status, reason = base._selected_geometry(member)
@@ -312,7 +316,7 @@ def _prepare(member_id, member, fact, requested, up, recipe, namespace, memo):
     if status:
         return {**desc, **_empty_dimensions(refs, status, reason)}, (None, None, status, reason)
     shape_key, dim_key, vertices, triangles, measurement_up, frame = _metric_geometry(
-        member, vertices, indices, up, namespace, recipe)
+        member, vertices, indices, up, source_fingerprint, recipe)
 
     def dimensions():
         """Measure the same physical ranges in the proven or common measurement frame."""
@@ -468,7 +472,8 @@ def _pair(group_a, group_b, family, requested, prepared, memo, recipe):
 
 
 def calculate_group_form_scale_v4(groups, members, *, up, recipe, source_namespace, numeric_mode,
-                                   pairs=None, numeric_pairs=(), runtime=None, reuse=True, prior_memo=None):
+                                   pairs=None, numeric_pairs=(), runtime=None, reuse=True, prior_memo=None,
+                                   source_fingerprint=None):
     """Compute the versioned trial evidence with an explicit, deterministic numeric scope."""
     if not isinstance(recipe, base.FormScaleRecipe):
         raise TypeError("recipe must be a validated FormScaleRecipe")
@@ -480,13 +485,14 @@ def calculate_group_form_scale_v4(groups, members, *, up, recipe, source_namespa
     facts, signatures, comparisons, requested, needed = plan_requests(
         groups, members, source_namespace=source_namespace, numeric_mode=numeric_mode,
         pairs=pairs, numeric_pairs=numeric_pairs)
-    memo = MetricMemo(reuse=reuse, runtime=runtime, prior=prior_memo)
+    # Only a revisioned source identity can carry numerical facts across requests.
+    memo = MetricMemo(reuse=reuse, runtime=runtime, prior=prior_memo if source_fingerprint else None)
     prepared, descriptions, outputs = {}, {}, {}
     # Prepare only members used by requested numeric pairs. Label facts are independent.
     member_rows = {}
     for key, fact in facts.items():
         member_rows[key], prepared[key] = _prepare(key, members.get(key), fact, key in needed, up, recipe,
-                                                   source_namespace, memo)
+                                                   source_fingerprint, memo)
     for group in sorted(groups, key=lambda item: item.id):
         ids = sorted(group.member_refs)
         rows = [member_rows[key] for key in ids]

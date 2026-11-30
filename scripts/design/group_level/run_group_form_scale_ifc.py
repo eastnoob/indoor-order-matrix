@@ -256,12 +256,15 @@ def _native_family_facts(products, namespace):
         candidate = label if label is not None else next(iter(linked)) if len(linked) == 1 else None
         refs.extend([type_ref] if type_ref else [])
         corroborated = by_family[candidate] if candidate is not None else set()
-        conflict = multiple_types or len(labels) > 1 or len(linked) > 1 or len(corroborated) > 1
+        # An occurrence with no type link still inherits conflicts in its proposed mapping.
+        conflicting_type = any(len(by_type[ref]) > 1 for ref in corroborated)
+        conflict = multiple_types or len(labels) > 1 or len(linked) > 1 or len(corroborated) > 1 or conflicting_type
         qualified = not conflict and candidate is not None and len(corroborated) == 1
         if qualified:
             refs.extend(corroborated)
         facts[source_id] = {
-            "source_namespace": namespace, "family_id": candidate if qualified else None,
+            "source_namespace": namespace, "member_id": f"ifc-object:{source_id}",
+            "family_id": candidate if qualified else None,
             "status": "conflict" if conflict else "qualified" if qualified else "missing",
             "source_refs": sorted(set(refs)), "type_ref": type_ref,
             "source_labels": sorted(labels), "method": "IFC OM_Layout.TypeFamilyId corroborated by source type links",
@@ -442,7 +445,8 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
     return scene, qualification, facts
 
 
-def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, source_identity, cache_path):
+def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, source_identity, cache_path,
+                       output_version="3", numeric_mode=None, numeric_pairs=()):
     """Demonstrate a cold computation and warm raw hit with a forbidden warm kernel."""
     cache_path = Path(cache_path)
     if cache_path.exists():
@@ -457,8 +461,15 @@ def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, 
                    solver_methods="locked kernel SciPy assignment/HiGHS versions and explicit numerical controls")
     arguments = dict(up=up, recipe=recipe, parameter_sources=sources, query=query,
                      source_identity=source_identity, cache_path=cache_path, analysis_context=scene.context)
+    is_v4 = output_version == "4"
+    implementation = v4 if is_v4 else package.kernel
+    entry_point = "calculate_group_form_scale_v4" if is_v4 else "calculate_group_form_scale"
+    if is_v4:
+        arguments.update(version=output_version, numeric_mode=numeric_mode, numeric_pairs=numeric_pairs)
+        sources.update(sampling_method=f"{v4.ALGORITHM}, order {v4.DEGREE}, provisional physical calibration",
+                       scope=f"CLI:numeric mode {numeric_mode}; explicit additions {list(numeric_pairs)}")
     started = perf_counter()
-    with patch.object(package.kernel, "calculate_group_form_scale", wraps=package.kernel.calculate_group_form_scale) as counted:
+    with patch.object(implementation, entry_point, wraps=getattr(implementation, entry_point)) as counted:
         cold = package.run_group_form_scale_package(groups, members, **arguments)
         cold_call_count = counted.call_count
     cold_seconds = perf_counter() - started
@@ -466,7 +477,7 @@ def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, 
         raise AssertionError("fresh raw cache unexpectedly reported a hit")
     started = perf_counter()
     # A hit flag alone does not prove the numerical kernel was actually skipped.
-    with patch.object(package.kernel, "calculate_group_form_scale", side_effect=AssertionError("warm replay executed kernel")) as forbidden:
+    with patch.object(implementation, entry_point, side_effect=AssertionError("warm replay executed kernel")) as forbidden:
         warm = package.run_group_form_scale_package(groups, members, **arguments)
         warm_call_count = forbidden.call_count
     warm_seconds = perf_counter() - started
@@ -480,7 +491,36 @@ def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, 
                   "cold_kernel_call_count": cold_call_count,
                   "warm_kernel_call_count": warm_call_count, "same_payload_fingerprint": same_payload,
                   "warm_cache_status": warm["cache_status"], "parameter_sources": sources,
+                  **({"cold_numeric_work": cold["runtime"], "warm_numeric_work": warm["runtime"]} if is_v4 else {}),
                   "timing_scope": "package publication/cache only; excludes IFC extraction, hashing and plotting"}
+
+
+def _verify_exhaustive(groups, members, *, result, recipe, up, source_identity, numeric_mode, numeric_pairs):
+    """Compare the paired output and all member explanations to a no-reuse numeric replay."""
+    runtime = {}
+    start = perf_counter()
+    exhaustive = v4.calculate_group_form_scale_v4(
+        groups, members, up=up, recipe=recipe, source_namespace=source_identity["sha256"],
+        numeric_mode=numeric_mode, numeric_pairs=numeric_pairs, runtime=runtime, reuse=False)
+    actual = {(item.target["identity"], item.channel): item for item in result["raw_output"].outputs}
+    checked_rows = 0
+    for identity, pair in exhaustive["pairs"].items():
+        for name, key in (("group_member_form_difference", "form"),
+                          ("group_member_form_similarity", "form_similarity"),
+                          ("group_composition_similarity", "composition_similarity")):
+            item, expected = actual[identity, name], pair[key]
+            if item.status.value != expected["status"] or item.observation != expected["value"]:
+                raise AssertionError(f"no-reuse replay disagrees for {identity} / {name}")
+        for name, expected in (("composition_comparison", pair["composition"]["assignment"]),
+                               ("member_form_scale_relations", pair["relations"])):
+            actual_observation = _json_value(actual[identity, name].observation)
+            actual_fact = actual_observation["assignment"] if name == "composition_comparison" else actual_observation["relations"]
+            if actual_fact != expected:
+                raise AssertionError(f"no-reuse replay disagrees for {identity} / {name}")
+        checked_rows += len(pair["relations"])
+    return {"matches_publication": True, "pairs": len(exhaustive["pairs"]), "member_rows": checked_rows,
+            "numeric_work": runtime, "seconds": perf_counter() - start,
+            "method": "same trial recipe without reusing surface integrals, dimensions or member comparisons"}
 
 
 def _input_facts(scene, qualification):
@@ -641,6 +681,13 @@ def build_parser():
     scope.add_argument("--all-groups", action="store_true")
     parser.add_argument("--up", type=float, nargs=3, required=True)
     parser.add_argument("--up-source", type=_nonempty, required=True)
+    parser.add_argument("--output-version", choices=("3", "4"), default="3",
+                        help="4 opts in to the provisional family-first output")
+    parser.add_argument("--numeric-mode", choices=v4.NUMERIC_MODES)
+    parser.add_argument("--numeric-pair", nargs=2, action="append", default=(), metavar=("GROUP_A", "GROUP_B"),
+                        help="Add a canonical original-ID pair to v4 auto mode")
+    parser.add_argument("--verify-exhaustive", action="store_true",
+                        help="Compare v4 evidence to a replay without numerical memoization")
     integer_names = {"sample_count", "yaw_steps", "sampling_seed", "transport_max_iterations"}
     for name in RECIPE_NAMES:
         parser.add_argument("--" + name.replace("_", "-"), type=int if name in integer_names else float, required=True)
@@ -649,7 +696,14 @@ def build_parser():
 
 def main(argv=None):
     """Execute the explicit IFC scope, emit reproducible raw evidence and verify replay."""
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    is_v4 = args.output_version == "4"
+    if not is_v4 and (args.numeric_mode or args.numeric_pair or args.verify_exhaustive):
+        parser.error("numeric options require --output-version 4")
+    mode = (args.numeric_mode or "auto") if is_v4 else None
+    if args.numeric_pair and mode != "auto":
+        parser.error("--numeric-pair requires auto mode")
     recipe = FormScaleRecipe(**{name: getattr(args, name) for name in RECIPE_NAMES})
     _plane(args.up)
     output = args.output_dir.resolve()
@@ -661,9 +715,12 @@ def main(argv=None):
     module = importlib.import_module("ifcopenshell")
     started = perf_counter()
     source = module.open(str(args.ifc))
+    open_seconds = perf_counter() - started
+    scope = {"family_namespace": source_before["sha256"], "numeric_mode": mode,
+             "numeric_pairs": args.numeric_pair} if is_v4 else {}
     scene, qualification, extraction = extract_scene(source, ifc_module=module,
         group_limit=args.group_limit, all_groups=args.all_groups, frame=frame,
-        up=tuple(args.up), up_source=args.up_source)
+        up=tuple(args.up), up_source=args.up_source, **scope)
     extraction_seconds = perf_counter() - started
     groups, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
     _write_json(output / "source_manifest.json", {"schema": "group-form-scale-ifc-source/v2",
@@ -672,9 +729,18 @@ def main(argv=None):
     _write_json(output / "input_facts.json", _input_facts(scene, qualification))
     result, replay = run_package_replay(groups, members, recipe=recipe, up=tuple(args.up),
         up_source=args.up_source, scene=scene, frame=frame, source_identity=source_before,
-        cache_path=output / "raw_cache.json")
+        cache_path=output / "raw_cache.json", output_version=args.output_version,
+        numeric_mode=mode, numeric_pairs=args.numeric_pair)
     _write_json(output / "raw_output.json", serialize_evidence_package_output(result["raw_output"]))
-    view = _plot(scene, result, recipe=recipe, source_identity=source_before, path=output / "analysis_samples_plan_side.png")
+    if is_v4:
+        view = {"kind": "published-pair-scores", "calibration": v4.CALIBRATION,
+                "rendering": "use the saved-pair and original-footprint readers"}
+    else:
+        view = _plot(scene, result, recipe=recipe, source_identity=source_before,
+                     path=output / "analysis_samples_plan_side.png")
+    exhaustive = (_verify_exhaustive(groups, members, result=result, recipe=recipe, up=tuple(args.up),
+                                     source_identity=source_before, numeric_mode=mode, numeric_pairs=args.numeric_pair)
+                  if args.verify_exhaustive else None)
     source_after = _fingerprint(args.ifc)
     if source_before != source_after:
         raise AssertionError("source IFC identity changed during the read-only run")
@@ -692,6 +758,12 @@ def main(argv=None):
                                  "proxy_equivalence": "not required; describes saved Analysis substitutes rather than original detailed geometry",
                                  "floating_point_conversion_error": "unknown; no certified bound for metre/placement arithmetic",
                                  "finite_sampling_error": "unknown; source precision does not certify sampling error"}}
+    if is_v4:
+        report.update(output_function_version=args.output_version, numeric_mode=mode,
+                      calibration=v4.CALIBRATION, ifc_open_seconds=open_seconds,
+                      extraction_after_open_seconds=extraction_seconds - open_seconds, exhaustive=exhaustive)
+        report["geometry_error"].pop("finite_sampling_error")
+        report["geometry_error"]["surface_integration"] = "order-four surface moments; calibration pending"
     _write_json(output / "report.json", report)
     _write_json(output / "view_manifest.json", view)
     print(json.dumps({"output_directory": str(output), "source_unchanged": True,

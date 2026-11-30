@@ -37,19 +37,8 @@ def _hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_payload(view_dir, geometry_path):
-    """Authenticate saved publications and bind every original member to its plan."""
-    html_path = view_dir / "index.html"
-    receipt_path = view_dir / "view_receipt.json"
-    receipt = _load(receipt_path)
-    if receipt.get("html_sha256") != _hash(html_path):
-        raise ValueError("saved readable-view bytes do not match their receipt")
-    match = re.search(r'<script id="published-data" type="application/json">(.*?)</script>',
-                      html_path.read_text(encoding="utf-8"), re.DOTALL)
-    if match is None:
-        raise ValueError("saved published-data block is absent")
-    published = with_display_semantics(json.loads(match.group(1), parse_constant=_invalid_constant))
-    geometry = _load(geometry_path)
+def validate_plan_geometry(published, geometry):
+    """Bind the original group and member inventory, metre plane and source IFC."""
     if geometry.get("coordinate_units") != "m":
         raise ValueError("plan geometry must declare metre coordinates")
     groups = {group["id"]: group for group in published["groups"]}
@@ -71,8 +60,24 @@ def build_payload(view_dir, geometry_path):
         raise ValueError("saved facts and geometry do not share the same analysis plane")
     old_source = published.get("source_identity") or {}
     new_source = geometry.get("source_identity") or {}
-    if old_source.get("sha256") != new_source.get("sha256"):
+    if not old_source.get("sha256") or old_source["sha256"] != new_source.get("sha256"):
         raise ValueError("saved facts and geometry do not share the source IFC identity")
+
+
+def build_payload(view_dir, geometry_path):
+    """Authenticate saved publications and bind every original member to its plan."""
+    html_path = view_dir / "index.html"
+    receipt_path = view_dir / "view_receipt.json"
+    receipt = _load(receipt_path)
+    if receipt.get("html_sha256") != _hash(html_path):
+        raise ValueError("saved readable-view bytes do not match their receipt")
+    match = re.search(r'<script id="published-data" type="application/json">(.*?)</script>',
+                      html_path.read_text(encoding="utf-8"), re.DOTALL)
+    if match is None:
+        raise ValueError("saved published-data block is absent")
+    published = with_display_semantics(json.loads(match.group(1), parse_constant=_invalid_constant))
+    geometry = _load(geometry_path)
+    validate_plan_geometry(published, geometry)
     # Samples and mesh arrays are unnecessary for this display. Keep all published
     # relation rows and the complete projected polygon boundaries instead.
     for group in published["groups"]:
@@ -101,6 +106,8 @@ HTML = r'''<!doctype html>
 <script id="plan-data" type="application/json">__DATA__</script><script>
 'use strict';
 const data=JSON.parse(document.getElementById('plan-data').textContent),published=data.published,geometry=data.geometry;
+const trial=published.output_function_version==='4';
+const scoreNames={form:'成员形态相似度',composition:'构成相似度'};
 const groups=new Map(published.groups.map(g=>[g.id,g])),pairs=new Map(published.pairs.map(p=>[p.id,p]));
 const shapeMembers=new Map(geometry.members.map(m=>[m.id,m])),memberOwners=new Map(published.groups.flatMap(g=>g.members.map(m=>[m.id,g.id])));
 const semantics=published.display_semantics,nominalTypes=new Map(semantics.types.map(t=>[t.id,t])),nominalCompositions=new Map(semantics.compositions.map(c=>[c.id,c]));
@@ -123,6 +130,17 @@ function quantity(q,unit=''){const value=scalar(q);return value===null?`<span cl
 function groupLabel(id){const g=groups.get(id);return g?`${g.display.label} · ${g.display.nominal_composition_id||'名义组合未知'} · ${g.member_count??'—'} 件`:id;}
 /** Locate a canonical saved pair; the current reference does not redefine A or B. */
 function pairFor(a,b){return a===b?null:pairs.get(JSON.stringify([a,b].sort()));}
+/** Format a score at display precision while retaining the saved state. */
+function scoreText(score,digits=6){return score?.status==='computed'?num(score.observation,digits):state(score?.status);}
+/** Show a group signature only from the published original-member counts. */
+function familyCounts(signature){return Object.entries(signature?.counts||{}).map(([key,count])=>`${key} × ${count}`).join('，')||'无已核实族';}
+/** Show both readings and the family evidence for the chosen real pair. */
+function trialPairFacts(pair){
+    const c=pair.composition.observation,family=c?.family_composition,assignment=c?.assignment;
+    const familyOutcome={same:'相同',different:'不同',unknown:'待核实'}[family?.conclusion]||'未提供';
+    const scores=Object.entries(pair.scores).map(([key,q])=>`<p><strong>${scoreNames[key]} · ${esc(scoreText(q))}</strong>${q.explanation?`<br><span class="muted">${esc(q.explanation)}</span>`:''}</p>`).join('');
+    return `${scores}<p class="muted">固定 0–1 · 越高越相似 · 试算</p><p><strong>家具族构成${familyOutcome}</strong><br>A · ${esc(familyCounts(family?.a))}<br>B · ${esc(familyCounts(family?.b))}</p><p>有效规格构成 · ${esc(({same:'相同',different:'不同',unknown:'待核实'})[c?.conclusion]||state(pair.composition.status))}</p><details><summary>查看族签名、配对与未配对成员</summary><pre class="id">${esc(JSON.stringify({family,assignment},null,2))}</pre></details><p class="muted">A = ${esc(groups.get(pair.group_a).display.label)}，B = ${esc(groups.get(pair.group_b).display.label)} · 空间距离 ${esc(state(pair.spatial.status))}</p>`;
+}
 /** Use one declared numerical ruler for colors, without thresholds or new scores. */
 function color(value,maximum=Math.SQRT2){if(typeof value!=='number'||!Number.isFinite(value))return 'url(#missingHatch)';const t=Math.max(0,Math.min(1,value/maximum));return `rgb(${[237,245,255].map((v,i)=>Math.round(v+([35,77,151][i]-v)*t)).join(',')})`;}
 /** Preserve polygon holes and all disconnected projected substitute components. */
@@ -141,6 +159,7 @@ function labelFor(group){
     if(mode==='nominal_composition'||mode==='nominal_type')return [group.display.label,group.display.nominal_composition_id||'名义组合未知'];
     if(group.id===reference)return [group.display.label,'参照'];
     const pair=pairFor(reference,group.id);
+    if(trial)return [group.display.label,scoreText(pair?.scores[mode],3)];
     if(mode==='composition'){const conclusion=pair?.composition.observation?.conclusion;return [group.display.label,({same:'完整构成相同',different:'完整构成不同',unknown:'完整构成未知'})[conclusion]||state(pair?.composition.status)];}
     return [group.display.label,pair?.form.status==='computed'?`DF ${num(pair.form.observation,3)}`:state(pair?.form.status)];
 }
@@ -153,6 +172,7 @@ function fillFor(member){
     if(mode==='description')return '#d8e3ec';
     if(group.id===reference)return 'url(#referenceHatch)';
     const pair=pairFor(reference,group.id);
+    if(trial)return color(pair?.scores[mode]?.observation,1);
     if(mode==='composition')return compositionColors[pair?.composition.observation?.conclusion]||compositionColors.unavailable;
     return pair?.form.status==='computed'?color(pair.form.observation):'url(#missingHatch)';
 }
@@ -169,13 +189,15 @@ function drawPlan(){
         $('labels').innerHTML=published.groups.map(g=>{const [x,y]=groupCenter(g),lines=labelFor(g);return `<text class="group-label" x="${x}" y="${y}" text-anchor="middle" font-size="${font}">${esc(lines[0])}${lines[1]?`<tspan class="value-label" x="${x}" dy="${font*1.12}" font-size="${font*.88}">${esc(lines[1])}</tspan>`:''}</text>`;}).join('');
     }
     const ref='<div><span class="swatch ref"></span>参照摆放实例自身：没有自比较输出</div>';
-    const missing='<div><span class="swatch" style="background:#e7e8e9"></span>缺失 / 不可用保留原状态</div>';
+    const missing=`<div><span class="swatch" style="background:#e7e8e9"></span>${trial?'未计算／不可用／无效在原组标签上显示':'缺失 / 不可用保留原状态'}</div>`;
     const formValues=published.pairs.filter(p=>p.form.status==='computed'&&typeof p.form.observation==='number').map(p=>p.form.observation);
     const actualRange=formValues.length?`${Math.min(...formValues).toPrecision(5)} ～ ${Math.max(...formValues).toPrecision(5)}`:'不可用';
     if(mode==='nominal_composition'){
         $('legend').innerHTML=`<strong>${semantics.counts.nominal_compositions} 种名义型号数量组合 C</strong>${semantics.compositions.map(c=>`<div><span class="swatch" style="background:${c.color}"></span>${esc(c.label)} · ${c.group_count} 个摆放组实例</div>`).join('')}<div>同一 C 在多个 G 实例中重复摆放；C 不等于完整规格相同。</div>`;
     }else if(mode==='nominal_type'){
         $('legend').innerHTML=`<strong>${semantics.counts.nominal_types} 种名义家具型号 T</strong>${semantics.types.map(t=>`<div><span class="swatch" style="background:${t.color}"></span>${esc(t.label)} · ${t.member_count} 个成员实例</div>`).join('')}<div>颜色仅表示原始 type_ref 身份；Gxx.n 为模型中的逐件实例。</div>`;
+    }else if(trial&&Object.hasOwn(scoreNames,mode)){
+        $('legend').innerHTML=`<strong>相对 ${esc(groups.get(reference).display.label)} 的${scoreNames[mode]}</strong><div class="colorbar"></div><div class="legend-range"><span>0</span><span>1</span></div><div>试算 · 越深越相似</div>${ref}${missing}`;
     }else if(mode==='form'){
         $('legend').innerHTML=`<strong>相对 ${esc(groups.get(reference).display.label)} 的实例间 DF</strong><div class="colorbar"></div><div class="legend-range"><span>0</span><span>√2 ≈ 1.414214</span></div><div>色条是理论量尺；全部 ${published.pairs.length} 对的实际范围 ${esc(actualRange)}</div><div>数值越大，替身形态差异越大；不按数值给型号分类。</div>${ref}${missing}`;
     }else if(mode==='composition'){
@@ -220,10 +242,12 @@ function renderRelation(){const pair=pairFor(reference,target),row=selectedRow;i
 function renderSidebar(){
     const group=groups.get(target),ref=groups.get(reference),pair=pairFor(reference,target),family=nominalCompositions.get(group.display.nominal_composition_id);
     $('selectedTitle').textContent=`${group.display.label} · 摆放组实例`;
-    $('selectedFacts').innerHTML=`<span class="pill">${group.member_count??'—'} 个成员实例 · ${esc(state(group.status))}</span><div class="id">${esc(group.id)}</div><h3>名义型号数量组合</h3><p><span class="swatch" style="background:${family?.color||'#aeb8c2'}"></span><strong>${esc(group.display.nominal_composition_label)}</strong></p><p class="muted">这类组合共有 ${family?.group_count??'—'} 个摆放实例；不是 ${family?.group_count??'—'} 种不同家具型号。</p><button id="makeReference" class="full">以 ${esc(group.display.label)} 为 DF / 关系参照</button>`;
+    $('selectedFacts').innerHTML=`<span class="pill">${group.member_count??'—'} 个成员实例 · ${esc(state(group.status))}</span><div class="id">${esc(group.id)}</div><h3>名义型号数量组合</h3><p><span class="swatch" style="background:${family?.color||'#aeb8c2'}"></span><strong>${esc(group.display.nominal_composition_label)}</strong></p><p class="muted">这类组合共有 ${family?.group_count??'—'} 个摆放实例；不是 ${family?.group_count??'—'} 种不同家具型号。</p><button id="makeReference" class="full">以 ${esc(group.display.label)} 为 ${trial?'相似度':'DF / 关系'}参照</button>`;
     $('pairTitle').textContent=`${ref.display.label} ↔ ${group.display.label}`;
     if(!pair){
-        $('pairFacts').innerHTML='<p>同一摆放组实例：没有自比较输出。</p><p class="muted">未给自身伪造 DF = 0 或“完整规格构成相同”。</p>';
+        $('pairFacts').innerHTML='<p>同一摆放组实例没有自比较输出。</p>';
+    }else if(trial){
+        $('pairFacts').innerHTML=trialPairFacts(pair);
     }else{
         const c=pair.composition.observation,conclusion=({same:'相同',different:'不同',unknown:'未知'})[c?.conclusion]||state(pair.composition.status);
         $('pairFacts').innerHTML=`<p><strong>${esc(nominalRelation(ref,group))}</strong></p><div class="big-value">DF ${pair.form.status==='computed'?num(pair.form.observation,6):'—'}</div><p><span class="pill">${esc(state(pair.form.status))}</span> 连续理论量尺 0 ～ √2</p><p>完整规格构成：<strong>${esc(conclusion)}</strong> · ${esc(state(pair.composition.status))}</p><p class="muted">名义 C 组合与已有完整规格结论分别保留。${esc(compositionReason(c?.reason)||pair.composition.explanation||'')}</p><p class="id">canonical A = ${esc(groups.get(pair.group_a).display.label)}，B = ${esc(groups.get(pair.group_b).display.label)}</p><p class="muted">空间距离渠道：${esc(state(pair.spatial.status))}。本页不从图面生成距离、近邻或权重。</p>`;
@@ -246,6 +270,25 @@ function zoom(factor,fx=.5,fy=.5){if(!view)return;const [x,y,w,h]=view;setView([
 function activateMember(event){if(event.type==='keydown'&&!['Enter',' '].includes(event.key))return;const element=event.target.closest('[data-member]');if(!element)return;event.preventDefault();chooseMember(element.dataset.member);}
 /** Change only the visual channel while preserving all scene and publication data. */
 function chooseMode(value){mode=value;for(const button of $('modes').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.mode===value));$('dimensionControl').classList.toggle('hidden',value!=='dimension');drawPlan();}
+/** Give the original-geometry view the matching v4 labels and download paths. */
+function setupTrial(){
+    document.querySelector('header h1').textContent='家具组相似度 · 原位试算';
+    for(const [key,label] of Object.entries(scoreNames)){
+        $(`modes`).querySelector(`[data-mode="${key}"]`).textContent=label;
+    }
+    const selector=$('reference');
+    selector.previousSibling.textContent='选择参照摆放组';
+    const downloads=document.querySelector('.sidebar details');
+    downloads.querySelector('.muted').textContent='两张试算图均以 G01 为参照。成员详情展示 G01 / G02 第 1 条原成员行。';
+    const stems={df_plan:'form_similarity_plan',composition_plan:'composition_similarity_plan'};
+    for(const link of downloads.querySelectorAll('a[href]')){
+        const [stem,extension]=link.getAttribute('href').split('.');
+        if(stems[stem])link.setAttribute('href',`${stems[stem]}.${extension}`);
+    }
+    const paragraphs=downloads.querySelectorAll('p');
+    paragraphs[1].innerHTML=paragraphs[1].innerHTML.replace('DF：','成员形态相似度：').replace('构成：','构成相似度：');
+}
+if(trial)setupTrial();
 $('scope').textContent=`${semantics.counts.nominal_types} 种名义型号 T · ${semantics.counts.nominal_compositions} 种型号数量组合 C · ${semantics.counts.group_instances} 个摆放组实例 G · ${semantics.counts.member_instances} 个成员实例 · 原坐标平面`;
 $('reference').innerHTML=published.groups.map(g=>`<option value="${esc(g.id)}">${esc(groupLabel(g.id))}</option>`).join('');
 $('reference').addEventListener('change',()=>chooseReference($('reference').value));
@@ -259,7 +302,7 @@ svg.addEventListener('wheel',event=>{event.preventDefault();const rect=svg.getBo
 svg.addEventListener('pointerdown',event=>{if(event.target.closest('[data-member]'))return;drag={x:event.clientX,y:event.clientY,box:[...view]};svg.setPointerCapture(event.pointerId);svg.classList.add('dragging');});
 svg.addEventListener('pointermove',event=>{if(!drag)return;const rect=svg.getBoundingClientRect();setView([drag.box[0]-(event.clientX-drag.x)/rect.width*drag.box[2],drag.box[1]-(event.clientY-drag.y)/rect.height*drag.box[3],drag.box[2],drag.box[3]]);});
 svg.addEventListener('pointerup',()=>{drag=null;svg.classList.remove('dragging');});svg.addEventListener('pointercancel',()=>{drag=null;svg.classList.remove('dragging');});
-$('sourceFacts').innerHTML=`<p>图形是完整源替身三角面的水平投影并集，用于真实平面显示；内部孔与不连通部分保留。H / L / W 与 DF / cF 直接读取已发布结果。</p><p>Analysis / MassPatch 替身的重叠面与内部面仍属于原数值采样表示；显示投影不改变原算法或已发布值。K / 角度配方未作建筑学标定。</p><p>T 是原始 type_ref 确定的名义型号，C 是型号整数数量组合，G 是模型中摆放组实例；Gxx.n 是逐件实例。型号/组合不由DF聚类或阈值产生。缺失variant不被填成相同。</p><p>每个参照组对全作用域显示已发布组对事实，无半径、近邻、阈值、衰减核或场强合成。当前空间渠道仍不可用。</p><pre>${esc(JSON.stringify({inputs:data.inputs,source_identity:published.source_identity,recipe:published.recipe,geometry_provenance:geometry.provenance,display_semantics:semantics},null,2))}</pre>`;
+$('sourceFacts').innerHTML=`<p>图形是完整源替身三角面的水平投影并集，用于真实平面显示；内部孔与不连通部分保留。${trial?'两项相似度、cF 和 H / L / W 均读取已发布结果。形态使用保留重叠面和内部面的 Analysis / MassPatch 源表面进行面积积分。配方仍在校准。':'H / L / W 与 DF / cF 直接读取已发布结果。Analysis / MassPatch 替身的重叠面与内部面仍属于原数值采样表示。K / 角度配方未作建筑学标定。'}</p><p>T 是原始 type_ref 确定的名义型号，C 是型号整数数量组合，G 是模型中摆放组实例；Gxx.n 是逐件实例。型号和组合均来自来源身份与原成员计数。</p><p>每个参照组对全作用域显示已发布组对事实，无半径、近邻、阈值、衰减核或场强合成。当前空间渠道仍不可用。</p><pre>${esc(JSON.stringify({inputs:data.inputs,source_identity:published.source_identity,recipe:published.recipe,geometry_provenance:geometry.provenance,display_semantics:semantics},null,2))}</pre>`;
 resetView();renderSidebar();renderRelationOptions();drawPlan();
 if(typeof ResizeObserver!=='undefined'){const labelObserver=new ResizeObserver(updateLabelSizes);labelObserver.observe(svg);}
 </script></body></html>'''
@@ -306,6 +349,10 @@ def main(argv=None):
                                      "helper_sha256": _hash(SEMANTICS_HELPER)},
                "position_policy": "original source-plane coordinates; SVG y inverted for display",
                "room_boundary_included": False}
+    if payload["published"]["output_function_version"] == "4":
+        receipt.update(calibration=payload["published"]["calibration"],
+                       numeric_mode=payload["published"]["numeric_mode"],
+                       score_display_ranges={name: [0, 1] for name in ("form", "composition")})
     (output_dir / "plan_view_receipt.json").write_text(
         json.dumps(receipt, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps(receipt, ensure_ascii=False))

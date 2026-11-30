@@ -10,6 +10,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 from statistics import median
@@ -28,6 +29,8 @@ CHANNELS = (
     "member_form_scale_relations", "spatial_context",
 )
 FILES = ("raw_output.json", "input_facts.json", "report.json", "source_manifest.json")
+SCORE_CHANNELS = {"form": "group_member_form_similarity",
+                  "composition": "group_composition_similarity"}
 
 
 def _reject_constant(value):
@@ -59,10 +62,27 @@ def _channel(record):
     return {key: record.get(key) for key in ("status", "observation", "explanation", "scale")}
 
 
+def _score(record, identity, name):
+    """Require an explicit, valid unit-interval publication for each v4 score."""
+    if record is None:
+        raise ValueError(f"missing v4 score {name}: {identity}")
+    score = _channel(record)
+    status, value = score["status"], score["observation"]
+    numeric = (type(value) in (float, int) and 0 <= value <= 1 and math.isfinite(value))
+    scale = score["scale"]
+    if (not isinstance(scale, dict) or scale.get("value_range") != [0, 1]
+            or status not in {"computed", "not_evaluated", "not_available", "invalid"}
+            or (status == "computed" and not numeric)
+            or (status != "computed" and value is not None)):
+        raise ValueError(f"malformed v4 score {name}: {identity}")
+    return score
+
+
 def build_payload(input_dir, output_path):
     """Collect all published groups, pairs and member rows without selecting winners."""
     loaded = {name: _load(input_dir / name) for name in FILES}
     raw, facts, report, manifest = (loaded[name] for name in FILES)
+    is_v4 = raw.get("output_function_version") == "4"
     records = {}
     for record in raw.get("outputs", ()):
         target = record.get("target", {}).get("identity")
@@ -94,12 +114,14 @@ def build_payload(input_dir, output_path):
                             "H": _quantity(member.get("H")), "L": _quantity(member.get("L")),
                             "W": _quantity(member.get("W")),
                             "sampling": {key: sampling.get(key) for key in
-                                         ("status", "reason", "points", "coordinate_units", "fingerprint")}})
+                                         ("status", "reason", "points", "coordinate_units", "fingerprint")},
+                            **({"family": member.get("family")} if is_v4 else {})})
         groups.append({"id": identity, "label": f"G{index:02d}",
                        "source_name": original.get(identity, {}).get("provenance", {}).get("source_name"),
                        "status": description["status"], "member_count": observation.get("member_count"),
                        "type_counts": observation.get("type_counts"), "members": members})
-    pair_ids = sorted({target for (target, channel) in records if channel in CHANNELS[1:]})
+    pair_channels = set(CHANNELS[1:]) | (set(SCORE_CHANNELS.values()) if is_v4 else set())
+    pair_ids = sorted({target for (target, channel) in records if channel in pair_channels})
     pairs = []
     row_count = 0
     for identity in pair_ids:
@@ -118,6 +140,7 @@ def build_payload(input_dir, output_path):
         rows = []
         for row in relations.get("relations", ()):
             rows.append({"member_a": row.get("member_a"), "member_b": row.get("member_b"),
+                         **({"family_relation": row.get("family_relation")} if is_v4 else {}),
                          **{key: _quantity(row.get(key)) for key in
                             ("cF", "H_A", "L_A", "W_A", "H_B", "L_B", "W_B", "rH", "rL", "rW")}})
         row_count += len(rows)
@@ -132,7 +155,9 @@ def build_payload(input_dir, output_path):
                                        "uniqueness": form_provenance.get("diagnostics", {}).get("uniqueness")},
                       "relations": {"status": channels["member_form_scale_relations"]["status"],
                                     "ratio_direction": relations.get("ratio_direction"), "rows": rows},
-                      "spatial": channels["spatial_context"]})
+                      "spatial": channels["spatial_context"],
+                      **({"scores": {key: _score(records.get((identity, name)), identity, name)
+                                     for key, name in SCORE_CHANNELS.items()}} if is_v4 else {})})
     files = []
     for name in FILES:
         path = input_dir / name
@@ -150,6 +175,8 @@ def build_payload(input_dir, output_path):
                "output_function_version": raw.get("output_function_version"),
                "channel_counts": dict(Counter(record.get("channel") for record in raw.get("outputs", ()))),
                "member_row_count": row_count, "files": files}
+    if is_v4:
+        payload.update(calibration=report.get("calibration"), numeric_mode=report.get("numeric_mode"))
     payload = with_display_semantics(payload)
     # Finite serialization validates nested sample points as well as headline values.
     json.dumps(payload, allow_nan=False)
@@ -176,13 +203,15 @@ p{margin:6px 0 12px}.muted,small{color:var(--muted)}.intro{max-width:950px}.card
 <section class="card"><div class="toolbar"><label>浏览差异读数<select id="sort"><option value="id">按原组编号</option><option value="asc">按 DF 从小到大</option><option value="desc">按 DF 从大到小</option></select></label><label>选择摆放组实例对<select id="pairSelect"></select></label></div><p class="muted">排序只改变浏览顺序。每个已发布组对和全部成员关系都保留；也可在下方矩阵点击单元格，或聚焦后按 Enter / 空格选择组对。</p></section>
 <section class="card" id="matrices"><div class="matrix-grid"><article><h2>DF 关系矩阵</h2><p class="muted">组对形态差异，固定颜色量尺 0 ～ √2。轴上 G 编号是摆放组实例；对角线“—”表示未发布，灰色“×”表示无可用数值。</p><div class="key"></div><small>0 → √2（约 1.414214）</small><div id="matrix" class="matrix-chart"></div></article><article><h2>完整规格构成关系矩阵</h2><p class="muted">直接展示已发布的型号—有效规格构成结论；未知不是相同。轴上 G 编号是摆放组实例；对角线“—”未发布，缺失渠道为“×”。</p><div class="chart-key"><span><i class="swatch" style="background:#b7dcca"></i>S 相同</span><span><i class="swatch" style="background:#9fc9e4"></i>D 不同</span><span><i class="swatch" style="background:#fff1cc"></i>? 未知</span><span><i class="swatch" style="background:#dfb6c7"></i>× 不可用</span></div><div id="compositionMatrix" class="matrix-chart"></div><p class="muted" id="compositionCounts"></p></article></div></section>
 <section class="card" id="groupOverview"><h2>组描述视图 · 全部摆放组实例</h2><p>左侧为原成员数量；H / L / W 三列分别画出每件成员已发布的替身范围（米），各列使用同一米制量尺。每个点代表一件，不合并为组平均值。完整身份、构成和逐件尺寸在下表。</p><div id="groupOverviewChart" class="chart-scroll"></div><details><summary>原组身份、构成与逐件尺寸完整表</summary><div id="groupOverviewTable" class="table-wrap"></div></details></section>
-<section class="card" id="pairCard"><h2 id="pairTitle"></h2><div class="stats" id="stats"></div><p id="composition"></p><p class="muted" id="formReason"></p><details><summary>件数不同，DF 如何比较？查看已发布的成员质量分摊</summary><div id="transport"></div></details><div class="pair-groups" id="groupViews"></div><p class="muted">图中只画结果里已发布的世界坐标采样点。四幅图的米制比例相同；各组仅为排版平移，组内摆位保持原样。此处的分开展示不表达两组之间的距离。完整替身尺寸见表，采样图不能替代几何边界。</p></section>
+<section class="card" id="pairCard"><h2 id="pairTitle"></h2><div class="stats" id="stats"></div><p id="composition"></p><div class="muted" id="formReason"></div><details><summary>件数不同，DF 如何比较？查看已发布的成员质量分摊</summary><div id="transport"></div></details><div class="pair-groups" id="groupViews"></div><p class="muted">图中只画结果里已发布的世界坐标采样点。四幅图的米制比例相同；各组仅为排版平移，组内摆位保持原样。此处的分开展示不表达两组之间的距离。完整替身尺寸见表，采样图不能替代几何边界。</p></section>
 <section class="card" id="memberDetails"><h2>成员形态—尺度详情图</h2><p>每行是一对原成员：cF 用固定 0 ～ √2 量尺；H / L / W 保留两端的米制范围；rH / rL / rW 是已发布的 B / A 倍比。三项尺寸分别比较，不相加成总分。</p><p class="muted">圆点为 A，方点为 B；两端尺寸标记沿用上方 T 型号身份色。倍比虚线 1 表示相等。灰色 × 表示该项不可用，精确数值和状态保留在图下。切换组对会更新所有行；成员关系不能读作唯一家具对应。</p><div id="rowCoverage" class="pill"></div><h3 id="memberChartTitle"></h3><div id="memberRelationChart" class="chart-scroll"></div><div class="table-wrap"><table><thead><tr><th>A 成员</th><th>B 成员</th><th>cF</th><th>A · H m</th><th>A · L m</th><th>A · W m</th><th>B · H m</th><th>B · L m</th><th>B · W m</th><th>H 倍比</th><th>L 倍比</th><th>W 倍比</th></tr></thead><tbody id="relations"></tbody></table></div></section>
 <section class="card"><h2>这些关系的空间参照</h2><div id="spatial"></div><p class="muted">只读取这次已发布的距离和状态。图面位置与缺失距离不会在浏览器里重新计算为近邻关系。</p></section>
 <section class="card foot"><details><summary>来源、配方与原始结果</summary><div id="metadata"></div></details></section>
 </main><script id="published-data" type="application/json">__DATA__</script><script>
 'use strict';
 const data=JSON.parse(document.getElementById('published-data').textContent);
+const trial=data.output_function_version==='4';
+const scoreNames={form:'成员形态相似度',composition:'构成相似度'};
 const groups=new Map(data.groups.map(g=>[g.id,g]));
 const pairs=new Map(data.pairs.map(p=>[p.id,p]));
 const semantics=data.display_semantics,nominalTypes=new Map(semantics.types.map(t=>[t.id,t])),typesByRef=new Map(semantics.types.map(t=>[t.type_ref,t])),nominalCompositions=new Map(semantics.compositions.map(c=>[c.id,c]));
@@ -210,11 +239,49 @@ function nominalRelation(a,b){const ca=a?.display.nominal_composition_id,cb=b?.d
 /** Expose the four distinct identity levels and their source-bound catalog aliases. */
 function renderSemanticSummary(){const c=semantics.counts;$('semanticSummary').innerHTML=`<p><strong>${c.nominal_types} 种名义型号 T</strong> · <strong>${c.nominal_compositions} 种型号数量组合 C</strong> · <strong>${c.group_instances} 个摆放组实例 G</strong> · <strong>${c.member_instances} 个成员实例</strong></p><p class="muted">G 是在模型中的真实摆放实例，不是新的家具型号；同一 C 组合可在多个 G 中重复出现。型号、组合使用原始 type_ref 及整数数量识别，与 DF 数值或几何聚类无关。</p><h3>名义型号 · 稳定身份色</h3><div class="chart-key">${semantics.types.map(t=>`<span><i class="swatch" style="background:${t.color}"></i>${esc(t.label)} · ${t.member_count} 个成员实例</span>`).join('')}</div><h3>名义型号数量组合</h3>${semantics.compositions.map(c=>`<p><i class="swatch" style="background:${c.color}"></i><strong>${esc(c.label)}</strong> · ${c.group_count} 个摆放组实例</p>`).join('')}<p class="muted">${c.unqualified_variant_members} 个成员缺少已核实规格依据；名义组合相同不等于完整规格构成已确认相同。未提供型号的成员：${c.untyped_member_instances}；名义组合未知的组：${c.groups_without_nominal_composition}。</p>`;}
 /** Use the declared theoretical range for one dataset-independent color scale. */
-function color(value){if(typeof value!=='number'||!Number.isFinite(value))return '#dce2e9';const t=Math.min(1,Math.max(0,value/Math.SQRT2));return `rgb(${[239,246,255].map((v,i)=>Math.round(v+([38,75,159][i]-v)*t)).join(',')})`;}
+function color(value){if(typeof value!=='number'||!Number.isFinite(value))return '#dce2e9';const t=Math.min(1,Math.max(0,value/(trial?1:Math.SQRT2)));return `rgb(${[239,246,255].map((v,i)=>Math.round(v+([38,75,159][i]-v)*t)).join(',')})`;}
 /** Read the selected published pair without recomputing evidence. */
 function currentPair(){return pairs.get($('pairSelect').value);}
+/** Use the saved headline form reading for this publication version. */
+function formReading(pair){return trial?pair.scores.form:pair.form;}
+/** Display an explicitly published score or its saved state. */
+function scoreText(score){return score.status==='computed'?num(score.observation):state(score.status);}
+/** Format the verified counts from the original member signatures. */
+function familyCounts(signature){return Object.entries(signature?.counts||{}).map(([key,count])=>`${key} × ${count}`).join('，')||'无已核实族';}
+/** Present both scores and preserve the independent family/assignment evidence. */
+function renderTrialPair(pair,ga,gb){
+    const c=pair.composition.observation,family=c?.family_composition,assignment=c?.assignment;
+    $('stats').innerHTML=Object.entries(pair.scores).map(([key,q])=>`<div class="stat"><strong>${esc(scoreText(q))}</strong><span>${scoreNames[key]} · ${esc(state(q.status))}${q.explanation?' · '+esc(q.explanation):''}</span></div>`).join('');
+    const outcome={same:'相同',different:'不同',unknown:'待核实'}[family?.conclusion]||'未提供';
+    $('composition').innerHTML=`<strong>家具族构成${outcome}</strong><br>A · ${esc(familyCounts(family?.a))}<br>B · ${esc(familyCounts(family?.b))}<br>有效规格构成 · ${esc(({same:'相同',different:'不同',unknown:'待核实'})[c?.conclusion]||state(pair.composition.status))}`;
+    $('formReason').innerHTML=assignment?`已核实的同族配对上限 ${assignment.maximum_same_family_count} · 原件数 ${ga?.member_count??'—'} : ${gb?.member_count??'—'}<details><summary>查看族签名、配对与未配对成员</summary><pre>${esc(JSON.stringify({family,assignment},null,2))}</pre></details>`:'';
+}
+/** Switch the result headings and legends to the numerical v4 publication. */
+function setupTrial(){
+    document.querySelector('header h1').textContent='家具组相似度 · 试算';
+    document.querySelector('header p').textContent='选择两个摆放组，分别查看成员形态相似度和构成相似度。';
+    const guide=$('scope').closest('section');
+    guide.querySelector('h2').textContent='这两个分数怎么看';
+    const [first,second]=guide.querySelectorAll('p');
+    first.textContent='形态分比较两组全部家具的外形和比例。构成分先尽量配对同族家具，再比较每对的形态和实测高、长、宽，并计入多出的件数。';
+    second.textContent='两项各用固定 0–1 量尺，越高越相似。形态来自 Analysis / MassPatch 源表面。当前配方仍在校准。';
+    document.querySelector('a[href="#matrices"]').textContent='双指标矩阵';
+    document.querySelector('a[href="#pairCard"]').textContent='组对证据';
+    $('sort').previousSibling.textContent='组对排序';
+    $('sort').options[1].text='按形态相似度从小到大';
+    $('sort').options[2].text='按形态相似度从大到小';
+    for(const [index,article] of [...$('matrices').querySelectorAll('article')].entries()){
+        article.querySelector('h2').textContent=Object.values(scoreNames)[index];
+        article.querySelector('p').textContent='固定量尺 0–1，越深越相似。— 未发布自比较，· 未计算，× 不可用或无效。';
+    }
+    $('matrices').querySelector('small').textContent='0 → 1';
+    $('matrices').querySelector('.chart-key').outerHTML='<div class="key"></div><small>0 → 1</small>';
+    $('transport').previousElementSibling.textContent='查看形态比较的成员分摊';
+    $('groupViews').nextElementSibling.hidden=true;
+    $('memberDetails').querySelector('p').textContent='每行是一对原家具。cF 是 0–1 的成员形态差异。H / L / W 是两端的米制范围，rH / rL / rW 是 B / A 倍比。';
+}
 /** Sort browsing options while preserving every published pair. */
-function rebuildOptions(selected){const order=$('sort').value;let items=[...data.pairs];if(order!=='id')items.sort((a,b)=>{const va=a.form.observation,vb=b.form.observation;const aok=typeof va==='number',bok=typeof vb==='number';if(!aok||!bok)return aok?-1:bok?1:a.id.localeCompare(b.id);return (order==='asc'?va-vb:vb-va)||a.id.localeCompare(b.id);});$('pairSelect').innerHTML=items.map(p=>`<option value="${esc(p.id)}">${esc(groupLabel(p.group_a))} ↔ ${esc(groupLabel(p.group_b))} · DF ${num(p.form.observation)}</option>`).join('');if(selected&&pairs.has(selected))$('pairSelect').value=selected;renderPair();}
+function rebuildOptions(selected){const order=$('sort').value;let items=[...data.pairs];if(order!=='id')items.sort((a,b)=>{const va=formReading(a).observation,vb=formReading(b).observation;const aok=typeof va==='number',bok=typeof vb==='number';if(!aok||!bok)return aok?-1:bok?1:a.id.localeCompare(b.id);return (order==='asc'?va-vb:vb-va)||a.id.localeCompare(b.id);});$('pairSelect').innerHTML=items.map(p=>`<option value="${esc(p.id)}">${esc(groupLabel(p.group_a))} ↔ ${esc(groupLabel(p.group_b))} · ${trial?scoreNames.form:'DF'} ${trial?scoreText(formReading(p)):num(p.form.observation)}</option>`).join('');if(selected&&pairs.has(selected))$('pairSelect').value=selected;renderPair();}
 /** Project coordinates only for display in the declared source basis. */
 function dot(point,axis){return point.reduce((sum,x,i)=>sum+x*axis[i],0);}
 /** Display saved world sample points; never substitute normalized shape points. */
@@ -226,7 +293,7 @@ function plot(members,a,b,span,title){const box=bounds(members,a,b);if(!box)retu
 /** Keep unknown effective variants visible beside nominal type counts. */
 function typeCounts(g){if(!Array.isArray(g.type_counts))return '型号构成未提供';return g.display.nominal_composition_label+'\n'+g.type_counts.map(x=>`${nominalTypeLabel(x.type_ref)}${x.variant_ref?' · '+x.variant_ref:' · 规格依据未提供'} × ${x.count}`).join('\n');}
 /** Render group samples and the original published substitute dimensions. */
-function groupView(g,side,members,span){if(!g)return '<p class="no-data">缺少原组描述</p>';const types=typeCounts(g);return `<article class="group"><h3>${side} · ${esc(groupLabel(g.id))} <span class="pill">${g.member_count??'数量未提供'} 件</span></h3><div class="mono">${esc(g.id)}</div><div class="plots">${plot(members,0,1,span,'平面：水平轴 1 / 2')}${plot(members,0,2,span,'侧面：水平轴 1 / 建筑竖直')}</div><div class="legend">${g.members.map((m,i)=>`<div><span style="color:${typeColor(m)}">●</span> ${esc(memberLabel(g,m.id))}<br><span class="mono">${esc(m.id)}</span>${m.sampling.status!=='computed'?` · <span class="no-data">采样${esc(state(m.sampling.status))}：${esc(m.sampling.reason)}</span>`:''}</div>`).join('')}</div><details><summary>名义组合、型号计数与逐件尺寸</summary><pre>${esc(types)}</pre><div class="table-wrap"><table><thead><tr><th>成员</th><th>H m</th><th>L m</th><th>W m</th></tr></thead><tbody>${g.members.map(m=>`<tr><td>${esc(m.display.label)}</td><td>${quantity(m.H)}</td><td>${quantity(m.L)}</td><td>${quantity(m.W)}</td></tr>`).join('')}</tbody></table></div></details></article>`;}
+function groupView(g,side,members,span){if(!g)return '<p class="no-data">缺少原组描述</p>';const types=typeCounts(g);return `<article class="group"><h3>${side} · ${esc(groupLabel(g.id))} <span class="pill">${g.member_count??'数量未提供'} 件</span></h3><div class="mono">${esc(g.id)}</div>${trial?'':`<div class="plots">${plot(members,0,1,span,'平面：水平轴 1 / 2')}${plot(members,0,2,span,'侧面：水平轴 1 / 建筑竖直')}</div>`}<div class="legend">${g.members.map((m,i)=>`<div><span style="color:${typeColor(m)}">●</span> ${esc(memberLabel(g,m.id))}<br><span class="mono">${esc(m.id)}</span>${trial?` · 族 ${esc(m.family?.family_id||state(m.family?.status))}`:m.sampling.status!=='computed'?` · <span class="no-data">采样${esc(state(m.sampling.status))}：${esc(m.sampling.reason)}</span>`:''}</div>`).join('')}</div><details><summary>名义组合、型号计数与逐件尺寸</summary><pre>${esc(types)}</pre><div class="table-wrap"><table><thead><tr><th>成员</th><th>H m</th><th>L m</th><th>W m</th></tr></thead><tbody>${g.members.map(m=>`<tr><td>${esc(m.display.label)}</td><td>${quantity(m.H)}</td><td>${quantity(m.L)}</td><td>${quantity(m.W)}</td></tr>`).join('')}</tbody></table></div></details></article>`;}
 /** Render supplied distance facts or their genuine missing state. */
 function renderSpatial(pair){const channel=pair.spatial,ob=channel.observation;let html=`<p><span class="pill">${esc(state(channel.status))}</span></p>`;if(!ob){$('spatial').innerHTML=html+`<p>${esc(channel.explanation||'未发布空间参照。')}</p>`;return;}if(!ob.distances?.length){html+='<p>本次没有提供可用的距离输出，因此这里没有近邻、可达或周边权重读数。</p>';}else{html+='<div class="table-wrap"><table><thead><tr><th>距离引用</th><th>状态</th><th>已发布原值</th><th>单位</th></tr></thead><tbody>'+ob.distances.map(d=>`<tr><td class="mono">${esc(JSON.stringify(d.reference))}</td><td>${esc(state(d.status))}</td><td>${d.value===null?'—':esc(typeof d.value==='object'?JSON.stringify(d.value):String(d.value))}</td><td>${esc(d.scale?.units||'未提供')}</td></tr>`).join('')+'</tbody></table></div>';}html+=`<details><summary>原始空间参照与缺失原因</summary><pre>${esc(JSON.stringify(channel,null,2))}</pre></details>`;$('spatial').innerHTML=html;}
 /** Explain the saved balanced transport plan without solving a new matching. */
@@ -235,7 +302,7 @@ function renderTransport(pair) {
     const ga=groups.get(pair.group_a), gb=groups.get(pair.group_b);
     const idsA=details.member_ids_a||ga?.members.map(m=>m.id)||[];
     const idsB=details.member_ids_b||gb?.members.map(m=>m.id)||[];
-    let html='<p>每组的总质量各为 1，组内每件原家具均分该组质量。DF 比较两侧全部质量，件数不同也保留所有家具。下面是求解器保存的一份分摊表：行是 A 的成员，列是 B 的成员。</p>';
+    let html='<p>每组的总质量各为 1，组内每件原家具均分该组质量。形态比较覆盖两组全部成员。分摊表的行是 A 的原成员，列是 B 的原成员。</p>';
     html+='<p class="muted">一件的份额可以分摊到多件。它是形式构成的数值解释，不是“赢家”、替换概率或唯一的家具身份对应。</p>';
     const uniqueness=details.uniqueness==='not_assessed'?'未评估唯一性':details.uniqueness||'未提供唯一性结论';
     html+=`<p>本次分摊的唯一性：<span class="pill">${esc(uniqueness)}</span></p>`;
@@ -251,7 +318,7 @@ function renderTransport(pair) {
     $('transport').innerHTML=html;
 }
 /** Join five published channels for the selected original-group pair. */
-function renderPair(){const p=currentPair();if(!p){$('pairTitle').textContent='没有已发布组对';return;}const ga=groups.get(p.group_a),gb=groups.get(p.group_b);$('pairTitle').textContent=`${groupLabel(p.group_a)} ↔ ${groupLabel(p.group_b)}：形式构成与尺寸关系`;$('stats').innerHTML=`<div class="stat"><strong>${num(p.form.observation)}</strong><span>组的成员形态构成差异 DF · ${esc(state(p.form.status))}</span></div><div class="stat"><strong>${ga?.member_count??'—'} : ${gb?.member_count??'—'}</strong><span>原成员件数 A : B · 每件质量分别均分</span></div><div class="stat"><strong>0 ～ √2</strong><span>DF / cF 的理论范围，非审美等级</span></div>`;const c=p.composition.observation;const reasonNames={'nominal type multiplicities differ':'已知型号数量构成不同','original member counts differ':'原组家具件数不同','complete type and effective-variant multiset':'已核实完整型号与有效规格的数量构成','one or more reliable type/effective-variant references are missing':'缺少部分可靠型号或有效规格依据'};const conclusion={same:'型号与有效规格构成相同',different:'构成不同',unknown:'构成关系未知'};$('composition').textContent=c?`${nominalRelation(ga,gb)}。完整规格构成：${conclusion[c.conclusion]||c.conclusion}。依据：${reasonNames[c.reason]||c.reason||'未提供'}；状态：${state(p.composition.status)}。`:`${nominalRelation(ga,gb)}。完整规格构成：${state(p.composition.status)}。${p.composition.explanation||''}`;$('formReason').textContent=p.form_details.reason||p.form.explanation||'DF 汇总两组全部成员的归一化形态差异；同一 DF 可以包含不同的局部成员关系，请结合下表阅读。';const am=ga?projected(ga):[],bm=gb?projected(gb):[];const boxes=[bounds(am,0,1),bounds(am,0,2),bounds(bm,0,1),bounds(bm,0,2)].filter(Boolean);const span=boxes.length?Math.max(...boxes.flatMap(b=>[b[1]-b[0],b[3]-b[2]]))*1.12:1;const displaySpan=span>0?span:1;$('groupViews').innerHTML=groupView(ga,'A',am,displaySpan)+groupView(gb,'B',bm,displaySpan);const rows=p.relations.rows,expected=ga?.member_count!=null&&gb?.member_count!=null?ga.member_count*gb.member_count:null;$('rowCoverage').textContent=`完整成员关系：已发布 ${rows.length} 行${expected!==null?' / 原件数笛卡尔积 '+expected+' 行':''} · ${state(p.relations.status)}`;$('relations').innerHTML=rows.map(r=>`<tr><td title="${esc(r.member_a)}">${esc(memberLabel(ga,r.member_a))}<span class="row-label">${esc(r.member_a)}</span></td><td title="${esc(r.member_b)}">${esc(memberLabel(gb,r.member_b))}<span class="row-label">${esc(r.member_b)}</span></td>${['cF','H_A','L_A','W_A','H_B','L_B','W_B','rH','rL','rW'].map(k=>`<td>${quantity(r[k])}</td>`).join('')}</tr>`).join('');renderTransport(p);renderSpatial(p);renderMemberChart(p);}
+function renderPair(){const p=currentPair();if(!p){$('pairTitle').textContent='没有已发布组对';return;}const ga=groups.get(p.group_a),gb=groups.get(p.group_b);$('pairTitle').textContent=`${groupLabel(p.group_a)} ↔ ${groupLabel(p.group_b)}：形式构成与尺寸关系`;if(trial){renderTrialPair(p,ga,gb);}else{$('stats').innerHTML=`<div class="stat"><strong>${num(p.form.observation)}</strong><span>组的成员形态构成差异 DF · ${esc(state(p.form.status))}</span></div><div class="stat"><strong>${ga?.member_count??'—'} : ${gb?.member_count??'—'}</strong><span>原成员件数 A : B · 每件质量分别均分</span></div><div class="stat"><strong>0 ～ √2</strong><span>DF / cF 的理论范围，非审美等级</span></div>`;const c=p.composition.observation;const reasonNames={'nominal type multiplicities differ':'已知型号数量构成不同','original member counts differ':'原组家具件数不同','complete type and effective-variant multiset':'已核实完整型号与有效规格的数量构成','one or more reliable type/effective-variant references are missing':'缺少部分可靠型号或有效规格依据'};const conclusion={same:'型号与有效规格构成相同',different:'构成不同',unknown:'构成关系未知'};$('composition').textContent=c?`${nominalRelation(ga,gb)}。完整规格构成：${conclusion[c.conclusion]||c.conclusion}。依据：${reasonNames[c.reason]||c.reason||'未提供'}；状态：${state(p.composition.status)}。`:`${nominalRelation(ga,gb)}。完整规格构成：${state(p.composition.status)}。${p.composition.explanation||''}`;$('formReason').textContent=p.form_details.reason||p.form.explanation||'DF 汇总两组全部成员的归一化形态差异；同一 DF 可以包含不同的局部成员关系，请结合下表阅读。';}const am=ga?projected(ga):[],bm=gb?projected(gb):[];const boxes=[bounds(am,0,1),bounds(am,0,2),bounds(bm,0,1),bounds(bm,0,2)].filter(Boolean);const span=boxes.length?Math.max(...boxes.flatMap(b=>[b[1]-b[0],b[3]-b[2]]))*1.12:1;const displaySpan=span>0?span:1;$('groupViews').innerHTML=groupView(ga,'A',am,displaySpan)+groupView(gb,'B',bm,displaySpan);const rows=p.relations.rows,expected=ga?.member_count!=null&&gb?.member_count!=null?ga.member_count*gb.member_count:null;$('rowCoverage').textContent=`完整成员关系：已发布 ${rows.length} 行${expected!==null?' / 原件数笛卡尔积 '+expected+' 行':''} · ${state(p.relations.status)}`;$('relations').innerHTML=rows.map(r=>`<tr><td title="${esc(r.member_a)}">${esc(memberLabel(ga,r.member_a))}<span class="row-label">${esc(r.member_a)}</span></td><td title="${esc(r.member_b)}">${esc(memberLabel(gb,r.member_b))}<span class="row-label">${esc(r.member_b)}</span></td>${['cF','H_A','L_A','W_A','H_B','L_B','W_B','rH','rL','rW'].map(k=>`<td>${quantity(r[k])}</td>`).join('')}</tr>`).join('');renderTransport(p);renderSpatial(p);renderMemberChart(p);}
 /** Read a computed scalar without turning unavailable quantities into zero. */
 function scalar(q){return q?.status==='computed'&&typeof q.value==='number'&&Number.isFinite(q.value)?q.value:null;}
 /** Draw a visible display axis; its upper bound changes layout, never evidence. */
@@ -271,7 +338,12 @@ function renderMatrix(){
             for(let j=0;j<n;j++){
                 const a=g.id,b=data.groups[j].id,p=i===j?null:pairs.get(JSON.stringify([a,b].sort()));
                 let fill='#dce2e9',symbol=i===j?'—':'×',description='未发布';
-                if(p&&kind==='form'){
+                if(p&&trial){
+                    const q=p.scores[kind];
+                    if(q.status==='computed'){fill=color(q.observation);symbol='';}
+                    else if(q.status==='not_evaluated')symbol='·';
+                    description=`${scoreNames[kind]} · ${q.status==='computed'?num(q.observation):state(q.status)}`;
+                }else if(p&&kind==='form'){
                     const q=p.form;
                     if(q.status==='computed'&&typeof q.observation==='number'&&Number.isFinite(q.observation)){fill=color(q.observation);symbol='';}
                     description=`DF ${num(q.observation)} · ${state(q.status)}`;
@@ -288,10 +360,11 @@ function renderMatrix(){
             }
         }
         const host=$(kind==='form'?'matrix':'compositionMatrix');
-        host.innerHTML=`<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${kind==='form'?'全部已发布组对的 DF，固定量尺 0 到根号二':'全部已发布组对的构成结论，S 相同、D 不同、问号未知'}">${shapes}</svg>`;
+        const label=trial?`全部已发布组对的${scoreNames[kind]}，固定量尺 0 到 1`:kind==='form'?'全部已发布组对的 DF，固定量尺 0 到根号二':'全部已发布组对的构成结论，S 相同、D 不同、问号未知';
+        host.innerHTML=`<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${label}">${shapes}</svg>`;
         host.addEventListener('click',selectMatrixPair);host.addEventListener('keydown',selectMatrixPair);
     }
-    $('compositionCounts').textContent=`已发布 ${data.pairs.length} 组对：相同 ${counts.same}，不同 ${counts.different}，未知 ${counts.unknown}，缺失 ${counts.missing}。矩阵上下三角镜像同一组对，不重复计数。`;
+    $('compositionCounts').textContent=trial?`${data.pairs.length} 个组对 · 矩阵两侧显示相同的组对。`:`已发布 ${data.pairs.length} 组对：相同 ${counts.same}，不同 ${counts.different}，未知 ${counts.unknown}，缺失 ${counts.missing}。矩阵上下三角镜像同一组对，不重复计数。`;
 }
 /** Display all original groups and every member's saved dimension without averaging. */
 function renderGroupOverview(){
@@ -322,7 +395,8 @@ function renderMemberChart(pair){
     const dimensions=rows.flatMap(r=>['H_A','L_A','W_A','H_B','L_B','W_B'].map(k=>scalar(r[k]))).filter(v=>v!==null);
     const ratios=rows.flatMap(r=>['rH','rL','rW'].map(k=>scalar(r[k]))).filter(v=>v!==null);
     const dimensionMax=Math.max(1,...dimensions)*1.08,ratioMax=Math.max(1,...ratios)*1.08;
-    const columns=[['cF',Math.SQRT2],['H · m',dimensionMax],['L · m',dimensionMax],['W · m',dimensionMax],['rH · B/A',ratioMax],['rL · B/A',ratioMax],['rW · B/A',ratioMax]];
+    const cfMax=trial?1:Math.SQRT2;
+    const columns=[['cF',cfMax],['H · m',dimensionMax],['L · m',dimensionMax],['W · m',dimensionMax],['rH · B/A',ratioMax],['rL · B/A',ratioMax],['rW · B/A',ratioMax]];
     let shapes=columns.map(([label,max],i)=>chartAxis(left+i*step,top-16,plotWidth,max,label)).join('');
     for(const i of [4,5,6]){const x=left+i*step+plotWidth/ratioMax;shapes+=`<path d="M ${x} ${top-10} V ${height-10}" stroke="#7b8796" stroke-dasharray="4 4"/><text x="${x}" y="${height-1}" text-anchor="middle" font-size="10" fill="#56687b">1</text>`;}
     for(const [i,r] of rows.entries()){
@@ -330,7 +404,7 @@ function renderMemberChart(pair){
         const y=top+i*row+12,labelA=`A ${a?.display.label||r.member_a} [${a?.display.nominal_type_id||'?'}]`,labelB=`B ${b?.display.label||r.member_b} [${b?.display.nominal_type_id||'?'}]`;
         shapes+=`<path d="M 0 ${y+20} h ${width}" stroke="#edf1f5"/><text x="4" y="${y-3}" font-size="11" fill="#344b62"><title>${esc(r.member_a+' ↔ '+r.member_b)}</title>${esc(labelA)}<tspan x="4" dy="14">${esc(labelB)}</tspan></text>`;
         const cf=scalar(r.cF);
-        shapes+=cf===null?`<text x="${left+5}" y="${y+4}" fill="#7c554a">×</text>`:`<rect x="${left}" y="${y-6}" width="${cf/Math.SQRT2*plotWidth}" height="12" fill="#416da4"><title>${esc('cF = '+cf+' · '+r.cF.status)}</title></rect><text x="${left}" y="${y+17}" font-size="9" fill="#344b62">${num(cf)}</text>`;
+        shapes+=cf===null?`<text x="${left+5}" y="${y+4}" fill="#7c554a">×</text>`:`<rect x="${left}" y="${y-6}" width="${cf/cfMax*plotWidth}" height="12" fill="#416da4"><title>${esc('cF = '+cf+' · '+r.cF.status)}</title></rect><text x="${left}" y="${y+17}" font-size="9" fill="#344b62">${num(cf)}</text>`;
         for(const [column,key] of ['H','L','W'].entries())for(const [side,member,dy] of [['A',a,-4],['B',b,5]]){
             const q=r[`${key}_${side}`],value=scalar(q),x=left+(column+1)*step;
             if(value===null){shapes+=`<text x="${x+5}" y="${y+dy+4}" font-size="12" fill="#7c554a"><title>${esc(side+' '+key+' · '+state(q?.status))}</title>×</text>`;continue;}
@@ -349,6 +423,7 @@ function renderMemberChart(pair){
 /** Expose source identity, recipe and artifact links for traceability. */
 function renderMetadata(){const source=data.source_identity||{};$('metadata').innerHTML=`<p>当前页面仅呈现保存的结果，没有重新计算形态、尺寸或距离。</p><p class="mono">package ${esc(data.package_id)} · ${esc(data.output_function)} / ${esc(data.output_function_version)}<br>output identity ${esc(data.output_identity)}<br>payload fingerprint ${esc(data.payload_fingerprint)}<br>IFC SHA256 ${esc(source.sha256)}<br>IFC ${esc(source.path)}<br>源文件未变：${esc(String(data.source_unchanged))}<br>替身策略 ${esc(data.overlap_policy)}</p><h3>本次工程配方</h3><pre>${esc(JSON.stringify(data.recipe,null,2))}</pre><h3>输入文件</h3><ul>${data.files.map(f=>`<li><a href="${esc(f.href)}">${esc(f.name)}</a><div class="mono">${esc(f.path)}<br>SHA256 ${esc(f.sha256)}</div></li>`).join('')}</ul><h3>已发布渠道数量</h3><pre>${esc(JSON.stringify(data.channel_counts,null,2))}</pre>`;}
 $('scope').textContent=`${semantics.counts.nominal_types} 种名义型号 · ${semantics.counts.nominal_compositions} 种型号数量组合 · ${semantics.counts.group_instances} 个摆放组实例 · ${semantics.counts.member_instances} 个成员实例 · ${data.pairs.length} 个实例对 / ${data.member_row_count} 行成员关系`;
+if(trial)setupTrial();
 $('sort').addEventListener('change',()=>rebuildOptions($('pairSelect').value));$('pairSelect').addEventListener('change',renderPair);rebuildOptions();renderMatrix();renderGroupOverview();renderMetadata();renderSemanticSummary();
 </script></body></html>'''
 
@@ -396,7 +471,7 @@ def main(argv=None):
                "pair_row_coverage": coverage,
                "state_histogram": {channel: dict(Counter(record.get("status") for record in source_raw["outputs"]
                                                            if record.get("channel") == channel))
-                                   for channel in CHANNELS},
+                                   for channel in payload["channel_counts"]},
                "DF_published_value_diagnostics": {"count": len(values), "minimum": min(values) if values else None,
                                                    "maximum": max(values) if values else None,
                                                    "median": median(values) if values else None},
@@ -413,6 +488,9 @@ def main(argv=None):
                                      "helper_path": str(SEMANTICS_HELPER),
                                      "helper_sha256": _hash(SEMANTICS_HELPER)},
                "input_artifacts": payload["files"]}
+    if payload["output_function_version"] == "4":
+        receipt.update(calibration=payload["calibration"], numeric_mode=payload["numeric_mode"],
+                       score_display_ranges={name: [0, 1] for name in SCORE_CHANNELS})
     (output_dir / "view_receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({key: receipt[key] for key in ("html", "html_sha256", "original_groups", "published_pairs", "embedded_member_rows", "embedded_sample_points")}, ensure_ascii=False))
     return 0

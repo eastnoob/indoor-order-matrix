@@ -27,7 +27,7 @@ from .field_core import (
     evaluate_evidence_package_freshness, fingerprint_evidence_dependency,
     serialize_evidence_package_output,
 )
-from .group_form_scale_scene_input import _qualification_reason
+from .group_form_scale_scene_input import GEOMETRY_FAILURE, _qualification_reason
 from .package_analysis_context import resolve_package_analysis_context
 from .scene_contract import AuthoredGroup, MeshGeometry3D
 
@@ -290,8 +290,12 @@ def _output_records(context, *, pairs=None, bindings=None, version=OUTPUT_FUNCTI
     schema = V4_OBSERVATION_SCHEMA if is_v4 else OBSERVATION_SCHEMA
     quantity_scales = _quantity_scales()
     if is_v4:
+        source = common["source_identity"]
+        # Family namespaces can span revisions. The metric memo binds the entire versioned source.
+        source_fingerprint = fingerprint_evidence_dependency(source) if _versioned_source(source) else None
         result = v4.calculate_group_form_scale_v4(groups, members, up=common["up"], recipe=recipe,
                                                   pairs=pairs, runtime=runtime, prior_memo=prior_memo,
+                                                  source_fingerprint=source_fingerprint,
                                                   **common["numeric_request"])
         quantity_scales.pop(kernel.FORM_SCALE)
         quantity_scales.pop(kernel.SPREAD_SCALE)
@@ -621,10 +625,14 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity, numer
             raise ValueError("variant_ref requires positive explicit variant qualification")
         if geometry.meshes:
             reason = _qualification_reason(qualification, geometry.meshes, frame=query.frame, member_id=member_id)
+            if not reason and (qualification["complete"] != geometry.complete
+                               or set(qualification["source_refs"]) != set(geometry.source_refs)):
+                reason = "Analysis substitute qualification conflicts with completeness or source references"
             if reason:
-                raise ValueError(reason)
-            if qualification["complete"] != geometry.complete or set(qualification["source_refs"]) != set(geometry.source_refs):
-                raise ValueError("Analysis substitute qualification conflicts with completeness or source references")
+                if numeric_request is None:
+                    raise ValueError(reason)
+                geometry = replace(geometry, meshes=(), complete=False,
+                                   provenance={**geometry.provenance, GEOMETRY_FAILURE: reason})
         retained[member_id] = geometry
     common = {"up": vector.tolist(), "recipe": asdict(recipe), "frame": query.frame,
               "analysis_plane": plane.to_dict(), "source_identity": _json_value(source_identity)}

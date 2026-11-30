@@ -18,6 +18,7 @@ def family_member(key, label, *, scope=None, scale=1, has_geometry=True):
     member = qualified(geometry(key, scale=scale))
     evidence = {
         "source_namespace": scope or SOURCE["sha256"],
+        "member_id": key,
         "family_id": label, "status": "qualified" if label else "missing",
         "method": "arithmetic-control: verified source mapping",
         "source_refs": [f"source:{key}"], "type_ref": member.type_ref,
@@ -75,6 +76,38 @@ def test_untrusted_family_can_trigger_geometry_without_becoming_a_family_match()
     assert channel(result, "group_composition_similarity").observation == pytest.approx(1)
 
 
+def test_family_fact_cannot_be_reused_for_another_original_occurrence():
+    """A copied fact in the same source cannot prove membership or skip geometry."""
+    a, b = family_member("a", "CHAIR"), family_member("b", "CHAIR")
+    a = replace(a, type_ref=None, provenance={**a.provenance, "form_scale_family": {
+        **a.provenance["form_scale_family"], "type_ref": None,
+    }})
+    b = replace(b, type_ref=None, provenance={**b.provenance, "form_scale_family": a.provenance["form_scale_family"]})
+    result = run(members={"a": a, "b": b}, version="4", numeric_mode="auto")
+    proof = channel(result, "composition_comparison").observation
+    assert proof["family_composition"]["conclusion"] == "unknown"
+    assert channel(result, "group_composition_similarity").status is FieldResultStatus.COMPUTED
+
+
+def test_cross_request_memo_requires_the_same_versioned_source_identity():
+    """An equal label namespace cannot substitute for versioned geometry provenance."""
+    from features.group_form_scale_v4 import MetricMemo
+
+    members = {key: family_member(key, "CHAIR") for key in "ab"}
+    for source, other, expected_repeat_integrations in (
+        ({**SOURCE, "revision": "r1"}, {**SOURCE, "revision": "r2"}, 0),
+        ({"id": "source", "family_namespace": SOURCE["sha256"]},
+         {"id": "other", "family_namespace": SOURCE["sha256"]}, 1),
+    ):
+        memo = MetricMemo()
+        args = dict(members=members, version="4", numeric_mode="full", prior_memo=memo)
+        run(**args, source_identity=source)
+        repeated = run(**args, source_identity=source)
+        changed = run(**args, source_identity=other)
+        assert repeated["runtime"].get("surface_integrations", 0) == expected_repeat_integrations
+        assert changed["runtime"].get("surface_integrations", 0) == 1
+
+
 def test_conflicting_verified_group_declaration_triggers_numerical_check():
     """An admitted group declaration cannot silently override its actual members."""
     left = replace(group("A", "a"), provenance={"form_scale_family_signature": {
@@ -100,6 +133,28 @@ def test_requested_missing_data_keeps_original_member_rows_and_independent_state
     rows = channel(result, "member_form_scale_relations").observation["relations"]
     assert len(rows) == 2 and rows[1]["member_a"] == "absent"
     assert rows[0]["cF"]["status"] == "computed"
+
+
+def test_rejected_analysis_marks_only_affected_v4_readings_invalid():
+    """A rejected handoff retains member identity, family proof and other pair results."""
+    groups = tuple(group(key.upper(), key) for key in "abc")
+    members = {key: family_member(key, "CHAIR") for key in "abc"}
+    a = members["a"]
+    members["a"] = replace(a, provenance={**a.provenance, "geometry_qualification": {
+        **a.provenance["geometry_qualification"], "transform_applied": False,
+    }})
+    result = run(groups=groups, members=members, version="4", numeric_mode="full")
+    for name in ("group_member_form_similarity", "group_composition_similarity"):
+        rejected = channel(result, name)
+        assert rejected.status is FieldResultStatus.INVALID and rejected.observation is None
+        assert "transformed" in rejected.explanation
+        assert channel(result, name, '["B","C"]').status is FieldResultStatus.COMPUTED
+    proof = channel(result, "composition_comparison").observation
+    assert proof["family_composition"]["conclusion"] == "same"
+    rows = channel(result, "member_form_scale_relations").observation["relations"]
+    assert len(rows) == 1 and rows[0]["cF"]["status"] == "invalid"
+    with pytest.raises(ValueError, match="transformed"):
+        run(groups=groups, members=members)
 
 
 def test_replay_is_versioned_and_reuses_exact_numeric_inputs(tmp_path):
@@ -201,3 +256,34 @@ def test_reuse_requires_a_verified_local_rigid_transform():
     assert runtime["form_comparisons"] == 1
     distances = [row["cF"]["value"] for row in result["pairs"][PAIR]["relations"]]
     assert distances[0] == distances[1] and distances[0] > 0
+
+
+def test_v4_result_reader_preserves_both_saved_scores_and_label_only_nulls(tmp_path):
+    """The viewer joins raw channels by canonical pair and honors the declared version."""
+    import json
+
+    from scripts.design.group_level import view_group_form_scale_results as viewer
+
+    groups = (group("A", "a"), group("B", "b"), group("C", "c"))
+    members = {"a": family_member("a", "CHAIR"),
+               "b": family_member("b", "CHAIR"),
+               "c": family_member("c", "TABLE", scale=2)}
+    result = run(groups=groups, members=members, version="4", numeric_mode="auto")
+    raw = serialize_evidence_package_output(result["raw_output"])
+    inputs = {
+        "raw_output.json": raw, "input_facts.json": {"groups": [g.to_dict() for g in groups]},
+        "source_manifest.json": {"source_identity": SOURCE}, "report.json": {"calibration": "provisional"},
+    }
+    for name, item in inputs.items():
+        (tmp_path / name).write_text(json.dumps(item), encoding="utf-8")
+    payload = viewer.build_payload(tmp_path, tmp_path / "index.html")
+    assert payload["calibration"] == "provisional"
+    pairs = {p["id"]: p for p in payload["pairs"]}
+    assert pairs[PAIR]["scores"]["form"]["observation"] is None
+    assert pairs[PAIR]["scores"]["form"]["status"] == "not_evaluated"
+    assert pairs['["A","C"]']["scores"]["form"]["observation"] == pytest.approx(1)
+    assert pairs['["A","C"]']["scores"]["composition"]["observation"] == pytest.approx(.5)
+    raw["outputs"] = [item for item in raw["outputs"] if item["channel"] != "group_composition_similarity"]
+    (tmp_path / "raw_output.json").write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ValueError, match="v4 score"):
+        viewer.build_payload(tmp_path, tmp_path / "index.html")

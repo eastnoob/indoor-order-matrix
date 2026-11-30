@@ -2,6 +2,42 @@
 
 Plan: [2026-11-24 implementation](../../superpowers/plans/2026-11-24-group-form-scale-implementation.md). Spec: [final contract](../../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md).
 
+<a id="family-first-v4-trial"></a>
+
+## v4 家具族优先试算（2026-11-30）
+
+[双指标设计](../../superpowers/specs/2026-11-30-group-form-scale-label-priority.md)授权在原组对上分别发布成员形态相似度、构成相似度。两项都是 0–1，越高越相似。族签名来自原组的实际成员。源组名随事实保存用于查阅。可读的族名和原始 IFC 类型关联必须相互核实，通用 IFC 类与展示名不参与族认定。
+
+源文件为仓库根目录下 `outputs/full-rhino-ifc-2026-09-23/live-rhino-10500-furniture-groups.ifc`，SHA-256 `1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`。三个族覆盖全部 95 件。三种模式均保留 37 个原组、666 个原组对及 4,386 条原成员关系。232 对的族构成相同、有效规格未知。434 对的族构成和原规格类别均判不同。
+
+| 模式 | 双分数已计算组对 | 未计算组对 | 成员形态关系已计算 | 读取 Analysis 的成员 |
+| --- | ---: | ---: | ---: | ---: |
+| `labels` | 0 | 666 | 0 | 0 |
+| `auto` | 434 | 232 | 2,898 | 95 |
+| `full` | 666 | 0 | 4,386 | 95 |
+
+完整模式的无复用对照核对原始形态差异、两项分数、指派及全部成员明细。G01/G07 对照覆盖同族签名，自动模式的双分数保留空值。G07/G28 优先配对两张同族桌子。G01/G02 的一件未配对家具计入构成分母。浏览器以 G01、G07、G28 为参照切换两个图层，检查原轮廓坐标、两项分数、可选成员行和旧 v3。切换参照保留解释中的 canonical A/B 与 B/A 倍比。
+
+完整模式实际执行 80 次表面积分、80 次尺寸计算和 3,106 次成员形态比较。无复用对照分别需要 95、95 和 4,386 次。自动模式执行 1,953 次成员形态比较和各 434 次组形态运输与构成指派，两个分数及成员行与完整模式中相同组对逐值一致。三模式的热重放均命中同一请求的整包缓存，内核调用数为零，结果指纹一致。整包读写的墙钟耗时单列于收据，两次实跑的对照不作为整体提速结论。
+
+独立复核提出三项边界修正，分别以失败用例复现再验证。族事实绑定原家具身份，防止同一来源内错用另一个无类型关联实例的标签。跨请求数值缓存绑定完整的版本化来源指纹，无版本来源只在请求内复用。v4 保留认证失败所涉原成员行，将受影响的数值标为 `invalid`，并保留原族证据和不受影响的组对结果；v3 保留原输入拒绝规则。复核也验证了矩形等面积多解、零高尺寸状态、空间证据隔离及运输求解控制。另有定向 IFC 回归，禁止未链接类型的实例借用已冲突的族映射。最终 161 项集中回归及 398 项扩展回归通过。扩展回归从主工作区只读复用保留的生命周期夹具，并在测试进程中提供包导入别名。
+
+使用 `form-scale-label-priority-20261130` 原生 JJ 工作区。基线 `a9534a17`，形态探索 `c681aa4b`，设计 `fcb65e04`，计算 `c540aaba`，发布变更 `towlmltk`。研究 bookmark 仍在 `6a682d58`。保留两个原工作区及原始产物，回放和正式交付目录均不入版本。
+
+源回放目录为实施工作区 `outputs/design/group_form_scale_ifc/family-first-v4-20261130-checked-{full,auto,labels}`。最终交互原位图、双矩阵和静态 PNG/SVG 位于 `outputs/design/group_form_scale_view/family-first-20261130-delivery-*`。完整原位图目录的 `acceptance.json` 保存逐模式调用计数、时钟测量、实测范围、源和渲染文件哈希及对照数值。`browser_validation.json` 保存八页交互核对结果。完整模式的成员形态相似度范围为 0.973558–1.000000，构成相似度范围为 0.622244–1.000000。图例两项均使用固定的 0–1 量尺。
+
+从实施工作区用 Pixi 重放指定源；`full` 增加 `--verify-exhaustive`。`labels` 和 `auto` 各用自己的输出目录。v4 继续接收既有 K／角度／种子参数以适配 runner 合同，试算形态由连续水平转角和四阶面积矩给出。
+
+```powershell
+pixi run python scripts/design/group_level/run_group_form_scale_ifc.py --ifc $sourceIfc --output-dir $newDirectory --all-groups --up 0 0 1 --up-source 'Source common world vertical, matching accepted Form + Scale plan' --sample-count 32 --yaw-steps 8 --sampling-seed 11 --point-validation-tolerance 1e-10 --transport-tolerance 1e-9 --transport-max-iterations 10000 --rectangle-area-relative-tolerance 1e-10 --dimension-tolerance-m 1e-6 --output-version 4 --numeric-mode full --verify-exhaustive
+```
+
+归档补查到一款可用于单件对照的 `ExampleChair`。两份四椅 IFC 字节相同（SHA-256 `a7a3556c31e6e24fb972f508723374170f01b6082bcc159c2a21e31f854d4673`），来自同一 Rhino 实例化示例的四个朝向。四件都通过原 Analysis 三角面、单位和摆位认证，源关系只有一个通用 IFC 组。用 v4 方法复算得到同型号最大形态距离 `9.55×10⁻⁹`。取 `Chair_E`，它与指定源 NormalChair 的形态距离为 `0.02274`，两者实测 H/L/W 分别约为 `0.779/0.571/0.556 m` 和 `0.752/0.510/0.493 m`，构成一个形态较接近而尺寸有差的实物对照。
+
+另三份 Rhino IFC 都来自同一 `testRoom-0916.3dm`，三份 Analysis 替身清单字节相同。选其中 `standard-rhino.ifc` 按原 Analysis 读取 95 件，以水平包围范围中心作一对一对应，匹配后仍为指定场景的三族 44／14／37 件。对应中心距离中位数约 0.045 毫米，最大约 160 毫米，四阶形态距离最大 `0.01102`。这些是同一场景两个导出版本的对照。其余核对的 IFC 中，`exampleChair.ifc`、`live-rhino-source.ifc` 和 `order-analyzer-live-visualarq-grid.ifc` 的 4／3／1 件家具均无 Analysis。清单、原始尺寸和对应明细见完整原位图目录的 `calibration_inventory.json`、`calibration_four_chair_probe.json` 和 `calibration_rhino_geometry_probe.json`。
+
+正式实物量尺仍待补齐。指定场景的形态分集中在约 0.974–1.000，已有一个椅桌形态距离小于两款椅子间距离的对照。新增的 `ExampleChair` 只增加一种外形。正式排序、量尺和构成边权仍需要更多有合格 Analysis 的真实型号，以及隐藏族标签的外形盲比。[实物形态专项](../group-form-scale-real-furniture-shape-audit.md)
+
 <a id="label-priority-audit"></a>
 
 ## 标签优先设计的达成度核查（2026-11-30）

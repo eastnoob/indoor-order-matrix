@@ -142,7 +142,9 @@ def test_failed_part_and_missing_source_keep_original_members(monkeypatch):
     assert groups[0].member_refs == ("ifc-object:a", "ifc-object:missing")
     assert len(members) == 2 and not members["ifc-object:a"].complete
     assert len(members["ifc-object:a"].meshes) == 1
+    assert members["ifc-object:a"].provenance.get("form_scale_geometry_failure")
     assert not members["ifc-object:missing"].complete
+    assert "form_scale_geometry_failure" not in members["ifc-object:missing"].provenance
     assert facts["missing_original_member_ids"] == ["ifc-object:missing"]
 
 
@@ -155,6 +157,7 @@ def test_no_analysis_does_not_use_body(monkeypatch):
     assert calls == []
     assert members["ifc-object:a"].meshes == ()
     assert not members["ifc-object:a"].complete
+    assert "form_scale_geometry_failure" not in members["ifc-object:a"].provenance
 
 
 def cli_arguments():
@@ -369,11 +372,12 @@ def test_native_family_mapping_uses_qualified_refs_and_quarantines_conflicts():
         native_family_occurrence("e", "bad", "WrongTwo"),
         native_family_occurrence("f", "table", "CoffeeTable"),
         native_family_occurrence("g", None, "Unverified"),
+        native_family_occurrence("h", None, "WrongOne"),
     ]
     facts = runner._native_family_facts({e.GlobalId: e for e in members}, "source-revision")
     assert {facts[key]["family_id"] for key in ("a", "b", "c")} == {"CozyChair"}
     assert facts["f"]["family_id"] == "CoffeeTable"
-    assert facts["d"]["status"] == facts["e"]["status"] == "conflict"
+    assert facts["d"]["status"] == facts["e"]["status"] == facts["h"]["status"] == "conflict"
     assert facts["g"]["status"] == "missing"
 
 

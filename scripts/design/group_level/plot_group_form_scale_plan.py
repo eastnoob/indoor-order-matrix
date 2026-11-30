@@ -29,9 +29,11 @@ from PIL import Image, ImageDraw, ImageFont
 try:
     from . import form_scale_display_semantics as display_semantics
     from .plot_group_form_scale_results import _df_range, _load_view
+    from .view_group_form_scale_plan import validate_plan_geometry
 except ImportError:
     import form_scale_display_semantics as display_semantics
     from plot_group_form_scale_results import _df_range, _load_view
+    from view_group_form_scale_plan import validate_plan_geometry
 
 
 INK = "#24394a"
@@ -41,6 +43,8 @@ DIFFERENT = "#9fc9e4"
 SAME = "#b7dcca"
 MISSING = "#dfb6c7"
 BACKGROUND = "#edf0f2"
+SCORE_TITLES = {"form": "成员形态相似度", "composition": "构成相似度"}
+SCORE_STATES = {"not_evaluated": "未计算", "not_available": "不可用", "invalid": "无效", "unpublished": "未发布"}
 
 
 def _hash(path):
@@ -283,11 +287,50 @@ def _composition_plan(payload, geometry, reference, output, records):
     _save(fig, output, "composition_plan", records, "Saved type/effective-variant composition conclusions relative to an explicit placement instance. Unknown and unpublished self remain distinct; matching nominal C does not establish same.", facts)
 
 
+def _similarity_plan(payload, geometry, reference, key, output, records):
+    """Read one trial score onto the matching original footprints on a fixed ruler."""
+    group = next(group for group in payload["groups"] if group["id"] == reference)
+    pairs = _pair_lookup(payload, reference)
+    scores = {group_id: pair["scores"][key] for group_id, pair in pairs.items()}
+    title = SCORE_TITLES[key]
+    fig, ax = _base(geometry, f"模型平面 · {title}（试算）",
+                    f"参照实例 {group['label']}（绿色斜线） · 固定 0–1 · 越深越相似", payload)
+    cmap, norm = matplotlib.colormaps["Blues"], Normalize(0, 1)
+    for member in geometry["members"]:
+        owner = member["group_id"]
+        score = scores.get(owner, {})
+        value = score.get("observation")
+        own = owner == reference
+        color = REFERENCE if own else cmap(norm(value)) if value is not None else MISSING
+        hatch = "///" if own else ".." if score.get("status") == "not_evaluated" else None
+        _footprint(ax, member, color, hatch=hatch, width=1 if own else .55)
+    facts = []
+    for other in payload["groups"]:
+        identity = other["id"]
+        box = _group_bounds(identity, geometry)
+        score, pair = scores.get(identity), pairs.get(identity)
+        value = score["observation"] if score else None
+        reading = ("参照" if identity == reference else f"{value:.3f}" if value is not None
+                   else SCORE_STATES[score["status"]] if score else SCORE_STATES["unpublished"])
+        _label(ax, f"实例 {other['label']}\n{reading}", ((box[0] + box[2]) / 2, box[3]),
+               size=7.6, weight="bold", offset=(0, 10))
+        facts.append({"group_id": identity, "label": other["label"], "pair_id": pair["id"] if pair else None,
+                      "score": score, "self_unpublished": identity == reference})
+    bar = fig.colorbar(matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, fraction=.027, pad=.025, shrink=.76)
+    bar.set_label(f"{title} · 试算", color=INK)
+    fig.legend(handles=[Patch(facecolor=REFERENCE, edgecolor=INK, hatch="///", label="参照实例"),
+                        Patch(facecolor=MISSING, edgecolor=INK, hatch="..", label="未计算"),
+                        Patch(facecolor=MISSING, edgecolor=INK, label="不可用／无效／未发布")],
+               loc="upper left", bbox_to_anchor=(.07, .899), frameon=False, ncol=3, fontsize=10)
+    _save(fig, output, f"{key}_similarity_plan", records,
+          "Trial similarity from the saved original group pair, mapped to the target's original metre footprints. Fixed 0–1 ruler.", facts)
+
+
 def _description_plan(payload, geometry, output, records):
     """Show original group counts and each member height in their actual places."""
     member_facts = {member["id"]: member for group in payload["groups"] for member in group["members"]}
     heights = [_quantity(member["H"]) for member in member_facts.values()]
-    upper = max(value for value in heights if value is not None)
+    upper = max((value for value in heights if value is not None), default=1) or 1
     cmap, norm = matplotlib.colormaps["YlGnBu"], Normalize(0, upper)
     fig, ax = _base(geometry, "模型平面 · 摆放实例与成员连续高度", "G 实例 / C 名义组合 / 件数标在原位；家具内为成员 T 型号与 H（米），颜色仅表示连续 H 数值。", payload)
     facts = []
@@ -339,7 +382,8 @@ def _member_plan(payload, geometry, reference, target, row_index, output, record
                     bbox={"boxstyle": "round,pad=.5", "fc": "white", "ec": colors[row[key]], "lw": 1.6},
                     arrowprops={"arrowstyle": "-", "color": colors[row[key]], "lw": 1.5})
     ratios = "    ".join(f"r{axis} = {_number(row['r'+axis], 6)}" for axis in ("H", "L", "W"))
-    fig.text(.09, .103, f"{member_labels[row['member_a']]} → {member_labels[row['member_b']]}    cF = {_number(row['cF'], 6)}（0…√2）      B/A：{ratios}", fontsize=11, color=INK,
+    bound = "1" if payload["output_function_version"] == "4" else "√2"
+    fig.text(.09, .103, f"{member_labels[row['member_a']]} → {member_labels[row['member_b']]}    cF = {_number(row['cF'], 6)}（0…{bound}）      B/A：{ratios}", fontsize=11, color=INK,
              bbox={"boxstyle": "round,pad=.6", "fc": "#f4f7fa", "ec": "#d6e0e8"})
     selected_types = {source_members[row[key]]["display"]["nominal_type_id"] for key in ("member_a", "member_b")}
     fig.legend(handles=[Patch(facecolor=item["color"], edgecolor=INK, label=item["label"])
@@ -354,6 +398,8 @@ def _delivery_assets(output, records, payload):
               "furniture_type_plan": "2  Nominal furniture types on all member instances",
               "df_plan": "3  Continuous saved DF relative to one instance",
               "composition_plan": "4  Published type / effective-variant conclusions",
+              "form_similarity_plan": "3  Member form similarity (trial)",
+              "composition_similarity_plan": "4  Composition similarity (trial)",
               "group_description_plan": "5  Original placement instances and member heights",
               "member_form_scale_plan": "6  Canonical member form and scale relation"}
     rows = math.ceil(len(records) / 2)
@@ -384,12 +430,15 @@ def _delivery_assets(output, records, payload):
                        for item in payload["display_semantics"]["compositions"])
     type_catalog = ''.join(f"<li><span style=\"display:inline-block;width:1em;height:1em;background:{item['color']};border:1px solid #24394a\"></span> {html.escape(item['label'])}: {item['member_count']} member instances</li>"
                            for item in payload["display_semantics"]["types"])
+    explanation = ("Both trial scores use a fixed 0–1 ruler. Higher values indicate more similarity."
+                   if payload["output_function_version"] == "4" else
+                   "DF is continuous on the theoretical 0…√2 ruler.")
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>Form + Scale | Nominal types and actual model plans</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#24394a;background:#f1f5f9;margin:0}main{max-width:1250px;margin:auto;padding:24px}'
             'section{background:white;padding:24px;margin:24px 0;border:1px solid #ccd7e2;border-radius:12px}img{display:block;max-width:100%;height:auto}a{color:#125b96}h1,h2{line-height:1.3}</style></head><body><main>'
             '<h1>Nominal furniture types, compositions and actual placement instances</h1>'
             f'<p>{html.escape(_scope_caption(payload))}</p><ul>{catalogs}</ul><ul>{type_catalog}</ul>'
-            '<p>G identifies an original placement group instance, T an existing nominal furniture type, and C its exact type-count composition. Equal C does not establish equal effective variants. DF is continuous, on the theoretical 0…√2 ruler; its color is never a classification.</p>'
+            f'<p>G identifies an original placement group instance, T a nominal furniture type, and C its type-count composition. {explanation}</p>'
             '<p>All furniture retains its saved world/metre position. Geometry is the Analysis / MassPatch substitute projection. '
             '<a href="plan_static_manifest.json">Exact displayed facts and file hashes</a> · <a href="index.html">Interactive model plan</a></p>'
             + ''.join(sections) + '</main></body></html>')
@@ -412,27 +461,28 @@ def main(argv=None):
     payload, receipt = _load_view(args.view_dir)
     payload = display_semantics.with_display_semantics(payload)
     geometry = json.loads(args.geometry.read_text(encoding="utf-8-sig"))
-    published_owners = {member["id"]: group["id"] for group in payload["groups"] for member in group["members"]}
-    published_ids = set(published_owners)
-    geometry_owners = {member["id"]: member["group_id"] for member in geometry["members"]}
-    if geometry_owners != published_owners or len(geometry["members"]) != len(published_ids):
-        raise ValueError("plan geometry does not preserve the published original member scope")
-    if geometry["source_identity"] != payload["source_identity"]:
+    trial = payload["output_function_version"] == "4"
+    validate_plan_geometry(payload, geometry)
+    if not trial and geometry["source_identity"] != payload["source_identity"]:
         raise ValueError("plan geometry source identity differs from published facts")
-    if geometry.get("coordinate_units") != "m" or geometry.get("analysis_plane", {}).get("origin") != payload["origin"] or geometry.get("analysis_plane", {}).get("basis") != payload["basis"]:
-        raise ValueError("plan geometry differs from the published metre plane")
     labels = {group["label"]: group["id"] for group in payload["groups"]}
     reference, target = labels[args.reference], labels[args.target]
     if reference == target:
         raise ValueError("select two distinct original groups")
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    if (args.output_dir / "plan_static_manifest.json").exists():
+        raise FileExistsError("choose a new directory to preserve earlier static plan artifacts")
     records = []
     with plt.rc_context({"font.family": _font(), "axes.unicode_minus": False, "text.parse_math": False,
                          "svg.fonttype": "path"}):
         _nominal_composition_plan(payload, geometry, args.output_dir, records)
         _furniture_type_plan(payload, geometry, args.output_dir, records)
-        _df_plan(payload, geometry, reference, args.output_dir, records)
-        _composition_plan(payload, geometry, reference, args.output_dir, records)
+        if trial:
+            for key in SCORE_TITLES:
+                _similarity_plan(payload, geometry, reference, key, args.output_dir, records)
+        else:
+            _df_plan(payload, geometry, reference, args.output_dir, records)
+            _composition_plan(payload, geometry, reference, args.output_dir, records)
         _description_plan(payload, geometry, args.output_dir, records)
         _member_plan(payload, geometry, reference, target, args.row_index, args.output_dir, records)
     delivery_assets = _delivery_assets(args.output_dir, records, payload)
@@ -442,16 +492,19 @@ def main(argv=None):
                 "script_sha256": _hash(Path(__file__)), "original_groups": len(payload["groups"]),
                 "display_semantics": payload["display_semantics"],
                 "display_semantics_helper_sha256": _hash(Path(display_semantics.__file__)),
-                "original_members": len(published_ids), "published_pairs": len(payload["pairs"]),
+                "original_members": len(geometry["members"]), "published_pairs": len(payload["pairs"]),
                 "member_rows": sum(len(pair["relations"]["rows"]) for pair in payload["pairs"]),
                 "geometry_scope": "complete selected Analysis triangles projected in their shared original metre plane",
-                "normalization": "DF/cF fixed 0..sqrt(2); member H shown in metres on a zero-based linear scale",
-                "DF_observed_range": _df_range(payload),
-                "DF_color_meaning": "continuous saved DF, never furniture classification",
                 "figures": records, "delivery_assets": delivery_assets}
+    if trial:
+        manifest.update(calibration=payload["calibration"], numeric_mode=payload["numeric_mode"],
+                        score_display_ranges={key: [0, 1] for key in SCORE_TITLES})
+    else:
+        manifest.update(normalization="DF/cF fixed 0..sqrt(2); member H shown in metres on a zero-based linear scale",
+                        DF_observed_range=_df_range(payload), DF_color_meaning="continuous saved DF, never furniture classification")
     path = args.output_dir / "plan_static_manifest.json"
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
-    print(json.dumps({"manifest": str(path), "figures": len(records), "original_groups": len(payload["groups"]), "original_members": len(published_ids)}, ensure_ascii=False))
+    print(json.dumps({"manifest": str(path), "figures": len(records), "original_groups": len(payload["groups"]), "original_members": manifest["original_members"]}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

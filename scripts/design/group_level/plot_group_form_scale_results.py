@@ -38,6 +38,7 @@ DIAGONAL = "#e2e6eb"
 SAME = "#b7dcca"
 DIFFERENT = "#9fc9e4"
 UNKNOWN = "#fff1cc"
+SCORE_TITLES = {"form": "Member form similarity", "composition": "Composition similarity"}
 
 
 def _hash(path):
@@ -196,6 +197,33 @@ def _plot_composition(payload, categories, output_dir, records):
     _save(fig, output_dir, "composition_matrix", "Saved type / effective-variant conclusions between placement instances, separate from nominal C combinations. Equal nominal type counts do not establish equal effective variants; D is the published different conclusion, never a DF threshold.", records)
 
 
+def _plot_score(payload, key, output_dir, records):
+    """Show a unit-interval trial score and each saved missing state by original pair."""
+    groups = payload["groups"]
+    index = {group["id"]: i for i, group in enumerate(groups)}
+    values = np.full((len(groups), len(groups)), np.nan)
+    fig, ax = plt.subplots(figsize=(11, 10), layout="constrained")
+    symbols = {"not_evaluated": "·", "not_available": "×", "invalid": "!"}
+    for pair in payload["pairs"]:
+        i, j = index[pair["group_a"]], index[pair["group_b"]]
+        score = pair["scores"][key]
+        if score["status"] == "computed":
+            values[i, j] = values[j, i] = score["observation"]
+        else:
+            for x, y in ((i, j), (j, i)):
+                ax.text(x, y, symbols[score["status"]], ha="center", va="center", fontsize=8, color=INK)
+    cmap = matplotlib.colormaps["Blues"].with_extremes(bad=MISSING)
+    image = ax.imshow(np.ma.masked_invalid(values), cmap=cmap, vmin=0, vmax=1, interpolation="nearest")
+    for i in range(len(groups)):
+        ax.add_patch(plt.Rectangle((i - .5, i - .5), 1, 1, color=DIAGONAL, linewidth=0))
+    _matrix_axes(ax, groups)
+    title = SCORE_TITLES[key]
+    ax.set_title(f"{title} | trial results\n· Not evaluated   × Unavailable   ! Invalid   Gray diagonal: unpublished", loc="left", pad=16)
+    fig.colorbar(image, ax=ax, fraction=.04, pad=.03, label="Similarity (higher is more similar)", ticks=[0, .25, .5, .75, 1])
+    _save(fig, output_dir, f"{key}_similarity_matrix",
+          f"{title} on a fixed 0–1 scale. Each cell reads a saved trial score for an original placement group pair.", records)
+
+
 def _type_key(payload):
     """Expose the shared nominal catalog instead of defining local identities."""
     return payload["display_semantics"]["types"]
@@ -289,9 +317,10 @@ def _plot_member_detail(payload, pair, output_dir, records):
                              gridspec_kw={"width_ratios": [1, 1, 1, 1, 1.4]})
     y = np.arange(len(rows))
     cf = [_value(row["cF"]) for row in rows]
+    trial = payload["output_function_version"] == "4"
     axes[0].barh(y, cf, height=.45, color="#315f91")
-    axes[0].set_xlim(0, math.sqrt(2))
-    axes[0].set_title("cF | fixed 0 to sqrt(2)")
+    axes[0].set_xlim(0, 1 if trial else math.sqrt(2))
+    axes[0].set_title("cF | fixed 0 to 1" if trial else "cF | fixed 0 to sqrt(2)")
     axes[0].set_xlabel("dimensionless")
     axes[0].set_yticks(y, labels, fontsize=8)
     for i, value in enumerate(cf):
@@ -337,7 +366,14 @@ def _plot_member_detail(payload, pair, output_dir, records):
     for ax in axes:
         ax.grid(axis="x", alpha=.2)
     axes[0].invert_yaxis()
-    fig.suptitle(f"Member form and scale | placement instance {ga['label']} (A) / {gb['label']} (B)\nAll {len(rows)} published member-pair rows; DF = {pair['form']['observation']:.6f}; no unique member correspondence implied", x=.02, ha="left", fontsize=14)
+    readings = (
+        ", ".join(f"{SCORE_TITLES[key]}: {q['observation']:.6f}" if q["status"] == "computed"
+                  else f"{SCORE_TITLES[key]}: {q['status'].replace('_', ' ')}" for key, q in pair["scores"].items())
+        if trial else f"DF = {pair['form']['observation']:.6f}" if pair["form"]["observation"] is not None
+        else f"DF: {pair['form']['status']}"
+    )
+    fig.suptitle(f"Member form and scale | placement instance {ga['label']} (A) / {gb['label']} (B)\n"
+                 f"All {len(rows)} published member-pair rows | {readings}", x=.02, ha="left", fontsize=14)
     fig.supxlabel("Endpoint dots use nominal T type colors; A/B use marker shapes. Ratios retain canonical B/A direction.\n"
                   "H/L/W describe full Analysis substitute ranges. Exact identities and statuses: source_values.json", fontsize=10)
     _save(fig, output_dir, "member_form_scale_detail", f"First published original placement instance pair {ga['label']} / {gb['label']}; every member relation retained. Endpoint colors identify nominal furniture types, and A/B marker roles retain canonical B/A direction. Effective variants remain unqualified.", records)
@@ -349,6 +385,8 @@ def _delivery_assets(output_dir, records, payload, selected):
     pair_label = f"{groups[selected['group_a']]['label']} / {groups[selected['group_b']]['label']}"
     titles = {"df_matrix": "1  Continuous DF: placement instance pairs",
               "composition_matrix": "2  Published effective-composition conclusions",
+              "form_similarity_matrix": "1  Member form similarity (trial)",
+              "composition_similarity_matrix": "2  Composition similarity (trial)",
               "group_description_overview": "3  Nominal types and original placement instances",
               "member_form_scale_detail": f"4  Member form and scale: instances {pair_label}"}
     canvas = Image.new("RGB", (1800, 1440), "#f1f5f9")
@@ -379,6 +417,9 @@ def _delivery_assets(output_dir, records, payload, selected):
                            for item in payload["display_semantics"]["types"])
     composition_catalog = ''.join(f"<li><span style=\"display:inline-block;width:1em;height:1em;background:{item['color']};border:1px solid #203448\"></span> {html.escape(item['label'])}: {item['group_count']} placement group instances</li>"
                                   for item in payload["display_semantics"]["compositions"])
+    explanation = ("Both trial scores use a fixed 0–1 scale. Higher values indicate more similarity. "
+                   if payload["output_function_version"] == "4" else
+                   "DF and cF use the theoretical 0 to √2 ruler. Published effective-composition conclusions preserve unknown. ")
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>Form + Scale | Four result views</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#203448;background:#f1f5f9;margin:0}main{max-width:1250px;margin:auto;padding:24px}'
             'section{background:white;padding:24px;margin:24px 0;border:1px solid #ccd7e2;border-radius:12px}img{display:block;max-width:100%;height:auto}a{color:#125b96}h1,h2{line-height:1.3}</style></head><body><main>'
@@ -386,9 +427,9 @@ def _delivery_assets(output_dir, records, payload, selected):
             f'<p>{html.escape(_scope_summary(payload))} · {len(payload["pairs"])} published instance pairs · {payload["member_row_count"]} member-pair rows.</p>'
             f'<p>G labels identify original placement group instances. T labels identify nominal furniture types; C labels identify exact nominal type-count compositions. {counts["unqualified_variant_members"]} member instances have unqualified effective variants. Equal nominal composition does not establish equal effective variants.</p>'
             f'<details open><summary>Shared nominal catalogs</summary><ul>{type_catalog}</ul><ul>{composition_catalog}</ul></details>'
-            f'<p>DF and cF are continuous observations on the theoretical 0 to √2 ruler. Published effective-composition conclusions preserve unknown. Dimensions describe Analysis / MassPatch substitutes. Member detail retains every row of instances {html.escape(pair_label)}.</p>'
+            f'<p>{explanation}Dimensions describe Analysis / MassPatch substitutes. Member detail retains every row of instances {html.escape(pair_label)}.</p>'
             '<p><a href="source_values.json">Exact plotted values, IDs and statuses</a> · <a href="figure_manifest.json">Source and file hash manifest</a></p>'
-            + ''.join(sections) + '<p>Spatial contexts remain unavailable; no spatial relationship plot is inferred. The saved sampling recipe is exploratory, not a calibrated architectural scale.</p></main></body></html>')
+            + ''.join(sections) + '<p>The saved recipe is provisional. Spatial context retains its published status.</p></main></body></html>')
     gallery_path = output_dir / "index.html"
     gallery_path.write_text(page, encoding="utf-8")
     return [{"name": path.name, "sha256": _hash(path), "bytes": path.stat().st_size} for path in (preview_path, gallery_path)]
@@ -409,7 +450,7 @@ def main(argv=None):
     if not payload["groups"] or not payload["pairs"]:
         raise ValueError("static delivery requires saved groups and pairs")
     types = _type_key(payload)
-    values, categories = _matrices(payload)
+    trial = payload["output_function_version"] == "4"
     selected = payload["pairs"][0]
     source_values = {"schema": "group-form-scale-static-source-values/v1",
                      "groups": [{**group, "members": [{key: value for key, value in member.items() if key != "sampling"}
@@ -418,14 +459,21 @@ def main(argv=None):
                      "selected_pair_id": selected["id"], "nominal_type_key": types,
                      "display_semantics": payload["display_semantics"],
                      "recipe": payload["recipe"], "input_files": payload["files"]}
+    if trial:
+        source_values.update(calibration=payload["calibration"], numeric_mode=payload["numeric_mode"])
     data_path = output_dir / "source_values.json"
     data_path.write_text(json.dumps(source_values, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     records = []
     with plt.rc_context({"font.family": _font(), "font.size": 10, "text.color": INK,
                          "axes.labelcolor": INK, "axes.titlecolor": INK, "svg.fonttype": "none",
                          "axes.unicode_minus": False, "text.parse_math": False}):
-        _plot_df(payload, values, output_dir, records)
-        _plot_composition(payload, categories, output_dir, records)
+        if trial:
+            for key in SCORE_TITLES:
+                _plot_score(payload, key, output_dir, records)
+        else:
+            values, categories = _matrices(payload)
+            _plot_df(payload, values, output_dir, records)
+            _plot_composition(payload, categories, output_dir, records)
         _plot_groups(payload, types, output_dir, records)
         _plot_member_detail(payload, selected, output_dir, records)
     delivery_assets = _delivery_assets(output_dir, records, payload, selected)
@@ -435,18 +483,25 @@ def main(argv=None):
                 "original_groups": len(payload["groups"]), "original_members": sum(len(group["members"]) for group in payload["groups"]),
                 "published_pairs": len(payload["pairs"]), "published_member_rows": payload["member_row_count"],
                 "selected_pair_id": selected["id"], "selected_pair_member_rows": len(selected["relations"]["rows"]),
-                "DF_display_range": [0, math.sqrt(2)], "DF_observed_range": _df_range(payload),
-                "DF_color_meaning": "continuous saved DF, never furniture classification",
                 "display_semantics": payload["display_semantics"],
                 "display_semantics_helper_sha256": _hash(Path(display_semantics.__file__)),
                 "diagonal": "unpublished; never substituted with zero",
                 "composition_counts": dict(Counter((pair["composition"].get("observation") or {}).get("conclusion", "unavailable") for pair in payload["pairs"])),
                 "spatial_status_counts": dict(Counter(pair["spatial"]["status"] for pair in payload["pairs"])),
                 "metric_recomputation": False, "source_ifc_read": False, "input_artifacts": receipt["input_artifacts"],
-                "figures": records, "delivery_assets": delivery_assets, "limitations": ["K128/M36 is an exploratory saved recipe, not a calibrated default.",
+                "figures": records, "delivery_assets": delivery_assets, "limitations": [
+                    "Order-four area moments are a provisional physical recipe." if trial else "K128/M36 is an exploratory saved recipe, not a calibrated default.",
                     "Substitute surfaces retain overlap/internal faces; dimensions are not detailed Body dimensions.",
                     "Static member detail selects the first original pair by saved order; all pair rows remain in source_values.json and the interactive viewer.",
                     "Spatial facts retain their published status; no distances or reference field are manufactured."]}
+    if trial:
+        manifest.update(calibration=payload["calibration"], numeric_mode=payload["numeric_mode"],
+                        score_display_ranges={key: [0, 1] for key in SCORE_TITLES},
+                        score_status_counts={key: dict(Counter(pair["scores"][key]["status"] for pair in payload["pairs"]))
+                                             for key in SCORE_TITLES})
+    else:
+        manifest.update(DF_display_range=[0, math.sqrt(2)], DF_observed_range=_df_range(payload),
+                        DF_color_meaning="continuous saved DF, never furniture classification")
     manifest_path = output_dir / "figure_manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({"output_directory": str(output_dir), "figures": len(records), "manifest_sha256": _hash(manifest_path),

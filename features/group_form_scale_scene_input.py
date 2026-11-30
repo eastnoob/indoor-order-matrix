@@ -7,6 +7,9 @@ from .group_form_scale import MemberGeometry, OVERLAP_POLICY
 from .scene_contract import NeutralSceneV2
 
 
+GEOMETRY_FAILURE = "form_scale_geometry_failure"
+
+
 def _qualification_reason(qualification, meshes, *, frame=None, member_id=None):
     """Explain a failed substitute handoff without borrowing another consumer's role."""
     if not isinstance(qualification, Mapping):
@@ -105,6 +108,17 @@ def form_scale_scene_inputs(scene, *, geometry_qualification):
                                "meaning": "retained source surfaces include overlapping/internal faces; not a union exterior"},
             "transform_policy": "neutral substitute meshes already transformed; no placement or source-unit replay",
         }
+        if source is not None:
+            parts = (substitute.provenance.get("analysis_parts") or ()) if substitute is not None else ()
+            failed_part = next((part["reason"] for part in parts if isinstance(part, Mapping)
+                                and part.get("status") != "extracted" and isinstance(part.get("reason"), str)), None)
+            attempted = bool(requested) or (isinstance(qualification, Mapping)
+                                           and qualification.get("transform_applied") is False)
+            # Preserve a rejected claim or source part separately from absent Analysis evidence.
+            if reason and attempted:
+                provenance[GEOMETRY_FAILURE] = reason
+            elif failed_part:
+                provenance[GEOMETRY_FAILURE] = failed_part
         if source is not None and "form_scale_family" in source.factual_properties:
             # The family is a source fact on the original member, independent of the substitute.
             provenance["form_scale_family"] = _json_value(source.factual_properties["form_scale_family"])
