@@ -1,5 +1,24 @@
 # Form + Scale v1 implementation evidence and ledger
 
+<a id="category-count-and-paired-furniture-v7"></a>
+
+## 类别件数与配对质量（2026-11-30，v7）
+
+两个读数都作用于原家具组对，范围为 0–1。选择参照组后，主图在真实原组轮廓上显示类别与件数。组对详情可展开查看已配对家具相似度。
+
+- **类别与件数。** 设各类可配对数之和为 `K = Σ min(n_A[c], n_B[c])`，主分为 `K / (N_A + N_B − K)`。两个组的原件数、已认证类别与各类计数决定读数。
+- **已配对家具。** 每件原家具至多配一次，只在同类别配对。先最大化已认证的同一名义型号配对数，再最大化其余候选的数值边权。IFC 入口核对来源、原实例、型号标签和类型关联。其余候选用实测 H／L／W 相似度乘以 `1 − 形态距离`。几何量取自合格 Analysis 替身。配对得分总和除以 `K`，保存覆盖件数与差异最大的一对。
+- **缺证。** 类别或范围缺证时，保留已知类别中的候选配对。已知 `K = 0` 时，配对分不适用。几何缺证时，用全配对分母对可行匹配的上下界求平均，并保留明确的缺证状态。尺寸或形态其中一项有证时，可用它限定边权上界。
+
+同一 IFC 的 37 个原组、95 件家具、666 个组对均发布两个点值。禁用数值复用后，666 对及 4,386 条原成员关系与发布一致。暖缓存重放沿用完全相同的原始收据，内核调用为零。
+
+| 真实组对 | 类别与件数 | 已配对家具 | 覆盖 |
+| --- | ---: | ---: | --- |
+| G01 / G16，少一把同款椅子 | 0.666667 | 1.000000 | 2/3，2/2 |
+| G01 / G04，同件数、不同款椅子 | 1.000000 | 0.911166 | 3/3，3/3 |
+
+以本页既有真实 IFC 命令改用 `--output-version 7 --numeric-mode auto --verify-exhaustive` 即可复算。最终收据位于 `outputs/design/group_form_scale_ifc/category-paired-v7-20261130-verified`。交互结果、原位图和静态矩阵分别位于 `outputs/design/group_form_scale_view/category-paired-v7-20261130-verified-{results,plan,matrix}`。真实场景的跨型号组对只覆盖这一种椅子替换。同尺寸四腿与双柱桌的控制用例验证了形态可以独立区分，跨型号量尺仍待更多实物定标。
+
 Plan: [2026-11-24 implementation](../../superpowers/plans/2026-11-24-group-form-scale-implementation.md). Spec: [final contract](../../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md).
 
 <a id="overall-similarity-v6-trial"></a>

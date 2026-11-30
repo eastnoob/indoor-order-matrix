@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 import hashlib
@@ -29,6 +29,7 @@ from features import group_form_scale_evidence_package as package  # noqa: E402
 from features import group_form_scale_v4 as v4  # noqa: E402
 from features import group_form_scale_v5 as v5  # noqa: E402
 from features import group_form_scale_v6 as v6  # noqa: E402
+from features import group_form_scale_v7 as v7  # noqa: E402
 from features.field_core import FieldQuery, _json_value, serialize_evidence_package_output  # noqa: E402
 from features.group_form_scale import FormScaleRecipe, MemberGeometry, OVERLAP_POLICY, SAMPLER  # noqa: E402
 from features.group_form_scale_scene_input import form_scale_scene_inputs  # noqa: E402
@@ -236,7 +237,7 @@ def read_exact_analysis_part(part, *, source_id, representation_ref, length_scal
     return mesh, audit
 
 
-def _native_family_facts(products, namespace):
+def _native_family_facts(products, namespace, *, attest_model=False):
     """Read source family properties and corroborate them against occurrence type links."""
     by_type, by_family = defaultdict(set), defaultdict(set)
     rows = {}
@@ -279,6 +280,9 @@ def _native_family_facts(products, namespace):
             "status": "conflict" if conflict else "qualified" if qualified else "missing",
             "source_refs": sorted(set(refs)), "type_ref": type_ref,
             "source_labels": sorted(labels), "method": "IFC OM_Layout.TypeFamilyId corroborated by source type links",
+            # A family inherited by an occurrence without its own type link is insufficient for model equality.
+            **({"nominal_model_id": candidate if qualified and type_ref in corroborated else None}
+               if attest_model else {}),
             "reason": ("source family and IFC type relations disagree" if conflict else
                        None if qualified else "no source-qualified family mapping"),
         }
@@ -336,7 +340,7 @@ def _native_category_facts(products, families, namespace, category_map):
 
 def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_source,
                   family_namespace=None, numeric_mode=None, pairs=None, numeric_pairs=(),
-                  category_map=None, dimension_policy=None):
+                  category_map=None, dimension_policy=None, output_version="3"):
     """Extract only existing Analysis parts under separate substitute ownership.
 
     Direct substitute source triangles bypass native tessellation. Source vertices
@@ -370,7 +374,7 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
                          for group in authored)
         source_member_ids = {ref.removeprefix("ifc-object:") for group in all_authored for ref in group.member_refs}
         original_products = {key: products[key] for key in sorted(source_member_ids & products.keys())}
-        family_facts = _native_family_facts(original_products, family_namespace)
+        family_facts = _native_family_facts(original_products, family_namespace, attest_model=output_version == "7")
         if category_map is not None:
             category_facts = _native_category_facts(original_products, family_facts, family_namespace, category_map)
         family_objects = {key: MemberGeometry(key, (), fact["type_ref"], None, (key,), False,
@@ -381,7 +385,11 @@ def extract_scene(source, *, ifc_module, group_limit, all_groups, frame, up, up_
                           if (fact := family_facts.get(key.removeprefix("ifc-object:"))) is not None}
         request = dict(source_namespace=family_namespace, numeric_mode=numeric_mode, pairs=pairs,
                        numeric_pairs=numeric_pairs)
-        if category_map is not None:
+        if output_version == "7":
+            *_, cases, needed = v7.plan_requests(authored, family_objects, **request)
+            numeric_group_count = sum(any(block.eligible - block.equivalent for block in blocks.values())
+                                      for _, _, blocks in cases.values()) if numeric_mode != "labels" else 0
+        elif category_map is not None:
             *_, cases, dimensions, surfaces = v5.plan_requests(
                 authored, family_objects, **request, dimension_policy=dimension_policy)
             needed = dimensions | surfaces
@@ -539,10 +547,11 @@ def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, 
                    solver_methods="locked kernel SciPy assignment/HiGHS versions and explicit numerical controls")
     arguments = dict(up=up, recipe=recipe, parameter_sources=sources, query=query,
                      source_identity=source_identity, cache_path=cache_path, analysis_context=scene.context)
-    is_trial = output_version in {"4", "5", "6"}
-    implementation = {"4": v4, "5": v5, "6": v5}.get(output_version, package.kernel)
-    # Monitor the reused numerical entry point so warming the v6 cache cannot silently run v5.
-    entry_point = {v4: "calculate_group_form_scale_v4", v5: "calculate_group_form_scale_v5"}.get(
+    is_trial = output_version in {"4", "5", "6", "7"}
+    implementation = {"4": v4, "5": v5, "6": v5, "7": v7}.get(output_version, package.kernel)
+    # Monitor the actual numerical entry point for the selected publication.
+    entry_point = {v4: "calculate_group_form_scale_v4", v5: "calculate_group_form_scale_v5",
+                   v7: "calculate_group_form_scale_v7"}.get(
         implementation, "calculate_group_form_scale")
     if is_trial:
         arguments.update(version=output_version, numeric_mode=numeric_mode, numeric_pairs=numeric_pairs)
@@ -583,32 +592,36 @@ def _verify_exhaustive(groups, members, *, result, recipe, up, source_identity, 
     runtime = {}
     start = perf_counter()
     category_first = output_version in {"5", "6"}
-    calculate = v5.calculate_group_form_scale_v5 if category_first else v4.calculate_group_form_scale_v4
+    calculate = {"5": v5.calculate_group_form_scale_v5, "6": v5.calculate_group_form_scale_v5,
+                 "7": v7.calculate_group_form_scale_v7}.get(output_version, v4.calculate_group_form_scale_v4)
     options = {"dimension_policy": dimension_policy} if category_first else {}
     exhaustive = calculate(
         groups, members, up=up, recipe=recipe, source_namespace=source_identity["sha256"],
         numeric_mode=numeric_mode, numeric_pairs=numeric_pairs, runtime=runtime, reuse=False, **options)
     actual = {(item.target["identity"], item.channel): item for item in result["raw_output"].outputs}
     checked_rows = 0
+    scores = (package.V7_SCORES.items() if output_version == "7" else
+              (("group_member_form_difference", "form"), ("group_member_form_similarity", "form_similarity"),
+               ("group_composition_similarity", "composition_similarity")))
+    composition_key = "category_count_overlap" if output_version == "7" else "assignment"
     for identity, pair in exhaustive["pairs"].items():
-        for name, key in (("group_member_form_difference", "form"),
-                          ("group_member_form_similarity", "form_similarity"),
-                          ("group_composition_similarity", "composition_similarity")):
+        for name, key in scores:
             item, expected = actual[identity, name], pair[key]
             if item.status.value != expected["status"] or item.observation != expected["value"]:
                 raise AssertionError(f"no-reuse replay disagrees for {identity} / {name}")
-            if category_first and key == "form" and _json_value(item.provenance["form"]) != expected:
-                raise AssertionError(f"no-reuse replay disagrees for {identity} category form coverage")
+            if ((output_version == "7" or (category_first and key == "form"))
+                    and _json_value(item.provenance[key]) != expected):
+                raise AssertionError(f"no-reuse replay disagrees for {identity} / {name} evidence")
         if output_version == "6":
             item = actual[identity, v6.CHANNEL]
             expected = v6.overall_similarity(pair)
             if (item.status.value != expected["status"] or item.observation != expected["value"]
                     or _json_value(item.provenance["overall_similarity"]) != expected):
                 raise AssertionError(f"no-reuse replay disagrees for {identity} / {v6.CHANNEL}")
-        for name, expected in (("composition_comparison", pair["composition"]["assignment"]),
+        for name, expected in (("composition_comparison", pair["composition"][composition_key]),
                                ("member_form_scale_relations", pair["relations"])):
             actual_observation = _json_value(actual[identity, name].observation)
-            actual_fact = actual_observation["assignment"] if name == "composition_comparison" else actual_observation["relations"]
+            actual_fact = actual_observation[composition_key] if name == "composition_comparison" else actual_observation["relations"]
             if actual_fact != expected:
                 raise AssertionError(f"no-reuse replay disagrees for {identity} / {name}")
         checked_rows += len(pair["relations"])
@@ -640,10 +653,14 @@ def _coverage(result):
     forms = [item for item in raw.outputs if item.channel == "group_member_form_difference"]
     rows = [row for item in raw.outputs if item.channel == "member_form_scale_relations"
             for row in item.observation["relations"]]
+    category_scores = [item for item in raw.outputs if item.channel == v7.CATEGORY_CHANNEL]
     return {"original_group_count": len(descriptions),
             "distinct_original_member_count": len({member["member_id"] for item in descriptions for member in item.observation["members"]}),
-            "requested_group_pairs": len(forms), "requested_member_rows": len(rows),
+            "requested_group_pairs": len(category_scores) if raw.output_function_version == "7" else len(forms),
+            "requested_member_rows": len(rows),
             "computed_member_form_rows": sum(row["cF"]["status"] == "computed" for row in rows),
+            **({"score_states": {name: dict(Counter(item.status.value for item in raw.outputs if item.channel == name))
+                                 for name in package.V7_SCORES}} if raw.output_function_version == "7" else {}),
             "pairs": [{"pair_id": item.target["identity"], "DF": item.observation,
                        "status": item.status.value, "form": dict(item.provenance["form"])} for item in forms],
             "spatial_context": [{"pair_id": item.target["identity"], "status": item.status.value,
@@ -775,14 +792,14 @@ def build_parser():
     scope.add_argument("--all-groups", action="store_true")
     parser.add_argument("--up", type=float, nargs=3, required=True)
     parser.add_argument("--up-source", type=_nonempty, required=True)
-    parser.add_argument("--output-version", choices=("3", "4", "5", "6"), default="3",
-                        help="4 enables family-first, 5 category-first, and 6 overall similarity")
+    parser.add_argument("--output-version", choices=("3", "4", "5", "6", "7"), default="3",
+                        help="7 publishes category-count overlap and matched-furniture quality independently")
     parser.add_argument("--numeric-mode", choices=v4.NUMERIC_MODES)
     parser.add_argument("--numeric-pair", nargs=2, action="append", default=(), metavar=("GROUP_A", "GROUP_B"),
                         help="Add a canonical original-ID pair to numerical auto mode")
     parser.add_argument("--verify-exhaustive", action="store_true",
                         help="Compare trial evidence to a replay without numerical memoization")
-    parser.add_argument("--category-map", type=Path, help="v5/v6 JSON with source_sha256 and verified family categories")
+    parser.add_argument("--category-map", type=Path, help="v5–v7 JSON with source_sha256 and verified family categories")
     parser.add_argument("--dimension-policy", type=Path, help="v5/v6 sourced close, different and uncertainty JSON")
     integer_names = {"sample_count", "yaw_steps", "sampling_seed", "transport_max_iterations"}
     for name in RECIPE_NAMES:
@@ -794,12 +811,14 @@ def main(argv=None):
     """Execute the explicit IFC scope, emit reproducible raw evidence and verify replay."""
     parser = build_parser()
     args = parser.parse_args(argv)
-    category_first = args.output_version in {"5", "6"}
-    is_trial = args.output_version in {"4", "5", "6"}
+    category_first = args.output_version in {"5", "6", "7"}
+    is_trial = args.output_version in {"4", "5", "6", "7"}
     if not is_trial and (args.numeric_mode or args.numeric_pair or args.verify_exhaustive):
-        parser.error("numeric options require --output-version 4, 5 or 6")
-    if not category_first and (args.category_map or args.dimension_policy):
-        parser.error("category and dimension policies require --output-version 5 or 6")
+        parser.error("numeric options require --output-version 4 or later")
+    if args.category_map and not category_first:
+        parser.error("--category-map requires --output-version 5 or later")
+    if args.dimension_policy and args.output_version not in {"5", "6"}:
+        parser.error("--dimension-policy requires --output-version 5 or 6")
     if category_first and args.numeric_pair:
         parser.error("--numeric-pair applies to v4; later trials evaluate evidence gates for every selected pair")
     mode = (args.numeric_mode or "auto") if is_trial else None
@@ -823,7 +842,7 @@ def main(argv=None):
              "numeric_pairs": args.numeric_pair} if is_trial else {}
     if category_first:
         scope.update(category_map=_category_mapping(args.category_map, source_before["sha256"]),
-                     dimension_policy=policy)
+                     dimension_policy=policy, output_version=args.output_version)
     scene, qualification, extraction = extract_scene(source, ifc_module=module,
         group_limit=args.group_limit, all_groups=args.all_groups, frame=frame,
         up=tuple(args.up), up_source=args.up_source, **scope)
@@ -871,7 +890,7 @@ def main(argv=None):
                       extraction_after_open_seconds=extraction_seconds - open_seconds, exhaustive=exhaustive)
         report["geometry_error"].pop("finite_sampling_error")
         report["geometry_error"]["surface_integration"] = "order-four surface moments; calibration pending"
-    if category_first:
+    if args.output_version in {"5", "6"}:
         report["dimension_policy"] = policy
     _write_json(output / "report.json", report)
     _write_json(output / "view_manifest.json", view)

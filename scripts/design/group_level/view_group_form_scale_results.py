@@ -21,7 +21,7 @@ import sys
 SEMANTICS_HELPER = Path(__file__).resolve().with_name("form_scale_display_semantics.py")
 if str(SEMANTICS_HELPER.parent) not in sys.path:
     sys.path.insert(0, str(SEMANTICS_HELPER.parent))
-from form_scale_display_semantics import with_display_semantics
+from form_scale_display_semantics import PAIRED_FURNITURE_SCRIPT, with_display_semantics
 
 
 CHANNELS = (
@@ -33,7 +33,11 @@ SCORE_CHANNELS = {"form": "group_member_form_similarity",
                   "composition": "group_composition_similarity"}
 OVERALL_SCORE_CHANNELS = {"overall": "group_overall_similarity",
                           "composition": SCORE_CHANNELS["composition"]}
+PAIRED_SCORE_CHANNELS = {"composition": "group_category_count_similarity",
+                         "paired": "group_paired_furniture_similarity"}
 SCORE_SCALES = {
+    "7": {"group_category_count_similarity": "group-form-scale.category-count-jaccard/v1",
+          "group_paired_furniture_similarity": "group-form-scale.paired-furniture-similarity-trial/v1"},
     "4": {"group_member_form_similarity": "group-form-scale.member-form-similarity-trial/v1",
           "group_composition_similarity": "group-form-scale.composition-similarity-trial/v1"},
     "5": {"group_member_form_similarity": "group-form-scale.category-form-similarity-trial/v1",
@@ -108,15 +112,35 @@ def _overall_details(record, score, identity):
     return details
 
 
+def _paired_details(record, score, identity):
+    """Read published applicability, coverage and bounds without creating a score in the view."""
+    details = record.get("provenance", {}).get("paired_furniture_similarity")
+    if (not isinstance(details, dict) or details.get("value") != score["observation"]
+            or details.get("status") != score["status"]):
+        raise ValueError(f"paired score evidence conflicts with its publication: {identity}")
+    state = details.get("state")
+    lower, upper = details.get("lower_bound"), details.get("upper_bound")
+    expected_status = {"computed": "computed", "not_applicable": "not_available",
+                       "category_unresolved": "not_available", "not_evaluated": "not_evaluated",
+                       "bounded": "partial"}
+    if (expected_status.get(state) != score["status"]
+            or (state == "bounded" and (type(lower) not in (float, int) or type(upper) not in (float, int)
+                                         or not 0 <= lower <= upper <= 1))
+            or (state != "bounded" and (lower is not None or upper is not None))):
+        raise ValueError(f"malformed paired similarity state or bounds: {identity}")
+    return details
+
+
 def build_payload(input_dir, output_path):
     """Collect all published groups, pairs and member rows without selecting winners."""
     loaded = {name: _load(input_dir / name) for name in FILES}
     raw, facts, report, manifest = (loaded[name] for name in FILES)
     version = raw.get("output_function_version")
     is_trial = version in SCORE_SCALES
-    category_first = version in {"5", "6"}
+    category_first = version in {"5", "6", "7"}
     is_v6 = version == "6"
-    score_channels = OVERALL_SCORE_CHANNELS if is_v6 else SCORE_CHANNELS
+    is_v7 = version == "7"
+    score_channels = {"6": OVERALL_SCORE_CHANNELS, "7": PAIRED_SCORE_CHANNELS}.get(version, SCORE_CHANNELS)
     records = {}
     for record in raw.get("outputs", ()):
         target = record.get("target", {}).get("identity")
@@ -204,6 +228,10 @@ def build_payload(input_dir, output_path):
                 form_evidence=_score(records.get((identity, shape_name)), identity, shape_name, version),
                 overall_details=_overall_details(records[identity, overall_name], pairs[-1]["scores"]["overall"], identity),
             )
+        if is_v7:
+            paired_name = score_channels["paired"]
+            pairs[-1]["paired_details"] = _paired_details(records[identity, paired_name],
+                                                            pairs[-1]["scores"]["paired"], identity)
     files = []
     for name in FILES:
         path = input_dir / name
@@ -256,10 +284,10 @@ p{margin:6px 0 12px}.muted,small{color:var(--muted)}.intro{max-width:950px}.card
 </main><script id="published-data" type="application/json">__DATA__</script><script>
 'use strict';
 const data=JSON.parse(document.getElementById('published-data').textContent);
-const version=data.output_function_version, overall=version==='6';
-const trial=['4','5','6'].includes(version), categoryFirst=['5','6'].includes(version);
-const lead=overall?'overall':'form';
-const scoreNames={[lead]:overall?'家具组综合相似度':'成员形态相似度',composition:'构成相似度'};
+const version=data.output_function_version, overall=version==='6', paired=version==='7';
+const trial=['4','5','6','7'].includes(version), categoryFirst=['5','6','7'].includes(version);
+const lead=paired?'composition':overall?'overall':'form';
+const scoreNames=paired?{composition:'类别与件数相似度'}:{[lead]:overall?'家具组综合相似度':'成员形态相似度',composition:'构成相似度'};
 const groups=new Map(data.groups.map(g=>[g.id,g]));
 const pairs=new Map(data.pairs.map(p=>[p.id,p]));
 const semantics=data.display_semantics,nominalTypes=new Map(semantics.types.map(t=>[t.id,t])),typesByRef=new Map(semantics.types.map(t=>[t.type_ref,t])),nominalCompositions=new Map(semantics.compositions.map(c=>[c.id,c]));
@@ -310,8 +338,15 @@ function categoryFacts(pair){
     const counts=side=>Object.entries(side.counts).map(([key,count])=>`${key} × ${count}`).concat(side.unknown_members.length?`未知 × ${side.unknown_members.length}`:[]).join('，')||'无已核实类别';
     return `<strong>类别件数${outcome}</strong><br>A · ${esc(counts(proof.a))}<br>B · ${esc(counts(proof.b))}<br>`;
 }
-/** Present both scores and preserve the independent family/assignment evidence. */
+__PAIRED_FURNITURE_SCRIPT__
+/** Present the published headline and its evidence for the selected original pair. */
 function renderTrialPair(pair,ga,gb){
+    if(paired){
+        $('stats').innerHTML=`<div class="stat"><strong>${esc(scoreText(pair.scores.composition))}</strong><span>${scoreNames.composition}</span></div>`;
+        $('composition').innerHTML=categoryFacts(pair);
+        $('formReason').innerHTML=pairedFurnitureDetails(pair,(id,side)=>memberLabel(side==='A'?ga:gb,id));
+        return;
+    }
     const c=pair.composition.observation,family=c?.family_composition,assignment=c?.assignment;
     const details=pair.overall_details;
     const basisNames={category_counts:'类别件数已区分',extents:'尺寸已区分',effective_specification:'有效规格已核实',composition:'采用构成分',composition_and_form:'构成分经同类形态复核',category_count_bound:'类别件数给出的上限'};
@@ -323,24 +358,29 @@ function renderTrialPair(pair,ga,gb){
 /** Switch the result headings and legends to the numerical v4 publication. */
 function setupTrial(){
     document.querySelector('header h1').textContent='家具组相似度 · 试算';
-    document.querySelector('header p').textContent='选择两个摆放组，查看'+scoreNames[lead]+'和构成相似度。';
+    document.querySelector('header p').textContent=paired?'选择两个摆放组，查看类别与件数相似度及配对明细。':'选择两个摆放组，查看'+scoreNames[lead]+'和构成相似度。';
     const guide=$('scope').closest('section');
-    guide.querySelector('h2').textContent='这两个分数怎么看';
+    guide.querySelector('h2').textContent=paired?'相似度怎么看':'这两个分数怎么看';
     const [first,second]=guide.querySelectorAll('p');
-    first.textContent=overall?'综合分采用构成分。需要复核且得到同类形态结果时，按涉及的原家具件数扣减。类别件数足以区分但构成分缺证时，显示可证的分数上限。':categoryFirst?'先比较两组的类别件数。构成分在同类中优先配同族，再核对有效规格和实测尺寸。触发形态复核时，按同类发布形态结果及覆盖范围。':'形态分比较两组全部家具的外形和比例。构成分先尽量配对同族家具，再比较每对的形态和实测高、长、宽，并计入多出的件数。';
+    first.textContent=paired?'矩阵比较两组各个家具类别的件数。选中组对后，可展开查看已配对家具的相似度。':overall?'综合分采用构成分。需要复核且得到同类形态结果时，按涉及的原家具件数扣减。类别件数足以区分但构成分缺证时，显示可证的分数上限。':categoryFirst?'先比较两组的类别件数。构成分在同类中优先配同族，再核对有效规格和实测尺寸。触发形态复核时，按同类发布形态结果及覆盖范围。':'形态分比较两组全部家具的外形和比例。构成分先尽量配对同族家具，再比较每对的形态和实测高、长、宽，并计入多出的件数。';
     second.textContent='两项各用固定 0–1 量尺，越高越相似。形态来自 Analysis / MassPatch 源表面。当前配方仍在校准。';
-    document.querySelector('a[href="#matrices"]').textContent='双指标矩阵';
+    document.querySelector('a[href="#matrices"]').textContent=paired?'类别与件数矩阵':'双指标矩阵';
     document.querySelector('a[href="#pairCard"]').textContent='组对证据';
     $('sort').previousSibling.textContent='组对排序';
     $('sort').options[1].text='按'+scoreNames[lead]+'从小到大';
     $('sort').options[2].text='按'+scoreNames[lead]+'从大到小';
     for(const [index,article] of [...$('matrices').querySelectorAll('article')].entries()){
+        if(paired&&index===1){article.hidden=true;continue;}
         article.querySelector('h2').textContent=Object.values(scoreNames)[index];
         article.querySelector('p').textContent='固定量尺 0–1，越深越相似。— 未发布自比较，· 未计算，◐ 部分可用，× 不可用或无效。'+(overall&&index===0?' ≤ 仅有上限。':'');
     }
     $('matrices').querySelector('small').textContent='0 → 1';
     $('matrices').querySelector('.chart-key').outerHTML='<div class="key"></div><small>0 → 1</small>';
     $('transport').previousElementSibling.textContent='查看形态比较的成员分摊';
+    if(paired){
+        $('transport').closest('details').hidden=true;
+        $('matrices').querySelector('.matrix-grid').style.gridTemplateColumns='minmax(0, 1fr)';
+    }
     $('groupViews').nextElementSibling.hidden=true;
     $('memberDetails').querySelector('p').textContent='每行是一对原家具。cF 是 0–1 的成员形态差异。H / L / W 是两端的米制范围，rH / rL / rW 是 B / A 倍比。';
 }
@@ -401,7 +441,7 @@ function renderMatrix(){
     const n=data.groups.length,step=20,pad=52,size=n*step+pad+8;
     const counts={same:0,different:0,unknown:0,missing:0};
     for(const pair of data.pairs){const c=pair.composition.observation?.conclusion;counts[c in counts?c:'missing']++;}
-    for(const kind of [lead,'composition']){
+    for(const kind of paired?[lead]:[lead,'composition']){
         let shapes='';
         for(let i=0;i<n;i++){
             const g=data.groups[i];
@@ -501,7 +541,7 @@ function renderMetadata(){const source=data.source_identity||{};$('metadata').in
 $('scope').textContent=`${semantics.counts.nominal_types} 种名义型号 · ${semantics.counts.nominal_compositions} 种型号数量组合 · ${semantics.counts.group_instances} 个摆放组实例 · ${semantics.counts.member_instances} 个成员实例 · ${data.pairs.length} 个实例对 / ${data.member_row_count} 行成员关系`;
 if(trial)setupTrial();
 $('sort').addEventListener('change',()=>rebuildOptions($('pairSelect').value));$('pairSelect').addEventListener('change',renderPair);rebuildOptions();renderMatrix();renderGroupOverview();renderMetadata();renderSemanticSummary();
-</script></body></html>'''
+</script></body></html>'''.replace('__PAIRED_FURNITURE_SCRIPT__', PAIRED_FURNITURE_SCRIPT)
 
 
 def main(argv=None):
@@ -567,7 +607,8 @@ def main(argv=None):
     if payload["output_function_version"] in SCORE_SCALES:
         receipt.update(calibration=payload["calibration"], numeric_mode=payload["numeric_mode"],
                        score_display_ranges={name: [0, 1] for name in (
-                           OVERALL_SCORE_CHANNELS if payload["output_function_version"] == "6" else SCORE_CHANNELS)})
+                           {"6": OVERALL_SCORE_CHANNELS, "7": PAIRED_SCORE_CHANNELS}.get(
+                               payload["output_function_version"], SCORE_CHANNELS))})
     (output_dir / "view_receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({key: receipt[key] for key in ("html", "html_sha256", "original_groups", "published_pairs", "embedded_member_rows", "embedded_sample_points")}, ensure_ascii=False))
     return 0

@@ -150,3 +150,29 @@ def with_display_semantics(payload):
 
 
 __all__ = ["with_display_semantics"]
+
+PAIRED_FURNITURE_SCRIPT = r"""
+/** Render a saved pair reading and identify the furniture behind the score. */
+function pairedFurnitureDetails(pair, memberName) {
+    const details=pair.paired_details, score=pair.scores.paired;
+    const states={not_applicable:'不适用 · 没有可配对的同类家具',
+                  category_unresolved:'类别或成员范围待核实',
+                  not_evaluated:'待测量 · 需要几何证据'};
+    const value=typeof score.observation==='number'?num(score.observation,4):
+        states[details.state]||'分数未定 · 上限 '+Math.ceil(details.upper_bound*10000)/10000;
+    const count=details.pair_count;
+    const coverage=count===null?'已确认可配 '+details.known_pair_count+' 对':
+        '覆盖件数 A '+count+'/'+details.original_count_a+' · B '+count+'/'+details.original_count_b;
+    const basis={qualified_nominal_model:'已核实为同一型号',extents_and_form:'实测尺寸与形态',
+                 geometry_bound:'缺少部分几何证据',geometry_not_requested:'待测量'};
+    const names=row=>esc(memberName(row.member_a,'A'))+' ↔ '+esc(memberName(row.member_b,'B'));
+    const worst=details.most_different;
+    const lowest=worst&&worst.value<1?'<p>差异最大的一对 · '+names(worst)+' · '+num(worst.value,4)+'</p>':'';
+    const rows=details.matches.map(row=>'<li>'+names(row)+' · '+esc(basis[row.basis])+
+        (row.value===null?'':' · '+num(row.value,4))+'</li>').join('');
+    const heading=details.matches_confirmed?'配对明细':'已知类别中的候选配对';
+    return '<details class="paired-furniture"><summary>查看已配对家具相似度</summary><p><strong>'+
+        esc(value)+'</strong><br>'+esc(coverage)+'</p>'+lowest+
+        (rows?'<p>'+heading+'</p><ul>'+rows+'</ul>':'')+'</details>';
+}
+"""

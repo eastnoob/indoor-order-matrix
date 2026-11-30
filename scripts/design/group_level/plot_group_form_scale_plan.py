@@ -294,7 +294,8 @@ def _similarity_plan(payload, geometry, reference, key, output, records):
     group = next(group for group in payload["groups"] if group["id"] == reference)
     pairs = _pair_lookup(payload, reference)
     scores = {group_id: pair["scores"][key] for group_id, pair in pairs.items()}
-    title = SCORE_TITLES[key]
+    is_v7 = payload["output_function_version"] == "7"
+    title = "类别与件数相似度" if is_v7 else SCORE_TITLES[key]
     fig, ax = _base(geometry, f"模型平面 · {title}（试算）",
                     f"参照实例 {group['label']}（绿色斜线） · 固定 0–1 · 越深越相似", payload)
     cmap, norm = matplotlib.colormaps["Blues"], Normalize(0, 1)
@@ -393,7 +394,7 @@ def _member_plan(payload, geometry, reference, target, row_index, output, record
                     bbox={"boxstyle": "round,pad=.5", "fc": "white", "ec": colors[row[key]], "lw": 1.6},
                     arrowprops={"arrowstyle": "-", "color": colors[row[key]], "lw": 1.5})
     ratios = "    ".join(f"r{axis} = {_number(row['r'+axis], 6)}" for axis in ("H", "L", "W"))
-    bound = "1" if payload["output_function_version"] in {"4", "5", "6"} else "√2"
+    bound = "1" if payload["output_function_version"] in {"4", "5", "6", "7"} else "√2"
     fig.text(.09, .103, f"{member_labels[row['member_a']]} → {member_labels[row['member_b']]}    cF = {_number(row['cF'], 6)}（0…{bound}）      B/A：{ratios}", fontsize=11, color=INK,
              bbox={"boxstyle": "round,pad=.6", "fc": "#f4f7fa", "ec": "#d6e0e8"})
     selected_types = {source_members[row[key]]["display"]["nominal_type_id"] for key in ("member_a", "member_b")}
@@ -414,6 +415,8 @@ def _delivery_assets(output, records, payload):
               "composition_similarity_plan": "4  Composition similarity (trial)",
               "group_description_plan": "5  Original placement instances and member heights",
               "member_form_scale_plan": "6  Canonical member form and scale relation"}
+    if payload["output_function_version"] == "7":
+        titles["composition_similarity_plan"] = "Category and count similarity"
     rows = math.ceil(len(records) / 2)
     canvas = Image.new("RGB", (1800, rows * 700 + 70), "#f1f5f9")
     draw = ImageDraw.Draw(canvas)
@@ -442,7 +445,9 @@ def _delivery_assets(output, records, payload):
                        for item in payload["display_semantics"]["compositions"])
     type_catalog = ''.join(f"<li><span style=\"display:inline-block;width:1em;height:1em;background:{item['color']};border:1px solid #24394a\"></span> {html.escape(item['label'])}: {item['member_count']} member instances</li>"
                            for item in payload["display_semantics"]["types"])
-    explanation = ("Both trial scores use a fixed 0–1 ruler. Higher values indicate more similarity."
+    explanation = ("The category and count map uses a fixed 0–1 scale. Open the interactive plan to inspect paired furniture."
+                   if payload["output_function_version"] == "7" else
+                   "Both trial scores use a fixed 0–1 ruler. Higher values indicate more similarity."
                    if payload["output_function_version"] in {"4", "5", "6"} else
                    "DF is continuous on the theoretical 0…√2 ruler.")
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -474,8 +479,8 @@ def main(argv=None):
     payload = display_semantics.with_display_semantics(payload)
     geometry = json.loads(args.geometry.read_text(encoding="utf-8-sig"))
     version = payload["output_function_version"]
-    trial = version in {"4", "5", "6"}
-    score_keys = ("overall" if version == "6" else "form", "composition")
+    trial = version in {"4", "5", "6", "7"}
+    score_keys = {"6": ("overall", "composition"), "7": ("composition",)}.get(version, ("form", "composition"))
     validate_plan_geometry(payload, geometry)
     if not trial and geometry["source_identity"] != payload["source_identity"]:
         raise ValueError("plan geometry source identity differs from published facts")
@@ -489,12 +494,14 @@ def main(argv=None):
     records = []
     with plt.rc_context({"font.family": _font(), "axes.unicode_minus": False, "text.parse_math": False,
                          "svg.fonttype": "path"}):
+        if version == "7":
+            _similarity_plan(payload, geometry, reference, "composition", args.output_dir, records)
         _nominal_composition_plan(payload, geometry, args.output_dir, records)
         _furniture_type_plan(payload, geometry, args.output_dir, records)
-        if trial:
+        if trial and version != "7":
             for key in score_keys:
                 _similarity_plan(payload, geometry, reference, key, args.output_dir, records)
-        else:
+        elif not trial:
             _df_plan(payload, geometry, reference, args.output_dir, records)
             _composition_plan(payload, geometry, reference, args.output_dir, records)
         _description_plan(payload, geometry, args.output_dir, records)

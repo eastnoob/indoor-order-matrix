@@ -19,7 +19,7 @@ import sys
 SEMANTICS_HELPER = Path(__file__).resolve().with_name("form_scale_display_semantics.py")
 if str(SEMANTICS_HELPER.parent) not in sys.path:
     sys.path.insert(0, str(SEMANTICS_HELPER.parent))
-from form_scale_display_semantics import with_display_semantics
+from form_scale_display_semantics import PAIRED_FURNITURE_SCRIPT, with_display_semantics
 
 
 def _load(path):
@@ -106,17 +106,17 @@ HTML = r'''<!doctype html>
 <script id="plan-data" type="application/json">__DATA__</script><script>
 'use strict';
 const data=JSON.parse(document.getElementById('plan-data').textContent),published=data.published,geometry=data.geometry;
-const version=published.output_function_version, overall=version==='6';
-const trial=['4','5','6'].includes(version), categoryFirst=['5','6'].includes(version);
-const lead=overall?'overall':'form';
-const scoreNames={[lead]:overall?'家具组综合相似度':'成员形态相似度',composition:'构成相似度'};
+const version=published.output_function_version, overall=version==='6', paired=version==='7';
+const trial=['4','5','6','7'].includes(version), categoryFirst=['5','6','7'].includes(version);
+const lead=paired?'composition':overall?'overall':'form';
+const scoreNames=paired?{composition:'类别与件数相似度'}:{[lead]:overall?'家具组综合相似度':'成员形态相似度',composition:'构成相似度'};
 const groups=new Map(published.groups.map(g=>[g.id,g])),pairs=new Map(published.pairs.map(p=>[p.id,p]));
 const shapeMembers=new Map(geometry.members.map(m=>[m.id,m])),memberOwners=new Map(published.groups.flatMap(g=>g.members.map(m=>[m.id,g.id])));
 const semantics=published.display_semantics,nominalTypes=new Map(semantics.types.map(t=>[t.id,t])),nominalCompositions=new Map(semantics.compositions.map(c=>[c.id,c]));
 const compositionColors={same:'#b7dcca',different:'#9fc9e4',unknown:'#fff1cc',unavailable:'#dfb6c7'};
 const members=new Map(published.groups.flatMap(g=>g.members.map(m=>[m.id,{...m,label:m.display.label,group_id:g.id}])));
 const $=id=>document.getElementById(id),svg=$('plan');
-let mode=overall?lead:'nominal_composition',reference=published.groups[0]?.id,target=published.groups[1]?.id||reference,selectedMember=null,selectedRow=null,view=null,drag=null;
+let mode=(overall||paired)?lead:'nominal_composition',reference=published.groups[0]?.id,target=published.groups[1]?.id||reference,selectedMember=null,selectedRow=null,view=null,drag=null;
 const stateNames={computed:'已计算',partial:'部分可用',not_available:'不可用',not_evaluated:'未计算',unknown:'未知',invalid:'无效',ambiguous:'多解待定'};
 /** Escape original labels and identifiers before inserting any HTML. */
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -143,8 +143,14 @@ function scoreText(score,digits=overall?9:6,details){
 }
 /** Show a group signature only from the published original-member counts. */
 function familyCounts(signature){return Object.entries(signature?.counts||{}).map(([key,count])=>`${key} × ${count}`).join('，')||'无已核实族';}
-/** Show both readings and the family evidence for the chosen real pair. */
+__PAIRED_FURNITURE_SCRIPT__
+/** Show the headline and inspectable furniture evidence for the chosen pair. */
 function trialPairFacts(pair){
+    if(paired){
+        const category=pair.composition.observation.category_composition;
+        return `<p><strong>${scoreNames.composition} · ${esc(scoreText(pair.scores.composition))}</strong><br>A · ${esc(familyCounts(category.a).replace('族','类别'))}<br>B · ${esc(familyCounts(category.b).replace('族','类别'))}</p>`+
+            pairedFurnitureDetails(pair,id=>members.get(id)?.display.label||id);
+    }
     const c=pair.composition.observation,family=c?.family_composition,assignment=c?.assignment;
     const familyOutcome={same:'相同',different:'不同',unknown:'待核实'}[family?.conclusion]||'未提供';
     const details=pair.overall_details;
@@ -292,21 +298,28 @@ function chooseMode(value){mode=value;for(const button of $('modes').querySelect
 /** Give the original-geometry view the matching v4 labels and download paths. */
 function setupTrial(){
     document.querySelector('header h1').textContent='家具组相似度 · 原位试算';
-    if(overall)$('modes').querySelector('[data-mode="form"]').dataset.mode=lead;
+    const formButton=$('modes').querySelector('[data-mode="form"]');
+    if(paired)formButton.remove();
+    if(overall)formButton.dataset.mode=lead;
     for(const [key,label] of Object.entries(scoreNames)){
         $(`modes`).querySelector(`[data-mode="${key}"]`).textContent=label;
     }
     const selector=$('reference');
     selector.previousSibling.textContent='选择参照摆放组';
     const downloads=document.querySelector('.sidebar details');
-    downloads.querySelector('.muted').textContent='两张试算图均以 G01 为参照。成员详情展示 G01 / G02 第 1 条原成员行。';
+    downloads.querySelector('.muted').textContent=paired?'类别与件数图以 G01 为参照。':'两张试算图均以 G01 为参照。成员详情展示 G01 / G02 第 1 条原成员行。';
     const stems={df_plan:lead+'_similarity_plan',composition_plan:'composition_similarity_plan'};
     for(const link of downloads.querySelectorAll('a[href]')){
         const [stem,extension]=link.getAttribute('href').split('.');
         if(stems[stem])link.setAttribute('href',`${stems[stem]}.${extension}`);
     }
     const paragraphs=downloads.querySelectorAll('p');
-    paragraphs[1].innerHTML=paragraphs[1].innerHTML.replace('DF：',scoreNames[lead]+'：').replace('构成：','构成相似度：');
+    if(paired){
+        paragraphs[1].innerHTML=paragraphs[1].innerHTML.replace(/DF：[^<]*(?:<a[^>]*>[^<]*<\/a>[^<]*){2}<br>/,'').replace('构成：','类别与件数相似度：');
+        paragraphs[2].querySelector('a').textContent='打开平面图总览';
+    }else{
+        paragraphs[1].innerHTML=paragraphs[1].innerHTML.replace('DF：',scoreNames[lead]+'：').replace('构成：','构成相似度：');
+    }
 }
 if(trial)setupTrial();
 $('scope').textContent=`${semantics.counts.nominal_types} 种名义型号 T · ${semantics.counts.nominal_compositions} 种型号数量组合 C · ${semantics.counts.group_instances} 个摆放组实例 G · ${semantics.counts.member_instances} 个成员实例 · 原坐标平面`;
@@ -325,7 +338,7 @@ svg.addEventListener('pointerup',()=>{drag=null;svg.classList.remove('dragging')
 $('sourceFacts').innerHTML=`<p>图形是完整源替身三角面的水平投影并集，用于真实平面显示；内部孔与不连通部分保留。${trial?'两项相似度、cF 和 H / L / W 均读取已发布结果。形态使用保留重叠面和内部面的 Analysis / MassPatch 源表面进行面积积分。配方仍在校准。':'H / L / W 与 DF / cF 直接读取已发布结果。Analysis / MassPatch 替身的重叠面与内部面仍属于原数值采样表示。K / 角度配方未作建筑学标定。'}</p><p>T 是原始 type_ref 确定的名义型号，C 是型号整数数量组合，G 是模型中摆放组实例；Gxx.n 是逐件实例。型号和组合均来自来源身份与原成员计数。</p><p>每个参照组对全作用域显示已发布组对事实，无半径、近邻、阈值、衰减核或场强合成。当前空间渠道仍不可用。</p><pre>${esc(JSON.stringify({inputs:data.inputs,source_identity:published.source_identity,recipe:published.recipe,geometry_provenance:geometry.provenance,display_semantics:semantics},null,2))}</pre>`;
 resetView();renderSidebar();renderRelationOptions();chooseMode(mode);
 if(typeof ResizeObserver!=='undefined'){const labelObserver=new ResizeObserver(updateLabelSizes);labelObserver.observe(svg);}
-</script></body></html>'''
+</script></body></html>'''.replace('__PAIRED_FURNITURE_SCRIPT__', PAIRED_FURNITURE_SCRIPT)
 
 
 def main(argv=None):
@@ -370,10 +383,12 @@ def main(argv=None):
                "position_policy": "original source-plane coordinates; SVG y inverted for display",
                "room_boundary_included": False}
     version = payload["published"]["output_function_version"]
-    if version in {"4", "5", "6"}:
+    if version in {"4", "5", "6", "7"}:
+        scores = {"6": ("overall", "composition"), "7": ("composition", "paired")}.get(
+            version, ("form", "composition"))
         receipt.update(calibration=payload["published"]["calibration"],
                        numeric_mode=payload["published"]["numeric_mode"],
-                       score_display_ranges={name: [0, 1] for name in (("overall" if version == "6" else "form"), "composition")})
+                       score_display_ranges={name: [0, 1] for name in scores})
     (output_dir / "plan_view_receipt.json").write_text(
         json.dumps(receipt, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps(receipt, ensure_ascii=False))

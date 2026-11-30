@@ -39,7 +39,7 @@ SAME = "#b7dcca"
 DIFFERENT = "#9fc9e4"
 UNKNOWN = "#fff1cc"
 SCORE_TITLES = {"form": "Member form similarity", "composition": "Composition similarity",
-                "overall": "Overall furniture group similarity"}
+                "overall": "Overall furniture group similarity", "paired": "Paired furniture similarity"}
 
 
 def _hash(path):
@@ -198,6 +198,13 @@ def _plot_composition(payload, categories, output_dir, records):
     _save(fig, output_dir, "composition_matrix", "Saved type / effective-variant conclusions between placement instances, separate from nominal C combinations. Equal nominal type counts do not establish equal effective variants; D is the published different conclusion, never a DF threshold.", records)
 
 
+def _score_title(payload, key):
+    """Name the saved score by its versioned construct."""
+    if key == "composition" and payload["output_function_version"] == "7":
+        return "Category and count similarity"
+    return SCORE_TITLES[key]
+
+
 def _plot_score(payload, key, output_dir, records):
     """Show a unit-interval trial score and each saved missing state by original pair."""
     groups = payload["groups"]
@@ -224,7 +231,7 @@ def _plot_score(payload, key, output_dir, records):
     for i in range(len(groups)):
         ax.add_patch(plt.Rectangle((i - .5, i - .5), 1, 1, color=DIAGONAL, linewidth=0))
     _matrix_axes(ax, groups)
-    title = SCORE_TITLES[key]
+    title = _score_title(payload, key)
     legend = "· Not evaluated   P Partial   × Unavailable   ! Invalid"
     if key == "overall":
         legend += "   ≤ Upper bound only"
@@ -327,7 +334,7 @@ def _plot_member_detail(payload, pair, output_dir, records):
                              gridspec_kw={"width_ratios": [1, 1, 1, 1, 1.4]})
     y = np.arange(len(rows))
     cf = [_value(row["cF"]) for row in rows]
-    trial = payload["output_function_version"] in {"4", "5", "6"}
+    trial = payload["output_function_version"] in {"4", "5", "6", "7"}
     axes[0].barh(y, cf, height=.45, color="#315f91")
     axes[0].set_xlim(0, 1 if trial else math.sqrt(2))
     axes[0].set_title("cF | fixed 0 to 1" if trial else "cF | fixed 0 to sqrt(2)")
@@ -379,8 +386,8 @@ def _plot_member_detail(payload, pair, output_dir, records):
         ax.grid(axis="x", alpha=.2)
     axes[0].invert_yaxis()
     readings = (
-        ", ".join(f"{SCORE_TITLES[key]}: {q['observation']:.6f}" if q["observation"] is not None
-                  else f"{SCORE_TITLES[key]}: {q['status'].replace('_', ' ')}" for key, q in pair["scores"].items())
+        ", ".join(f"{_score_title(payload, key)}: {q['observation']:.6f}" if q["observation"] is not None
+                  else f"{_score_title(payload, key)}: {q['status'].replace('_', ' ')}" for key, q in pair["scores"].items())
         if trial else f"DF = {pair['form']['observation']:.6f}" if pair["form"]["observation"] is not None
         else f"DF: {pair['form']['status']}"
     )
@@ -402,6 +409,8 @@ def _delivery_assets(output_dir, records, payload, selected):
               "composition_similarity_matrix": "2  Composition similarity (trial)",
               "group_description_overview": "3  Nominal types and original placement instances",
               "member_form_scale_detail": f"4  Member form and scale: instances {pair_label}"}
+    if payload["output_function_version"] == "7":
+        titles["composition_similarity_matrix"] = "Category and count similarity"
     canvas = Image.new("RGB", (1800, 1440), "#f1f5f9")
     draw = ImageDraw.Draw(canvas)
     try:
@@ -430,11 +439,13 @@ def _delivery_assets(output_dir, records, payload, selected):
                            for item in payload["display_semantics"]["types"])
     composition_catalog = ''.join(f"<li><span style=\"display:inline-block;width:1em;height:1em;background:{item['color']};border:1px solid #203448\"></span> {html.escape(item['label'])}: {item['group_count']} placement group instances</li>"
                                   for item in payload["display_semantics"]["compositions"])
-    explanation = ("Both trial scores use a fixed 0–1 scale. Higher values indicate more similarity. "
+    explanation = ("The category and count matrix uses a fixed 0–1 scale. Paired furniture is shown in the interactive pair details. "
+                   if payload["output_function_version"] == "7" else
+                   "Both trial scores use a fixed 0–1 scale. Higher values indicate more similarity. "
                    if payload["output_function_version"] in {"4", "5", "6"} else
                    "DF and cF use the theoretical 0 to √2 ruler. Published effective-composition conclusions preserve unknown. ")
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>Form + Scale | Four result views</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#203448;background:#f1f5f9;margin:0}main{max-width:1250px;margin:auto;padding:24px}'
+            '<title>Form + Scale | Result views</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#203448;background:#f1f5f9;margin:0}main{max-width:1250px;margin:auto;padding:24px}'
             'section{background:white;padding:24px;margin:24px 0;border:1px solid #ccd7e2;border-radius:12px}img{display:block;max-width:100%;height:auto}a{color:#125b96}h1,h2{line-height:1.3}</style></head><body><main>'
             '<h1>Form + Scale: saved result charts</h1>'
             f'<p>{html.escape(_scope_summary(payload))} · {len(payload["pairs"])} published instance pairs · {payload["member_row_count"]} member-pair rows.</p>'
@@ -464,8 +475,8 @@ def main(argv=None):
         raise ValueError("static delivery requires saved groups and pairs")
     types = _type_key(payload)
     version = payload["output_function_version"]
-    trial = version in {"4", "5", "6"}
-    score_keys = ("overall" if version == "6" else "form", "composition")
+    trial = version in {"4", "5", "6", "7"}
+    score_keys = {"6": ("overall", "composition"), "7": ("composition",)}.get(version, ("form", "composition"))
     selected = payload["pairs"][0]
     source_values = {"schema": "group-form-scale-static-source-values/v1",
                      "groups": [{**group, "members": [{key: value for key, value in member.items() if key != "sampling"}
