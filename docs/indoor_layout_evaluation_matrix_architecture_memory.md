@@ -1,5 +1,9 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Form + Scale label priority, 2026-11-30.** The user selected the surface integration method and identified the furniture family as the basis for label matching. The three source `type_ref` values each correspond to a distinct `OM_Layout.TypeFamilyId` across all 95 members. The plan uses source-qualified family identity for group composition and pairing priority. The released package and plan viewer still publish the previous form distance and qualified composition category. [Implementation plan and coverage](superpowers/plans/2026-11-24-group-form-scale-implementation.md#label-priority)
+
+**Real-furniture shape audit, 2026-11-30.** The two group-pair scores are member-form similarity and composition similarity. The original plan footprints locate the scores for a selected real reference group. The design probe `scripts/design/group_level/probe_group_form_scale_surface_moments.py` integrated centered surface moments on the saved Analysis meshes and aligned them with continuous yaw. Two identical replays covered all 666 pairs across 37 groups. Same-surface controls on six actual items and G01/G02 verified numerical stability. This source has three nominal models and no qualified specification references. Production adoption still requires validating the form ranking, display scale and effect of form on composition with a broader set of real furniture. [Audit note](project/group-form-scale-real-furniture-shape-audit.md)
+
 **Form + Scale type/instance correction, 2026-11-25 (verified delivery):** user
 authorizes a code correction across all affected views. G01--G37 index original
 placement-group instances, never discovered furniture classes. Saved evidence

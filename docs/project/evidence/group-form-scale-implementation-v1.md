@@ -2,6 +2,22 @@
 
 Plan: [2026-11-24 implementation](../../superpowers/plans/2026-11-24-group-form-scale-implementation.md). Spec: [final contract](../../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md).
 
+<a id="label-priority-audit"></a>
+
+## 标签优先设计的达成度核查（2026-11-30）
+
+核查范围包括当前工作区的 IFC 输入、发布内核、表面积分原型及实际平面读取路径。[现行计划](../../superpowers/plans/2026-11-24-group-form-scale-implementation.md#label-priority)
+
+- 以既有源清单的 SHA-256 校验原 IFC4 文件，再按保存结果里的 GlobalId 读回 37 个组、95 个成员和三个型号对象。95 件均为 `IfcFurniture`，`ObjectType` 全为 `chair`，实例 `PredefinedType` 全为空。三份 `IfcFurnitureType` 的名称均为 `ChairType`、`PredefinedType` 均为 `NOTDEFINED`，但三个 `type_ref` 各自不同。既有型号目录中，37 件为 `TABLE_StandardCaffeeTable`、44 件为 `CHAIR_CozyChair`、14 件为 `CHAIR_NormalChair`。37 个组都为 `IfcGroup`，`ObjectType` 均为 `furniture_group`。这些通用类和冲突字段无法做本场景的椅子／桌子大类判断。[源清单](../../../outputs/design/group_form_scale_ifc/real37-20261125-semantics-run/source_manifest.json)
+- 通过 IFC 属性关联和类型关联逐件核对 95 个成员。`OM_Layout.TypeFamilyId` 有三个值，`CHAIR_CozyChair` 44 件、`CHAIR_NormalChair` 14 件、`TABLE_StandardCaffeeTable` 37 件。它们和实际类型对象的 `GlobalId` 一一对应。导出代码也按 `type_family_id` 创建类型对象。37 组按族计数得到三种组合，对应 14、16、7 个摆放组。`OM_Layout.FunctionalRole` 均为 `chair`。[导出代码](../../../test/bim/export_rhino_source_ifc.py#L437)
+- 从相同 IFC 的原组成员关联逐一核对 37 组。`IfcGroup.Name` 的三个取值与实际族数量构成一一对应。`1CozyChairAndTable` 对应 C01 的 16 组，`2CozyChairsWithTable` 对应 C02 的 14 组，`2NormalChairWithTable` 对应 C03 的 7 组。各组的 `OM_Layout` 只含 `GroupRole`、`MemberCount`、`SourceGroupId` 和 `SemanticStatus`。`SourceGroupId` 在 37 组中各不相同，直接 IFC 分类关联为 0。计划以实际成员的族和件数作为构成判据，源组名用于展示及交叉核对。[组导出代码](../../../test/bim/export_rhino_source_ifc.py#L508)
+- 证据包以 `type_ref` 和已认证的 `variant_ref` 计算完整规格构成，展示层按完整 `type_ref` 件数生成名义组合。666 个组对中，232 对族组合相同且完整规格为 `unknown`，434 对族组合不同且完整规格为 `different`。当前 IFC 输入已带 `type_ref`，显式 `TypeFamilyId` 尚未进入证据包的匹配输入。[IFC 输入](../../../scripts/design/group_level/run_group_form_scale_ifc.py#L295) · [证据包分类](../../../features/group_form_scale.py#L540) · [展示目录](../../../scripts/design/group_level/form_scale_display_semantics.py#L89)
+- 原型按面积矩和连续水平转角计算成员距离，随后用等成员权重计算组形态距离。构成分的匹配权重是 `(1 − 原型成员距离) × 实测尺寸倍比几何均值`，配对合计除以较大组的件数。组合时未使用标签。原型与发布包的组对 ID 集合完全一致，均为 666 对。二者的缓存分别按原成员、成员对或保存输入身份复用，尚未按经过确认的跨实例等价输入复用。[原型配对](../../../scripts/design/group_level/probe_group_form_scale_surface_moments.py#L191) · [发布内核](../../../features/group_form_scale.py#L573) · [全场原型收据](../../../outputs/design/group_form_scale_acceptance/shape-stability-20261130/surface-moments-exploration-v3.json)
+- 现有平面图按参照与目标原组 ID 读取已发布组对，显示原位投影上的旧 DF 或完整规格类别。以 G01／G02 为例，图面数据的 DF 为 0.079827、完整规格构成为 `different`。四阶原型收据另有形态距离 0.007692 和未计标签的构成试算 0.666666。平面读取路径尚未消费原型的两个值。[发布渠道](../../../features/group_form_scale_evidence_package.py#L248) · [原位平面读取](../../../scripts/design/group_level/view_group_form_scale_plan.py#L139)
+- 用已保存的真实 Analysis 源面在发布内核中重跑 G07／G01（同族构成）和 G07／G28（异族构成）。两次均调用 6 次成员采样及 9 次成员形态比较，两组对的完整规格结论分别为 `unknown` 和 `different`。对全场保存结果按组标签拆分，232 个同标签组对有 1,488 条成员关系，434 个异标签组对有 2,898 条。4,386 条成员形态均已计算且对应不同的成员对。整个证据包命中缓存时能跳过内核，冷路径的复用键只识别同一原成员对。[发布内核](../../../features/group_form_scale.py#L573) · [原始证据缓存](../../../features/group_form_scale_evidence_package.py#L614)
+
+运行 `pixi run pytest -q test/test_group_form_scale.py test/test_group_form_scale_evidence_package.py test/test_group_form_scale_display_semantics.py test/test_group_form_scale_ifc.py`，145 项全部通过。现有测试覆盖当前证据合同和渲染数据。族身份接入、同族优先配对和新版双分数发布对应计划中的待实现验收项。平面位置沿用既有投影证据。
+
 ## Type / nominal composition / placement instance correction — 2026-11-25 (verified delivery)
 
 User identified that the real plan appears to classify a few repeating furniture

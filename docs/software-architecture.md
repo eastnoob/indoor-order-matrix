@@ -1,5 +1,12 @@
 # 软件架构
 
+**Form + Scale 双指标发布设计（2026-11-30，已确认执行）。** 包内先按实际成员的可信家具族计数，再依请求计算成员形态与构成两项组对相似度。构成配对优先最大化同族配对数，形态按全部原成员比较。v4 增加两个组对 raw 数值，沿用 v3 原有结果入口做兼容读取。原位图消费包的数值与状态，复用真实家具地面投影。[双指标设计及范围](superpowers/specs/2026-11-30-group-form-scale-label-priority.md)
+
+
+**Form + Scale 标签优先设计（2026-11-30，现状已核查）。** 本场 IFC 的三个家具族可通过 `type_ref` 识别，并与显式 `OM_Layout.TypeFamilyId` 一一对应。输入层负责携带可信族身份，证据包负责按族计数及同族优先配对，投影读取同一原组对结果。现有内核发布旧 DF 与完整规格构成类别，表面积分及构成试算位于设计脚本层。[实施计划及达成度](superpowers/plans/2026-11-24-group-form-scale-implementation.md#label-priority)
+
+**家具形态稳定性专项，2026-11-30（设计试验）：**`scripts/design/group_level/probe_group_form_scale_shape_stability.py` 重现了现有 Analysis 源面采样受面记录顺序、等价细分及离散转角影响的问题。`scripts/design/group_level/probe_group_form_scale_surface_moments.py` 只读已保存的 Analysis／MassPatch 源面和组对证据，用二至六阶面积矩及连续水平转角替换试算的成员形态距离。两次全场重放逐字节一致，覆盖 37 组与 666 个组对。六件真实家具及 G01 / G02 的等价变更对照验证了数值稳定性。形态关系排序、展示量尺及构成分中的形态影响仍需实物校准。两个读数按真实参照组组织，地面投影负责定位。原型和收据位于设计层。[专项笔记](project/group-form-scale-real-furniture-shape-audit.md)
+
 **家具类型／摆放实例口径修复，2026-11-25（已验证交付）：**用户授权统一修正所有 Form + Scale
 展示中的层级混淆。现有内核使用原摆放组与原成员作为分析目标，并未聚类出 37 类家具；
 真实保存数据含 3 个名义 `type_ref`、3 种精确的型号数量组合、37 个组实例与 95 个成员实例。
