@@ -218,7 +218,7 @@ def _plot_score(payload, key, output_dir, records):
         if score["observation"] is not None:
             values[i, j] = values[j, i] = score["observation"]
         if score["status"] != "computed":
-            details = pair.get("overall_details") if key == "overall" else None
+            details = pair.get("overall_details") if key == "overall" else pair.get("paired_details") if key == "paired" else None
             bound = details["upper_bound"] if details else None
             symbol = f"≤{display_semantics.format_upper_bound(bound)}" if bound is not None else symbols[score["status"]]
             # Keep partial markers legible against dark, near-one score fills.
@@ -407,10 +407,12 @@ def _delivery_assets(output_dir, records, payload, selected):
               "form_similarity_matrix": "1  Member form similarity (trial)",
               "overall_similarity_matrix": "1  Overall furniture group similarity (trial)",
               "composition_similarity_matrix": "2  Composition similarity (trial)",
+              "paired_similarity_matrix": "3  Paired furniture similarity",
               "group_description_overview": "3  Nominal types and original placement instances",
               "member_form_scale_detail": f"4  Member form and scale: instances {pair_label}"}
     if payload["output_function_version"] == "7":
         titles["composition_similarity_matrix"] = "Category and count similarity"
+        titles["paired_similarity_matrix"] = "Paired furniture similarity"
     canvas = Image.new("RGB", (1800, 1440), "#f1f5f9")
     draw = ImageDraw.Draw(canvas)
     try:
@@ -439,7 +441,7 @@ def _delivery_assets(output_dir, records, payload, selected):
                            for item in payload["display_semantics"]["types"])
     composition_catalog = ''.join(f"<li><span style=\"display:inline-block;width:1em;height:1em;background:{item['color']};border:1px solid #203448\"></span> {html.escape(item['label'])}: {item['group_count']} placement group instances</li>"
                                   for item in payload["display_semantics"]["compositions"])
-    explanation = ("The category and count matrix uses a fixed 0–1 scale. Paired furniture is shown in the interactive pair details. "
+    explanation = ("The category and count matrix and the paired furniture matrix both use fixed 0–1 scales. "
                    if payload["output_function_version"] == "7" else
                    "Both trial scores use a fixed 0–1 scale. Higher values indicate more similarity. "
                    if payload["output_function_version"] in {"4", "5", "6"} else
@@ -476,7 +478,7 @@ def main(argv=None):
     types = _type_key(payload)
     version = payload["output_function_version"]
     trial = version in {"4", "5", "6", "7"}
-    score_keys = {"6": ("overall", "composition"), "7": ("composition",)}.get(version, ("form", "composition"))
+    score_keys = {"6": ("overall", "composition"), "7": ("composition", "paired")}.get(version, ("form", "composition"))
     selected = payload["pairs"][0]
     source_values = {"schema": "group-form-scale-static-source-values/v1",
                      "groups": [{**group, "members": [{key: value for key, value in member.items() if key != "sampling"}

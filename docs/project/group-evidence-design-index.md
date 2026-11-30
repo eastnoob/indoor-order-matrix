@@ -51,6 +51,30 @@ Viewer data/JS checks pass; browser visual review is incomplete after URL
 verification stopped Computer Use. Exploratory recipe, architectural calibration
 and visual acceptance remain distinct; see the existing execution ledger.
 
+**Form + Scale category-count and paired-furniture v7, 2026-11-30 (provisional):**
+explicit `version="7"` publishes two separate 0--1 channels for each original
+group pair: `group_category_count_similarity` is multiset Jaccard over authenticated
+categories and counts; `group_paired_furniture_similarity` is one-to-one matching
+within shared categories, prioritizing the same nominal model and then measured
+H/L/W plus source surface form. Assignment priority and direct similarity are
+separate: direct unit similarity requires equal occurrence-bound `type_ref` and
+`variant_ref` plus qualified source evidence that the variant covers extents.
+Numeric requests measure usable geometry on these edges too, so extent or surface
+disagreement can lower their continuous edge score. If geometry is unavailable,
+the qualified identity retains its unit score; non-equivalent missing geometry
+remains bounded/statused. With no confirmed shared category, the paired channel
+is not applicable. The historical algorithm v1 replay covers 37 groups, 95 members and
+666 pairs, including G01/G16 (0.666667, 1.000000) and G01/G04
+(1.000000, 0.911166). The v3 implementation and regression suite distinguish an
+exact scalar from a unique member assignment and invalidate v1/v2 cache receipts;
+the historical algorithm v1 source envelopes are not a v3 replay because they lack newly
+requested geometry for nominal same-model, non-equivalent edges. This remains
+a trial: the real scene contains no qualified effective-variant refs and only
+one chair substitution across models, so cross-model calibration and real-scene
+validation of the identity rule remain open.
+[v7 evidence](evidence/group-form-scale-implementation-v1.md#category-count-and-paired-furniture-v7);
+`features/group_form_scale_v7.py`.
+
 **Historical Body first implementation, 2026-11-24:** the user authorized readiness
 assessment and code. The numerical kernel and qualified neutral Body/five-channel
 publication and designated two-group IFC runner are independently SPEC/QUALITY PASS.

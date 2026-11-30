@@ -100,16 +100,16 @@ HTML = r'''<!doctype html>
 :root{color-scheme:light;--ink:#172b3e;--muted:#566b7b;--line:#d9e1e8;--blue:#245c96;--panel:#fff;--paper:#f3f6f8}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}header{background:white;border-bottom:1px solid var(--line);padding:15px 22px}h1{margin:0;font-size:24px;font-weight:600}h2{font-size:17px;margin:0 0 9px}h3{font-size:14px;margin:13px 0 7px}p{margin:5px 0 10px}.muted,small{color:var(--muted)}.toolbar{display:flex;align-items:end;gap:16px;flex-wrap:wrap;padding-top:11px}label{display:grid;gap:3px;font-size:12px}select,button{font:inherit;color:var(--ink);border:1px solid #b9c7d4;background:#fff;border-radius:6px;padding:7px 9px}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#e8f0f8;border-color:#4876a6}.modes{display:flex;gap:5px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 365px;gap:0;min-height:calc(100vh - 160px)}.map-wrap{position:relative;padding:12px;min-width:0}.map{height:calc(100vh - 200px);min-height:520px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}.map svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.map svg.dragging{cursor:grabbing}.map path.member{vector-effect:non-scaling-stroke;cursor:pointer;stroke-width:1.1;stroke:#536675;transition:fill .12s}.map path.member:hover,.map path.member:focus{stroke:#071f35;stroke-width:3;outline:none}.map path.reference{stroke:#245c96;stroke-width:2}.map path.target{stroke:#101f2f;stroke-width:2.2}.map path.row-a{stroke:#007b92;stroke-width:4}.map path.row-b{stroke:#b14781;stroke-width:4}.map text{pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:.075;stroke-linejoin:round;fill:#20374b}.map .group-label{font-weight:600}.map .value-label{fill:#34495b}.map .member-label{font-weight:500}.legend{position:static;margin-top:8px;background:#fff;border:1px solid #d7e1e9;border-radius:7px;padding:10px 12px;font-size:12px;max-width:none}.colorbar{height:9px;width:210px;background:linear-gradient(90deg,#edf5ff,#234d97);margin:5px 0 2px}.legend-range{display:flex;justify-content:space-between;width:210px}.swatch{display:inline-block;width:12px;height:12px;border:1px solid #788b9d;vertical-align:-2px;margin-right:4px}.swatch.ref{background:repeating-linear-gradient(45deg,#d9e9f7 0px,#d9e9f7 3px,#93b3d3 3px,#93b3d3 4px)}.map-note{font-size:12px;color:var(--muted);padding:7px 3px}.sidebar{background:white;border-left:1px solid var(--line);padding:18px;max-height:calc(100vh - 160px);overflow:auto}.section{padding:15px 0;border-bottom:1px solid var(--line)}.section:first-child{padding-top:0}.pill{display:inline-block;background:#eaf0f6;color:#3a5870;border-radius:4px;font-size:12px;padding:2px 7px}.big-value{font-size:29px;line-height:1.3;font-weight:600;margin:5px 0}.id,code{font:11px/1.6 Consolas,monospace;overflow-wrap:anywhere}.fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:13px}.fact-grid strong{font-weight:600}.member-buttons{display:flex;gap:5px;flex-wrap:wrap}.member-buttons button{font-size:12px;padding:5px 7px}.full{width:100%}.relation-table{width:100%;border-collapse:collapse;font-size:12px}.relation-table td,.relation-table th{padding:5px 3px;border-bottom:1px solid #e3eaf0;text-align:right}.relation-table td:first-child,.relation-table th:first-child{text-align:left}.source-details{font-size:12px;padding:10px 0}.source-details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px}.row-key{display:inline-flex;align-items:center;gap:4px;font-size:12px;margin-right:8px}.row-key i{display:inline-block;width:11px;height:11px}.a-key{border:3px solid #007b92;border-radius:50%}.b-key{border:3px solid #b14781}.floating-tools{position:absolute;right:25px;top:24px;display:flex;gap:5px}.floating-tools button{padding:6px 10px;box-shadow:0 1px 3px #d7e0e8}.no-data{color:#795b4b}summary{cursor:pointer}.hidden{display:none!important}@media(max-width:1000px){.layout{grid-template-columns:1fr}.sidebar{max-height:none;border-left:0;border-top:1px solid var(--line)}.map{height:68vh;min-height:450px}header{padding:12px}.toolbar{gap:10px}}
 </style></head><body>
-<header><h1>家具形态与尺度 · 真实平面</h1><p class="muted" id="scope"></p><div class="toolbar"><div><label>显示内容</label><div class="modes" id="modes"><button data-mode="nominal_composition" aria-pressed="true">名义数量组合</button><button data-mode="nominal_type" aria-pressed="false">名义型号</button><button data-mode="form" aria-pressed="false">实例间 DF</button><button data-mode="composition" aria-pressed="false">完整规格构成关系</button><button data-mode="description" aria-pressed="false">摆放组实例</button><button data-mode="dimension" aria-pressed="false">成员实例尺寸</button></div></div><label>DF / 关系的参照摆放实例<select id="reference"></select></label><label id="dimensionControl" class="hidden">显示哪项原尺寸<select id="dimension"><option value="H">H · 高度（m）</option><option value="L">L · 水平长边（m）</option><option value="W">W · 水平短边（m）</option></select></label><label><span>成员编号</span><span><input id="memberLabels" type="checkbox" checked> 型号 / 尺寸模式显示逐件编号</span></label></div></header>
+<header><h1>家具形态与尺度 · 真实平面</h1><p class="muted" id="scope"></p><div class="toolbar"><div><label>显示内容</label><div class="modes" id="modes"><button data-mode="nominal_composition" aria-pressed="true">名义数量组合</button><button data-mode="nominal_type" aria-pressed="false">名义型号</button><button data-mode="form" aria-pressed="false">实例间 DF</button><button data-mode="composition" aria-pressed="false">完整规格构成关系</button><button data-mode="paired" aria-pressed="false">已配对家具相似度</button><button data-mode="description" aria-pressed="false">摆放组实例</button><button data-mode="dimension" aria-pressed="false">成员实例尺寸</button></div></div><label>相似度 / 关系的参照摆放实例<select id="reference"></select></label><label id="dimensionControl" class="hidden">显示哪项原尺寸<select id="dimension"><option value="H">H · 高度（m）</option><option value="L">L · 水平长边（m）</option><option value="W">W · 水平短边（m）</option></select></label><label><span>成员编号</span><span><input id="memberLabels" type="checkbox" checked> 型号 / 尺寸模式显示逐件编号</span></label></div></header>
 <main class="layout"><section class="map-wrap"><div class="map"><svg id="plan" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="全部原家具组与成员替身在原坐标中的平面轮廓"><defs><pattern id="referenceHatch" patternUnits="userSpaceOnUse" width="0.16" height="0.16" patternTransform="rotate(45)"><rect width=".16" height=".16" fill="#d9e9f7"/><path d="M 0 0 V .16" stroke="#93b3d3" stroke-width=".045"/></pattern><pattern id="missingHatch" patternUnits="userSpaceOnUse" width=".18" height=".18"><rect width=".18" height=".18" fill="#e7e8e9"/><path d="M 0 0 L .18 .18 M .18 0 L 0 .18" stroke="#b2b8bd" stroke-width=".02"/></pattern></defs><g id="members"></g><g id="labels"></g><g id="scaleBar"></g></svg></div><div class="floating-tools"><button id="zoomIn" aria-label="放大平面">＋</button><button id="zoomOut" aria-label="缩小平面">－</button><button id="reset">恢复全图</button></div><div class="legend" id="legend"></div><div class="map-note">轮廓保持原平面坐标和米制比例。点击家具查看；滚轮缩放，拖动空白处平移。轮廓来自完整 Analysis / MassPatch 替身投影，未画房间边界。</div></section>
-<aside class="sidebar"><section class="section"><h2 id="selectedTitle">选中家具组</h2><div id="selectedFacts"></div></section><section class="section"><h2 id="pairTitle">与参照组的关系</h2><div id="pairFacts"></div></section><section class="section"><h2>成员形态—尺度详情</h2><p class="muted">在真实位置点击成员，或选择下方原成员关系行。全部已发布成员行保留。</p><label>所选原组对的成员行<select class="full" id="relation"></select></label><div id="relationFacts"></div></section><section class="section"><h2>所选摆放组的成员实例</h2><div id="memberList" class="member-buttons"></div><div id="memberFacts"></div></section><section class="section"><details><summary>下载保存的平面图</summary><p class="muted">名义组合与型号图展示全部实例；DF / 完整规格关系图以 G01 为参照，成员详情为 G01 / G02 第 1 条原成员行。</p><p>名义组合：<a href="nominal_composition_plan.png">PNG</a> · <a href="nominal_composition_plan.svg">SVG</a><br>名义型号：<a href="furniture_type_plan.png">PNG</a> · <a href="furniture_type_plan.svg">SVG</a><br>DF：<a href="df_plan.png">PNG</a> · <a href="df_plan.svg">SVG</a><br>构成：<a href="composition_plan.png">PNG</a> · <a href="composition_plan.svg">SVG</a><br>组描述：<a href="group_description_plan.png">PNG</a> · <a href="group_description_plan.svg">SVG</a><br>成员形态—尺度：<a href="member_form_scale_plan.png">PNG</a> · <a href="member_form_scale_plan.svg">SVG</a></p><p><a href="static_gallery.html">打开六图总览</a></p></details></section><details class="source-details"><summary>来源、状态与显示约定</summary><div id="sourceFacts"></div></details></aside></main>
+<aside class="sidebar"><section class="section"><h2 id="selectedTitle">选中家具组</h2><div id="selectedFacts"></div></section><section class="section"><h2 id="pairTitle">与参照组的关系</h2><div id="pairFacts"></div></section><section class="section"><h2>成员形态—尺度详情</h2><p class="muted">在真实位置点击成员，或选择下方原成员关系行。全部已发布成员行保留。</p><label>所选原组对的成员行<select class="full" id="relation"></select></label><div id="relationFacts"></div></section><section class="section"><h2>所选摆放组的成员实例</h2><div id="memberList" class="member-buttons"></div><div id="memberFacts"></div></section><section class="section"><details><summary>下载保存的平面图</summary><p class="muted">两项主要指标图均以 G01 为参照；成员详情为 G01 / G02 第 1 条原成员行。</p><p>名义组合：<a href="nominal_composition_plan.png">PNG</a> · <a href="nominal_composition_plan.svg">SVG</a><br>名义型号：<a href="furniture_type_plan.png">PNG</a> · <a href="furniture_type_plan.svg">SVG</a><br>DF：<a href="df_plan.png">PNG</a> · <a href="df_plan.svg">SVG</a><br>构成：<a href="composition_plan.png">PNG</a> · <a href="composition_plan.svg">SVG</a><br>组描述：<a href="group_description_plan.png">PNG</a> · <a href="group_description_plan.svg">SVG</a><br>成员形态—尺度：<a href="member_form_scale_plan.png">PNG</a> · <a href="member_form_scale_plan.svg">SVG</a></p><p><a href="static_gallery.html">打开平面图总览</a></p></details></section><details class="source-details"><summary>来源、状态与显示约定</summary><div id="sourceFacts"></div></details></aside></main>
 <script id="plan-data" type="application/json">__DATA__</script><script>
 'use strict';
 const data=JSON.parse(document.getElementById('plan-data').textContent),published=data.published,geometry=data.geometry;
 const version=published.output_function_version, overall=version==='6', paired=version==='7';
 const trial=['4','5','6','7'].includes(version), categoryFirst=['5','6','7'].includes(version);
 const lead=paired?'composition':overall?'overall':'form';
-const scoreNames=paired?{composition:'类别与件数相似度'}:{[lead]:overall?'家具组综合相似度':'成员形态相似度',composition:'构成相似度'};
+const scoreNames=paired?{composition:'类别与件数相似度',paired:'已配对家具相似度'}:{[lead]:overall?'家具组综合相似度':'成员形态相似度',composition:'构成相似度'};
 const groups=new Map(published.groups.map(g=>[g.id,g])),pairs=new Map(published.pairs.map(p=>[p.id,p]));
 const shapeMembers=new Map(geometry.members.map(m=>[m.id,m])),memberOwners=new Map(published.groups.flatMap(g=>g.members.map(m=>[m.id,g.id])));
 const semantics=published.display_semantics,nominalTypes=new Map(semantics.types.map(t=>[t.id,t])),nominalCompositions=new Map(semantics.compositions.map(c=>[c.id,c]));
@@ -148,7 +148,7 @@ __PAIRED_FURNITURE_SCRIPT__
 function trialPairFacts(pair){
     if(paired){
         const category=pair.composition.observation.category_composition;
-        return `<p><strong>${scoreNames.composition} · ${esc(scoreText(pair.scores.composition))}</strong><br>A · ${esc(familyCounts(category.a).replace('族','类别'))}<br>B · ${esc(familyCounts(category.b).replace('族','类别'))}</p>`+
+        return `<p><strong>${scoreNames.composition} · ${esc(scoreText(pair.scores.composition))}</strong><br><strong>${scoreNames.paired} · ${esc(scoreText(pair.scores.paired,6,pair.paired_details))}</strong><br>A · ${esc(familyCounts(category.a).replace('族','类别'))}<br>B · ${esc(familyCounts(category.b).replace('族','类别'))}</p>`+
             pairedFurnitureDetails(pair,id=>members.get(id)?.display.label||id);
     }
     const c=pair.composition.observation,family=c?.family_composition,assignment=c?.assignment;
@@ -181,7 +181,7 @@ function labelFor(group){
     if(group.id===reference)return [group.display.label,'参照'];
     const pair=pairFor(reference,group.id);
     if(trial){
-        const score=pair?.scores[mode], details=mode==='overall'?pair?.overall_details:null;
+        const score=pair?.scores[mode], details=mode==='overall'?pair?.overall_details:mode==='paired'?pair?.paired_details:null;
         const partial=mode==='overall'&&score?.status==='partial'&&typeof score.observation==='number';
         return [group.display.label,scoreText(score,3,details)+(partial?' *':'')];
     }
@@ -222,7 +222,7 @@ function drawPlan(){
     }else if(mode==='nominal_type'){
         $('legend').innerHTML=`<strong>${semantics.counts.nominal_types} 种名义家具型号 T</strong>${semantics.types.map(t=>`<div><span class="swatch" style="background:${t.color}"></span>${esc(t.label)} · ${t.member_count} 个成员实例</div>`).join('')}<div>颜色仅表示原始 type_ref 身份；Gxx.n 为模型中的逐件实例。</div>`;
     }else if(trial&&Object.hasOwn(scoreNames,mode)){
-        $('legend').innerHTML=`<strong>相对 ${esc(groups.get(reference).display.label)} 的${scoreNames[mode]}</strong><div class="colorbar"></div><div class="legend-range"><span>0</span><span>1</span></div><div>试算 · 越深越相似</div>${mode==='overall'?'<div>* 分数仅含已证证据。≤ 表示只知道上限。</div>':''}${ref}${missing}`;
+        $('legend').innerHTML=`<strong>相对 ${esc(groups.get(reference).display.label)} 的${scoreNames[mode]}</strong><div class="colorbar"></div><div class="legend-range"><span>0</span><span>1</span></div><div>${paired?'固定 0–1':'试算 · 越深越相似'}</div>${mode==='overall'?'<div>* 分数仅含已证证据。≤ 表示只知道上限。</div>':''}${ref}${missing}`;
     }else if(mode==='form'){
         $('legend').innerHTML=`<strong>相对 ${esc(groups.get(reference).display.label)} 的实例间 DF</strong><div class="colorbar"></div><div class="legend-range"><span>0</span><span>√2 ≈ 1.414214</span></div><div>色条是理论量尺；全部 ${published.pairs.length} 对的实际范围 ${esc(actualRange)}</div><div>数值越大，替身形态差异越大；不按数值给型号分类。</div>${ref}${missing}`;
     }else if(mode==='composition'){
@@ -295,33 +295,39 @@ function zoom(factor,fx=.5,fy=.5){if(!view)return;const [x,y,w,h]=view;setView([
 function activateMember(event){if(event.type==='keydown'&&!['Enter',' '].includes(event.key))return;const element=event.target.closest('[data-member]');if(!element)return;event.preventDefault();chooseMember(element.dataset.member);}
 /** Change only the visual channel while preserving all scene and publication data. */
 function chooseMode(value){mode=value;for(const button of $('modes').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.mode===value));$('dimensionControl').classList.toggle('hidden',value!=='dimension');drawPlan();}
-/** Give the original-geometry view the matching v4 labels and download paths. */
+/** Expose each version's published scores and matching saved plan downloads. */
 function setupTrial(){
-    document.querySelector('header h1').textContent='家具组相似度 · 原位试算';
+    document.querySelector('header h1').textContent=paired?'家具组主要指标 · 原位平面':'家具组相似度 · 原位试算';
     const formButton=$('modes').querySelector('[data-mode="form"]');
-    if(paired)formButton.remove();
+    const pairedButton=$('modes').querySelector('[data-mode="paired"]');
+    if(paired)formButton.remove(); else pairedButton.remove();
     if(overall)formButton.dataset.mode=lead;
     for(const [key,label] of Object.entries(scoreNames)){
         $(`modes`).querySelector(`[data-mode="${key}"]`).textContent=label;
     }
+    if(paired){
+        // Keep both final metrics before the supporting nominal catalogs.
+        $('modes').prepend(...Object.keys(scoreNames).map(key=>$('modes').querySelector(`[data-mode="${key}"]`)));
+    }
     const selector=$('reference');
     selector.previousSibling.textContent='选择参照摆放组';
     const downloads=document.querySelector('.sidebar details');
-    downloads.querySelector('.muted').textContent=paired?'类别与件数图以 G01 为参照。':'两张试算图均以 G01 为参照。成员详情展示 G01 / G02 第 1 条原成员行。';
-    const stems={df_plan:lead+'_similarity_plan',composition_plan:'composition_similarity_plan'};
+    downloads.querySelector('.muted').textContent=paired?'两项主要指标图均以 G01 为参照。':'两张试算图均以 G01 为参照。成员详情展示 G01 / G02 第 1 条原成员行。';
+    const stems={df_plan:lead+'_similarity_plan',composition_plan:'composition_similarity_plan',paired_similarity_plan:'paired_similarity_plan'};
     for(const link of downloads.querySelectorAll('a[href]')){
         const [stem,extension]=link.getAttribute('href').split('.');
         if(stems[stem])link.setAttribute('href',`${stems[stem]}.${extension}`);
     }
     const paragraphs=downloads.querySelectorAll('p');
     if(paired){
-        paragraphs[1].innerHTML=paragraphs[1].innerHTML.replace(/DF：[^<]*(?:<a[^>]*>[^<]*<\/a>[^<]*){2}<br>/,'').replace('构成：','类别与件数相似度：');
+        const figures=[['composition_similarity_plan',scoreNames.composition],['paired_similarity_plan',scoreNames.paired],['nominal_composition_plan','名义组合'],['furniture_type_plan','名义型号'],['group_description_plan','组描述'],['member_form_scale_plan','成员形态—尺度']];
+        paragraphs[1].innerHTML=figures.map(([stem,label])=>`${label}：<a href="${stem}.png">PNG</a> · <a href="${stem}.svg">SVG</a>`).join('<br>');
         paragraphs[2].querySelector('a').textContent='打开平面图总览';
     }else{
         paragraphs[1].innerHTML=paragraphs[1].innerHTML.replace('DF：',scoreNames[lead]+'：').replace('构成：','构成相似度：');
     }
 }
-if(trial)setupTrial();
+if(trial)setupTrial();else $('modes').querySelector('[data-mode="paired"]').remove();
 $('scope').textContent=`${semantics.counts.nominal_types} 种名义型号 T · ${semantics.counts.nominal_compositions} 种型号数量组合 C · ${semantics.counts.group_instances} 个摆放组实例 G · ${semantics.counts.member_instances} 个成员实例 · 原坐标平面`;
 $('reference').innerHTML=published.groups.map(g=>`<option value="${esc(g.id)}">${esc(groupLabel(g.id))}</option>`).join('');
 $('reference').addEventListener('change',()=>chooseReference($('reference').value));

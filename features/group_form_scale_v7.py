@@ -1,6 +1,7 @@
 """Compare category counts and the quality of separately matched original furniture."""
 
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import asdict
 from itertools import product
 import json
@@ -13,7 +14,7 @@ from . import group_form_scale_v4 as v4
 from . import group_form_scale_v5 as v5
 
 
-ALGORITHM = "category-jaccard-and-matched-member-similarity/v1"
+ALGORITHM = "category-jaccard-and-matched-member-similarity/v3"
 CALIBRATION = "provisional"
 CATEGORY_CHANNEL = "group_category_count_similarity"
 PAIRED_CHANNEL = "group_paired_furniture_similarity"
@@ -21,7 +22,9 @@ CATEGORY_SCALE = "group-form-scale.category-count-jaccard/v1"
 PAIRED_SCALE = "group-form-scale.paired-furniture-similarity-trial/v1"
 CATEGORY_METHOD = v5.CATEGORY_METHOD
 ASSIGNMENT_METHOD = "within-category-maximum-same-nominal-model-then-edge-sum/v1"
-EDGE_METHOD = "source-qualified nominal model equality or H/L/W similarity times one minus surface-moment distance"
+EDGE_METHOD = ("qualified occurrence-bound nominal identity gates same-model unit edges; "
+               "otherwise eligible same-category edges use H/L/W similarity times one minus "
+               "surface-moment distance, with explicit geometry bounds/v2")
 
 
 def _model_key(family):
@@ -32,6 +35,26 @@ def _model_key(family):
             and isinstance(type_ref, str) and type_ref and type_ref in family["source_refs"]):
         return model, type_ref
     return None
+
+
+def _effective_identity_key(member, namespace):
+    """Require occurrence-bound evidence that one effective variant covers its extents."""
+    if (member is None or not isinstance(namespace, str) or not namespace.strip()
+            or not isinstance(member.type_ref, str) or not member.type_ref.strip()
+            or not isinstance(member.variant_ref, str) or not member.variant_ref.strip()):
+        return None
+    fact = member.provenance.get("geometry_qualification")
+    if (not isinstance(fact, Mapping) or fact.get("source_namespace") != namespace
+            or fact.get("original_member_id") != member.member_id
+            or fact.get("variant_qualified") is not True
+            or fact.get("variant_ref") != member.variant_ref
+            or fact.get("variant_covers_extents") is not True
+            or not isinstance(fact.get("variant_evidence"), str)
+            or not fact["variant_evidence"].strip()
+            or not isinstance(fact.get("source_refs"), (list, tuple))
+            or tuple(fact["source_refs"]) != tuple(member.source_refs)):
+        return None
+    return member.type_ref, member.variant_ref
 
 
 def plan_requests(groups, members, *, source_namespace, numeric_mode, pairs=None, numeric_pairs=()):
@@ -53,40 +76,57 @@ def plan_requests(groups, members, *, source_namespace, numeric_mode, pairs=None
             if category is not None:
                 buckets[gid][category].append(key)
 
-    # Only confirmed model IDs receive priority and may bypass all geometry.
+    # Nominal model identity controls assignment priority; effective variants control identity fallback.
     models = {key: {"family_id": _model_key(fact)} for key, fact in families.items()}
-    model_keys = {key: fact["family_id"] for key, fact in models.items()}
+    identities = {key: _effective_identity_key(members.get(key), source_namespace) for key in families}
     cases, needed = {}, set()
     for (a, b), family in family_pairs.items():
         proof = v5._count_proof(signatures[a], signatures[b])
-        blocks = {category: v5._block(buckets[a][category], buckets[b][category], models, model_keys)
+        blocks = {category: v5._block(buckets[a][category], buckets[b][category], models, identities)
                   for category in sorted(buckets[a].keys() & buckets[b].keys())}
         cases[a, b] = proof, family, blocks
         if numeric_mode != "labels":
-            needed.update(key for block in blocks.values() for edge in block.eligible - block.equivalent for key in edge)
+            for block in blocks.values():
+                for edge in block.eligible:
+                    # A strict identity edge can use its occurrence-bound proof without preparing
+                    # geometry when both source members have no Analysis substitute at all.
+                    if edge in block.equivalent and not any(
+                            getattr(members.get(key), "meshes", ()) for key in edge):
+                        continue
+                    needed.update(edge)
     return facts, signatures, families, family_signatures, cases, needed
 
 
-def _edge(row, left, right, *, same_model, measure, prepared, memo):
+def _edge(row, left, right, *, same_identity, measure, prepared, memo):
     """Report a point or sound bounds for one eligible same-category pairing."""
     base_facts = {"member_a": row["member_a"], "member_b": row["member_b"]}
-    if same_model:
-        return {**base_facts, "value": 1., "lower_bound": 1., "upper_bound": 1.,
-                "basis": "qualified_nominal_model"}
     if not measure:
+        if same_identity:
+            return {**base_facts, "value": 1., "lower_bound": 1., "upper_bound": 1.,
+                    "basis": "qualified_effective_variant"}
         return {**base_facts, "value": None, "lower_bound": 0., "upper_bound": 1.,
                 "basis": "geometry_not_requested"}
 
     # Each factor is in [0, 1]. Either known factor alone can narrow the upper bound.
     form = v4._member_distance(left, right, prepared, memo, True)
     row["cF"] = form
-    extent = row["extent_weight"]
+    extent = v4._size_weight(row)
+    row["extent_weight"] = extent
+    row["extent_conclusion"] = "measured" if extent is not None else "unknown"
     shape = None if form["value"] is None else 1. - form["value"]
     upper = (1. if extent is None else extent) * (1. if shape is None else shape)
     complete = extent is not None and shape is not None
     value = upper if complete or upper == 0. else None
+    # A qualified identity supplies a point only when available geometry has not contradicted it.
+    if same_identity and value is None and upper == 1.:
+        value = 1.
+        upper = 1.
+        row["extent_conclusion"] = "identity_fallback"
+        basis = "qualified_effective_variant"
+    else:
+        basis = "extents_and_form" if complete else "geometry_bound"
     return {**base_facts, "value": value, "lower_bound": 0. if value is None else value,
-            "upper_bound": upper, "basis": "extents_and_form" if complete else "geometry_bound",
+            "upper_bound": upper, "basis": basis,
             "extent_similarity": extent, "form_distance": form["value"]}
 
 
@@ -101,9 +141,33 @@ def _match_category(category, block, edges):
     maximum = math.fsum(upper[edge] for edge in ceiling)
     # When assignments tie on the lower bound, the upper solution may still be uncertain.
     exact = minimum == maximum and all(edges[edge]["value"] is not None for edge in chosen)
+    assignment_unique = bool(exact and _assignment_is_unique(block, lower, chosen))
     return {"category_id": category, "count": len(chosen),
             "lower_sum": minimum, "upper_sum": maximum, "exact": exact,
+            "assignment_unique": assignment_unique,
             "matches": [{"category_id": category, **edges[edge]} for edge in chosen]}
+
+
+def _assignment_is_unique(block, values, chosen):
+    """Check whether the selected maximum-priority assignment is the only optimum."""
+    optimum = math.fsum(values.get(edge, 0.) for edge in chosen)
+    selected = set(chosen)
+    # Forbid each chosen edge in turn; an equal-valued feasible alternative proves
+    # that the member-level correspondence is a candidate rather than a confirmation.
+    penalty = -(len(block.left) + len(block.right) + 2.)
+    for forbidden in chosen:
+        trial = dict(values)
+        trial[forbidden] = penalty
+        try:
+            alternative, _ = v5._solve(block, trial)
+        except ValueError:
+            continue
+        if set(alternative) == selected:
+            continue
+        score = math.fsum(trial.get(edge, 0.) for edge in alternative)
+        if math.isclose(score, optimum, rel_tol=1e-12, abs_tol=1e-12):
+            return False
+    return True
 
 
 def _scores(proof, category_results, a, b, refs, *, measure):
@@ -128,6 +192,7 @@ def _scores(proof, category_results, a, b, refs, *, measure):
     lower = math.fsum(result["lower_sum"] for result in category_results)
     upper = math.fsum(result["upper_sum"] for result in category_results)
     exact = bool(overlap) and all(result["exact"] for result in category_results)
+    assignment_unique = bool(exact and all(result["assignment_unique"] for result in category_results))
     if exact:
         status, value, reason, state = "computed", lower / overlap, None, "computed"
     elif overlap == 0:
@@ -139,6 +204,7 @@ def _scores(proof, category_results, a, b, refs, *, measure):
     else:
         status, value, reason, state = "partial", None, "some eligible same-category comparisons lack geometry evidence", "bounded"
 
+    matches_confirmed = bool(exact and assignment_unique)
     paired = {**base._quantity(value, PAIRED_SCALE, refs, status=status, reason=reason),
               "state": state, "pair_count": overlap, "known_pair_count": known_overlap,
               "original_count_a": na, "original_count_b": nb,
@@ -146,10 +212,11 @@ def _scores(proof, category_results, a, b, refs, *, measure):
               "coverage_b": overlap / nb if overlap is not None and nb else None,
               "lower_bound": lower / overlap if state == "bounded" else None,
               "upper_bound": upper / overlap if state == "bounded" else None,
-              "matches": matches, "matches_confirmed": bool(exact),
-              "unmatched_a": sorted(a.keys() - {row["member_a"] for row in matches}) if exact or overlap == 0 else None,
-              "unmatched_b": sorted(b.keys() - {row["member_b"] for row in matches}) if exact or overlap == 0 else None,
-              "most_different": min(matches, key=lambda row: row["value"]) if exact else None}
+              "matches": matches, "score_confirmed": bool(exact),
+              "assignment_unique": assignment_unique, "matches_confirmed": matches_confirmed,
+              "unmatched_a": sorted(a.keys() - {row["member_a"] for row in matches}) if matches_confirmed or overlap == 0 else None,
+              "unmatched_b": sorted(b.keys() - {row["member_b"] for row in matches}) if matches_confirmed or overlap == 0 else None,
+              "most_different": min(matches, key=lambda row: row["value"]) if matches_confirmed else None}
     return category, paired
 
 
@@ -166,16 +233,16 @@ def _pair(desc_a, desc_b, case, *, prepared, memo, measure):
         block = blocks.get(category)
         edge = left["member_id"], right["member_id"]
         eligible = block is not None and edge in block.eligible
-        same_model = eligible and edge in block.equivalent
-        row = v5._relation(left, right, block, eligible and not same_model and measure, None)
+        same_identity = eligible and edge in block.equivalent
+        row = v5._relation(left, right, block, eligible and measure, None)
         row["cF"]["scale_id"] = v4.FORM_DISTANCE_SCALE
         row["paired_eligible"] = row.pop("composition_eligible")
-        if same_model:
+        if same_identity:
             row.update(extent_weight=None, extent_conclusion="not_evaluated",
-                       extent_reason="qualified nominal model resolves paired similarity")
+                       extent_reason="qualified effective variant supports identity fallback")
         row["paired_similarity"] = None
         if eligible:
-            reading = _edge(row, left, right, same_model=same_model, measure=measure,
+            reading = _edge(row, left, right, same_identity=same_identity, measure=measure,
                             prepared=prepared, memo=memo)
             row["paired_similarity"] = reading
             edges[category][edge] = reading

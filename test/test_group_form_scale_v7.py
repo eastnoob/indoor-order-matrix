@@ -37,6 +37,20 @@ def _table(key, supports):
     return replace(item, meshes=geometry(key, vertices=vertices, triangles=faces).meshes)
 
 
+def _qualified_model(key, category, label, variant="variant:fixture"):
+    """Build a geometry-free model fixture with explicit occurrence-bound variant evidence."""
+    item = _model(key, category, label, has_geometry=False)
+    fact = {**item.provenance["geometry_qualification"],
+            "source_namespace": SOURCE["sha256"],
+            "original_member_id": key,
+            "variant_qualified": True,
+            "variant_ref": variant,
+            "variant_covers_extents": True,
+            "variant_evidence": "fixture specification"}
+    return replace(item, variant_ref=variant,
+                   provenance={**item.provenance, "geometry_qualification": fact})
+
+
 def _details(result, target='["A","B"]'):
     """Return the evidence bound to a published paired-furniture channel."""
     return channel(result, v7.PAIRED_CHANNEL, target).provenance["paired_furniture_similarity"]
@@ -45,7 +59,7 @@ def _details(result, target='["A","B"]'):
 def test_counts_penalize_extras_and_wrong_categories_but_paired_score_keeps_its_scope(tmp_path):
     """The two measures separate missing and incompatible extras from a replacement."""
     groups = (group("A", "t", "c", "d"), group("B", "u", "e"), group("C", "v", "f", "s"))
-    members = {key: _model(key, category, category, has_geometry=False)
+    members = {key: _qualified_model(key, category, category)
                for key, category in zip("tcduevfs", ("table", "chair", "chair", "table", "chair", "table", "chair", "stool"))}
     args = dict(groups=groups, members=members, cache_path=tmp_path / "raw.json")
     old = run(**args, version="6")
@@ -58,7 +72,9 @@ def test_counts_penalize_extras_and_wrong_categories_but_paired_score_keeps_its_
     assert channel(result, v7.PAIRED_CHANNEL).observation == 1.
     details = _details(result)
     assert (details["pair_count"], details["coverage_a"], details["coverage_b"]) == (2, 2 / 3, 1.)
-    assert len(details["unmatched_a"]) == 1 and not details["unmatched_b"]
+    assert details["score_confirmed"] and not details["assignment_unique"]
+    assert not details["matches_confirmed"]
+    assert details["unmatched_a"] is None and details["unmatched_b"] is None
     assert result["runtime"].get("geometry_preparations", 0) == 0
 
 
@@ -93,7 +109,7 @@ def test_generic_family_and_missing_evidence_never_supply_a_point():
     assert channel(result, v7.PAIRED_CHANNEL).observation is None
     details = _details(result)
     assert details["state"] == "bounded" and details["pair_count"] == 2
-    assert (details["lower_bound"], details["upper_bound"]) == (.5, 1.)
+    assert (details["lower_bound"], details["upper_bound"]) == (0., 1.)
     assert not details["matches_confirmed"] and details["most_different"] is None
 
 

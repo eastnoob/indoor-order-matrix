@@ -1,8 +1,8 @@
 # 软件架构
 
-**Form + Scale 类别件数与配对质量（2026-11-30，v7）。** 显式 `version="7"` 使用 [v7 内核](../features/group_form_scale_v7.py)，为每个原家具组对分别发布 `group_category_count_similarity` 和 `group_paired_furniture_similarity`。主图按原组的认证类别和件数显示多重集 Jaccard。组对详情展开同类一对一配对，显示平均质量、两侧覆盖件数和差异最大的一对。配对分的分母是可配对件数。已认证的同一名义型号直接给满分，其余候选用合格的实测 H／L／W 和源表面形态。
+**Form + Scale 类别件数与配对质量（2026-11-30，v7）。** 显式 `version="7"` 使用 [v7 内核](../features/group_form_scale_v7.py)，为每个原家具组对分别发布 `group_category_count_similarity` 和 `group_paired_furniture_similarity`。两项都是主指标：类别与件数按原组的认证类别和件数显示多重集 Jaccard，已配对家具显示同类一对一配对后的平均质量。两个 design 平面 renderer 均将两项放在首位，交互页切换同一原位轮廓，静态各输出 PNG/SVG，矩阵 renderer 也分别输出两项；色阶固定 0–1，只读已发布值。组对详情保留两侧覆盖件数与已确认的差异最大一对。配对分的分母是可配对件数。已认证的同一名义型号仍优先进入配对，但只有两次原成员出现的 `type_ref`、`variant_ref` 相同，且来源／实例绑定的有效变体证据明确覆盖尺寸时，才可作为身份等价。数值模式会为可配对边请求几何；两侧几何可用时仍比较实测 H／L／W 和源表面形态，冲突通过连续边权降低分数。几何不可用时保留合格身份所支持的 1.0；其他边的几何缺证继续表现为界限与状态。真实 IFC 样本没有合格有效变体引用，不能验证这一身份规则；跨型号配对分仍待更多实物定标。
 
-v7 自有发布量尺与缓存身份。缺证保留范围或状态，已知没有同类交集时配对分显示不适用。IFC 入口与证据包共用几何请求，原位图使用同源的原家具投影。v3–v6 仍可按各版本读回。跨型号配对分仍待实物定标。[实施与回放](project/evidence/group-form-scale-implementation-v1.md#category-count-and-paired-furniture-v7)
+v7 自有发布量尺与缓存身份；本次 edge/identity/成员配对确认语义算法升至 v3，使 v1/v2 收据失效并重新计算。精确标量分数与唯一成员配对分开发布；同分最优配对保留候选行，不伪称成员对应已确认。缺证保留范围或状态，已知没有同类交集时配对分显示不适用。IFC 入口与证据包共用几何请求，原位图使用同源的原家具投影。已有真实场景收据属于算法 v1 历史回放；v3 需要重新读取 IFC 以补齐此前被名义身份短路的几何边。v3–v6 仍可按各版本读回。[实施与回放](project/evidence/group-form-scale-implementation-v1.md#category-count-and-paired-furniture-v7)
 
 **Form + Scale 综合相似度（2026-11-30，v6 试算）。** 证据包通过显式 `version="6"` 复用 v5 类别、族、尺寸与同类形态的决策。独立输出函数 `features/group_form_scale_v6.py` 为每个原组对发布 `group_overall_similarity`。件数或尺寸已区分时直接发布构成分。实际完成的形态复核按涉及的原家具件数扣减。有件数差、全组构成缺证时可给出上限。综合通道保存分数依据、形态状态和参与类别，并使用独立量尺与缓存身份。
 
