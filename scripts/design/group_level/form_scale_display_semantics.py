@@ -9,9 +9,19 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping
 import colorsys
 from copy import deepcopy
+import math
 
 
 SCHEMA = "group-form-scale-display-semantics/v1"
+
+
+def format_upper_bound(value, digits=3):
+    """Round above the saved bound, even if scaling rounds to an exact integer."""
+    scale = 10 ** digits
+    units = math.ceil(value * scale)
+    if units / scale < value:
+        units += 1
+    return f"{units / scale:.{digits}f}"
 
 
 def _identity(value, kind):

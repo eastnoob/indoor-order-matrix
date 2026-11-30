@@ -1,5 +1,9 @@
 # 软件架构
 
+**Form + Scale 综合相似度（2026-11-30，v6 试算）。** 证据包通过显式 `version="6"` 复用 v5 类别、族、尺寸与同类形态的决策。独立输出函数 `features/group_form_scale_v6.py` 为每个原组对发布 `group_overall_similarity`。件数或尺寸已区分时直接发布构成分。实际完成的形态复核按涉及的原家具件数扣减。有件数差、全组构成缺证时可给出上限。综合通道保存分数依据、形态状态和参与类别，并使用独立量尺与缓存身份。
+
+结果页、原位图和静态图以构成相似度、家具组综合相似度为主指标，形态证据在组对详情中展开。套用显示量尺时保留部分点值和仅有上限的区别。v3–v5 按原版本读取。该 0–1 输出仍待定标。[设计](superpowers/specs/2026-11-30-group-form-scale-overall-similarity-design.md) · [实物重放](project/evidence/group-form-scale-implementation-v1.md#overall-similarity-v6-trial)
+
 **Form + Scale 类别优先（2026-11-30，v5 试算）。** 专用 IFC 入口绑定来源和原家具实例，分别提供类别与族证据。`features/group_form_scale_v5.py` 先用原组的类别件数决策。同类内优先同族，按有效规格或实测高、长、宽独立计算构成相似度。类别件数已证不同即结束形态路径。类别件数缺证直接复核两侧共有的已知类别。件数一致时，带来源的尺寸规则证明接近后才复核需要区分的类别。形态按类别分别计算，覆盖两组全部原成员时才发布全组分。
 
 证据包以显式 `version="5"` 接入，发布两个独立的 0–1 试算分数及其状态，保留原组对、成员关系和 B/A 方向。结果阅读器、真实地面原位图和静态图使用发布版本和量尺。形态部分覆盖保留类别分与 A/B 成员覆盖。试算策略、原始来源与结果共同进入缓存身份。[实施与回放](project/evidence/group-form-scale-implementation-v1.md#category-first-v5-trial)

@@ -43,7 +43,7 @@ DIFFERENT = "#9fc9e4"
 SAME = "#b7dcca"
 MISSING = "#dfb6c7"
 BACKGROUND = "#edf0f2"
-SCORE_TITLES = {"form": "成员形态相似度", "composition": "构成相似度"}
+SCORE_TITLES = {"form": "成员形态相似度", "composition": "构成相似度", "overall": "家具组综合相似度"}
 SCORE_STATES = {"not_evaluated": "未计算", "not_available": "不可用", "invalid": "无效",
                 "partial": "部分覆盖", "unpublished": "未发布"}
 
@@ -312,12 +312,16 @@ def _similarity_plan(payload, geometry, reference, key, output, records):
         box = _group_bounds(identity, geometry)
         score, pair = scores.get(identity), pairs.get(identity)
         value = score["observation"] if score else None
+        details = pair.get("overall_details") if pair and key == "overall" else None
+        bound = details["upper_bound"] if details else None
         reading = ("参照" if identity == reference else f"{value:.3f}" if value is not None
+                   else f"≤ {display_semantics.format_upper_bound(bound)}" if bound is not None
                    else SCORE_STATES[score["status"]] if score else SCORE_STATES["unpublished"])
         _label(ax, f"实例 {other['label']}\n{reading}", ((box[0] + box[2]) / 2, box[3]),
                size=7.6, weight="bold", offset=(0, 10))
         facts.append({"group_id": identity, "label": other["label"], "pair_id": pair["id"] if pair else None,
                       "score": score, "self_unpublished": identity == reference,
+                      **({"overall_details": details} if details is not None else {}),
                       **({"coverage": pair["form_details"]["coverage"]}
                          if pair and key == "form" and payload["output_function_version"] == "5" else {})})
     bar = fig.colorbar(matplotlib.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, fraction=.027, pad=.025, shrink=.76)
@@ -325,8 +329,8 @@ def _similarity_plan(payload, geometry, reference, key, output, records):
     legends = [Patch(facecolor=REFERENCE, edgecolor=INK, hatch="///", label="参照实例"),
                Patch(facecolor=MISSING, edgecolor=INK, hatch="..", label="未计算"),
                Patch(facecolor=MISSING, edgecolor=INK, label="不可用／无效／未发布")]
-    if key == "form" and payload["output_function_version"] == "5":
-        legends.append(Patch(facecolor=MISSING, edgecolor=INK, hatch="//", label="部分覆盖"))
+    if key == "overall" or (key == "form" and payload["output_function_version"] == "5"):
+        legends.append(Patch(facecolor=MISSING, edgecolor=INK, hatch="//", label="部分可用" if key == "overall" else "部分覆盖"))
     fig.legend(handles=legends, loc="upper left", bbox_to_anchor=(.07, .899), frameon=False,
                ncol=len(legends), fontsize=10)
     _save(fig, output, f"{key}_similarity_plan", records,
@@ -389,7 +393,7 @@ def _member_plan(payload, geometry, reference, target, row_index, output, record
                     bbox={"boxstyle": "round,pad=.5", "fc": "white", "ec": colors[row[key]], "lw": 1.6},
                     arrowprops={"arrowstyle": "-", "color": colors[row[key]], "lw": 1.5})
     ratios = "    ".join(f"r{axis} = {_number(row['r'+axis], 6)}" for axis in ("H", "L", "W"))
-    bound = "1" if payload["output_function_version"] in {"4", "5"} else "√2"
+    bound = "1" if payload["output_function_version"] in {"4", "5", "6"} else "√2"
     fig.text(.09, .103, f"{member_labels[row['member_a']]} → {member_labels[row['member_b']]}    cF = {_number(row['cF'], 6)}（0…{bound}）      B/A：{ratios}", fontsize=11, color=INK,
              bbox={"boxstyle": "round,pad=.6", "fc": "#f4f7fa", "ec": "#d6e0e8"})
     selected_types = {source_members[row[key]]["display"]["nominal_type_id"] for key in ("member_a", "member_b")}
@@ -406,6 +410,7 @@ def _delivery_assets(output, records, payload):
               "df_plan": "3  Continuous saved DF relative to one instance",
               "composition_plan": "4  Published type / effective-variant conclusions",
               "form_similarity_plan": "3  Member form similarity (trial)",
+              "overall_similarity_plan": "3  家具组综合相似度（试算）",
               "composition_similarity_plan": "4  Composition similarity (trial)",
               "group_description_plan": "5  Original placement instances and member heights",
               "member_form_scale_plan": "6  Canonical member form and scale relation"}
@@ -438,7 +443,7 @@ def _delivery_assets(output, records, payload):
     type_catalog = ''.join(f"<li><span style=\"display:inline-block;width:1em;height:1em;background:{item['color']};border:1px solid #24394a\"></span> {html.escape(item['label'])}: {item['member_count']} member instances</li>"
                            for item in payload["display_semantics"]["types"])
     explanation = ("Both trial scores use a fixed 0–1 ruler. Higher values indicate more similarity."
-                   if payload["output_function_version"] in {"4", "5"} else
+                   if payload["output_function_version"] in {"4", "5", "6"} else
                    "DF is continuous on the theoretical 0…√2 ruler.")
     page = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>Form + Scale | Nominal types and actual model plans</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#24394a;background:#f1f5f9;margin:0}main{max-width:1250px;margin:auto;padding:24px}'
@@ -468,7 +473,9 @@ def main(argv=None):
     payload, receipt = _load_view(args.view_dir)
     payload = display_semantics.with_display_semantics(payload)
     geometry = json.loads(args.geometry.read_text(encoding="utf-8-sig"))
-    trial = payload["output_function_version"] in {"4", "5"}
+    version = payload["output_function_version"]
+    trial = version in {"4", "5", "6"}
+    score_keys = ("overall" if version == "6" else "form", "composition")
     validate_plan_geometry(payload, geometry)
     if not trial and geometry["source_identity"] != payload["source_identity"]:
         raise ValueError("plan geometry source identity differs from published facts")
@@ -485,7 +492,7 @@ def main(argv=None):
         _nominal_composition_plan(payload, geometry, args.output_dir, records)
         _furniture_type_plan(payload, geometry, args.output_dir, records)
         if trial:
-            for key in SCORE_TITLES:
+            for key in score_keys:
                 _similarity_plan(payload, geometry, reference, key, args.output_dir, records)
         else:
             _df_plan(payload, geometry, reference, args.output_dir, records)
@@ -505,7 +512,7 @@ def main(argv=None):
                 "figures": records, "delivery_assets": delivery_assets}
     if trial:
         manifest.update(calibration=payload["calibration"], numeric_mode=payload["numeric_mode"],
-                        score_display_ranges={key: [0, 1] for key in SCORE_TITLES})
+                        score_display_ranges={key: [0, 1] for key in score_keys})
     else:
         manifest.update(normalization="DF/cF fixed 0..sqrt(2); member H shown in metres on a zero-based linear scale",
                         DF_observed_range=_df_range(payload), DF_color_meaning="continuous saved DF, never furniture classification")

@@ -2,6 +2,24 @@
 
 Plan: [2026-11-24 implementation](../../superpowers/plans/2026-11-24-group-form-scale-implementation.md). Spec: [final contract](../../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md).
 
+<a id="overall-similarity-v6-trial"></a>
+
+## v6 家具组综合相似度试算（2026-11-30）
+
+按[设计](../../superpowers/specs/2026-11-30-group-form-scale-overall-similarity-design.md)和[实施计划](../../superpowers/plans/2026-11-30-group-form-scale-overall-similarity.md)，显式选择 `--output-version 6`。实施工作区为 `form-scale-label-priority-20261130`，父提交 `b8bafde9`，本地变更 `mkqpvtny`。构成和综合是两个 0–1 主指标。类别件数或尺寸足以区分时，综合直接采用构成分。形态复核成功时，以类别在两组中的确认原件数较小值除以较大原组件数为权重，再用加权形态距离扣减构成分。
+
+同一实物 IFC 与 v5 显式试算判据重放覆盖 37 组、95 件、666 组对和 4,386 条原成员关系。336 对以件数区分，98 对以尺寸区分，232 对使用了同类形态复核。两个主指标各有 666 个点值，形态的 434 次提前结束仍发布综合分。热缓存进入内核 0 次，结果指纹相同。无复用对照核验所有组对的综合分、记载依据、已有形态与构成证据以及全部成员关系。
+
+| 组对 | 构成相似度 | 家具组综合相似度 | 依据 |
+| --- | ---: | ---: | --- |
+| G01／G02 | 0.666665762 | 0.666665762 | 类别件数不同 |
+| G01／G04 | 0.935031206 | 0.935031206 | 尺寸已足以区分 |
+| G01／G07 | 0.999999843 | 0.999999743 | 同类形态复核，A/B 各覆盖 3 件 |
+
+运行下方实物命令，将 `--output-version` 改为 `6`，并传入 v5 段的同一尺寸试算判据。原始产物与缓存收据位于 `outputs/design/group_form_scale_ifc/overall-v6-20261130-control`。其 `payload_fingerprint` 为 `c7bd5aba88bb5e95ec792d6c6aa65d3a3a1f996d3162b591ee725452d8cdf934`。原位图复用 `form-scale-context-research-20261123` 工作区验证过的 `real37-20261125-semantics-plan-geometry/plan_geometry.json`，与同一源指纹和原平面绑定。
+
+交互结果页、交互原位图及双矩阵输出位于 `outputs/design/group_form_scale_view/overall-v6-20261130-{results,plan,matrices}-accepted`。原位目录同时保存以 G01 为参照的 `composition_similarity_plan.png/svg`、`overall_similarity_plan.png/svg` 与 `browser_validation.json`。179 项集中回归通过。Edge 验证 95 个原轮廓、双图层、读数、可展开证据、切换参照、矩阵点击、排序和下载路径。独立审查复核了 v4–v6 读回、真实组对结果及上限显示。部分点值带标记，深色矩阵单元使用白底标记。只有上限时显示不等式并向上取整。试算沿用两个非空原组的有效范围。接近 1 的微小差异可在侧栏读数看到。正式实物定标仍待完成。
+
 <a id="category-first-v5-trial"></a>
 
 ## v5 类别优先试算（2026-11-30）

@@ -31,12 +31,19 @@ CHANNELS = (
 FILES = ("raw_output.json", "input_facts.json", "report.json", "source_manifest.json")
 SCORE_CHANNELS = {"form": "group_member_form_similarity",
                   "composition": "group_composition_similarity"}
+OVERALL_SCORE_CHANNELS = {"overall": "group_overall_similarity",
+                          "composition": SCORE_CHANNELS["composition"]}
 SCORE_SCALES = {
     "4": {"group_member_form_similarity": "group-form-scale.member-form-similarity-trial/v1",
           "group_composition_similarity": "group-form-scale.composition-similarity-trial/v1"},
     "5": {"group_member_form_similarity": "group-form-scale.category-form-similarity-trial/v1",
           "group_composition_similarity": "group-form-scale.category-composition-similarity-trial/v1"},
+    "6": {"group_member_form_similarity": "group-form-scale.category-form-similarity-trial/v1",
+          "group_composition_similarity": "group-form-scale.category-composition-similarity-trial/v1",
+          "group_overall_similarity": "group-form-scale.overall-similarity-trial/v1"},
 }
+OVERALL_BASES = (None, "category_counts", "extents", "effective_specification",
+                 "composition", "composition_and_form", "category_count_bound")
 
 
 def _reject_constant(value):
@@ -76,21 +83,40 @@ def _score(record, identity, name, version="4"):
     status, value = score["status"], score["observation"]
     numeric = (type(value) in (float, int) and 0 <= value <= 1 and math.isfinite(value))
     scale = score["scale"]
+    partial_point = version == "6" and name == OVERALL_SCORE_CHANNELS["overall"] and status == "partial"
     if (not isinstance(scale, dict) or scale.get("value_range") != [0, 1]
             or scale.get("scale_id") != SCORE_SCALES[version][name]
             or status not in {"computed", "not_evaluated", "not_available", "invalid", "partial"}
             or (status == "computed" and not numeric)
-            or (status != "computed" and value is not None)):
+            or (status != "computed" and value is not None and not (partial_point and numeric))):
         raise ValueError(f"malformed v{version} score {name}: {identity}")
     return score
+
+
+def _overall_details(record, score, identity):
+    """Check that the saved explanation supports the value or bound the views will display."""
+    details = record.get("provenance", {}).get("overall_similarity")
+    if not isinstance(details, dict) or details.get("basis") not in OVERALL_BASES:
+        raise ValueError(f"missing or invalid overall score evidence: {identity}")
+    bound = details.get("upper_bound")
+    is_bound = details.get("basis") == "category_count_bound"
+    if (details.get("value") != score["observation"] or details.get("status") != score["status"]
+            or is_bound != (bound is not None)
+            or (is_bound and (type(bound) not in (float, int) or not 0 <= bound <= 1
+                              or score["status"] != "partial" or score["observation"] is not None))):
+        raise ValueError(f"overall score evidence conflicts with its publication: {identity}")
+    return details
 
 
 def build_payload(input_dir, output_path):
     """Collect all published groups, pairs and member rows without selecting winners."""
     loaded = {name: _load(input_dir / name) for name in FILES}
     raw, facts, report, manifest = (loaded[name] for name in FILES)
-    is_trial = raw.get("output_function_version") in {"4", "5"}
-    is_v5 = raw.get("output_function_version") == "5"
+    version = raw.get("output_function_version")
+    is_trial = version in SCORE_SCALES
+    category_first = version in {"5", "6"}
+    is_v6 = version == "6"
+    score_channels = OVERALL_SCORE_CHANNELS if is_v6 else SCORE_CHANNELS
     records = {}
     for record in raw.get("outputs", ()):
         target = record.get("target", {}).get("identity")
@@ -124,12 +150,12 @@ def build_payload(input_dir, output_path):
                             "sampling": {key: sampling.get(key) for key in
                                          ("status", "reason", "points", "coordinate_units", "fingerprint")},
                             **({"family": member.get("family")} if is_trial else {}),
-                            **({"category": member.get("category")} if is_v5 else {})})
+                            **({"category": member.get("category")} if category_first else {})})
         groups.append({"id": identity, "label": f"G{index:02d}",
                        "source_name": original.get(identity, {}).get("provenance", {}).get("source_name"),
                        "status": description["status"], "member_count": observation.get("member_count"),
                        "type_counts": observation.get("type_counts"), "members": members})
-    pair_channels = set(CHANNELS[1:]) | (set(SCORE_CHANNELS.values()) if is_trial else set())
+    pair_channels = set(CHANNELS[1:]) | (set(SCORE_SCALES[version]) if is_trial else set())
     pair_ids = sorted({target for (target, channel) in records if channel in pair_channels})
     pairs = []
     row_count = 0
@@ -151,7 +177,7 @@ def build_payload(input_dir, output_path):
             rows.append({"member_a": row.get("member_a"), "member_b": row.get("member_b"),
                          **({"family_relation": row.get("family_relation")} if is_trial else {}),
                          **({key: row.get(key) for key in ("category_a", "category_b", "category_relation",
-                                                          "extent_conclusion", "extent_reason")} if is_v5 else {}),
+                                                          "extent_conclusion", "extent_reason")} if category_first else {}),
                          **{key: _quantity(row.get(key)) for key in
                             ("cF", "H_A", "L_A", "W_A", "H_B", "L_B", "W_B", "rH", "rL", "rW")}})
         row_count += len(rows)
@@ -165,13 +191,19 @@ def build_payload(input_dir, output_path):
                                         "coverage", "reason", "route", "transport_plan")},
                                        "uniqueness": form_provenance.get("diagnostics", {}).get("uniqueness"),
                                        **({key: form_provenance.get(key) for key in
-                                           ("categories", "form_trigger", "requested_categories")} if is_v5 else {})},
+                                           ("categories", "form_trigger", "requested_categories")} if category_first else {})},
                       "relations": {"status": channels["member_form_scale_relations"]["status"],
                                     "ratio_direction": relations.get("ratio_direction"), "rows": rows},
                       "spatial": channels["spatial_context"],
-                      **({"scores": {key: _score(records.get((identity, name)), identity, name,
-                                                raw["output_function_version"])
-                                     for key, name in SCORE_CHANNELS.items()}} if is_trial else {})})
+                      **({"scores": {key: _score(records.get((identity, name)), identity, name, version)
+                                     for key, name in score_channels.items()}} if is_trial else {})})
+        if is_v6:
+            shape_name = SCORE_CHANNELS["form"]
+            overall_name = score_channels["overall"]
+            pairs[-1].update(
+                form_evidence=_score(records.get((identity, shape_name)), identity, shape_name, version),
+                overall_details=_overall_details(records[identity, overall_name], pairs[-1]["scores"]["overall"], identity),
+            )
     files = []
     for name in FILES:
         path = input_dir / name
@@ -224,9 +256,10 @@ p{margin:6px 0 12px}.muted,small{color:var(--muted)}.intro{max-width:950px}.card
 </main><script id="published-data" type="application/json">__DATA__</script><script>
 'use strict';
 const data=JSON.parse(document.getElementById('published-data').textContent);
-const trial=['4','5'].includes(data.output_function_version);
-const categoryFirst=data.output_function_version==='5';
-const scoreNames={form:'成员形态相似度',composition:'构成相似度'};
+const version=data.output_function_version, overall=version==='6';
+const trial=['4','5','6'].includes(version), categoryFirst=['5','6'].includes(version);
+const lead=overall?'overall':'form';
+const scoreNames={[lead]:overall?'家具组综合相似度':'成员形态相似度',composition:'构成相似度'};
 const groups=new Map(data.groups.map(g=>[g.id,g]));
 const pairs=new Map(data.pairs.map(p=>[p.id,p]));
 const semantics=data.display_semantics,nominalTypes=new Map(semantics.types.map(t=>[t.id,t])),typesByRef=new Map(semantics.types.map(t=>[t.type_ref,t])),nominalCompositions=new Map(semantics.compositions.map(c=>[c.id,c]));
@@ -257,10 +290,17 @@ function renderSemanticSummary(){const c=semantics.counts;$('semanticSummary').i
 function color(value){if(typeof value!=='number'||!Number.isFinite(value))return '#dce2e9';const t=Math.min(1,Math.max(0,value/(trial?1:Math.SQRT2)));return `rgb(${[239,246,255].map((v,i)=>Math.round(v+([38,75,159][i]-v)*t)).join(',')})`;}
 /** Read the selected published pair without recomputing evidence. */
 function currentPair(){return pairs.get($('pairSelect').value);}
-/** Use the saved headline form reading for this publication version. */
-function formReading(pair){return trial?pair.scores.form:pair.form;}
+/** Read the headline used to sort pairs in this publication version. */
+function leadReading(pair){return trial?pair.scores[lead]:pair.form;}
 /** Display an explicitly published score or its saved state. */
-function scoreText(score){return score.status==='computed'?num(score.observation):state(score.status);}
+function scoreText(score,details){
+    if(typeof score.observation==='number')return score.observation.toFixed(overall?9:6);
+    const bound=details?.upper_bound;
+    if(typeof bound!=='number')return state(score.status);
+    // A rounded multiplication can land on an integer below the saved bound.
+    const scale=1e6, units=Math.ceil(bound*scale);
+    return '≤ '+num((units+(units/scale<bound?1:0))/scale);
+}
 /** Format the verified counts from the original member signatures. */
 function familyCounts(signature){return Object.entries(signature?.counts||{}).map(([key,count])=>`${key} × ${count}`).join('，')||'无已核实族';}
 /** Read category and coverage decisions from the saved evidence. */
@@ -273,7 +313,9 @@ function categoryFacts(pair){
 /** Present both scores and preserve the independent family/assignment evidence. */
 function renderTrialPair(pair,ga,gb){
     const c=pair.composition.observation,family=c?.family_composition,assignment=c?.assignment;
-    $('stats').innerHTML=Object.entries(pair.scores).map(([key,q])=>`<div class="stat"><strong>${esc(scoreText(q))}</strong><span>${scoreNames[key]} · ${esc(state(q.status))}${q.explanation?' · '+esc(q.explanation):''}</span></div>`).join('');
+    const details=pair.overall_details;
+    const basisNames={category_counts:'类别件数已区分',extents:'尺寸已区分',effective_specification:'有效规格已核实',composition:'采用构成分',composition_and_form:'构成分经同类形态复核',category_count_bound:'类别件数给出的上限'};
+    $('stats').innerHTML=Object.entries(pair.scores).map(([key,q])=>`<div class="stat"><strong>${esc(scoreText(q,key==='overall'?details:null))}</strong><span>${scoreNames[key]} · ${esc(key==='overall'&&details?.basis?basisNames[details.basis]:state(q.status))}${key==='overall'&&q.status==='partial'?' · '+esc(state(q.status)):''}${q.explanation?' · '+esc(q.explanation):''}</span></div>`).join('');
     const outcome={same:'相同',different:'不同',unknown:'待核实'}[family?.conclusion]||'未提供';
     $('composition').innerHTML=`${categoryFirst?categoryFacts(pair):''}<strong>家具族构成${outcome}</strong><br>A · ${esc(familyCounts(family?.a))}<br>B · ${esc(familyCounts(family?.b))}<br>有效规格构成 · ${esc(({same:'相同',different:'不同',unknown:'待核实'})[c?.conclusion]||state(pair.composition.status))}`;
     $('formReason').innerHTML=assignment?`已核实的同族配对上限 ${assignment.maximum_same_family_count} · 原件数 ${ga?.member_count??'—'} : ${gb?.member_count??'—'}<details><summary>查看族签名、配对与未配对成员</summary><pre>${esc(JSON.stringify({family,assignment},null,2))}</pre></details>`:'';
@@ -281,20 +323,20 @@ function renderTrialPair(pair,ga,gb){
 /** Switch the result headings and legends to the numerical v4 publication. */
 function setupTrial(){
     document.querySelector('header h1').textContent='家具组相似度 · 试算';
-    document.querySelector('header p').textContent='选择两个摆放组，分别查看成员形态相似度和构成相似度。';
+    document.querySelector('header p').textContent='选择两个摆放组，查看'+scoreNames[lead]+'和构成相似度。';
     const guide=$('scope').closest('section');
     guide.querySelector('h2').textContent='这两个分数怎么看';
     const [first,second]=guide.querySelectorAll('p');
-    first.textContent=categoryFirst?'先比较两组的类别件数。构成分在同类中优先配同族，再核对有效规格和实测尺寸。触发形态复核时，按同类发布形态结果及覆盖范围。':'形态分比较两组全部家具的外形和比例。构成分先尽量配对同族家具，再比较每对的形态和实测高、长、宽，并计入多出的件数。';
+    first.textContent=overall?'综合分采用构成分。需要复核且得到同类形态结果时，按涉及的原家具件数扣减。类别件数足以区分但构成分缺证时，显示可证的分数上限。':categoryFirst?'先比较两组的类别件数。构成分在同类中优先配同族，再核对有效规格和实测尺寸。触发形态复核时，按同类发布形态结果及覆盖范围。':'形态分比较两组全部家具的外形和比例。构成分先尽量配对同族家具，再比较每对的形态和实测高、长、宽，并计入多出的件数。';
     second.textContent='两项各用固定 0–1 量尺，越高越相似。形态来自 Analysis / MassPatch 源表面。当前配方仍在校准。';
     document.querySelector('a[href="#matrices"]').textContent='双指标矩阵';
     document.querySelector('a[href="#pairCard"]').textContent='组对证据';
     $('sort').previousSibling.textContent='组对排序';
-    $('sort').options[1].text='按形态相似度从小到大';
-    $('sort').options[2].text='按形态相似度从大到小';
+    $('sort').options[1].text='按'+scoreNames[lead]+'从小到大';
+    $('sort').options[2].text='按'+scoreNames[lead]+'从大到小';
     for(const [index,article] of [...$('matrices').querySelectorAll('article')].entries()){
         article.querySelector('h2').textContent=Object.values(scoreNames)[index];
-        article.querySelector('p').textContent='固定量尺 0–1，越深越相似。— 未发布自比较，· 未计算，◐ 部分覆盖，× 不可用或无效。';
+        article.querySelector('p').textContent='固定量尺 0–1，越深越相似。— 未发布自比较，· 未计算，◐ 部分可用，× 不可用或无效。'+(overall&&index===0?' ≤ 仅有上限。':'');
     }
     $('matrices').querySelector('small').textContent='0 → 1';
     $('matrices').querySelector('.chart-key').outerHTML='<div class="key"></div><small>0 → 1</small>';
@@ -303,7 +345,7 @@ function setupTrial(){
     $('memberDetails').querySelector('p').textContent='每行是一对原家具。cF 是 0–1 的成员形态差异。H / L / W 是两端的米制范围，rH / rL / rW 是 B / A 倍比。';
 }
 /** Sort browsing options while preserving every published pair. */
-function rebuildOptions(selected){const order=$('sort').value;let items=[...data.pairs];if(order!=='id')items.sort((a,b)=>{const va=formReading(a).observation,vb=formReading(b).observation;const aok=typeof va==='number',bok=typeof vb==='number';if(!aok||!bok)return aok?-1:bok?1:a.id.localeCompare(b.id);return (order==='asc'?va-vb:vb-va)||a.id.localeCompare(b.id);});$('pairSelect').innerHTML=items.map(p=>`<option value="${esc(p.id)}">${esc(groupLabel(p.group_a))} ↔ ${esc(groupLabel(p.group_b))} · ${trial?scoreNames.form:'DF'} ${trial?scoreText(formReading(p)):num(p.form.observation)}</option>`).join('');if(selected&&pairs.has(selected))$('pairSelect').value=selected;renderPair();}
+function rebuildOptions(selected){const order=$('sort').value;let items=[...data.pairs];if(order!=='id')items.sort((a,b)=>{const va=leadReading(a).observation,vb=leadReading(b).observation;const aok=typeof va==='number',bok=typeof vb==='number';if(!aok||!bok)return aok?-1:bok?1:a.id.localeCompare(b.id);return (order==='asc'?va-vb:vb-va)||a.id.localeCompare(b.id);});$('pairSelect').innerHTML=items.map(p=>`<option value="${esc(p.id)}">${esc(groupLabel(p.group_a))} ↔ ${esc(groupLabel(p.group_b))} · ${trial?scoreNames[lead]:'DF'} ${trial?scoreText(leadReading(p),p.overall_details):num(p.form.observation)}</option>`).join('');if(selected&&pairs.has(selected))$('pairSelect').value=selected;renderPair();}
 /** Project coordinates only for display in the declared source basis. */
 function dot(point,axis){return point.reduce((sum,x,i)=>sum+x*axis[i],0);}
 /** Display saved world sample points; never substitute normalized shape points. */
@@ -323,9 +365,9 @@ function renderTransport(pair) {
     const details=pair.form_details, plan=details.transport_plan;
     if(categoryFirst){
         const coverage=details.coverage;
-        if(!details.form_trigger){$('transport').textContent='形态未计算';return;}
+        if(!details.form_trigger){$('transport').textContent=overall?'形态'+state(pair.form_evidence.status)+(details.reason?' · '+details.reason:''):'形态未计算';return;}
         const categories=details.categories.map(q=>`<li>${esc(q.category_id)} · ${q.status==='computed'?num(q.similarity):esc(state(q.status))}</li>`).join('');
-        $('transport').innerHTML=`<p>形态覆盖 · A ${coverage.member_ids_a.length}/${coverage.original_member_count_a} · B ${coverage.member_ids_b.length}/${coverage.original_member_count_b}</p>${categories?`<ul>${categories}</ul>`:''}<details><summary>查看类别、原成员与求解依据</summary><pre>${esc(JSON.stringify(details,null,2))}</pre></details>`;
+        $('transport').innerHTML=`<p>形态${overall?' · '+esc(state(pair.form_evidence.status))+(pair.form_evidence.observation===null?'':' · '+num(pair.form_evidence.observation)):''} · A ${coverage.member_ids_a.length}/${coverage.original_member_count_a} · B ${coverage.member_ids_b.length}/${coverage.original_member_count_b}</p>${categories?`<ul>${categories}</ul>`:''}<details><summary>查看类别、原成员与求解依据</summary><pre>${esc(JSON.stringify(details,null,2))}</pre></details>`;
         return;
     }
     const ga=groups.get(pair.group_a), gb=groups.get(pair.group_b);
@@ -359,20 +401,24 @@ function renderMatrix(){
     const n=data.groups.length,step=20,pad=52,size=n*step+pad+8;
     const counts={same:0,different:0,unknown:0,missing:0};
     for(const pair of data.pairs){const c=pair.composition.observation?.conclusion;counts[c in counts?c:'missing']++;}
-    for(const kind of ['form','composition']){
+    for(const kind of [lead,'composition']){
         let shapes='';
         for(let i=0;i<n;i++){
             const g=data.groups[i];
             shapes+=`<text x="${pad-6}" y="${pad+i*step+14}" text-anchor="end" font-size="10" fill="#56687b">${esc(g.label)}</text><text x="${pad+i*step+13}" y="${pad-7}" transform="rotate(-60 ${pad+i*step+13} ${pad-7})" font-size="10" fill="#56687b">${esc(g.label)}</text>`;
             for(let j=0;j<n;j++){
                 const a=g.id,b=data.groups[j].id,p=i===j?null:pairs.get(JSON.stringify([a,b].sort()));
-                let fill='#dce2e9',symbol=i===j?'—':'×',description='未发布';
+                let fill='#dce2e9',symbol=i===j?'—':'×',description='未发布',partialPoint=false;
                 if(p&&trial){
                     const q=p.scores[kind];
-                    if(q.status==='computed'){fill=color(q.observation);symbol='';}
+                    if(typeof q.observation==='number'){
+                        fill=color(q.observation);
+                        partialPoint=q.status==='partial';
+                        symbol=partialPoint?'◐':'';
+                    }
                     else if(q.status==='not_evaluated')symbol='·';
-                    else if(q.status==='partial')symbol='◐';
-                    description=`${scoreNames[kind]} · ${q.status==='computed'?num(q.observation):state(q.status)}`;
+                    else if(q.status==='partial')symbol=kind==='overall'&&p.overall_details.upper_bound!==null?'≤':'◐';
+                    description=`${scoreNames[kind]} · ${scoreText(q,kind==='overall'?p.overall_details:null)} · ${state(q.status)}`;
                 }else if(p&&kind==='form'){
                     const q=p.form;
                     if(q.status==='computed'&&typeof q.observation==='number'&&Number.isFinite(q.observation)){fill=color(q.observation);symbol='';}
@@ -386,10 +432,10 @@ function renderMatrix(){
                 }
                 const x=pad+j*step,y=pad+i*step,label=`${g.label} ↔ ${data.groups[j].label} · ${description}`;
                 const action=p?` data-pair="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(label)}" style="cursor:pointer"`:'';
-                shapes+=`<g${action}><title>${esc(label)}</title><rect x="${x}" y="${y}" width="18" height="18" rx="1" fill="${fill}"/>${symbol?`<text x="${x+9}" y="${y+13}" text-anchor="middle" font-size="11" fill="#33475b">${symbol}</text>`:''}</g>`;
+                shapes+=`<g${action}><title>${esc(label)}</title><rect x="${x}" y="${y}" width="18" height="18" rx="1" fill="${fill}"/>${partialPoint?`<circle cx="${x+9}" cy="${y+9}" r="6.5" fill="white"/>`:''}${symbol?`<text x="${x+9}" y="${y+13}" text-anchor="middle" font-size="11" fill="#33475b">${symbol}</text>`:''}</g>`;
             }
         }
-        const host=$(kind==='form'?'matrix':'compositionMatrix');
+        const host=$(kind===lead?'matrix':'compositionMatrix');
         const label=trial?`全部已发布组对的${scoreNames[kind]}，固定量尺 0 到 1`:kind==='form'?'全部已发布组对的 DF，固定量尺 0 到根号二':'全部已发布组对的构成结论，S 相同、D 不同、问号未知';
         host.innerHTML=`<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${label}">${shapes}</svg>`;
         host.addEventListener('click',selectMatrixPair);host.addEventListener('keydown',selectMatrixPair);
@@ -518,9 +564,10 @@ def main(argv=None):
                                      "helper_path": str(SEMANTICS_HELPER),
                                      "helper_sha256": _hash(SEMANTICS_HELPER)},
                "input_artifacts": payload["files"]}
-    if payload["output_function_version"] == "4":
+    if payload["output_function_version"] in SCORE_SCALES:
         receipt.update(calibration=payload["calibration"], numeric_mode=payload["numeric_mode"],
-                       score_display_ranges={name: [0, 1] for name in SCORE_CHANNELS})
+                       score_display_ranges={name: [0, 1] for name in (
+                           OVERALL_SCORE_CHANNELS if payload["output_function_version"] == "6" else SCORE_CHANNELS)})
     (output_dir / "view_receipt.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps({key: receipt[key] for key in ("html", "html_sha256", "original_groups", "published_pairs", "embedded_member_rows", "embedded_sample_points")}, ensure_ascii=False))
     return 0
