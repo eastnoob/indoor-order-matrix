@@ -1,5 +1,24 @@
 # Group Form + Scale Implementation Plan
 
+## Current v7 / algorithm v3 real replay — 2026-12-01
+
+Authorized by owner chat `01a17389-9f50-7700-a8d7-c2e0ad7b3d09`; this is execution of the accepted two-metric design. Workspace: `D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/form-scale-label-priority-20261130`. Root is the sole version writer. Main is read-only; integration, push and workspace cleanup belong to owner.
+
+- [x] Authenticate all 12 handed-off source files and the sole designated IFC (408618044 bytes; SHA-256 `1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`). Authenticate saved plan geometry (`6f6654684aec28767d1015748e56c689a9deb7a2894cffee73f486fc5d88c676`).
+- [x] Save accepted bytes before new work: change `zulyruornqsosukrvqsrnzmyvptxuuqy`, commit `5f375cb5a0ca1b75f9e76769dbdb29f17b1a9edc`, bookmark `codex/form-scale-v3-accepted-baseline`; parent `2719bf7add059e1faa0aae28fad173ebd58d10da`. Only the 12 handoff files are included.
+- [x] Read the actual IFC afresh with explicit output v7 / algorithm `category-jaccard-and-matched-member-similarity/v3`, full numeric request and exhaustive verification. Check cold/warm receipts, 37 groups / 95 members / 666 pairs / 4386 rows, scores, bounds, coverage and assignment ambiguity. Actual run exit 0; warm has zero kernel calls and identical payload. 652 unique / 14 ambiguous assignments are preserved.
+- [x] Generate the accepted complete-plan two main PNG/SVG maps, interactive page and existing matrices from new results; fixed 0–1 scales. Inspect static images and G01/G07/G28 readings; record browser verification separately. Root viewed both main PNGs, G07 category and G28 paired PNGs. Browser file access was policy-blocked; interaction remains unverified.
+- [x] Obtain independent actual artifact/cache/value verification and SPEC / QUALITY verdicts. Independent no-reuse replay checks 1332 complete scalar evidence records and 4386 relations exactly; independent assignment enumeration checks all 666 pairs. Static audit checks 216 readings and matrix/reader 1332 each. SPEC PASS / QUALITY PASS for this increment; [evidence and final frozen handoff](../../project/evidence/group-form-scale-implementation-v1.md#v7-algorithm-v3-real-replay-20261201).
+- [ ] Owner-only follow-up: integration and affected main regression; broader real furniture/variant calibration and whole `.6c` acceptance remain open.
+
+Visual: required for the new result colors/readings on the already accepted original plan; geometry/layout are reused. Numerical/cache checks use direct evidence. Old user-accepted images remain historical interface v7 / algorithm v1; new technical inspection does not imply user acceptance.
+
+Ruling: jj snapshot traversal encountered access-denied old `.pytest-tmp-*` scratch directories. Add a local pytest scratch ignore pattern, without deleting or altering those directories. The operational ignore change is outside the accepted 12-file baseline and will be identified in the final delivery. Shared commit-object writes require sandbox escalation; candidate working files remain isolated. No Git fallback, main working-file change or shared-master movement is used.
+
+Ruling: reuse the existing plan/evidence ledger and native jj workspace rather than the skill's Git-specific scratch scripts. This preserves the project's jj-first workflow and the owner's explicit no-cleanup boundary. The prior independent 196-test acceptance is retained; only failures/new substantive fixes trigger affected regression.
+
+Final scope/gap assessment: authorized real replay and new technical visual inspection are complete. No production fix was required. Final local commit/bookmark, source/asset hashes and exact diff are frozen in `outputs/design/group_form_scale_acceptance/v3-20261201/delivery_receipt.json`; owner acceptance/integration remain separate. Browser interaction, missing qualified effective-variant evidence, wider real cross-model calibration and whole `.6c` stay open. No additional product work is started.
+
 <a id="category-first-continuation"></a>
 
 ## 类别优先与同类形态复核

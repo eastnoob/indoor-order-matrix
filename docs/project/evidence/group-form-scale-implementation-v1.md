@@ -1,10 +1,57 @@
 # Form + Scale v1 implementation evidence and ledger
 
+<a id="v7-algorithm-v3-real-replay-20261201"></a>
+
+## Current v7 / algorithm v3 real IFC replay — 2026-12-01
+
+Owner authorized this continuation after accepting the earlier two-main-metric layout. The sole writer remains root in `D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/form-scale-label-priority-20261130`; main working files are read-only. All 12 source-file hashes matched the prior handoff manifest before the accepted-byte checkpoint `5f375cb5a0ca1b75f9e76769dbdb29f17b1a9edc` (`codex/form-scale-v3-accepted-baseline`, change `zulyruornqsosukrvqsrnzmyvptxuuqy`). The earlier 196-test independent acceptance is retained, not rerun.
+
+The designated IFC was fully rehashed before execution: `408618044` bytes, SHA-256 `1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`. The runner actually reopened this file and extracted Analysis / MassPatch geometry for all 95 original members. This is a new replay of publication interface **v7**, algorithm **`category-jaccard-and-matched-member-similarity/v3`**, not replay of the old v1 envelopes. The runner verified the IFC bytes again after completion.
+
+Actual command, exit 0, cwd = the candidate workspace above:
+
+```powershell
+pixi run --as-is --manifest-path 'D:/PROJECTS/understandOtherPackage/order_analyzer/pixi.toml' python -B scripts/design/group_level/run_group_form_scale_ifc.py --ifc 'D:/PROJECTS/understandOtherPackage/order_analyzer/outputs/full-rhino-ifc-2026-09-23/live-rhino-10500-furniture-groups.ifc' --output-dir 'outputs/design/group_form_scale_ifc/category-paired-v7-algorithm-v3-20261201-full' --all-groups --up 0 0 1 --up-source 'Source common world vertical, matching accepted Form + Scale plan' --sample-count 32 --yaw-steps 8 --sampling-seed 11 --point-validation-tolerance 1e-10 --transport-tolerance 1e-9 --transport-max-iterations 10000 --rectangle-area-relative-tolerance 1e-10 --dimension-tolerance-m 1e-6 --output-version 7 --numeric-mode full --verify-exhaustive
+```
+
+No dependency installation, dimension policy, formula/default-entry change or IFC write was performed. The source-authenticated built-in category map is used. The explicit up vector, common world frame and SI plane remain those of the accepted plan.
+
+| Actual run | Result |
+| --- | --- |
+| Original coverage | 37 groups, 95 members, 666 group pairs, 4386 member rows |
+| IFC open / extraction after open | 11.9439915 s / 1.3979983 s |
+| Cold package | 23.1677603 s; cache miss; one kernel call |
+| Identical warm request | 35.3682152 s; cache hit; zero kernel calls; identical payload fingerprint |
+| No numerical reuse | 1.1942309 s; all 666 pairs, both score evidence records and all 4386 relations exactly equal |
+| Cold numeric work | 95 geometry preparations; 80 surface integrations + 15 reuses; 80 dimension measurements + 15 reuses; 1671 member-form comparisons + 627 reuses |
+| No-reuse numeric work | 95 preparations, integrations and measurements; 2298 eligible same-category form comparisons |
+| Published scores | Both channels computed on all 666 pairs; category/count range 2/3–1; paired range 0.9111658304347555–1 |
+
+All 4386 original rows remain; 2298 eligible same-category rows have form values. Cross-category rows remain present without invented form comparisons. The warm elapsed time is greater than cold; these measurements do not establish an overall cache speedup. Full details are in `report.json`, with a small `outputs/design/group_form_scale_acceptance/v3-20261201/run_summary.json` and actual log `real-ifc-run.log`.
+
+| New actual pair | Category/count | Paired furniture |
+| --- | ---: | ---: |
+| G01 / G07 | 1 | 0.9999997266699213 |
+| G01 / G28 | 1 | 0.9111660257752066 |
+| G07 / G28 | 1 | 0.9111661233159442 |
+| G01 / G16 | 0.6666666666666666 | 0.9999982957924947 |
+| G01 / G04 | 1 | 0.9111662214361553 |
+
+New reader, complete-plan views and matrices are respectively under `outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-{results,main-view,main-matrices}`. The accepted source geometry is reused byte-for-byte from sibling `form-scale-context-research-20261123/outputs/design/group_form_scale_view/real37-20261125-semantics-plan-geometry/plan_geometry.json`, SHA-256 `6f6654684aec28767d1015748e56c689a9deb7a2894cffee73f486fc5d88c676`. Static renderer, interactive renderer and matrix renderer all exited 0. Both main PNGs were actually viewed by root: all groups remain on the original plan, legends sit outside furniture, reference G01 is hatched, and scale endpoints are 0–1. Three-decimal labels are rounded saved values, not replacement unit scores. Static and interactive readbacks preserve unknown/status, bounds, coverage and assignment ambiguity. `node --check` passed the generated `plan-script.js`.
+
+Browser interaction is **not verified**: opening the new file URL was queued in Codex, but CUA found no tab; a direct create request was rejected by the browser URL security policy because `file:` is not allowed. No alternate browser, loopback workaround or policy bypass was attempted. Static viewing and data checks do not claim interactive acceptance. The user's old image acceptance applies to the historical algorithm v1 images; new v3 technical inspection is separate.
+
+Independent verifier `replay_audit` actually ran `independent_replay_audit.py` and `independent_visual_audit.py` using the same main Pixi `--as-is` environment, both exit 0. Its new-source replay recovered 95 complete meshes (36744 vertices / 39744 triangles), then independently invoked the no-reuse kernel: 95 preparations / surface integrations / dimension measurements and 2298 comparisons, 0.7349338 seconds. All 1332 scalars plus full quantity evidence, 666 composition overlaps and 4386 complete relations exactly match publication. Separate category arithmetic and exhaustive tiny assignment enumeration covered all 666 pairs and 1542 selected edges; 652 assignments are unique and 14 remain ambiguous. Reordered independent averaging differs by at most 2.220446049250313e-16 and is checked at 1e-14; the production no-reuse comparison remains exact.
+
+The independent visual audit checks reader 1332 scores / 666 full paired details, static 216 nonself readings / 6 unpublished self markers over G01/G07/G28, interactive embedded data with 72 readings per reference, matrix 1332 scores, and 52 recorded asset hashes. It actually viewed both main PNGs and gives **SPEC PASS / QUALITY PASS for this authorized replay and visual delivery**. The initial all-payload equality check identified the existing plan adapter's explicit omission of 95 all-null sampling placeholders and 95 unused full-3D mesh fields. After validating only those deliberate omissions, every retained publication and projected geometry fact matches exactly; no product change was needed. See `outputs/design/group_form_scale_acceptance/v3-20261201/independent_{replay,visual}_audit.json`, their scripts/logs, and `independent_acceptance.md`. Root also actually viewed G07 category/count and G28 paired-furniture PNGs. Existing algorithm/tests/renderers remain byte-identical to the accepted handoff; there was no new affected code regression to run.
+
+Final frozen file hashes, exact candidate diff and local jj identity are in `outputs/design/group_form_scale_acceptance/v3-20261201/{frozen_manifest,delivery_receipt}.json` and `candidate.patch`. Broader cross-model samples, qualified effective variants, formal physical calibration and whole `.6c` acceptance remain open. Owner alone performs subsequent integration, push or workspace cleanup.
+
 <a id="category-count-and-paired-furniture-v7"></a>
 
 ## 类别件数与配对质量（2026-11-30，v7）
 
-**用户接受与回交（2026-12-01）。** 用户查看双主指标可视化后明确“非常好可以交回owner了”。交回最初派出该工作的 `评估 StageA-D 下一步` 会话，完整代码／产物／验证及版本边界见[owner 交接记录](group-form-scale-owner-handoff-2026-12-01.md)。交接前在当前文件上重跑全部 10 个 Form + Scale 测试模块，196 项通过（12.13 秒）。历史图值仍为算法 v1；当前算法 v3 的真实 IFC 回放与自动浏览器交互验收分别保留待办。
+**用户接受与回交（2026-12-01）。** 用户查看双主指标可视化后明确“非常好可以交回owner了”。交回最初派出该工作的 `评估 StageA-D 下一步` 会话，完整代码／产物／验证及版本边界见[owner 交接记录](group-form-scale-owner-handoff-2026-12-01.md)。交接前在当前文件上重跑全部 10 个 Form + Scale 测试模块，196 项通过（12.13 秒）。首次回交时，历史图值仍为算法 v1，算法 v3 的真实 IFC 回放与自动浏览器交互分别保留待办。本次续作已完成上方真实 v3 回放；浏览器交互仍未验。
 
 两个读数都作用于原家具组对，范围为 0–1，均为主要指标。选择参照组后，两张主图分别在真实原组轮廓上显示类别与件数相似度、已配对家具相似度；交互页前两个按钮切换这两项。组对详情保留配对证据与覆盖情况。
 
@@ -14,7 +61,7 @@
 
 本次边计分、身份资格和成员配对确认语义改为算法 v3，缓存身份随之变化，v1/v2 收据不会作为当前结果复用。精确标量分数不等于成员级配对唯一；出现同分最优配对时保留候选行，但不发布 `matches_confirmed`、未配对列表或差异最大成员。当前真实 IFC 中所有有效变体引用缺失，因此这次回放不能验证同一有效变体资格；跨型号替换仍只有一种椅子情形，量尺校准保持开放。
 
-历史算法 v1 真实 IFC 回放覆盖 37 个原组、95 件家具、666 个组对并发布两个点值；禁用数值复用后，666 对及 4,386 条原成员关系与发布一致。v3 需要为名义同型号但缺少有效变体证据的边重新请求几何，现有算法 v1 源收据没有这部分几何，因此不作为 v3 回放结果复用。v3 当前由 fixture、身份绑定和缓存回归覆盖。
+历史算法 v1 真实 IFC 回放覆盖 37 个原组、95 件家具、666 个组对并发布两个点值；禁用数值复用后，666 对及 4,386 条原成员关系与发布一致。v3 需要为名义同型号但缺少有效变体证据的边重新请求几何，现有算法 v1 源收据没有这部分几何，因此不作为 v3 回放结果复用。首次回交时 v3 仅由 fixture、身份绑定和缓存回归覆盖；本次续作已补齐上方指定 IFC 的真实回放。
 
 | 真实组对 | 类别与件数 | 已配对家具 | 覆盖 |
 | --- | ---: | ---: | --- |

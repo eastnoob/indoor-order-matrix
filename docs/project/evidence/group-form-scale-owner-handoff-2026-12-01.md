@@ -1,5 +1,22 @@
 # Form + Scale owner 交接（2026-12-01）
 
+## 本次续作：当前算法 v3 真实回放
+
+以下为 owner 明确授权后的新增交付；本节覆盖下方原交接中“v3 回放待办”的当前状态，原历史记录保留。工作区不变，root 仍是候选唯一版本 writer，owner 接收后自行整合。
+
+- 已认证原 12 文件并先保存回退点 `5f375cb5a0ca1b75f9e76769dbdb29f17b1a9edc`／`codex/form-scale-v3-accepted-baseline`。本次没有修改算法、公式、默认入口或依赖；新增版本文件仅为现有文档的状态与实际证据，以及阻止 jj 遍历旧 pytest scratch 的 `.gitignore` 条目。
+- 完整 SHA-256 认证指定 408618044-byte IFC，并实际重新读取其 95 件 Analysis / MassPatch 几何。显式发布接口 v7，算法 `category-jaccard-and-matched-member-similarity/v3`，`full --verify-exhaustive`，保留 37 组、95 件、666 对、4386 原成员行。
+- 冷包 23.1677603 秒，暖包 35.3682152 秒；暖缓存命中、内核调用 0、发布指纹完全一致。不主张整体提速。无复用对照 1.1942309 秒，完整分数及成员证据一致。独立 verifier 另从新保存源实际重放无复用路径。
+- 新主图绝对目录：`D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-main-view`。主文件是 `composition_similarity_plan.png/svg`、`paired_similarity_plan.png/svg` 与交互页 `index.html`。同级 `-results` 为原结果阅读器，`-main-matrices` 为两个主矩阵及辅助图，`-check-G07`／`-check-G28` 为额外参照的静态技术检查。
+- 主计算目录：`outputs/design/group_form_scale_ifc/category-paired-v7-algorithm-v3-20261201-full`。实际命令、来源、时序与校准边界见[现有实现证据](group-form-scale-implementation-v1.md#v7-algorithm-v3-real-replay-20261201)。独立报告、图检、最终文件哈希／diff／jj 身份回执位于 `outputs/design/group_form_scale_acceptance/v3-20261201/`。
+- 独立实际验收 **SPEC PASS／QUALITY PASS**：从新保存源重新运行无复用算法，1332 项完整主分证据、666 项构成及4386成员关系精确相等；独立穷举666对确认652唯一／14歧义。读图核对216静态主读数、两主矩阵1332值、完整交互内嵌数据与52个资产哈希。详细回执为 `independent_replay_audit.json`、`independent_visual_audit.json` 和 `independent_acceptance.md`。
+
+两张主 PNG 已实际查看；G07、G28 的静态检查也已查看。新图是技术核验，用户此前对旧算法 v1 图面的接受另行保留。浏览器工具明确禁止 `file:` 协议，本次交互未验，没有绕过策略。跨型号及有效变体真实样本不足，正式量尺、`.6c` 整项、主目录接入及受影响回归仍 open。本次不 push、不整合、不移动共享 master，也不清理工作区。
+
+本次最终提交和冻结清单以交付目录的 `delivery_receipt.json` 为准，避免文档把自身 commit/hash 写成循环依赖。
+
+---
+
 用户已接受两个主要指标的完整原位可视化，明确授权交回 owner。原 owner 是创建独立研究 chat 的 **评估 StageA-D 下一步**，会话 ID `01a17389-9f50-7700-a8d7-c2e0ad7b3d09`；其派出记录已实际读回。本轮续作会话为 `01a22d6e-f9a9-73b0-ae95-d88fc89d2c3e`。
 
 ## 交付行为

@@ -1,5 +1,7 @@
 # Group Evidence Design Index
 
+**Form + Scale v7 / algorithm v3 real replay, 2026-12-01:** actual authenticated IFC reread, full geometry, cold/warm and no-reuse comparison, new two-main-metric plan maps and matrices. [Current evidence](evidence/group-form-scale-implementation-v1.md#v7-algorithm-v3-real-replay-20261201) separates this technical inspection from old v1 user image acceptance. Browser interaction, owner integration, physical calibration and whole `.6c` remain open.
+
 **Owner-accepted local integration, 2026-11-23:** full Grid source history and the
 position-pause decision are now in the main workspace. Independent SPEC PASS /
 QUALITY PASS and owner acceptance are recorded in the [integration gates and rollback record](evidence/grid-owner-integration-2026-11-23.md).
