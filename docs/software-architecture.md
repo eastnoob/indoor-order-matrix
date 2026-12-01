@@ -7,6 +7,7 @@
 显式发布接口 v7／算法 v3、Analysis／MassPatch 来源及原组单元不变。
 [owner 接收 checklist](project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)
 记录验收、回退与最终本地身份。产物留在原 source，未搬到主目录 outputs。
+用户于 2026-12-01 已认可当前 v7／算法 v3 两项发布指标的静态原位图。
 浏览器交互及实物量尺未完成，`.6c` 保持开放；下方旧接收状态为历史。
 
 **Form + Scale 当前算法真实回放（2026-12-01）。** 原独立 jj 工作区已重新打开指定原 IFC，以显式发布接口 v7／算法 `category-jaccard-and-matched-member-similarity/v3` 准备全部 95 原成员的 Analysis 几何，保留 37 组、666 对、4386 原成员行。冷暖发布指纹一致、暖内核调用为零，无复用穷尽对照一致。新双主指标原位 PNG/SVG、交互页及矩阵使用已认证同源几何和原有固定 0–1 布局，路径为 `outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-*`。静态两图已查看；浏览器 file URL 被策略阻止，交互仍未验。历史 v1 图与用户认可单独保留。[真实回放与独立验证记录](project/evidence/group-form-scale-implementation-v1.md#v7-algorithm-v3-real-replay-20261201)记录后续冻结身份；本轮没有新生产层或公式改动，主目录接入、跨型号／有效变体实物定标及 `.6c` 整项仍由 owner 续验。

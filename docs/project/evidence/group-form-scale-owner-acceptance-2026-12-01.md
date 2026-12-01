@@ -1,5 +1,11 @@
 # Form + Scale owner 接收与后续验收
 
+## 新版双主指标静态图：用户已接受（2026-12-01）
+
+用户查看当前发布接口 v7／算法 v3 的两张原位图后明确回复“无问题，可以更新大checklist然后看下一步是什么”。本次接受覆盖以 G01 为参照、固定 0–1 色阶的类别与件数相似度 `group_category_count_similarity`、已配对家具相似度 `group_paired_furniture_similarity`。两图读取 `describe_group_form_scale` v7 已发布值，受验图片 SHA-256 分别为 `3361ce4af5a55717128c0aa3609fe85e4388d9de01bdada692ee24ce1458f23c`、`7329fdc58575a12719b5e3593172d953c68fed03f949639cac9837c9735a9c18`，路径见下方当前产物列表。
+
+本次是新版静态结果的用户认可；自动浏览器交互、跨型号／有效变体实物和正式量尺仍待验证，`.6c` 整项开放。下一新开发项为 `.6d` 指定 IFC 全空间排列模式包，先讨论统一排列规则、组轴势方向输入及输出契约；本次更新记录下一项，尚未恢复排列实现。Grid 最终位置保持原暂停决定。
+
 ## 当前接收：算法 v3 真实回放与本地整合
 
 2026-12-01 续作交回覆盖下方首次接收时的待回放状态。source 检查点为
@@ -24,13 +30,14 @@ SHA256 `6da9b8bdda2ed885112da0da5c9cc0198ef485cb50189132e9ddfd4221055568`。
 - [已配对家具相似度原位图](../../../.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-main-view/paired_similarity_plan.png)
 - [当前 v3 矩阵](../../../.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-main-matrices/index.html)
 
-上述新图已做静态技术检查；旧 v1 用户图面认可单列保留，不能移植为 v3 用户认可。
+上述新图已做静态技术检查，并已取得本次 v3 用户认可；旧 v1 用户图面认可作为独立历史保留。
 浏览器交互未验；跨型号／有效变体实物样本及正式量尺不足，`.6c` 整项仍开放。
 
 本节与[大 checklist](../../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#form-scale-owner-receipt)在执行中共同维护：
 
 - [x] 当前算法 v3 真实 IFC 回放、冷暖与无复用对照、新图和矩阵交付。
 - [x] owner 独立认证 107 文件、完整 IFC、实际数据与两张主 PNG。
+- [x] 用户于 2026-12-01 接受当前 v7／算法 v3 两张出口函数发布指标静态原位图。
 - [x] source 检查点与原产物保留；独立双亲整合候选已建立，四份文档冲突已消解。
 - [x] 整合候选受影响回归与独立 staging SPEC／QUALITY 审阅；主目录 343 项全过关闭隔离目录的一项失败。
 - [x] 主目录接入、导入与实际文件核验：27 个新增 runtime／test／renderer 文件与 source 相同，1222 个原可读文件未变。

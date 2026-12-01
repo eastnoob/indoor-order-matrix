@@ -9,6 +9,7 @@
 
 - [x] 接收历史双主图用户认可与候选实现，独立 196 项回归；原接收记录保留。
 - [x] 当前 v3 真实 IFC 冷暖／无复用、新静态原位图与数据独立核对；107 文件 hash 一致，SPEC／QUALITY PASS。
+- [x] 用户于 2026-12-01 查看当前 v7／算法 v3 两张出口函数发布指标静态原位图，明确回复“无问题”；新版图面验收完成，准确图片身份见 owner 接收记录。
 - [x] 保存 source 检查点 `8ffc0ddb`；构建双亲整合候选，保留 owner 接收记录。
 - [x] 整合候选独立 SPEC／QUALITY 审阅通过；原样主目录回归 343 项通过，关闭隔离目录名导致的一项导入失败。
 - [x] 主目录接入、实际导入和 27 文件 source 一致性核验；33 受验文件及 Pixi manifest／lock 前后不变。
@@ -16,8 +17,10 @@
 - [ ] 自动浏览器交互单独验收；当前 file URL 被工具策略阻止。
 - [ ] 跨型号／有效变体实物及量尺验证，另据证据裁定 `.6c`；整项保持开放。
 
-产物留在 source 工作区，入口见 owner 记录。历史 v1 用户接受不替代新版 v3 用户视觉认可。
+产物留在 source 工作区，入口见 owner 记录。新版 v3 静态图现已取得用户认可；历史 v1 接受独立保留。
 reference field、距离融合、Grid 最终位置和排列不自动恢复。下方记录保留当时状态。
+
+**下一项评估（2026-12-01）：** `.6c` 可见的双主指标静态结果已由用户接受，交互和实物量尺仍待验证。下一新开发项为 `.6d`：先讨论并收束全空间排列的统一比较规则、已审阅组轴势的方向输入和模式输出契约。当前只记录下一项；排列实现继续等待范围与规则确认。
 
 **2026-12-01 候选工作线续作，owner 整合另行执行：**当前发布接口 v7／算法 v3 已从指定 IFC 真实重新取几何并运行完整数值，保留 37 组、95 件、666 对、4386 原成员行。历史 v1 用户图面认可继续保留。
 
@@ -354,7 +357,7 @@ continuation.
   **`.6b.2` 有限参照与当地关系实施中（2026-11-19）：**用户同意继续，第 22 节记录原轴血缘随精确有限段交点/分段传递，再 polygonize 的实施路径，避免浮点回映误报，不加吸附阈值。当前并行实现真实组级计算、既有包接入及指定 IFC 图面；近期 checklist 标记实施中而不提前勾验收，不新增组、分数或 PCA。10 面/45 原子边/约 18 m 尾段仅为只读试验对照，新代码测试及运行证据尚待交回。
   **近期实现技术验证与图面认可（2026-11-19）：**`group_grid_alignment.py` 与既有证据包入口已实现；GEOS 共享交点/原轴血缘、原始单元并集覆盖（算法 `/2`）、独立渠道及缓存前 PCA 来源/成员/查询校验均已落地。Core **4 passed**，包 **6 passed＋新增单项 1 passed**；指定 IFC v2 得到 **37 原组／9 轴／10 单元／222 raw 输出／74 来源**，六渠道均为 37 computed，首次计算后原样重复命中，原 IFC 不变。22 组直接面积加权、15 组整轮三角重心求积（预算 4096）；不是通用非正交/曲轴误差证明。[笔记第 23 节与图面](../../project/group-grid-alignment-design-note.md)记录用户认可所展示 v2 结果及 checklist 同步；`user_visual_review=accepted`，整体 `.6b` 未勾完成。
 - [x] **阶段 2B.6b.3：Grid 包状态接口与首版收口（已完成，2026-11-19）。**沿用既有 `evaluate_evidence_package_freshness`，为真实入口补 `status`、`cache_status`、`cache_key`，分别表达返回结果的当前状态与读取缓存时的重算决定；其中保留 `recompute_required`、原因和受影响组。不实现 UI、不新增加工公式或缓存框架。指定 IFC 重放验证首次计算、原样命中、输入声明变化失效，且预算不足不抹掉独立覆盖读数；37 组、222 条 raw 输出、10 个单元与 74 个来源保持与 v2 一致。定向测试 `14 passed`，Python 编译检查通过；结果目录为 `outputs/design/group_grid_alignment_ifc/run_20261119_grid_lifecycle_v1/`，并与已验收 v2 图面／raw 对照一致。持续记录见[设计笔记第 24 节](../../project/group-grid-alignment-design-note.md)。
-- [ ] **阶段 2B.6c：家具组 Form + Scale 形态／尺寸证据包（当前 v7／算法 v3 真实回放及新图已核验，已接入主目录并通过 343 项回归；交互／标定开放）。**当前两个主指标为类别与件数相似度、已配对家具相似度；原组及 Analysis／MassPatch 来源不变。接收与执行门见[文首维护 checklist](#form-scale-owner-receipt)。下述来源更正／五渠道合同记录保留其历史版本范围，不替代当前发布及验收状态。独立于 `.6b` Grid。[正式合同 v2](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)及[研究笔记](../../project/group-form-scale-context-research-note.md)保留五渠道、论文及三椅对圆桌等裁决。按用户要求只采样既有 Analysis／MassPatch，保留重叠／内部源面，H/L/W 是替身范围，不回退 Body。[实施证据](../../project/evidence/group-form-scale-implementation-v1.md)和[新来源独立验收](../../project/evidence/group-form-scale-proxy-independent-acceptance.md)记录 122 项专门测试、独立 SPEC／QUALITY、两原组／五成员全部源数组／640 采样点／六行及真实缓存重放。全部原成员参与，数量单列；所有成员对保留 cF、H/L/W 和有方向倍比，不由 T 筛行，不新增条件尺度标量、重复阈值或质量分。旧 Body 与失败证据保留为历史。参数标定、重叠敏感性、37 组区分力及建筑学验收未完成，不把 smoke 当整项完成。不恢复 `.6d` 或 Grid position，也不成为 Grid 前置依赖。
+- [ ] **阶段 2B.6c：家具组 Form + Scale 形态／尺寸证据包（当前 v7／算法 v3 真实回放已核验，新版双主指标静态图已获用户认可，已接入主目录并通过 343 项回归；交互／标定开放）。**当前两个主指标为类别与件数相似度、已配对家具相似度；原组及 Analysis／MassPatch 来源不变。接收与执行门见[文首维护 checklist](#form-scale-owner-receipt)。下述来源更正／五渠道合同记录保留其历史版本范围，不替代当前发布及验收状态。独立于 `.6b` Grid。[正式合同 v2](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)及[研究笔记](../../project/group-form-scale-context-research-note.md)保留五渠道、论文及三椅对圆桌等裁决。按用户要求只采样既有 Analysis／MassPatch，保留重叠／内部源面，H/L/W 是替身范围，不回退 Body。[实施证据](../../project/evidence/group-form-scale-implementation-v1.md)和[新来源独立验收](../../project/evidence/group-form-scale-proxy-independent-acceptance.md)记录 122 项专门测试、独立 SPEC／QUALITY、两原组／五成员全部源数组／640 采样点／六行及真实缓存重放。全部原成员参与，数量单列；所有成员对保留 cF、H/L/W 和有方向倍比，不由 T 筛行，不新增条件尺度标量、重复阈值或质量分。旧 Body 与失败证据保留为历史。参数标定、重叠敏感性、37 组区分力及建筑学验收未完成，不把 smoke 当整项完成。不恢复 `.6d` 或 Grid position，也不成为 Grid 前置依赖。
   **`.6c` 场目标及无阈值约束（2026-11-24）：**用户要求先用欧氏距离、只设计／写笔记，明确目的是场且不人为设置任何阈值。以交互查阅为终点的 §9 推荐撤回；[研究笔记 §10](../../project/group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)提出真实组锚定的全作用域结构化场，保留连续形态差异、具名形态—尺寸绑定及原始欧氏米数。此前 ℓ／衰减核提案撤回，不选择半径、最近 K、相似判线或距离权重。新场结构仍待用户审阅，未定义标量支持；semantic 口实际准入仍待完成。没有代码或真实距离接入，666 个空间渠道仍不可用，`.6c` 保持开放。
   **`.6c` 输出／缓存规范核对（2026-11-24，设计记录）：**[研究笔记 §10.6](../../project/group-form-scale-context-research-note.md#106-正式输出及证据包缓存落点规范核对2026-11-24)将完整参照场列为拟新增核心 raw 渠道，保留五个既有渠道，撤回先归入可选 processed 的判断。最终复用已有 semantic-output／CacheStore 模型侧缓存；当前入口只支持普通 `cache_path` raw receipt，未实现新场或模型侧存储接线。发布 target／schema／版本及真实距离准入仍待冻结／实施，未勾完成。
 - [ ] **阶段 2B.6d：指定 IFC 全空间排列模式包实现。**仅在 axis-only 势所需方向输入完成审阅后恢复；全部合格家具组共享同一比较规则，方向来自已审阅的组轴势。依最终契约输出独立模式 hypotheses、状态、来源、cache identity、完整平面可视化和 manifest，不生成 membership、potential、strength 或 winner。Frame 与 form/scale 不自动成为排列输入。

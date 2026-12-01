@@ -3,7 +3,7 @@
 **Form + Scale 主目录已本地接入（2026-12-01）。** v7／算法 v3 当前实物
 回放、新静态图及 107 文件已独立核验；主目录原样十四模块回归 343 项通过。
 [owner checklist、回退与保留图页](evidence/group-form-scale-owner-acceptance-2026-12-01.md)
-区分历史 v1 用户认可、新 v3 技术检查，以及未完成的交互／实物标定。
+区分历史 v1 用户认可、新 v3 技术检查与本次用户静态图认可，以及未完成的交互／实物标定。
 `.6c` 整项仍开放，Grid 最终位置与排列不恢复；下方接入前记录保留为历史。
 
 **Form + Scale v7 / algorithm v3 real replay, 2026-12-01:** actual authenticated IFC reread, full geometry, cold/warm and no-reuse comparison, new two-main-metric plan maps and matrices. [Current evidence](evidence/group-form-scale-implementation-v1.md#v7-algorithm-v3-real-replay-20261201) separates this technical inspection from old v1 user image acceptance. Browser interaction, owner integration, physical calibration and whole `.6c` remain open.

@@ -8,8 +8,9 @@ runtime/test/renderer files match the source after checkout normalization, with
 no algorithm, default, dependency or shared-export change. Explicit output v7 /
 algorithm v3 remains distinct. The [owner acceptance and maintained checklist](project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)
 own exact receipts, rollback and final local identities. Artifacts stay in the
-retained source workspace. Browser interaction and physical calibration remain
-open; `.6c` stays open. Earlier entries below are dated pre-integration history.
+retained source workspace. The user accepted both current output v7 / algorithm
+v3 published-metric static maps on 2026-12-01. Browser interaction and physical
+calibration remain open; `.6c` stays open. Earlier entries below are dated pre-integration history.
 
 **Current v7 / algorithm v3 real replay, 2026-12-01.** The candidate workline reopened the authenticated 408618044-byte IFC and prepared all 95 members' Analysis geometry. New output preserves 37 groups / 666 pairs / 4386 original member rows. Cold and warm payloads agree, warm kernel calls are zero, and the no-reuse exhaustive comparison agrees. Both saved main metrics now have new complete-plan PNG/SVGs, an interactive page and matrices under `outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-*`. Fixed 0–1 scales and accepted plan geometry/layout are reused. Root viewed both static maps; browser file access was blocked, so interaction remains unverified. Historical v1 images and their user acceptance are preserved separately. [Current replay evidence](project/evidence/group-form-scale-implementation-v1.md#v7-algorithm-v3-real-replay-20261201). Independent verification/final checkpoint are maintained there; owner integration, broader furniture/variant calibration and `.6c` remain open.
 

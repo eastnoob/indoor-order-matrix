@@ -1,5 +1,7 @@
 # Form + Scale v1 implementation evidence and ledger
 
+**Current v7 / algorithm v3 static maps accepted by the user, 2026-12-01.** After viewing the two published metric maps, the user replied “无问题，可以更新大checklist然后看下一步是什么”. This accepts the current category/count and paired-furniture static plan results. [Owner acceptance](group-form-scale-owner-acceptance-2026-12-01.md) records the exact image hashes and maintained gates. Browser interaction, wider physical calibration and whole `.6c` remain open; the replay section below retains the technical inspection status at handoff.
+
 <a id="v7-algorithm-v3-real-replay-20261201"></a>
 
 ## Current v7 / algorithm v3 real IFC replay — 2026-12-01
