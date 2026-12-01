@@ -5,9 +5,10 @@
 2026-12-01 续作交回覆盖下方首次接收时的待回放状态。source 检查点为
 `8ffc0ddba09ce563326fa115c371e865a47ce210`，书签
 `codex/form-scale-v3-real-replay-20261201`；其干净 child 保留，不改写源线。
-owner 整合候选位于 `.worktrees/form-scale-owner-integration-20261201-v2`，
+owner 双亲整合候选及原历史保留于 `.worktrees/form-scale-owner-integration-20261201-v2`，
 双亲为 main 接收点 `64407bb299d6a33fad228ea6cde887c86cf50c93` 与 source 检查点。
-这保留两边历史；本轮不改公式、默认入口、依赖、共享 master 或远端。
+主目录现已接入该候选，原样十四模块回归 343 项通过。两边历史保留；
+本轮不改公式、默认入口、依赖、共享 master 或远端。
 
 独立 owner verifier 再核对 107/107 实际文件哈希、指定 IFC 完整身份和真实数据，
 SPEC PASS／QUALITY PASS。37 组／95 件／666 对／4386 原成员行完整；两项主指标
@@ -31,8 +32,9 @@ SHA256 `6da9b8bdda2ed885112da0da5c9cc0198ef485cb50189132e9ddfd4221055568`。
 - [x] 当前算法 v3 真实 IFC 回放、冷暖与无复用对照、新图和矩阵交付。
 - [x] owner 独立认证 107 文件、完整 IFC、实际数据与两张主 PNG。
 - [x] source 检查点与原产物保留；独立双亲整合候选已建立，四份文档冲突已消解。
-- [ ] 整合候选受影响回归、独立 SPEC／QUALITY 审阅及本地检查点。
-- [ ] 主目录接入、导入／受影响回归、实际 working-copy 核验及干净 child。
+- [x] 整合候选受影响回归与独立 staging SPEC／QUALITY 审阅；主目录 343 项全过关闭隔离目录的一项失败。
+- [x] 主目录接入、导入与实际文件核验：27 个新增 runtime／test／renderer 文件与 source 相同，1222 个原可读文件未变。
+- [x] 最终文档独立 SPEC／QUALITY 复核、本地 accepted 检查点与干净 child；[内容验收](../../../.superpowers/sdd/form-scale-owner-integration-20261201/independent/final-content-review.json)及外部 `final-receipt.json` 记录身份。
 - [ ] 自动浏览器交互单独验收。
 - [ ] 实物样本／量尺与 `.6c` 整项另据证据验收。
 
@@ -47,6 +49,18 @@ reference field、距离融合、Grid 最终位置和排列保持既有边界。
 前后 33 个源文件及主／候选 manifest、lock 均未变；
 [实际日志与回执目录](../../../.superpowers/sdd/form-scale-owner-integration-20261201/tests/)
 保留失败，不将其声称为全通过。
+
+主目录最终回归：**343 passed in 6.75s，exit 0**，原十四模块与原测试均未修改。
+六个关键模块均从主目录加载；33 受验文件、manifest／lock 前后不变。
+[main-receipt.json](../../../.superpowers/sdd/form-scale-owner-integration-20261201/tests/main-receipt.json)
+及[实际日志](../../../.superpowers/sdd/form-scale-owner-integration-20261201/tests/main-pytest.log)
+保留命令、模块路径和证据；日志 SHA256 为
+`5936ea4f6950a589672f52a5fc5ccbe47c4cfb1ca635f4b2adcf19348e5e9553`。
+[实际检出核验](../../../.superpowers/sdd/form-scale-owner-integration-20261201/main-checkout-verification.json)
+记录 44 新增路径与六份预期文档／ignore 变化，无其他已读文件变化；50 个历史不可读路径不清理。
+回退 bookmark `codex/form-scale-owner-preintegration-20261201` 指向 `64407bb2`。
+最终 accepted bookmark／commit 与干净 child 记录于同证据根 `final-receipt.json`，避免自引用改写。
+本次未重复 IFC 计算、渲染或启动新功能，不 push、不清理 source。
 
 ## 首次接收历史（以下待办状态已由上方当前接收覆盖）
 
