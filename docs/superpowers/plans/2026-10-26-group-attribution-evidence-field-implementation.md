@@ -1,5 +1,17 @@
 # 家具组归属证据场实施计划
 
+<a id="stage2-current-priority-20261201"></a>
+
+**2026-12-01 当前优先级（用户决定）：集中完成阶段 2；排列暂缓。**
+`.6d` 全空间排列模式包继续保留在本 checklist 中，标为**暂缓、未完成**，
+移除其作为阶段 2 完成必要条件的要求；对应 `.6` 契约审阅一并暂缓。
+暂缓不等于已完成或删除，也不因轴势前置已完成而自动恢复。
+阶段 2 继续处理现有证据的适用边界、真实读数比较、盲审、候选 recipe
+及搜索/规格审阅门；缺少依据的量尺和规则仍须明确保留未决，不能补默认值。
+先由独立子 chat 与用户讨论当前排列代码怎样判断模式契合，区分既有拟合、
+OCTA 模板生成及实际/理想位置偏离计数；该讨论不恢复 `.6d` 实现。
+Grid 最终位置保持原暂停范围，Form + Scale 既有验收与标定未决保持开放。
+
 <a id="form-scale-owner-receipt"></a>
 
 **2026-12-01 owner 主目录已本地接入：** 保留原 source 与 main 两条历史；
@@ -211,7 +223,7 @@ reference field、距离融合、Grid 最终位置和排列不自动恢复。下
 - [x] **阶段 2B.3：当前 IFC 全量势/趋势对齐诊断。**只读运行固定 IFC，覆盖全部合格 AuthoredGroup；为每组输出四通道 Envelope/JSON、source/status audit、同一分析平面的组级可视化和 manifest。不得把诊断结果接入几何关系包的组合、candidate、membership 或 strength；不得用合成布局补足 IFC 未覆盖状态。验证：`pixi run python -m scripts.design.group_level.run_group_trend_alignment_field_ifc` 返回 `status=pass`；当前指纹前后均为 408618044 bytes / SHA-256 `1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`；37 envelopes、每个 4 channels、37 computed / 0 partial / 0 invalid / 0 not_available；148 SVG 与 manifest 条目，独立 XML 解析 `148/148` 通过。证据：[`group-trend-alignment-field-package-v1.md`](../../project/evidence/group-trend-alignment-field-package-v1.md) 与 `outputs/design/group_trend_alignment_field_ifc/run_20261027T224335Z/`。
 - [x] **阶段 2B.4：静音单体家具层并审计早期 2D 组间关系。**趋势包公开通道收缩为 `overall_group_axis` 与 `layout_axis`；`member_frame`、`member_axis`、成员绑定和成员明细保留在底层描述/provenance 作为 suppressed audit，不再进入 active `channel_set` 或新图层。组间几何包继续以家具组对为 target，member-pair gap/contact/overlap 只标为 `audit_only`，组级聚合仍为 `deferred`。对照早期 `group_self_description`、`position_grammar`、`column_grid`、region-shape 与 network 设计，只有前者的 semantic/neighborhood 关系登记到当前 envelope provenance；位置模式和柱网关系保持独立证据域。证据：[`group-relation-history-audit-v1.md`](../../project/evidence/group-relation-history-audit-v1.md)、聚焦契约测试 `test/test_group_evidence_unit_boundary.py`（2 passed）。真实 IFC v2 runner 尚未重新执行；旧 v1 产物保留，不可当作 v2 验证。
 - [x] **阶段 2B.5：实现 Evidence Package Freshness / Cache Status Protocol。**以现有 `FieldResultEnvelope`、几何/趋势包 runner 和静态 run artifacts 为依据，实现 package contract、cache snapshot、read-only freshness checker；保留 content-derived scene/model identity、edit-then-undo freshness、model/scene/plane/query/recipe/channel/schema invalidation、独立的 algorithm-version stale reason、UI 的 `recompute_required`/`reasons`/`affected_targets`、v1 whole-package invalidation。未实现 automatic recomputation、cache storage/eviction policy 或 local dependency graph。协议与回归证据：[`2026-10-28-evidence-package-freshness-cache-status-protocol.md`](../specs/2026-10-28-evidence-package-freshness-cache-status-protocol.md)、[`test_evidence_package_freshness.py`](../../../test/test_evidence_package_freshness.py)、几何/趋势 runner 的 `package_contract.json` 与 `package_status.json`。真实 IFC 的补充重算验证：[`recompute_report.json`](../../../outputs/design/group_evidence_actual_recompute_ifc/run_20261028T121537.640187Z/recompute_report.json) 与同目录 `baseline_plan.svg`、`rotated_plan.svg`；只覆盖两个真实家具组及内存旋转 17°，证明几何关系包和趋势包实际重算并产生相应变化，源 IFC 指纹未变。此验证不覆盖 37 组全量重跑，也没有势/强度 builder 可测。
-- [ ] **阶段 2B.6：全空间排列模式证据包契约审阅。 BLOCKED — 方向输入须由家具组势证据先定义。**已完成旧 `position_grammar` 和 FieldResultEnvelope 审计，确认用户要求同一分析平面内全部合格家具组使用同一比较规则、不按 region/position scope 拆分、组内单体排列 suppressed/audit、多模式保留为独立 hypotheses。绝对横纵轴方案已撤回；现有 `overall_group_axis`/`layout_axis` 是几何趋势描述，不等同于完整势。契约与讨论记录：[`2026-10-28-global-arrangement-pattern-evidence-package-draft-v1.md`](../specs/2026-10-28-global-arrangement-pattern-evidence-package-draft-v1.md)、[`group-potential-and-trend-design-note.md`](../../project/group-potential-and-trend-design-note.md)。
+- [ ] **阶段 2B.6：全空间排列模式证据包契约审阅。暂缓、未完成；移除阶段 2 完成必要条件（2026-12-01 用户决定）。**保留本项及原草案，不再以该契约门阻止当前阶段 2 收口。历史上因势方向输入未定义而阻塞；轴势已有后续实现，不自动表示排列输入及规则已审阅。已完成旧 `position_grammar` 和 FieldResultEnvelope 审计，确认同一分析平面内全部合格家具组使用同一比较规则、不按 region/position scope 拆分、组内单体排列 suppressed/audit、多模式保留为独立 hypotheses。绝对横纵轴方案已撤回；排列与现有势的用途衔接仍待讨论。当前只授权独立子 chat 解释现有实现及契合判据，不恢复新包设计/实现。契约与讨论记录：[`2026-10-28-global-arrangement-pattern-evidence-package-draft-v1.md`](../specs/2026-10-28-global-arrangement-pattern-evidence-package-draft-v1.md)、[`group-potential-and-trend-design-note.md`](../../project/group-potential-and-trend-design-note.md)。
 - [x] **阶段 2B.6a：明确组级 axis-only 势如何复用现有描述。**当前实现只使用家具组整体的 `overall_group_axis` PCA 轴；`layout_axis`、单体 axis/frame 和成员层保持源审计，不参与势。完整场景输出是对当前 supplied authored groups 的 diagnostic summary，不推断 higher-level group、membership、candidate 或 winner。
 - [x] **阶段 2B.6a.1：确认已有单组轴强度。**核对并沿用 `overall_group_axis.strength = (lambda_primary - lambda_secondary) / (lambda_primary + lambda_secondary)` 的确定性清晰度语义；保留退化/无效状态，不把它改称潜力强度或概率。证据：[`d6-trend-estimand-owner-review.md`](../../project/evidence/d6-trend-estimand-owner-review.md)、[`d6-trend-implementation-design-review.md`](../../project/evidence/d6-trend-implementation-design-review.md)、[`group_self_description.py`](../../../features/group_self_description.py)。
 - [x] **阶段 2B.6a.2：确认组间相似性的观察维度。**用户确认比较无向 `overall_group_axis` 的夹角，也可以比较两组自身 PCA 清晰度；同向但低清晰度的轴关系/合力可以较弱。角度相似和清晰度关系都属于 relation evidence，不直接生成 membership、candidate 或 winner。`cos²(δ)`、清晰度相似和 `min(ca,cb)` 已在 2B.6a.6 获用户确认；尚未实现。
@@ -360,18 +372,18 @@ continuation.
 - [ ] **阶段 2B.6c：家具组 Form + Scale 形态／尺寸证据包（当前 v7／算法 v3 真实回放已核验，新版双主指标静态图已获用户认可，已接入主目录并通过 343 项回归；交互／标定开放）。**当前两个主指标为类别与件数相似度、已配对家具相似度；原组及 Analysis／MassPatch 来源不变。接收与执行门见[文首维护 checklist](#form-scale-owner-receipt)。下述来源更正／五渠道合同记录保留其历史版本范围，不替代当前发布及验收状态。独立于 `.6b` Grid。[正式合同 v2](../specs/2026-11-24-group-form-scale-output-numerical-contract.md)及[研究笔记](../../project/group-form-scale-context-research-note.md)保留五渠道、论文及三椅对圆桌等裁决。按用户要求只采样既有 Analysis／MassPatch，保留重叠／内部源面，H/L/W 是替身范围，不回退 Body。[实施证据](../../project/evidence/group-form-scale-implementation-v1.md)和[新来源独立验收](../../project/evidence/group-form-scale-proxy-independent-acceptance.md)记录 122 项专门测试、独立 SPEC／QUALITY、两原组／五成员全部源数组／640 采样点／六行及真实缓存重放。全部原成员参与，数量单列；所有成员对保留 cF、H/L/W 和有方向倍比，不由 T 筛行，不新增条件尺度标量、重复阈值或质量分。旧 Body 与失败证据保留为历史。参数标定、重叠敏感性、37 组区分力及建筑学验收未完成，不把 smoke 当整项完成。不恢复 `.6d` 或 Grid position，也不成为 Grid 前置依赖。
   **`.6c` 场目标及无阈值约束（2026-11-24）：**用户要求先用欧氏距离、只设计／写笔记，明确目的是场且不人为设置任何阈值。以交互查阅为终点的 §9 推荐撤回；[研究笔记 §10](../../project/group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)提出真实组锚定的全作用域结构化场，保留连续形态差异、具名形态—尺寸绑定及原始欧氏米数。此前 ℓ／衰减核提案撤回，不选择半径、最近 K、相似判线或距离权重。新场结构仍待用户审阅，未定义标量支持；semantic 口实际准入仍待完成。没有代码或真实距离接入，666 个空间渠道仍不可用，`.6c` 保持开放。
   **`.6c` 输出／缓存规范核对（2026-11-24，设计记录）：**[研究笔记 §10.6](../../project/group-form-scale-context-research-note.md#106-正式输出及证据包缓存落点规范核对2026-11-24)将完整参照场列为拟新增核心 raw 渠道，保留五个既有渠道，撤回先归入可选 processed 的判断。最终复用已有 semantic-output／CacheStore 模型侧缓存；当前入口只支持普通 `cache_path` raw receipt，未实现新场或模型侧存储接线。发布 target／schema／版本及真实距离准入仍待冻结／实施，未勾完成。
-- [ ] **阶段 2B.6d：指定 IFC 全空间排列模式包实现。**仅在 axis-only 势所需方向输入完成审阅后恢复；全部合格家具组共享同一比较规则，方向来自已审阅的组轴势。依最终契约输出独立模式 hypotheses、状态、来源、cache identity、完整平面可视化和 manifest，不生成 membership、potential、strength 或 winner。Frame 与 form/scale 不自动成为排列输入。
+- [ ] **阶段 2B.6d：指定 IFC 全空间排列模式包实现。暂缓、未完成；保留在 checklist，移除阶段 2 完成必要条件（2026-12-01 用户决定）。**当前集中完成阶段 2，本项不自动恢复、不勾完成。恢复时先复审现有代码可复用范围、排列与势的用途关系、方向输入及最终契约。以下保留 2026-10-28 草案的历史实现范围，不表示已冻结：全部合格家具组共享同一比较规则，方向来自已审阅的组轴势；输出独立模式 hypotheses、状态、来源、cache identity、完整平面可视化和 manifest，不生成 membership、potential、strength 或 winner。Frame 与 form/scale 不自动成为排列输入。当前独立子 chat 的既有代码与契合判据讨论不构成本项恢复。
 - [ ] **BLOCKED — 资料和规则不足：**对指定 IFC 中可观测的三种对照读法做数值比较：全部当前证据同时使用；暂时移除用于提出候选的证据后再读归属；以及使用独立或留出的证据（若真实 IFC 中存在）。当前仍没有批准的唯一候选提议 recipe、归属读数映射或独立/留出归属证据，因此不能产生可辩护的数值比较；强度 `M` 保持未决。并行 geometry-only 候选诊断已完成，但它只比较提议形状，不构成 recipe 选择或归属读数。已完成可行性与来源重合审阅，证据见 [`group-attribution-readout-comparison-preflight-v1.md`](../../project/evidence/group-attribution-readout-comparison-preflight-v1.md) 和 [`group-candidate-recipe-diagnostic-v1.md`](../../project/evidence/group-candidate-recipe-diagnostic-v1.md)。不得使用合成预置读数估计膨胀效应。依赖此项的 recipe 决策、搜索成本和 profile 决策停止，直到规则或证据边界经用户审阅。
 - [ ] 仅用指定 IFC 选择未参与规则设计、来源可追且可遮蔽 authored-group 名称的真实场景进行盲审；审阅材料及记录都由该 IFC 的平面图呈现，并记录证据链是否可理解、异议、缺失和冲突。场景不合适或无法盲化时，记录原因并保持现实解释性未决，不换用或构造其他场景。
 - [ ] 形成基于指定 IFC 的 recipe 决策记录，附可定位全部相关读数的平面图；仅在审阅证据支持时固定 recipe 语义，否则保留并行 recipe 或未决，不选唯一候选。不得把构造 fixture 的成功写成现实有效性。
 - [ ] recipe 语义稳定后，才新增搜索规模/时间/内存诊断，并复用 Stage A 的 37-node 基线；只测新增搜索行为，诊断结果映射回指定 IFC 平面图，预算截断明确标 `incomplete`。recipe 未稳定时保持此项未执行，不测成本。
 - [ ] 若上述结果改变 spec 的边界或读数定义，先更新并重新审阅 spec；若没有改变，记录“spec 继续作为基线”的审阅结论。
 
-**阶段 2 通过条件：**输入门通过；同源依赖结论有证据或明确保留未决；真实场景已经盲审，或已说明没有合适场景并将现实解释性明确记为未决；recipe 与搜索成本只在其前置条件满足时裁定。未决门必须记录对后续 E、M 和 profile 分别有什么影响；不得因未决而强行推进数值强度。
+**阶段 2 通过条件：**输入门通过；同源依赖结论有证据或明确保留未决；真实场景已经盲审，或已说明没有合适场景并将现实解释性明确记为未决；recipe 与搜索成本只在其前置条件满足时裁定。未决门必须记录对后续 E、M 和 profile 分别有什么影响；不得因未决而强行推进数值强度。**2026-12-01 用户明确移除 `.6`/`.6d` 排列契约与实现作为本阶段完成必要条件；两项仍以未勾选的暂缓项保留在 checklist，不以暂缓冒充完成。**
 
 ### 阶段 3：通过审阅门后实现证据场
 
-**进入条件：**阶段 1 与阶段 1B 完成；阶段 2 的每项审阅门均已完成，或已将资料不足及未决结论、原因和影响记录清楚；计划/spec 如有变更已复审。无合适真实场景时，将现实解释性明确保留为未决；缺少可辩护的数值映射时，只阻止标量 `M` 和数值 profile 的冻结。两种情况本身都不阻止按已审阅结构实现非数值证据场 `E`，但不得把其结果描述成现实验证通过或可解释强度。
+**进入条件：**阶段 1 与阶段 1B 完成；阶段 2 当前适用的每项审阅门均已完成，或已将资料不足及未决结论、原因和影响记录清楚；计划/spec 如有变更已复审。2026-12-01 明确暂缓的 `.6`/`.6d` 保留在 checklist，但不作为阶段 2 完成或本阶段进入的必要条件，也不因此将阶段 2 勾完或自动启动阶段 3。无合适真实场景时，将现实解释性明确保留为未决；缺少可辩护的数值映射时，只阻止标量 `M` 和数值 profile 的冻结。两种情况本身都不阻止按已审阅结构实现非数值证据场 `E`，但不得把其结果描述成现实验证通过或可解释强度。
 
 - [ ] 按已审阅的 recipe 记录 `P=(recipe, scope, proposal_extent, closure_status, proposal_evidence)`；候选发现与 attribution 分开，闭包只在对应 recipe 的搜索完整时声明。无已批准 recipe 时不得暗选单一方案。
 - [ ] 为每个候选和尺度/查询建立冻结作用域内全部合格 AuthoredGroup 的 `E(g,k,s)` 记录，含 proposal extent 内外的区分、逐家族观察/极性、状态与原因、source refs、依赖及 proposal exposure；scope 外实体另记原因，不造零值 cell。

@@ -2,6 +2,16 @@
 
 **Status:** Draft retained for later review. Implementation is deferred until the furniture-group potential evidence and its direction channels are implemented and reviewed. No runtime implementation or IFC validation is claimed.
 
+**Owner scheduling decision, 2026-12-01:** the user explicitly defers this package's
+contract review (`2B.6`) and implementation (`2B.6d`) while prioritizing Stage 2.
+Both items remain unchecked in the maintained checklist, but are removed as
+necessary conditions for completing Stage 2. Deferral is neither completion nor
+deletion. Reviewed axis-potential work does not automatically resume this draft.
+The separately authorized child-chat discussion explains existing arrangement
+code and fit criteria only; it does not resume package design or implementation.
+The historical proposal below is retained for a future purpose/contract review.
+See the [current priority and completion gate](../plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201).
+
 ## Purpose and boundary
 
 Describe arrangement-pattern evidence across all eligible authored furniture groups in one analysis plane/space under one common arrangement standard. The public unit remains one authored `furniture_group`; each group's result is queried against the whole-space group set. Region splitting, position scopes, and group-internal single-furniture arrangement are not semantic boundaries. Group-internal arrangement stays suppressed or audit-only.

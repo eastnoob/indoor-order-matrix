@@ -1,5 +1,10 @@
 # Group Evidence Design Index
 
+**阶段 2 当前优先级，2026-12-01：**用户明确暂缓全空间排列 `.6d` 及对应
+`.6` 契约审阅，保留 checklist 未勾选项，移除其作为阶段 2 完成必要条件的要求。
+当前集中完成阶段 2；独立子 chat 先解释既有排列实现和契合判据，
+不恢复新包设计/实现，不将暂缓记成完成。详见[维护清单当前决定](../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)。
+
 **Form + Scale 主目录已本地接入（2026-12-01）。** v7／算法 v3 当前实物
 回放、新静态图及 107 文件已独立核验；主目录原样十四模块回归 343 项通过。
 [owner checklist、回退与保留图页](evidence/group-form-scale-owner-acceptance-2026-12-01.md)

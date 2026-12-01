@@ -1,5 +1,16 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Stage 2 priority / arrangement deferral, 2026-12-01:** the user explicitly
+defers whole-space arrangement contract `2B.6` and implementation `2B.6d`.
+Keep both unchecked in the checklist, but remove them as necessary conditions
+for Stage 2 completion; do not mark them complete or delete their history.
+Current work prioritizes Stage 2's remaining evidence/readout and reality-review
+decisions. A separate child chat will discuss existing arrangement code and fit
+criteria with the user; this does not resume new package design/implementation.
+The [maintained priority and gates](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)
+supersede earlier ordering suggestions. Grid final position remains paused;
+existing Form + Scale acceptance/calibration limitations remain open.
+
 **Form + Scale locally integrated, 2026-12-01:** main now includes the verified
 source workline and prior owner-receipt history. All 107 delivered files, actual
 v3 IFC data and new static maps independently pass SPEC / QUALITY inspection;
