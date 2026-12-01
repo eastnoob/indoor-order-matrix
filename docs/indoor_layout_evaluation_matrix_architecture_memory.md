@@ -1,14 +1,152 @@
 # Indoor Layout Matrix Architecture Memory
 
-**Form + Scale owner receipt, 2026-12-01:** the independent workline has returned
-the user-accepted category/count and paired-furniture visualizations. Current
-code is explicit output v7 / algorithm v3; the accepted saved maps use historical
-algorithm v1. Owner-side independent regression passes 196 tests and authenticates
-the actual handoff bytes and original IFC. Implementation remains in the isolated
-`form-scale-label-priority-20261130` workspace, not main. The [owner receipt and
-maintained checklist](project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)
-own current review, fresh v3 real replay and integration gates. `.6c` remains open;
-do not revive the older blanket deferral or infer completion from the saved maps.
+**Form + Scale owner integration candidate, 2026-12-01:** original source and
+owner-receipt histories are combined in an isolated two-parent jj workspace.
+Owner independently authenticated 107 delivery files, the real v3 replay and
+new static maps (SPEC PASS / QUALITY PASS). The [owner acceptance checklist](project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)
+owns pending integration regression and main-checkout gates. Artifacts remain
+in the retained source workspace. Explicit output v7 / algorithm v3 and original
+group identities are unchanged. Browser interaction and physical calibration
+remain open; `.6c` stays open. Earlier entries below are dated history.
+
+**Current v7 / algorithm v3 real replay, 2026-12-01.** The candidate workline reopened the authenticated 408618044-byte IFC and prepared all 95 members' Analysis geometry. New output preserves 37 groups / 666 pairs / 4386 original member rows. Cold and warm payloads agree, warm kernel calls are zero, and the no-reuse exhaustive comparison agrees. Both saved main metrics now have new complete-plan PNG/SVGs, an interactive page and matrices under `outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-*`. Fixed 0–1 scales and accepted plan geometry/layout are reused. Root viewed both static maps; browser file access was blocked, so interaction remains unverified. Historical v1 images and their user acceptance are preserved separately. [Current replay evidence](project/evidence/group-form-scale-implementation-v1.md#v7-algorithm-v3-real-replay-20261201). Independent verification/final checkpoint are maintained there; owner integration, broader furniture/variant calibration and `.6c` remain open.
+
+**User-approved visual delivery returned to owner, 2026-12-01.** The user accepted the two main metric visualizations and authorized returning this work to the originating owner chat, `评估 StageA-D 下一步` (`01a17389-9f50-7700-a8d7-c2e0ad7b3d09`). A fresh focused regression passes 196 tests. The [handoff](project/evidence/group-form-scale-owner-handoff-2026-12-01.md) identifies actual workspace bytes, saved artifacts, the pending v3 real-IFC replay, and the unverified automated browser interaction. This records visual acceptance and handoff authorization; owner integration remains a separate step.
+
+**v7 two-main-metric visualization, 2026-11-30.** Category/count similarity and paired-furniture similarity both have complete original-plan PNG/SVG maps and the first two interactive mode buttons. The static gallery leads with these maps; both matrix exports use the same fixed 0–1 scales. These design renderers read authenticated saved output without recomputing metrics. Delivery is `outputs/design/group_form_scale_view/category-paired-v7-20261130-main-view/`, with matrices in `category-paired-v7-20261130-main-matrices/`. The saved real scene is interface v7 / algorithm v1, not current algorithm v3. Static maps were visually inspected and exact saved readings checked; automated browser interaction remains unverified because local file/preview access failed. [Evidence](project/evidence/group-form-scale-implementation-v1.md#category-count-and-paired-furniture-v7)
+
+**Form + Scale category-count and paired-furniture v7, 2026-11-30.** The opt-in v7 output separates multiset Jaccard over authenticated category counts from the average quality of one-to-one same-category furniture matches. The category channel penalizes missing or extra members; the paired channel compares only matched members and preserves coverage and missing-evidence bounds. Nominal-model identity remains assignment priority. Direct unit similarity requires equal occurrence-bound `type_ref` and `variant_ref` plus qualified source evidence that the variant covers extents. Numeric requests measure usable geometry even for these identity-qualified edges, allowing H/L/W or surface-form disagreement to reduce the continuous edge score; unavailable geometry leaves the evidence-backed unit score, while non-equivalent missing geometry remains bounded. Exact scalar scores now distinguish from unique member assignments: ambiguous equal optima remain candidate rows. The real IFC sample contains no qualified effective-variant refs, so its 37 groups, 95 members and 666 pairs cannot validate this identity rule; its only real cross-model comparison is one chair substitution. Algorithm v3 invalidates v1/v2 cache receipts. The earlier saved real-scene artifacts are historical algorithm v1 output. The 2026-12-01 current replay above now supplies the fresh IFC geometry required by v3 on previously shortcut edges. Cross-model calibration remains open. [Implementation and replay](project/evidence/group-form-scale-implementation-v1.md#category-count-and-paired-furniture-v7)
+
+**Form + Scale overall similarity, 2026-11-30.** The opt-in v6 output reuses the v5 evidence gates. Decisive counts or extents can publish the composition value directly as an overall score without requesting form work. Completed category form distances refine that value by their share of original members. Proven count difference can instead supply an upper bound when composition lacks a point value. The two main views show overall and composition similarity on the saved real footprints. Each pair retains its scoring basis, scoped form evidence and valid bound. V6 has a separate publication and cache identity, and formal calibration remains open. [Design](superpowers/specs/2026-11-30-group-form-scale-overall-similarity-design.md) · [Implementation and replay](project/evidence/group-form-scale-implementation-v1.md#overall-similarity-v6-trial)
+
+**Form + Scale category priority, 2026-11-30.** The opt-in v5 trial uses source-bound furniture categories to count original members before it requests shape. Composition uses category-restricted, family-priority assignment, qualified specifications or measured extents, and the larger original member count. Unresolved category counts send shared confirmed categories to shape review. Confirmed equal counts require positive extent closeness under an explicit sourced trial policy, and confirmed count differences end the shape path. Shape is calculated by category and needs full original-member coverage for a group-pair score. The two 0–1 channels carry independent states, and the published views show category scores and coverage on the original footprints. Real-furniture calibration remains open. [Implementation and replay](project/evidence/group-form-scale-implementation-v1.md#category-first-v5-trial)
+
+**Form + Scale family priority, 2026-11-30.** The opt-in v4 trial binds IFC family evidence to the source and original occurrence. It checks complete family-count signatures before geometry. Labels mode skips Analysis surface reads, auto requests scores for different or unresolved signatures plus explicit pairs, and full requests every selected pair. The package publishes independent member-form and composition similarities on fixed 0–1 scales. The dedicated displays read the saved scores and states on the original furniture footprints. The default v3 path remains available. Formal calibration needs more real furniture with qualified Analysis representations. [Implementation plan](superpowers/plans/2026-11-24-group-form-scale-implementation.md#label-priority-execution) · [Replay evidence](project/evidence/group-form-scale-implementation-v1.md#family-first-v4-trial)
+
+**Real-furniture shape audit, 2026-11-30.** The two group-pair scores are member-form similarity and composition similarity. The original plan footprints locate the scores for a selected real reference group. The design probe `scripts/design/group_level/probe_group_form_scale_surface_moments.py` integrated centered surface moments on the saved Analysis meshes and aligned them with continuous yaw. Two identical replays covered all 666 pairs across 37 groups. Same-surface controls on six actual items and G01/G02 verified numerical stability. This source has three nominal models and no qualified specification references. Production adoption still requires validating the form ranking, display scale and effect of form on composition with a broader set of real furniture. [Audit note](project/group-form-scale-real-furniture-shape-audit.md)
+
+**Form + Scale type/instance correction, 2026-11-25 (verified delivery):** user
+authorizes a code correction across all affected views. G01--G37 index original
+placement-group instances, never discovered furniture classes. Saved evidence
+has three nominal type references, three exact type/count compositions, 37 group
+instances and 95 member instances. A shared design-only display catalog owns
+T/type and C/nominal-composition codes, counts and categorical identity colors;
+all four renderers consume it. Unknown type remains unknown and absent effective
+variants cannot become a published composition `same`. Numerical DF/cF/dimension
+colors remain separate rulers. Keep source/group/member IDs, all pair/member
+rows and prior artifacts. The production audit additionally finds a false
+`unknown` when complete nominal type multiplicities already differ. Correct
+that proof of difference without inferring equality from absent variants;
+version package output/observation/composition scale to v3 and replay saved
+source envelopes into new artifacts. The geometric algorithm and scales stay
+unchanged; require exact old/new DF, cF, dimension and ratio comparisons.
+The existing plan/ledger owns the code audit, new actual-plan views and
+independent acceptance. Fresh all-group output, saved-source replay and renderer
+audit pass with 37 groups, 95 members, 666 pairs and 4386 rows. Composition is
+434 `different` / 232 `unknown`; old geometric readings and canonical B/A are
+exact. Root viewed the result reader, real-plane viewer and static gallery.
+Artifacts and receipts are under `outputs/design/group_form_scale_ifc/real37-20261125-*`,
+`outputs/design/group_form_scale_view/real37-20261125-*` and
+`outputs/design/group_form_scale_acceptance/semantics-20261125/`. This does not
+resume Grid position or implement a new field/metric.
+
+**Model-plan correction delivered, 2026-11-24:** the user requires results
+directly over the actual model plan. The four previous statistical chart types
+were technically delivered but did not satisfy this target. Continue the same
+Form + Scale design workline with authenticated Analysis footprints in one
+world/metre plane; display saved DF/composition for an explicit original-group
+reference and show member dimensions/relations at their true locations. New
+design-only geometry/view/plot scripts and `real37-20261124-plan/` artifacts
+belong outside the package. Do not average pair values into a new group score,
+invent distance/thresholds, or resume Grid position. Preserve prior artifacts;
+source identity, geometry projection and values independently pass SPEC/QUALITY
+with 31 protected paths unchanged. The cache supplies 36,744 world vertices and
+39,744 triangles; 95 exact projected footprints retain 70 holes, coordinate and
+area deltas both zero. Root viewed all four static overlays and the live plan,
+including four modes, reference/member-row changes and zoom/reset. The map legend
+stays outside furniture; screen labels remain readable during zoom. The existing
+implementation ledger owns exact receipts and local checkpoint. This furniture
+Analysis plan does not add unsaved walls or claim architectural/user acceptance.
+
+**Form + Scale visual-delivery correction, 2026-11-24 (verified delivery):** the old
+standalone reader contains a collapsed DF matrix and selected-pair sample plots,
+but composition is text and member dimensions are tables. Continue the existing
+design-only workline with four visible result-chart types and independent
+PNG/SVG files. No package channel, metric, IFC read or distance inference is
+added. The actual source/sample PNG exists but is not those result charts.
+Preserve unknown composition and unpublished self-pairs; independent data and
+visual checks remain separate from user/architectural acceptance.
+The four static PNG/SVG types and gallery are delivered in
+`outputs/design/group_form_scale_view/real37-20261124-figures-v2/`; the all-pair
+interactive view is `real37-20261124-visible-v2/` beside it. Independent
+SPEC/QUALITY PASS checks all saved facts, chart values and 12 protected files.
+Root actually viewed the rendered matrices/group overview/member chart and
+switched to G01/G04's complete nine rows. Earlier browser-failure entries retain
+their history; the new page is now visually checked. No user acceptance is inferred.
+
+**Form + Scale field-goal correction, 2026-11-24:** the user rejects an
+interaction/viewer-centered design: the intended result is an evidence field.
+[Research note §10](project/group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)
+proposes actual-group-anchored, full-scope multichannel fields, using pairwise
+observations as inputs rather than one-to-one group assignment. Form difference
+and identity-bound member dimensions remain explicit alongside raw Euclidean
+metres. The user explicitly requires no artificially set thresholds. The proposed
+length-scale/kernel is withdrawn; no radius, top-K, similarity cutoff or distance
+weight is selected. The field structure remains an unapproved design proposal,
+not a scalar support score or implemented field. Numerical tolerances concern
+computational validity only, never architectural classification. Section 9's
+viewer-first recommendation is withdrawn; its semantic-port/source/plane findings
+remain relevant. No real distance adoption occurred; all 666 spatial outputs
+remain unavailable and `.6c` stays open.
+
+**Form + Scale output/cache contract audit, 2026-11-24:**
+[Research note §10.6](project/group-form-scale-context-research-note.md#106-正式输出及证据包缓存落点规范核对2026-11-24)
+proposes an additive core raw reference-field channel, retaining all five existing
+raw channels. Raw already permits package-derived structured results; the earlier
+chat suggestion to require optional processed is withdrawn. Each real anchor
+group publishes its complete field column. Final semantic-output/CacheStore
+binding is designed, not implemented: current FormScale uses ordinary explicit
+cache_path raw receipts and returns processed_output=None. No new field/cache
+wiring or current distance proof has been implemented.
+
+**Form + Scale source correction, 2026-11-24:** user explicitly requires sampling
+the existing Analysis/MassPatch substitute, never original Body. The
+[v2 source contract](superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)
+supersedes the Body source choice in the accepted first implementation below.
+Correction is independently accepted in the existing task workspace: original groups/member
+identity retained; area-weighted saved proxy surfaces retain overlap/internal faces;
+H/L/W mean complete substitute extents. This is not union-boundary or detailed
+Body similarity. No Boolean framework/shared adapter change. Old Body evidence
+is historical. New Analysis source/qualification/cache/real-run acceptance passes:
+122 focused tests, independent frozen-code SPEC/QUALITY and complete five-member
+source arrays/640 sample points; see the [acceptance record](project/evidence/group-form-scale-proxy-independent-acceptance.md).
+Recipe calibration, overlap sensitivity and full-scene architectural validation remain open.
+
+**Form + Scale actual delivery continuation, 2026-11-24:** user authorizes the
+next experiments but emphasizes tests are not the final package. Fourteen bounded
+real-source sampling/yaw recipes are recorded; K128 remains an explicit exploratory
+recipe, not a calibrated default. Existing runner publishes all37/95 members/
+666pairs/4386rows, with fresh kernel-free cache replay and unchanged IFC.
+New design-only `probe_group_form_scale_sampling.py` and
+`view_group_form_scale_results.py` reuse existing computation/saved outputs;
+no production algorithm/shared model change. Standalone real37 HTML retains
+all rows, fixed scale, substitute samples/dimensions and transport explanation.
+Data/JS checks pass; browser visual review stopped at an unverifiable URL and
+remains incomplete. All666 spatial contexts remain unavailable. See the same
+[execution ledger](project/evidence/group-form-scale-implementation-v1.md).
+Calibration/architectural acceptance and other-package pauses remain unchanged.
+
+**Historical Body implementation separately authorized, 2026-11-24:** user requested readiness
+self-check and first implementation, superseding older package-deferral entries.
+The [execution ledger](project/evidence/group-form-scale-implementation-v1.md)
+records independently accepted pure Body/member-form math, source-bound five-channel
+raw publication and the designated-source runner (Tasks 1–3 SPEC/QUALITY PASS;
+102 focused and 186 shared regression tests passed). The first native-mesh run
+failed positive-face coverage; its direct-source replacement independently matches
+all vertices and retained triangles in the tested two groups/five members.
+The shared adapter is unchanged. Calibration and full-scene architectural acceptance remain open. Original
+groups remain public units; no quality/winner, arrangement or Grid-position work
+is authorized by this continuation.
 
 **Owner-accepted local integration, 2026-11-23:** full Grid source history and the
 position-pause decision are now in the main workspace. Independent SPEC PASS /

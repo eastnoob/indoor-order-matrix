@@ -1,14 +1,178 @@
 # 软件架构
 
-**Form + Scale 独立工作线交回（2026-12-01，尚未整合代码）。**
-`form-scale-label-priority-20261130` 工作区已有纯计算内核、scene 输入、证据包／缓存、
-专用 IFC runner 和只读结果 renderer。显式发布 v7 分开输出类别与件数相似度、
-已配对家具相似度；当前算法 v3 区分名义型号配对优先级与有效变体身份资格，
-以及精确分数与成员配对唯一性。输入几何采用合格 Analysis／MassPatch，原组仍为分析单元。
-owner 已独立复跑 196 项测试并认证交接字节；主目录尚无这些实现文件。
-用户已认可图面保存的是历史算法 v1，当前算法 v3 的真实 IFC 回放及接入验证仍待完成。
-[接收记录与维护中的 checklist](project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)
-区分子工作区实现、图面接受和主目录可用性，`.6c` 保持开放。
+**Form + Scale owner 整合候选（2026-12-01）。** 独立双亲 jj 工作区保留
+原实现历史与 owner 接收记录；107 份交付文件、当前算法 v3 真实回放及新静态图
+已由 owner 独立 SPEC／QUALITY 核验。整合回归与主目录接入尚未验收。
+发布接口 v7／算法 v3、Analysis／MassPatch 来源和原组单元不变。
+[owner 接收 checklist](project/evidence/group-form-scale-owner-acceptance-2026-12-01.md)
+记录当前门；产物保存在原独立工作区，未迁移到 main 的 outputs。
+交互与实物量尺仍未完成，`.6c` 不勾全完成；下方状态按日期保留为历史。
+
+**Form + Scale 当前算法真实回放（2026-12-01）。** 原独立 jj 工作区已重新打开指定原 IFC，以显式发布接口 v7／算法 `category-jaccard-and-matched-member-similarity/v3` 准备全部 95 原成员的 Analysis 几何，保留 37 组、666 对、4386 原成员行。冷暖发布指纹一致、暖内核调用为零，无复用穷尽对照一致。新双主指标原位 PNG/SVG、交互页及矩阵使用已认证同源几何和原有固定 0–1 布局，路径为 `outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-*`。静态两图已查看；浏览器 file URL 被策略阻止，交互仍未验。历史 v1 图与用户认可单独保留。[真实回放与独立验证记录](project/evidence/group-form-scale-implementation-v1.md#v7-algorithm-v3-real-replay-20261201)记录后续冻结身份；本轮没有新生产层或公式改动，主目录接入、跨型号／有效变体实物定标及 `.6c` 整项仍由 owner 续验。
+
+**Form + Scale 类别件数与配对质量（2026-11-30，v7）。** 显式 `version="7"` 使用 [v7 内核](../features/group_form_scale_v7.py)，为每个原家具组对分别发布 `group_category_count_similarity` 和 `group_paired_furniture_similarity`。两项都是主指标：类别与件数按原组的认证类别和件数显示多重集 Jaccard，已配对家具显示同类一对一配对后的平均质量。两个 design 平面 renderer 均将两项放在首位，交互页切换同一原位轮廓，静态各输出 PNG/SVG，矩阵 renderer 也分别输出两项；色阶固定 0–1，只读已发布值。组对详情保留两侧覆盖件数与已确认的差异最大一对。配对分的分母是可配对件数。已认证的同一名义型号仍优先进入配对，但只有两次原成员出现的 `type_ref`、`variant_ref` 相同，且来源／实例绑定的有效变体证据明确覆盖尺寸时，才可作为身份等价。数值模式会为可配对边请求几何；两侧几何可用时仍比较实测 H／L／W 和源表面形态，冲突通过连续边权降低分数。几何不可用时保留合格身份所支持的 1.0；其他边的几何缺证继续表现为界限与状态。真实 IFC 样本没有合格有效变体引用，不能验证这一身份规则；跨型号配对分仍待更多实物定标。
+
+v7 自有发布量尺与缓存身份；本次 edge/identity/成员配对确认语义算法升至 v3，使 v1/v2 收据失效并重新计算。精确标量分数与唯一成员配对分开发布；同分最优配对保留候选行，不伪称成员对应已确认。缺证保留范围或状态，已知没有同类交集时配对分显示不适用。IFC 入口与证据包共用几何请求，原位图使用同源的原家具投影。较早的真实场景收据属于算法 v1 历史回放；上方 2026-12-01 的 v3 新回放已重新读取 IFC，补齐此前被名义身份短路的几何边。v3–v6 仍可按各版本读回。[实施与回放](project/evidence/group-form-scale-implementation-v1.md#category-count-and-paired-furniture-v7)
+
+**Form + Scale 综合相似度（2026-11-30，v6 试算）。** 证据包通过显式 `version="6"` 复用 v5 类别、族、尺寸与同类形态的决策。独立输出函数 `features/group_form_scale_v6.py` 为每个原组对发布 `group_overall_similarity`。件数或尺寸已区分时直接发布构成分。实际完成的形态复核按涉及的原家具件数扣减。有件数差、全组构成缺证时可给出上限。综合通道保存分数依据、形态状态和参与类别，并使用独立量尺与缓存身份。
+
+结果页、原位图和静态图以构成相似度、家具组综合相似度为主指标，形态证据在组对详情中展开。套用显示量尺时保留部分点值和仅有上限的区别。v3–v5 按原版本读取。该 0–1 输出仍待定标。[设计](superpowers/specs/2026-11-30-group-form-scale-overall-similarity-design.md) · [实物重放](project/evidence/group-form-scale-implementation-v1.md#overall-similarity-v6-trial)
+
+**Form + Scale 类别优先（2026-11-30，v5 试算）。** 专用 IFC 入口绑定来源和原家具实例，分别提供类别与族证据。`features/group_form_scale_v5.py` 先用原组的类别件数决策。同类内优先同族，按有效规格或实测高、长、宽独立计算构成相似度。类别件数已证不同即结束形态路径。类别件数缺证直接复核两侧共有的已知类别。件数一致时，带来源的尺寸规则证明接近后才复核需要区分的类别。形态按类别分别计算，覆盖两组全部原成员时才发布全组分。
+
+证据包以显式 `version="5"` 接入，发布两个独立的 0–1 试算分数及其状态，保留原组对、成员关系和 B/A 方向。结果阅读器、真实地面原位图和静态图使用发布版本和量尺。形态部分覆盖保留类别分与 A/B 成员覆盖。试算策略、原始来源与结果共同进入缓存身份。[实施与回放](project/evidence/group-form-scale-implementation-v1.md#category-first-v5-trial)
+
+**Form + Scale 双指标发布（2026-11-30，v4 试算）。** 专用 IFC 入口用类型关系核实 `OM_Layout.TypeFamilyId`，把族证据绑定到来源和原家具实例。`features/group_form_scale_v4.py` 按真实成员计数和数值请求工作。成员形态相似度覆盖所有原成员，构成相似度先最大化同族配对数，再用形态及实测高、长、宽比较配对，并计入多出的件数。证据包分别发布两个 0–1 组对标量，连同族结论、有效规格结论、成员明细和空间引用。只有已认证的版本化来源及等价数值输入才能跨请求复用。
+
+专用结果阅读器和原位图按发布版本读取。交互和静态视图在同一真实地面投影上展示两个分数及各自状态。v3 保留原默认入口；旧 `/√2` processor 只处理旧量尺。四阶形态试算仍待更丰富的真实样本校准。[双指标设计](superpowers/specs/2026-11-30-group-form-scale-label-priority.md) · [实施与回放](project/evidence/group-form-scale-implementation-v1.md#family-first-v4-trial)
+
+**家具形态稳定性专项，2026-11-30（设计试验）：**`scripts/design/group_level/probe_group_form_scale_shape_stability.py` 重现了现有 Analysis 源面采样受面记录顺序、等价细分及离散转角影响的问题。`scripts/design/group_level/probe_group_form_scale_surface_moments.py` 只读已保存的 Analysis／MassPatch 源面和组对证据，用二至六阶面积矩及连续水平转角替换试算的成员形态距离。两次全场重放逐字节一致，覆盖 37 组与 666 个组对。六件真实家具及 G01 / G02 的等价变更对照验证了数值稳定性。形态关系排序、展示量尺及构成分中的形态影响仍需实物校准。两个读数按真实参照组组织，地面投影负责定位。原型和收据位于设计层。[专项笔记](project/group-form-scale-real-furniture-shape-audit.md)
+
+**家具类型／摆放实例口径修复，2026-11-25（已验证交付）：**用户授权统一修正所有 Form + Scale
+展示中的层级混淆。现有内核使用原摆放组与原成员作为分析目标，并未聚类出 37 类家具；
+真实保存数据含 3 个名义 `type_ref`、3 种精确的型号数量组合、37 个组实例与 95 个成员实例。
+新增 design-only `form_scale_display_semantics.py`，以同一来源下的完整型号引用和数量多重集
+产生 T（名义型号）／C（名义组合）目录；G 始终是摆放组实例索引。两个 viewer 与两个 plot
+共同消费目录、计数、标签与身份色，补齐真实平面上的名义型号／组合显示。
+型号缺失保留未知；型号相同不证明有效规格相同，95 个缺失 variant 不得被目录补成 same。
+DF／cF 与尺寸仍是独立连续量，颜色不能解读成分类；保留原 ID、666 组对、4386 成员行、
+既有几何数值和逐量状态。计算链另发现 `_composition` 对已知不同型号多重集的假 unknown：
+即使有效规格缺失，完整型号数量不同仍足够判 different；同型号但规格不明仍保留 unknown。
+该判断修复随 package output／observation／composition scale v3 发布并使旧缓存失效，
+不改变形态算法／量尺／采样器。由保存源包重放生成新日期证据及图页，旧证据保留；
+真实 666 对预期为 434 different／232 unknown／0 same，其中 98 对由已有型号事实修正。
+实现、几何数值逐项比较与交叉独立验收记录在原计划／账本。新鲜全场重放、
+保存源无 IFC 重放和独立 renderer audit 均通过。真实平面、结果阅读器与静态四图
+已在浏览器查看，T/C/G 标识与连续 DF 量尺保持分离。新产物位于
+`outputs/design/group_form_scale_ifc/real37-20261125-semantics-run/`、
+`outputs/design/group_form_scale_ifc/real37-20261125-semantics-replay/` 和
+`outputs/design/group_form_scale_view/real37-20261125-semantics*`；验收收据位于
+`outputs/design/group_form_scale_acceptance/semantics-20261125/`。
+
+**用户纠正后的模型平面叠图交付，2026-11-24：**下方四类统计图技术交付未满足用户
+要求的真实模型平面可视化，不能据此声称该目标完成。继续在同一 Form + Scale 工作区，
+由 `scripts/design/group_level/form_scale_plan_geometry.py` 认证保存的 Analysis 几何并统一投影；
+`view_group_form_scale_plan.py` 与 `plot_group_form_scale_plan.py` 只读已发布结果，
+将 DF、构成、原组说明和成员形态／尺寸叠在真实家具位置上。新产物写入
+`outputs/design/group_form_scale_view/real37-20261124-plan/`，保留旧图。
+以明确选定的真实原组显示已有 pair 值；不求平均组分数、不推断距离、不插值，
+不实现尚在设计的新 reference_field 渠道。37 组／95 成员身份、米制世界坐标和
+canonical B/A 方向必须可认证，轮廓不能用采样点凸包冒充。视觉验收必需，
+实际实现、源几何来源与独立验收续记在同一计划及证据账本。现已只读 raw-cache
+source envelopes 恢复 36,744 世界顶点／39,744 源三角，95 个原位轮廓及 70 个孔；
+无需重读 IFC。四张 PNG/SVG 与交互平面已生成，独立 SPEC / QUALITY 通过，
+源投影坐标差和轮廓对称差均为 0，31 个保护路径不变。Root 实际查看四张成图，
+在浏览器切换四模式、G04 参照及 G01 的完整 9 行关系、原成员与放大／恢复，
+确认图例在图外且全图保留家具。该平面是保存的家具 Analysis 替身范围，
+未增加未保存的墙体；建筑学成立、采样标定与用户接受仍分别保留。
+
+**Form + Scale 包外可视化补齐，2026-11-24（已验证交付）：**完成原任务的四类结果图交付。
+旧阅读器仅有折叠 DF 矩阵、所选组对采样图与成员数值表；构成矩阵、全组描述总览和
+成员形态—尺度图尚缺。`view_group_form_scale_results.py` 负责只读发布结果的交互 SVG；
+新增 `plot_group_form_scale_results.py` 只读旧阅读器内嵌结果并输出独立 PNG/SVG 与来源清单。
+两者均位于 design 脚本层，不成为证据包功能，不重新计算指标、读取 IFC 或推断距离。
+保留 0…√2 量尺、unknown、未发布对角线和原成员身份；视觉交付与数值/建筑学验收分别记录。
+独立 SPEC / QUALITY 通过，逐项核对 37 组 / 95 成员 / 666 对 / 4386 行及 12 个保护文件。
+Root 实际查看四类图并在浏览器切换至 G01/G04，完整 9 行随之更新。静态 PNG/SVG 与画廊在
+`outputs/design/group_form_scale_view/real37-20261124-figures-v2/`，全组对交互页面在
+`outputs/design/group_form_scale_view/real37-20261124-visible-v2/`。这更新了旧版浏览器验收未完成的
+状态；采样标定、建筑学解释及用户视觉接受仍是另外的事项。详见原执行账本的补图记录。
+
+**Form + Scale 场目标纠正，2026-11-24：**用户明确目标是证据场，撤回以交互查阅
+为终点的 §9 推荐。[研究笔记 §10](project/group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)
+现提出真实原组锚定的全作用域多通道场：两两比较供底料，按参照 k 组织全部 g 的
+形式差异、具名成员尺寸关系及原始欧氏米数；不做组间一对一分配。用户进一步明确
+不人为设置任何阈值，前述 ℓ／空间衰减核提案已撤回；不选择邻域半径、最近 K、
+相似判线或距离权重。该场结构仍待用户审阅，不是现有五渠道已实现的能力或已定义的
+标量支持。数值容差只约束计算有效性。未来 semantic raw 接入仍须补本包来源／成员／
+平面准入，复用现有 output／dependency／cache；不修改共享模型或框架。当前代码、
+缓存与 666 个 unavailable 空间渠道未变，`.6c` 仍开放。
+
+**Form + Scale 正式输出／缓存规范核对，2026-11-24：**[研究笔记 §10.6](project/group-form-scale-context-research-note.md#106-正式输出及证据包缓存落点规范核对2026-11-24)
+明确参照场拟作为新增核心 raw 渠道，保留既有五渠道；撤回聊天中先归入可选 processed
+的判断。每个真实参照组 k 发布完整场列，逐单元保留形态／具名尺寸／原始欧氏量及状态。
+最终接已有 semantic-output／CacheStore 模型侧缓存；当前代码仍只有普通 `cache_path`
+raw receipt，`processed_output=None`，未实现新场或模型侧存储绑定。只更新设计，未改代码。
+
+**Form + Scale 来源纠正，2026-11-24：**用户要求只采样已有 Analysis／MassPatch
+替身。现已在原任务工作区完成 `group_form_scale.py`、scene-input／package 和专用
+IFC runner：原组／成员身份不变，独立替身 owner 显式绑定原成员；采样保留重叠／
+内部源面的面积，H/L/W 表示完整替身范围。接口改为 MemberGeometry、
+sample_member_surface、geometry_qualification，算法／量尺／schema／cache 版本同步更新。
+不增加布尔框架，不修改共享 adapter 或 room_analysis_model。
+[合同 v2](superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)
+覆盖下方旧 Body 来源选择；更正后的 122 项专门测试、独立 SPEC／QUALITY、
+五成员完整源数组及 640 采样点核对均通过，见[新来源验收](project/evidence/group-form-scale-proxy-independent-acceptance.md)。
+历史验收不冒充新来源结果；参数标定、重叠敏感性及全场建筑学验收仍开放。
+
+**实际交付续作，2026-11-24：**新增两个 design 脚本：
+`probe_group_form_scale_sampling.py` 从已验收 source envelopes 复建相同输入，
+调用现有内核检查 14 种有限配方；`view_group_form_scale_results.py` 只读发布 JSON，
+不打开 IFC／采样／测距或重算指标，生成独立 HTML 结果阅读器。
+现有 runner 已执行全 37 组／95 成员／666 组对／4386 行并验证缓存重放。
+结果页保留具名尺寸／B:A、逐量状态与完整成员解释，数据嵌入及 JS 核对通过；
+浏览器 URL 验证受阻，视觉检查未完成。真实距离未输入，空间渠道 unavailable。
+详见同一[执行证据](project/evidence/group-form-scale-implementation-v1.md)。
+无生产算法、共享 adapter／框架、模型导出或依赖变更。
+
+**Historical Body first implementation accepted locally, 2026-11-24:** the
+[implementation plan](superpowers/plans/2026-11-24-group-form-scale-implementation.md)
+and [evidence ledger](project/evidence/group-form-scale-implementation-v1.md) own
+the work. `features/group_form_scale.py` now implements the numerical kernel
+(Task 1: 39 focused tests plus 9 independent controls, SPEC/QUALITY PASS).
+`features/group_form_scale_scene_input.py` now qualifies neutral Body handoffs;
+`features/group_form_scale_evidence_package.py` publishes five raw descriptive
+outputs with 13 explicit parameter sources and the existing raw-cache lifecycle.
+Task 2 independently passes 75 focused tests and six additional controls,
+SPEC/QUALITY PASS, after closing missing-Body variant qualification and original
+distance-member identity findings. Intrinsic outputs depend only on their actual
+group inputs. Optional combined raw distance is read only when source revision,
+full membership, frame/plane and freshness bind; unsupported semantic distance
+ports remain audit-only. No distance calculation is duplicated. The existing
+IFC adapter still owns neutral group/unit/placement facts. Task 3's designated-source
+runner directly reads saved triangular `IfcPolygonalFaceSet` Body surfaces after
+independent checking found native meshing merged near vertices. It keeps all
+referenced source vertices for dimensions and records exact zero-area/duplicate
+face handling; unsupported geometry remains unavailable. Task 3 and the bounded
+Tasks 1–3 scope independently pass SPEC/QUALITY. The tested two groups/five members
+match independent full source arrays; all six member rows remain. Root final
+regression is 102 focused tests; unchanged shared interfaces retain 186 passing
+tests. Real-source acceptance is recorded in the same ledger, separate from the
+first rejected native run. Full 37-group discrimination remains untested.
+No room_analysis_model/shared framework change was made. Numerical implementation
+acceptance does not establish sampling calibration or architectural validity.
+
+**Form + Scale output/numerical contract finalized, 2026-11-24:** the
+[v1 contract](superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md)
+owns five designed channels: `group_description` (original group target),
+`composition_comparison`, `group_member_form_difference`,
+`member_form_scale_relations`, and `spatial_context` (original group-pair targets).
+The [research note](project/group-form-scale-context-research-note.md) retains the
+architectural derivation and rejected alternatives. Semantic readings cover form
+repetition, variation within repetition, and differing forms with either shared
+dimension relationships or size contrasts. Non-repetition still uses the same
+outputs; it adds no binary threshold or structural-part attribution. Qualified classification and
+fact reuse precede centered/RMS-normalized Body point mean EMD with yaw-only
+alignment, then full-mass equal-member group transport. Exact cF/DF are in
+[0,sqrt(2)], higher meaning more geometric difference. Member counts stay explicit.
+Full Body geometry, rather than sampled points, supplies H and minimum-area
+horizontal rectangle long/short extents L/W. Multiple rectangle axes with equal
+sorted extents remain measurable; differing co-optimal extents are ambiguous.
+All original member-pair rows retain cF, both endpoints' H/L/W and directed B/A
+ratios under canonical group-ID ordering, with per-quantity states and sources.
+No optimal T filters size rows; DS|F and the second scale optimization are withdrawn.
+The contract fixes scales, status/null handling, explicit up/frame inputs, the
+uniform yaw-grid approximation, and required reproducible sampling/solver/measurement
+recipes without invented K/M/tolerance defaults. Mandatory runtime values and their
+source remain implementation inputs; calibration and Body/variant qualification
+still need actual validation. Raw/processed remain separate; processing defaults off.
+Context references existing distance evidence and does not add support votes.
+The design freeze itself did not register a package or change code, consumers,
+cache frameworks or model exports. Later implementation is recorded above;
+sampling calibration and complete-scene architectural acceptance remain pending.
+Analysis trend qualification is not automatic Body-form fidelity.
+Member rows are nested explanations; 2D and whole-group configuration stay separate.
+Arrangement and Grid final position stay paused; D is unchanged.
 
 **Owner-accepted local integration, 2026-11-23:** full Grid source history and the
 position-pause decision are now in the main workspace. Independent SPEC PASS /

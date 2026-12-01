@@ -1,9 +1,12 @@
 # Group Evidence Design Index
 
-**Form + Scale 回交，2026-12-01：**独立工作区已有类别／件数与配对家具两个主指标；
-196 项 owner 独立回归通过。用户认可的图为历史算法 v1，当前算法 v3 尚待真实回放，
-代码尚未接入主目录，`.6c` 保持开放。定位与下一步见
-[owner 接收 checklist](evidence/group-form-scale-owner-acceptance-2026-12-01.md)。
+**Form + Scale owner 整合候选（2026-12-01）。** 当前算法 v3 真实回放、
+新静态图和 107 份交付文件已独立核验；整合回归及主目录接入待当前门通过。
+[owner 维护 checklist 与保留产物入口](evidence/group-form-scale-owner-acceptance-2026-12-01.md)
+区分本地可用性、历史 v1 用户图面接受、新 v3 技术检查及未完成的交互／标定。
+`.6c` 继续开放，Grid 最终位置与排列不恢复。
+
+**Form + Scale v7 / algorithm v3 real replay, 2026-12-01:** actual authenticated IFC reread, full geometry, cold/warm and no-reuse comparison, new two-main-metric plan maps and matrices. [Current evidence](evidence/group-form-scale-implementation-v1.md#v7-algorithm-v3-real-replay-20261201) separates this technical inspection from old v1 user image acceptance. Browser interaction, owner integration, physical calibration and whole `.6c` remain open.
 
 **Owner-accepted local integration, 2026-11-23:** full Grid source history and the
 position-pause decision are now in the main workspace. Independent SPEC PASS /
@@ -16,6 +19,87 @@ Grid IFC design runner still explicitly produces its descriptive B and D.
 One-line decisions for the furniture-group evidence work. Keep this index
 short. Each entry points to the implementation or the design record that owns
 the detail.
+
+**Form + Scale field-goal correction, 2026-11-24:** the user rejects interactive
+lookup as the design goal. [Research note §10](group-form-scale-context-research-note.md#10-按场目标重写的设计提案2026-11-24)
+proposes full-scope fields anchored by actual groups: pairwise inputs, explicit
+form/member-size channels and raw Euclidean metres. The user requires no
+artificial thresholds; the length-scale/kernel proposal is withdrawn. No radius,
+top-K, similarity cutoff or distance weight is selected. This is an unapproved
+field-structure proposal; §9's viewer-first recommendation is withdrawn. No
+implementation or actual distance adoption; all 666 spatial channels and `.6c`
+acceptance remain open.
+
+**Form + Scale output/cache audit, 2026-11-24:** [Research note §10.6](group-form-scale-context-research-note.md#106-正式输出及证据包缓存落点规范核对2026-11-24)
+places the proposed reference field in core raw alongside the five existing
+channels; optional processed remains separate. Final semantic CacheStore binding
+is not yet implemented; current ordinary raw receipts contain no new field.
+
+**Form + Scale numerical output port, 2026-11-24:** the raw five-channel
+publication remains the default. An explicit `group_form_scale_standardize_form_values`
+processor now provides DF/cF divided by the theoretical `sqrt(2)` bound while
+retaining H/L/W, ratios, composition and spatial references in their native
+scales. It has an independent processed identity/cache and introduces no
+threshold, distance weighting or fused score; the reference field remains deferred.
+
+**Form + Scale source correction, 2026-11-24:** user now chooses existing
+Analysis/MassPatch as the only sampling source. The v2 contract retains saved
+overlapping/internal proxy surfaces and labels H/L/W as substitute extents;
+historical Body acceptance below does not verify the new source. Corrected
+input/package/runner and fresh designated-source verification now pass:122 focused
+tests, independent SPEC/QUALITY and all five members' full source arrays/640 points.
+See [acceptance](evidence/group-form-scale-proxy-independent-acceptance.md); no arrangement
+or Grid-position restart, overlap/calibration/full-scene architectural acceptance remains open.
+
+**Actual Form + Scale delivery, 2026-11-24:** bounded14-recipe sensitivity and
+complete37/95-member/666-pair/4386-row publication now exist with a standalone
+[readable results page](../../outputs/design/group_form_scale_view/real37-20261124/index.html).
+All intrinsic form rows are computed; all spatial channels remain unavailable.
+Viewer data/JS checks pass; browser visual review is incomplete after URL
+verification stopped Computer Use. Exploratory recipe, architectural calibration
+and visual acceptance remain distinct; see the existing execution ledger.
+
+**Form + Scale category-count and paired-furniture v7, 2026-11-30 (provisional):**
+explicit `version="7"` publishes two separate 0--1 channels for each original
+group pair: `group_category_count_similarity` is multiset Jaccard over authenticated
+categories and counts; `group_paired_furniture_similarity` is one-to-one matching
+within shared categories, prioritizing the same nominal model and then measured
+H/L/W plus source surface form. Assignment priority and direct similarity are
+separate: direct unit similarity requires equal occurrence-bound `type_ref` and
+`variant_ref` plus qualified source evidence that the variant covers extents.
+Numeric requests measure usable geometry on these edges too, so extent or surface
+disagreement can lower their continuous edge score. If geometry is unavailable,
+the qualified identity retains its unit score; non-equivalent missing geometry
+remains bounded/statused. With no confirmed shared category, the paired channel
+is not applicable. The historical algorithm v1 replay covers 37 groups, 95 members and
+666 pairs, including G01/G16 (0.666667, 1.000000) and G01/G04
+(1.000000, 0.911166). The v3 implementation and regression suite distinguish an
+exact scalar from a unique member assignment and invalidate v1/v2 cache receipts;
+the historical algorithm v1 source envelopes are not a v3 replay because they lack newly
+requested geometry for nominal same-model, non-equivalent edges. This remains
+a trial: the real scene contains no qualified effective-variant refs and only
+one chair substitution across models, so cross-model calibration and real-scene
+validation of the identity rule remain open.
+[v7 evidence](evidence/group-form-scale-implementation-v1.md#category-count-and-paired-furniture-v7);
+`features/group_form_scale_v7.py`.
+
+**Historical Body first implementation, 2026-11-24:** the user authorized readiness
+assessment and code. The numerical kernel and qualified neutral Body/five-channel
+publication and designated two-group IFC runner are independently SPEC/QUALITY PASS.
+Final focused regression passes 102 tests; unchanged shared interfaces retain
+186 passing tests. Native vertex merging failed coverage despite correct extrema;
+the accepted runner directly reads saved triangular Body facets and independently
+matches all five members' complete source arrays. The [implementation plan](../superpowers/plans/2026-11-24-group-form-scale-implementation.md)
+and [execution evidence](evidence/group-form-scale-implementation-v1.md) own historical Body
+acceptance. Calibration and whole-scene architectural validation remain open;
+this supersedes older Form + Scale deferral statements, without restarting arrangement
+or Grid final position.
+
+**Form + Scale semantic clarification, 2026-11-24:** non-repeating forms remain
+valid relations: compare their form difference and each named dimension, preserving
+scale links or contrasts and spatial references. Repetition is not an admission
+gate; no new classifier, threshold or part-level explanation is introduced. See
+the [final contract §1](../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md#1-建筑学语义与范围).
 
 **Historical Grid status, 2026-11-21:** [Position-package status note](grid-position-current-status.md)
 consolidates the old colour-compression/attribution diagnosis, candidate comparison
@@ -39,6 +123,7 @@ retains historical technical scope, not semantic acceptance.
 
 | Decision | Meaning | Status | Code / evidence |
 | --- | --- | --- | --- |
+| Form + Scale / context | V2 samples existing Analysis/MassPatch source surfaces with overlap/internal faces retained; H/L/W are substitute extents. It describes form repetition, variation and difference alongside named H/L/W, B/A ratios, original counts and spatial references. Five raw channels preserve original-group targets and every member-pair row; DF∈[0,√2] describes member form distribution. No size winner, DS\|F, threshold or quality score. | Corrected Analysis kernel/publication/direct-source runner independently SPEC/QUALITY PASS;122 focused tests and complete source/sample verification pass. Source-array acceptance covers two original groups/five members; subsequent complete37/95-member/666-pair/4386-row publication and a standalone readable view now exist. View data/JS checks pass; browser visual acceptance is incomplete. Explicit recipe, source qualifications, states and cache binding are implemented. Sampling/angle calibration, whole-scene discrimination and architectural acceptance remain open; arrangement and Grid position stay paused. | [Contract](../superpowers/specs/2026-11-24-group-form-scale-output-numerical-contract.md); [Research](group-form-scale-context-research-note.md); [Implementation evidence](evidence/group-form-scale-implementation-v1.md) |
 | Package-owned lifecycle | Complete package includes entry, algorithms, raw/processed artifacts, cache policy and storage adapter; compose existing functions/template, preserve layering, content/freshness distinction and historical raw compatibility. | Locally verified; SPEC PASS / QUALITY PASS; 353 combined tests and separate retained hierarchy acceptance | [Lifecycle plan](../superpowers/plans/2026-11-12-evidence-package-lifecycle.md); [Structure](evidence/evidence-package-structure.md#package-owned-lifecycle--approved-2026-11-12) |
 | Symmetric reciprocal distance output | Full-scope endpoint-normalized reciprocal gives .99/.01 with equal margins; fixed .01 is a trial convention. Preserve raw distance, lineage and prior processors. | Independently verified: 173 tests, 666 readings, actual PNGs; user visual judgment separate | `features/group_distance_evidence_package.py`; [Maintained checklist](group-distance-decay-development-note.md#对称反比例输出实现与模型测试2026-11-12) |
 | Linear distance comparison | Full-scope `.01+.99*(max-d)/(max-min)` preserves distance-gap ratios; fixed .01 is a trial convention. Raw/reciprocal retained; no potential integration. | Independently verified: 154 tests, 666 exact readings, actual PNGs; user visual judgment pending | `features/group_distance_evidence_package.py`; [Trial/checklist](group-distance-decay-development-note.md#线性正底座对照试验2026-11-12) |
@@ -66,7 +151,7 @@ retains historical technical scope, not semantic acceptance.
 | Frame business target | Whole original group versus real finite IFC axes: keep bay shares, spatial U/V distances/ratios and paired mean angular deviations independent. Reuse the original PCA source, retain coverage/reasons, publish descriptive raw only. No invented threshold, score, new group or axis. | Near-term implementation/technical replay verified; displayed designated-IFC v2 plots accepted by user 2026-11-19; general-grid validation remains open | `features/group_grid_alignment.py`; `features/group_grid_alignment_evidence_package.py`; [`Design/checklist §§22–23`](group-grid-alignment-design-note.md); [`v2 manifest`](../../outputs/design/group_grid_alignment_ifc/run_20261119_frame_v2/manifest.json) |
 | Scene Grid relation | A separate `layout_scene` raw object describes the scoped collection of complete groups against one finite Grid. Preserve nested bay shares/U/V readings plus centroid endpoints, `delta_xy` and Euclidean pair distances in one dependent edge table; `domain_binding=absent` is valid for structural description. Independent placement domains gate opportunity/independence/significance claims, not all deterministic descriptive discrepancies. No scene scalar or pairwise votes in the first slice. | Independently verified: Task 1 157 passed / seven historical fixture skips; Task 2 86 passed without skips plus actual strict cache replay; SPEC PASS / QUALITY PASS. 37 groups/666 pairs; technical first-view inspection passed; direction byte-identical; user visual acceptance pending | `features/scene_grid_relation.py`; `features/scene_grid_relation_evidence_package.py`; [`Final design`](group-grid-spatial-association-design.md); [`Implementation plan`](../superpowers/plans/2026-11-20-grid-scene-relation-final-plan.md); [`Acceptance`](evidence/scene-grid-relation-implementation-2026-11-21.md) |
 | Historical per-group position trial | One `centroid_recurrence_discrepancy` scalar-or-null per original group: indexed centroids versus a self-fitted fractional motif copied into every actual bay, including empty ones. Raw `e_i=l_i+r/N`; only processing applies `e_i/(1+e_i)` on fixed dimensionless `[0,1]`, scale `grid-centroid-recurrence-discrepancy/1`. Contextual recurrence, not physical movement, full-Body conformity, quality or calibrated D fusion. | Numerical prerequisite, atlas, solver, corrected processor/cache and runner independently SPEC/QUALITY PASS. Actual retained production: 37 computed groups/95 members/9 axes/10 bays/4 empty/666 pairs; raw hit/hit, processed miss/hit; fixed0--1 position map and byte-identical D. Original harness final receipt failure preserved; saved-only recovery and independent artifact/technical image checks pass. Root affected regression 727 passed/9 historical input skips. User visual acceptance separate; earlier TIME_CAP/STALL/rejected mechanisms stay historical. | `features/grid_position_recurrence.py`; `features/scene_grid_position_processing.py`; [`Production acceptance`](evidence/grid-centroid-recurrence-production-2026-11-21.md); [`Reference contract`](evidence/grid-position-reference-contract-2026-11-21.json); [`Synthesis`](evidence/per-group-position-scalar-grill-2026-11-21.md); [`Maintained design`](group-grid-spatial-association-design.md) |
-| Current Grid status / next step | Rotation/direction D is complete. Final position semantics and design/implementation/output/visual iteration are paused beyond the current checklist's final stage-4 item. Preserve old B descriptions, position trials and all source history; no automatic restart or deferred-package work. | Main local integration accepted by owner; independent SPEC PASS / QUALITY PASS. Overall `.6b` remains open; Form + Scale and arrangement remain deferred | [Integration gates / rollback / artifact locations](evidence/grid-owner-integration-2026-11-23.md); [Position status](grid-position-current-status.md); [Execution checklist](../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md) |
+| Current Grid status / next step | Rotation/direction D is complete. Final position semantics and design/implementation/output/visual iteration are paused beyond the current checklist's final stage-4 item. Preserve old B descriptions, position trials and all source history; no automatic restart. | Main local integration accepted by owner; independent SPEC PASS / QUALITY PASS. Overall `.6b` remains open. Form + Scale was separately authorized on 2026-11-24 and is recorded above; arrangement remains deferred. | [Integration gates / rollback / artifact locations](evidence/grid-owner-integration-2026-11-23.md); [Position status](grid-position-current-status.md); [Execution checklist](../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md) |
 
 Current Frame evidence (2026-11-19): 37 original groups, 9 finite axes, 10 cells,
 222 raw outputs and 74 source envelopes; all six channels computed for all groups.

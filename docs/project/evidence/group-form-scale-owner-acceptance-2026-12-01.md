@@ -1,5 +1,55 @@
 # Form + Scale owner 接收与后续验收
 
+## 当前接收：算法 v3 真实回放与本地整合
+
+2026-12-01 续作交回覆盖下方首次接收时的待回放状态。source 检查点为
+`8ffc0ddba09ce563326fa115c371e865a47ce210`，书签
+`codex/form-scale-v3-real-replay-20261201`；其干净 child 保留，不改写源线。
+owner 整合候选位于 `.worktrees/form-scale-owner-integration-20261201-v2`，
+双亲为 main 接收点 `64407bb299d6a33fad228ea6cde887c86cf50c93` 与 source 检查点。
+这保留两边历史；本轮不改公式、默认入口、依赖、共享 master 或远端。
+
+独立 owner verifier 再核对 107/107 实际文件哈希、指定 IFC 完整身份和真实数据，
+SPEC PASS／QUALITY PASS。37 组／95 件／666 对／4386 原成员行完整；两项主指标
+均为 666 computed。暖缓存命中且零内核调用，无复用对照一致；暖跑总耗时较长，
+不声称整体提速。独立穷举保留 652 唯一配对、14 歧义，未伪认成员对应。
+回执：[owner-delivery-verification.json](../../../.superpowers/sdd/form-scale-owner-integration-20261201/owner-delivery-verification.json)，
+SHA256 `6da9b8bdda2ed885112da0da5c9cc0198ef485cb50189132e9ddfd4221055568`。
+
+产物保留在原 source 工作区，未搬到主目录 outputs：
+
+- [当前 v3 双主指标图页](../../../.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-main-view/index.html)
+- [类别与件数原位图](../../../.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-main-view/composition_similarity_plan.png)
+- [已配对家具相似度原位图](../../../.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-main-view/paired_similarity_plan.png)
+- [当前 v3 矩阵](../../../.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_view/category-paired-v7-algorithm-v3-20261201-main-matrices/index.html)
+
+上述新图已做静态技术检查；旧 v1 用户图面认可单列保留，不能移植为 v3 用户认可。
+浏览器交互未验；跨型号／有效变体实物样本及正式量尺不足，`.6c` 整项仍开放。
+
+本节与[大 checklist](../../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#form-scale-owner-receipt)在执行中共同维护：
+
+- [x] 当前算法 v3 真实 IFC 回放、冷暖与无复用对照、新图和矩阵交付。
+- [x] owner 独立认证 107 文件、完整 IFC、实际数据与两张主 PNG。
+- [x] source 检查点与原产物保留；独立双亲整合候选已建立，四份文档冲突已消解。
+- [ ] 整合候选受影响回归、独立 SPEC／QUALITY 审阅及本地检查点。
+- [ ] 主目录接入、导入／受影响回归、实际 working-copy 核验及干净 child。
+- [ ] 自动浏览器交互单独验收。
+- [ ] 实物样本／量尺与 `.6c` 整项另据证据验收。
+
+主目录旧测试 scratch 的读取权限阻塞 snapshot；不删除或改权限，整合候选从独立空
+workspace 初始化。失败初始化目录只含本任务 `.jj` 元数据，保留记录，不作清理。
+reference field、距离融合、Grid 最终位置和排列保持既有边界。
+
+整合副本实际回归：十个 Form + Scale 模块的 196 项均通过；合计十四模块
+342 passed／1 failed。唯一失败为共享 context 的双 namespace 导入测试，
+它假定项目父目录下的名称为 `order_analyzer`，隔离副本目录名不满足此前提。
+未改测试或加路径别名；主目录接入后原样重跑十四模块，作为最终门。
+前后 33 个源文件及主／候选 manifest、lock 均未变；
+[实际日志与回执目录](../../../.superpowers/sdd/form-scale-owner-integration-20261201/tests/)
+保留失败，不将其声称为全通过。
+
+## 首次接收历史（以下待办状态已由上方当前接收覆盖）
+
 日期：2026-12-01。接收独立续作 chat `01a22d6e-f9a9-73b0-ae95-d88fc89d2c3e` 的交付。已实际读回用户“非常好可以交回owner了”的指令；这是双主指标图面的接受与回交，不是整个 `.6c` 或主线整合完成。
 
 ## 当前交付与身份

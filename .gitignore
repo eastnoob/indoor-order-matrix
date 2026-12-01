@@ -15,3 +15,6 @@ test/output/
 .claude/
 .superpowers/
 .worktrees/
+
+# Local pytest scratch directories must not block task checkpoints.
+.pytest-tmp-*/
