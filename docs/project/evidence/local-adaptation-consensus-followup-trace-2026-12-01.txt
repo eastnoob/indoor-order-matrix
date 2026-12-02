@@ -1,0 +1,53 @@
+- 我会先定位指定博士论文并核对前轮文献，再沿引文追踪新的正向实证与机制证据。
+- Looked up DOI 10.18174/476192
+- Reviewed papers from earlier in the thread (101 papers)
+- 已找到指定论文。我会核读第3章并双向追踪引文，重点查找货架朝向研究的正式发表版本。
+- Read 1 paper (abstracts and PDFs)
+- Forward citation search on "Designing attractive stores : How the spatial layout of physical stores affects consumers’ responses" (2 papers)
+- Backward citation search on "Designing attractive stores : How the spatial layout of physical stores affects consumers’ responses" (50 papers)
+- 论文确实比较了平行、规则变化与杂乱朝向，但没有独立分离墙对齐和组内对齐。我会寻找正式发表版本及能补上这些连接的新实验。
+- Searched papers by Kunalai Ploydanai
+- Searched "perceived orderliness object orientation within-group alignment global frame wall alignment spatial arrangement"
+- Searched "extended surface shape environmental reference frame dominance conflicting object array orientation"
+- Searched "scene grammar contextual expectations object orientation anchor objects spatial consistency"
+- 新线索包括直接测量框内契合度的实验，以及场景自动预测物体旋转的研究。我会核查其操纵和结果，并继续追踪相关引文。
+- Read 2 papers (abstracts and PDFs)
+- Read 2 papers (abstracts and PDFs)
+- Read 2 papers (abstracts and PDFs)
+- Forward citation search on 2 papers (26 papers)
+- Backward citation search on 2 papers (50 papers)
+- 已有实验显示框边对契合度的影响强于重力或视网膜参照，且场景可自动驱动物体方向预期。下一步补强墙体分支并核查最新研究。
+- Backward citation search on 2 papers (50 papers)
+- Forward citation search on 2 papers (25 papers)
+- Searched "shelf orientation parallel playful perceived orderliness store layout Ploydanai van Herpen van Trijp"
+- Read 2 papers (abstracts and PDFs)
+- 引文扩展找到了边界定义、边界减少迷向和线索精度的新实验。两项2026机制研究也已有日期记录，我会继续核读关键方法与限制。
+- Read 2 papers (abstracts)
+- Read 2 papers (abstracts)
+- Read 1 paper (abstracts and PDFs)
+- Searched "perceived order regularity orientation alignment elements group surrounding frame independently manipulated factorial experiment"
+- 边界加工已有因果神经证据，但不能据此直接断言秩序更高。我会补查嵌套参照与预期秩序，特别保留组内一致、组外不一致的情况。
+- Read 3 papers (abstracts and PDFs)
+- Searched "expected orderliness anticipated order object orientation spatial arrangement alignment expectations experiments"
+- Read 1 paper (abstracts)
+- Backward citation search (50 papers)
+- 嵌套框架实验支持“首先相对局部参照组织”，而不是所有层级必须同向。我会把新增证据整理成矩阵，严格分开契合度、方向预期与秩序评分。
+- 矩阵已建成，但部分字段仅依据摘要，货架操纵也有简化错误。我会回到原文核对关键行，避免把未读到的信息或不同任务混为一谈。
+- Read 1 paper (abstracts and PDFs)
+- Read 1 paper (full text)
+- Read 1 paper (abstracts and PDFs)
+- Read 1 paper (abstracts and PDFs)
+- 已核实新的参照物优先研究与2026脑成像样本。接下来用第3章准确题名查正式版本，并补齐直接契合度证据和货架秩序测量。
+- Looked up "The role of store-layout complexity and orderliness in determining intention to visit stores"
+- Read 1 paper (abstracts and PDFs)
+- Read 1 paper (abstracts and PDFs)
+- Read 2 papers (abstracts and PDFs)
+- 货架章节的准确题名检索仍未找到独立期刊版本。我会最后补查墙轴与阵列轴冲突的正向比较，并追踪局部框架机制的后续验证。
+- Searched "room wall orientation object array intrinsic extrinsic axes conflict environmental reference frame dominance alignment factorial experiment"
+- Forward citation search on 2 papers (20 papers)
+- Read 2 papers (abstracts)
+- Tool limit reached in Deep mode. The next step is to analyze the most relevant papers. Here's what I found based on my research so far.
+- Read 96 papers (abstracts)
+- Read 2 papers (metadata)
+- Read 10 papers (metadata)
+Papers: 4,017,612 retrieved, 581 eligible, 112 included in the analysis.

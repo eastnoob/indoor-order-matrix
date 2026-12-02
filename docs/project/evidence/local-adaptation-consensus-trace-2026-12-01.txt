@@ -1,0 +1,56 @@
+- 我会先并行检索房间与物体阵列的方向冲突实验、局部与整体参照系研究，以及直接测量室内秩序感的实验。
+- Searched "room walls boundary orientation conflicting object array orientation spatial reference frames alignment"
+- Searched "local global intrinsic reference frames object array room geometry alignment spatial memory"
+- Searched "architectural interiors furniture orientation alignment perceived order orderliness organization ratings"
+- 已找到房间轴与阵列轴研究，但多数测量空间记忆。我会核查关键实验，并另寻直接秩序评分及边界优先性的反例。
+- Read 3 papers (abstracts and PDFs)
+- Searched "store layout shelf orientation parallel angular perceived orderliness spatial arrangement Ploydanai"
+- Searched "human reorientation extended surfaces boundaries freestanding objects geometry cue conflict reliability"
+- 关键冲突实验并未显示墙体必然获胜，首次观察方向可能改变结果。我会沿其文献网络扩展，并核查秩序评分与多层参照系证据。
+- Forward citation search (50 papers)
+- Found co-cited papers (50 papers)
+- Found papers sharing references (50 papers)
+- Read 3 papers (abstracts and PDFs)
+- Read 2 papers (abstracts)
+- 我会核对关键研究的样本、操纵与实际测量结果，建立证据矩阵，并继续寻找直接检验局部方向适配和秩序感的实验。
+- Searched papers by Kunalai Ploydanai
+- Searched "object orientation congruence furniture group wall alignment perceived orderliness orderly interiors"
+- Searched "visual perceived order orientation homogeneity local global grouping alignment regularity ratings"
+- 矩阵中有几处把记忆表现误标为秩序评分，不能据此引用。我会回查原文，并重点核对货架方向实验和线索位置反例。
+- Read 1 paper (abstracts and PDFs)
+- Read 1 paper (abstracts and PDFs)
+- Read 1 paper (abstracts and PDFs)
+- Read 2 papers (abstracts and PDFs)
+- 已有直接秩序评分研究，但尚未隔离“组内对齐”与“对墙对齐”。我会核查延展表面、可靠性和任务差异，并寻找局部一致性并非必要的证据。
+- Read 2 papers (abstracts and PDFs)
+- Read 3 papers (abstracts and PDFs)
+- Read 1 paper (abstracts and PDFs)
+- Searched "perceived orderliness orientation alignment nonparallel radial circular arrangement local congruence furniture walls"
+- 还需区分“物体自身朝向”和“位置阵列轴”，并检查早期墙体优势实验。我也会核对室内研究是否仅报告连贯性或适配感，而非秩序。
+- Read 1 paper (abstracts)
+- Read 2 papers (abstracts)
+- Read 2 papers (abstracts and PDFs)
+- Read 3 papers (abstracts and PDFs)
+- 证据已显示方向参照随任务和线索条件变化。接下来补查经验学习与设计惯例的来源，并核实关键全文的样本和可追溯链接。
+- Searched "human reorientation geometry landmarks learned reliability experience training cue conflict Ratliff Newcombe"
+- Searched "furniture arrangement design guidelines alignment walls groups orientation user study perceptual order"
+- Read 2 papers (abstracts and PDFs)
+- Read 2 papers (abstracts and PDFs)
+- 我会核查学习经验能否改变几何线索优先性，并区分家具设计指南的用户评价与真正的秩序因果证据。
+- Read 1 paper (abstracts and PDFs)
+- Read 1 paper (abstracts)
+- Read 5 papers (abstracts and PDFs)
+- 局部适配假设目前只有部分支持：框内适配感不是室内秩序，货架研究也未分离墙与群组关系。我会补查其基础测量和独立实验证据。
+- Searched "store environmental orderliness complexity Gilboa Rafaeli organization perceived order experiments"
+- Searched "interior scene object orientation incongruent expected arrangement directional consistency order judgments"
+- Forward citation search (10 papers)
+- 最后核查两处关键边界：墙体是否在冲突时稳定占优，以及秩序感与加工流畅性之间的关联能否支持方向适配的因果结论。
+- Read 4 papers (abstracts and PDFs)
+- Read 4 papers (abstracts and PDFs)
+- 普遍的墙体优先说已有明确反例。我会再核实支持环境轴作用的研究与多层参照系证据，避免综述只强调反例或把记忆组织当作秩序感。
+- Read 4 papers (abstracts)
+- Read 3 papers (abstracts)
+- 证据足以形成平衡综述：墙体优先并非普遍规律，局部方向适配对室内秩序的直接证据仍有限。我会明确区分测量结果，并标注未核实的样本与来源信息。
+- Read 95 papers (abstracts and PDFs)
+- Read 8 papers (metadata)
+Papers: 3,808,552 retrieved, 465 eligible, 108 included in the analysis.

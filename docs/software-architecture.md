@@ -1,10 +1,31 @@
 # 软件架构
 
-**阶段 2 优先级调整（2026-12-01）。**用户明确暂缓全空间排列契约 `.6`
-与实现 `.6d`：继续保留在 checklist，标为未完成，但移除阶段 2 完成必要条件。
-当前集中完成阶段 2 的现有证据、读数及现实解释性决策；独立子 chat 先讨论
-既有 `position_grammar`、OCTA 模板/位置偏离及模式契合判据，不恢复新包实现。
-这是排期与门条件调整，没有运行时或接口变更。详见[当前优先级与通过条件](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)。
+**本地趋势适配R55（2026-12-02，完整设计、未实现）。**[完整方案](superpowers/specs/2026-12-02-group-local-trend-adaptation-design.md)取代讨论笔记R49–R54的冲突算法候选；原组离散A/B场、显式四因子作用量、原墙唯一预算及沿墙距离积分均为拟建能力。当前源码没有通用墙Axis/墙身patch合同。B4域已扣除墙实体，墙筛选须含全部边界环真实结构支撑；wall_source_refs又可能覆盖整个相连墙网，不能直接当精确围合墙名册。统一范围门、墙来源准备、数值核和验收仍未完成，不以设计讨论恢复阶段2/3、`.6d`或`.6f`。
+
+**确认region统一运行门（2026-12-02，要求已定、改造未实施）。**用户要求模型级
+分析的对象准入资格与查询位置始终由设定好的确认域约束，并评估／推进此前各包接入。该region复用
+已有B4围合候选→明确确认→`AnalysisDomain`；原生`IfcSpace`生成／采用是另一路
+已有能力，Saved Region存盘／选择不恢复当前确认。自由空间／路径已有精确域
+约束；趋势、势、Form＋Scale、Grid及独立欧氏入口尚无统一范围门，不能声称
+当前代码已整体满足。拟在模型准备／业务facade／runner、当前缓存读取前核验
+来源／平面／域几何／确认与freshness，形成原组准入scope；数值kernel保持只消费
+显式输入，`field_core`不加入墙域几何规则。无有效域拒绝模型级运行，不回退全场。
+R29已确定正面积跨界家具组纳入且保留完整成员及几何；R30已确定零面积边界接触只保留审计、不进入数值计算。
+不能裁片重算PCA或形态。
+Form＋Scale／Grid既有完整几何query保护须保留，范围绑定不能简单等同于
+`FieldQuery.domain_id`。scope变化重建组对和范围聚合／加工，缓存复用仍需当前
+域发布核验；历史产物保留。`.6e`墙参照另保留域内墙与生成围合墙，不扩大被评域。
+B4生成／确认是前置准备，不要求自身先有确认域。详见[主清单G0–G5](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#confirmed-region-scope-gate-20261202)
+及[改造草案](superpowers/plans/2026-12-02-confirmed-analysis-domain-scope-gate.md)。
+本次只同步设计与现状，不批准本地适配评分或恢复暂停任务。
+
+**阶段 2 跳过与新包排队（2026-12-01）。**用户明确将阶段 2 当前标为跳过、
+未完成；已完成子项与历史证据保留，未完成项不自动补勾或启动阶段 3。全空间排列
+契约 `.6` 与实现 `.6d` 继续保留为未完成，移除阶段 2 完成必要条件；新增 `.6e`
+本地趋势适配包和 `.6f` 视域遮挡包也作为未勾选的设计/完成任务排队。用户单独授权
+新独立子 chat 先讨论 `.6e` 设计；阶段 2 整体仍跳过，不恢复 `.6d` 或启动新包实现。
+这是排期与门条件调整，没有运行时或接口
+变更。详见[当前 checklist 与通过条件](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)。
 Grid 最终位置保持暂停，Form + Scale 既有交互/实物标定未决保持开放。
 
 **Form + Scale 已本地接入主目录（2026-12-01）。** 原实现历史与 owner 接收

@@ -1,0 +1,586 @@
+PAGE 1
+Copyright 2008 Psychonomic Society, Inc. 322
+Memories for learned environments play a critical role 
+in many spatial tasks, from selecting an alternative route 
+home during rush hour to finding the kitchen in the dark. 
+Much of the relevant experimental work has focused on 
+spatial memory organization, and a nearly ubiquitous 
+finding in this research has been that spatial memories 
+are represented with respect to one or two reference di-
+rections (see McNamara, 2003, for an overview). These 
+reference directions are selected through a combination 
+of egocentric experience within the learned environment 
+and properties of the environmental structure (e.g., Shel-
+ton & McNamara, 2001). Both can be considered cues 
+that influence the reference system used to represent spa-
+tial memories. Three broad categories of these cues have 
+emerged from this research: egocentric experience, extrin-
+sic structure, and intrinsic structure.
+Because the body is typically used to act on the envi-
+ronment that is to be remembered, selecting the primary 
+reference axis from the learning perspective seems prima 
+facie to be a natural way to organize spatial memories. In 
+fact, early results indicated that egocentric experience is 
+dominant under certain conditions. After object locations 
+have been learned from multiple perspectives, subsequent 
+recall and recognition is best for the learned perspectives 
+and degrades with increasing angular distance from those 
+learned perspectives (Diwadkar & McNamara, 1997; 
+Shelton & McNamara, 1997). Whereas some experiments 
+have demonstrated that spatial memories are organized 
+around multiple reference axes based on multiple expe-
+rienced views, others have shown that a single reference 
+direction is established from the initial learning perspec-
+tive and that this organization persists even after extensive 
+experience with other perspectives (Avraamides & Kelly, 
+2005; Kelly, Avraamides, & Loomis, 2007).
+Other work has demonstrated an important role for ex-
+trinsic structure, whereby salient environmental features 
+influence reference frame selection. Werner and Schmidt 
+(1999; see also Montello, 1991) found that residents of a 
+German city were best at recalling relative object locations 
+from imagined perspectives parallel to major city streets, 
+as compared with oblique perspectives. Other environ-
+mental features, such as lakes and nearby buildings, can 
+have a similar impact on spatial memories (McNamara, 
+Rump, & Werner, 2003). Furthermore, extrinsic structure 
+has been shown to interact with egocentric experience 
+in predictable ways. Shelton and McNamara (2001) had 
+participants learn object locations from two perspectives 
+within a rectangular room. One perspective was aligned 
+and one was misaligned with the extrinsic axes redun-
+dantly provided by the room walls and a square mat on the 
+floor. The sequence of experienced perspectives was var-
+ied so that half of the participants learned the misaligned 
+view first and the aligned view second and the other half 
+received the reverse viewing order. Subsequent retrieval 
+of relative object locations was best when the aligned 
+learning perspective was imagined. Performance when 
+the misaligned learning perspective was imagined was no 
+better than that for novel perspectives that had never been 
+experienced, and this held true regardless of the order in 
+which the aligned and the misaligned perspectives were 
+Spatial memories of virtual environments: 
+How egocentric experience, intrinsic structure, 
+and extrinsic structure interact
+JONATHAN W. KELL Y AND TIMOTHY P. MCNAMARA
+V anderbilt University, Nashville, Tennessee
+Previous research has uncovered three primary cues that influence spatial memory organization: egocentric 
+experience, intrinsic structure (object defined), and extrinsic structure (environment defined). In the present 
+experiments, we assessed the relative importance of these cues when all three were available during learning. 
+Participants learned layouts from two perspectives in immersive virtual reality. In Experiment 1, axes defined 
+by intrinsic and extrinsic structures were in conflict, and learning occurred from two perspectives, each aligned 
+with either the intrinsic or the extrinsic structure. Spatial memories were organized around a reference direction 
+selected from the first perspective, regardless of its alignment with intrinsic or extrinsic structures. In Experi-
+ment 2, axes defined by intrinsic and extrinsic structures were congruent, and spatial memories were organized 
+around reference axes defined by those congruent structures, rather than by the initially experienced view. The 
+findings are discussed in the context of spatial memory theory as it relates to real and virtual environments.
+Psychonomic Bulletin & Review
+2008, 15 (2), 322-327
+doi: 10.3758/PBR.15.2.322
+J. W. Kelly, jonathan.kelly@vanderbilt.edu
+
+PAGE 2
+SP ATIAL MEMORIES OF VIRTUAL ENVIRONMENTS    3 2 3
+curate spatial memories can benefit greatly from physical 
+movement and that physically walking while navigating 
+through a virtual environment (Ruddle & Lessels, 2006) 
+produces performance on par with performance in real en-
+vironments (Lessels & Ruddle, 2005). Further work using 
+immersive VR has indicated the importance of egocentric 
+experience when objects are learned in a virtual environ-
+ment devoid of strong environmental axes (Kelly et al., 
+2007). This finding suggests that spatial memories of vir-
+tual environments may be structured similarly to memo-
+ries for real environments.
+EXPERIMENT 1
+Experiment 1 was designed to examine how egocen-
+tric experience, extrinsic structure, and intrinsic structure 
+affect reference frame selection when all three cues are 
+available during learning. Participants learned a layout of 
+objects in a virtual environment that contained two sets of 
+environment-defined axes: one defined by the columnar 
+organization of the virtual objects (intrinsic), and the other 
+defined by the square walls of the virtual room (extrinsic). 
+These two sets of axes were misaligned with one another 
+by 45º, and this environment will be referred to as the in-
+congruent environment (Figure 1, left panel). All the par-
+ticipants studied the objects from two perspectives, one 
+that was aligned with the intrinsic structure but misaligned 
+with the extrinsic structure (the 0º view in Figure 1, left) 
+and one that was aligned with the extrinsic structure but 
+misaligned with the intrinsic structure (the 135º view in 
+Figure 1, left), and viewing order was manipulated. If ei-
+ther the intrinsic or the extrinsic structure was more sa-
+lient than the other, recall should be best for perspectives 
+aligned with that salient reference frame, regardless of the 
+viewing order. If, on the other hand, the conflicting intrin-
+sic and extrinsic structures negated the influence of one 
+another, egocentric experience should dominate, and the 
+preferred reference axis should correspond to the initially 
+experienced view.
+In addition, Experiment 1 was designed to provide sup-
+porting evidence for current spatial memory theories, 
+using virtual environments. In order for VR to be a useful 
+tool for studying complex spatial behaviors such as navi-
+gation and route planning, spatial memories for simple, 
+well-controlled virtual environments should be organized 
+similarly to spatial memories for real environments. To 
+experienced during learning. However, when the extrinsic 
+structures defined by the room and mat were misaligned 
+with one another by 45º, performance was best when the 
+initially experienced view was imagined, regardless of the 
+learning perspective order. Thus, egocentric experience 
+appears to dominate in the absence of a single coherent 
+extrinsic structure. When a reliable extrinsic axis is pres-
+ent and learning occurs from a perspective aligned with 
+that axis, spatial memories are influenced by the extrinsic 
+axis, rather than by egocentric experience. Interestingly, 
+our daily environments commonly have multiple potential 
+extrinsic structures misaligned with one another, such as 
+streets, tree lines, waterfronts, and buildings. If these sep-
+arate environmental structures compete with each other, 
+egocentric cues may predominate.
+In addition to environmental features, the layout of the 
+objects themselves can provide a salient intrinsic struc-
+ture. Mou and McNamara (2002) had participants learn a 
+regular arrangement of objects organized in rows and col-
+umns, viewed from a single learning perspective oblique 
+to the intrinsic axes. The object layout consisted of two 
+primary orthogonal axes defined by the object locations. 
+During learning, the experimenter emphasized the intrin-
+sic structure of the layout through verbal instruction, and 
+subsequent testing showed that the objects were repre-
+sented along reference axes defined by the intrinsic rows 
+and columns. This occurred despite the fact that the ob-
+servers never actually experienced a perspective aligned 
+with the intrinsic axes.
+The aim of the experiments reported here was to fur-
+ther the understanding of how cues provided by egocen-
+tric experience, extrinsic structure, and intrinsic structure 
+interact when a spatial layout is learned. Although previ-
+ous experiments have highlighted the individual impor-
+tance of each cue, it is unknown how spatial memories 
+are formed when all three are available during learning. 
+This represents an important step toward understanding 
+the organization of spatial memories for our daily envi-
+ronments, which commonly contain numerous potential 
+reference frames. In these experiments, spatial layouts 
+were learned in immersive virtual reality (VR), in which 
+movement through the virtual environment was achieved 
+by physically turning and walking, as in a real environ-
+ment. VR has previously been used to replicate and ex-
+tend real-world findings on spatial memory retrieval (e.g., 
+Kelly et al., 2007; Williams, Narasimham, Westerman, 
+ Rieser, & Bodenheimer, 2007). However, the use of VR 
+in studying spatial memory encoding has produced mixed 
+results. Some studies have reported substantial differ-
+ences between spatial memories acquired through real-
+world navigation and those learned through desktop VR, 
+in which movement through the virtual environment was 
+controlled by a joystick or a keyboard (Richardson, Mon-
+tello, & Hegarty, 1999). But these findings may have been 
+due to the unnatural movement through desktop VR, as 
+compared with the physical rotations and translations that 
+accompany real-world exploration. Indeed, other work 
+has indicated that complex foraging tasks requiring ac-
+Virtual wall
+Virtual object
+Experienced view
+135º135º
+0º 0º
+Incongruent
+(Experiment 1)
+Congruent
+(Experiment 2)
+Figure 1. Stimuli used in Experiment 1 (left panel) and Experi-
+ment 2 (right panel).
+
+PAGE 3
+324    K ELL Y AND MCNAMARA
+135º. After learning, the participants were removed from the virtual 
+environment and performed judgments of relative direction (JRDs) 
+in which they were asked to imagine standing at the location of one 
+object, facing a second object, and then point to a third object from 
+that imagined perspective. JRD trials were presented on a 19-in. 
+computer monitor, and pointing responses were made using a joy-
+stick (Freedom 2.4 by Logitech, Fremont, CA) placed on the desk in 
+front of the participants.
+The independent variables were viewing order (0º and then 135º or 
+135º and then 0º) and imagined perspective in the JRD task. Viewing 
+order was manipulated between participants, and imagined perspec-
+tive was manipulated within participants. JRD stimuli were selected to 
+test eight different imagined perspectives, spaced every 45º from 0º to 
+315º. The objects appeared as standing, orienting, and pointing objects 
+with equal frequency. For each imagined perspective, 6 trials were 
+constructed to create correct egocentric pointing directions of 45º, 90º, 
+135º, 225º, 270º, and 315º, resulting in a total of 48 trials.
+The dependent measures were pointing error (the absolute angu-
+lar error of the pointing response) and pointing latency (the latency 
+between presentation of the three object names for a given trial and 
+completion of the pointing response).
+Procedure
+Learning phase. The experimenter met the participant in front of 
+the learning room. After providing informed consent, the participant 
+donned the HMD while standing in the hallway. Once the HMD 
+was in place, the participant was led into the lab and positioned for 
+the first view (either 0º or 135º). During transport, the blank HMD 
+display served as a blindfold, blocking any view of the physical lab 
+structure. In addition, the lab lights were turned off to prevent the 
+participant’ s viewing the lab around the edges of the HMD.
+Once the participant was properly positioned at the first viewing 
+location and the HMD was turned on, the experimenter named each 
+of the test objects in a random sequence. To direct the participant’ s 
+attention to a specific location, the experimenter pressed a key to 
+temporarily change the color of the pillar underneath the object from 
+green to white. After all of the objects had been named, the partici-
+pant was instructed to study the layout for 30 sec. During learning, 
+our knowledge, this is the first thorough investigation of 
+reference frames in spatial memories for immersive vir-
+tual environments.
+Method
+Participants
+T wenty-four participants (12 of them male) from the Nashville 
+community participated in exchange for monetary compensation.
+Stimuli and Design
+The stimuli were presented through an nVisor SX (from NVIS, 
+Reston, V A) head-mounted display (HMD). The HMD presented 
+stereoscopic images at 1,280  1,024 resolution, refreshed at 60 Hz. 
+The HMD field of view was 47º horizontal  38º vertical. Graphics 
+were rendered by a 3.0-GHz Pentium 4 processor with a GeForce 
+6800 GS graphics card using Vizard software (WorldViz, Santa Bar-
+bara, CA). Head orientation was tracked using a three-axis orienta-
+tion sensor (InertiaCube2 from Intersense, Bedford, MA), and head 
+position was tracked using a passive optical-tracking system (Preci-
+sion Position Tracker, PPT X4 from WorldViz, Santa Barbara, CA). 
+Graphics displayed in the HMD were updated on the basis of sensed 
+position and orientation of the participant’ s head.
+The virtual environment consisted of seven virtual objects (shark, 
+ball, train, bug, cup, lamp, and plant) placed on identical green pillars 
+that were 60 cm tall. Each object was scaled to fit within a 20-cm 
+cube. The objects were arranged along a rectilinear grid, evenly 
+spaced every 75 cm (see Figure 1). The objects were arranged in three 
+columns, the left and middle column containing three objects and the 
+right column containing one object. In addition, a square (3 m) virtual 
+room surrounded the scene. The room was rotated about its vertical 
+axis to be misaligned by 45º with the intrinsic structure. Room walls 
+were covered with a brick pattern containing strong texture gradient 
+depth cues, and the floor was covered with a random carpet texture.
+All the participants learned the object locations from two perspec-
+tives, 0º and 135º (corresponding to two unique viewing locations; 
+see Figure 1), and viewing order was manipulated. Figure 2 shows 
+the participants’ perspective of the incongruent environment from 
+Figure 2. The participant’s view of the incongruent environment from the 135º per-
+spective. Some objects were enlarged for publication purposes.
+
+
+PAGE 4
+SP ATIAL MEMORIES OF VIRTUAL ENVIRONMENTS    3 2 5
+a preferred reference direction selected from the initially 
+experienced perspective. Although one learning perspec-
+tive was aligned with the intrinsic structure and one was 
+aligned with the extrinsic structure, neither had a consistent 
+impact across the two viewing orders. These results paral-
+lel findings by Shelton and McNamara (2001), who ma-
+nipulated learning perspective order in the presence of two 
+incongruent extrinsic structures defined by the room walls 
+and a mat on the floor. Under these conditions, they found 
+that the primary reference direction used to structure spatial 
+memories was selected from the initially viewed perspec-
+tive, regardless of the viewing order. This provides initial 
+evidence that intrinsic and extrinsic structures exert similar 
+influences on spatial memory and that neither is preferen-
+tially used when they are placed in competition.
+By replicating and extending a primary finding on ref-
+erence frame congruency, Experiment 1 also serves to 
+further validate the use of immersive VR technology for 
+studying spatial memory. This finding provides further 
+support for the use of VR, which has been previously used 
+to demonstrate the role of egocentric experience (Kelly 
+et al., 2007), but not environmental structure.
+EXPERIMENT 2
+Experiment 2 was designed to investigate the roles of 
+egocentric experience, intrinsic structure, and extrinsic 
+structure when the latter two were congruent with one an-
+other. To achieve this, the axes defined by the object lay-
+out and the room walls were placed in alignment, and this 
+environment will be referred to as the congruent environ-
+ment (see Figure 1, right). The results from Experiment 1 
+indicated that intrinsic and extrinsic structures interact 
+with each other in a manner functionally equivalent to two 
+extrinsic structures. As such, we anticipated that congru-
+ent intrinsic and extrinsic structures would produce spatial 
+memories organized around their congruent axes, regard-
+less of viewing order. This prediction was based on previ-
+ous results when environments with congruent extrinsic 
+structures were used (Shelton & McNamara, 2001).
+the participants were told not to move from the study location but 
+that they were free to turn their heads to look around, and the par-
+ticipants regularly did so in order to study all objects. Following this 
+study interval, the objects were hidden, but the pillars on which they 
+rested remained. The experimenter then indicated each pillar in a 
+random sequence and asked the participant to name the correspond-
+ing object from that location. This learning sequence was repeated 
+until the participant successfully named all the objects twice. T ypi-
+cally, this occurred after two or three learning intervals.
+After learning from the first location was completed, the display 
+was turned off (serving as a blindfold during transport), and the par-
+ticipant walked, guided by the experimenter, to the second viewing 
+location (approximately 3 m from the first viewing location). When 
+the display was turned back on, the participant’ s view of the virtual 
+environment reflected the physical movements he or she had un-
+dergone during transport between the first and the second viewing 
+locations. This procedure simulated that in Shelton and McNamara 
+(2001), in which participants walked blindfolded from the first to 
+the second viewing location. After completion of the same learn-
+ing procedure from the second perspective, the display was turned 
+off again, the participant was led back out into the hallway, and the 
+HMD was subsequently removed.
+Testing phase. After learning, the participant was led to another 
+room on the same floor of the building to complete the JRD task. The 
+participant was seated in front of a computer monitor and completed 
+4 practice JRD trials in which either buildings on the Vanderbilt 
+campus or U.S. cities were used, depending on participant familiar-
+ity. After practice, the participant completed 48 trials composed of 
+previously studied objects. Each trial was initiated when the partici-
+pant pressed a button on the joystick, at which point the imagined 
+standing object, facing object, and target object were simultaneously 
+displayed in text (e.g., “Imagine standing at the train, facing the 
+shark. Point to the plant.”). Trials were pseudorandomized, with the 
+constraint that the same perspective was never tested twice in a row. 
+The participant responded by moving the joystick in the direction of 
+the target object from the imagined perspective. Each response was 
+recorded when the joystick was deflected by 30º from vertical.
+Results
+Pointing error was more responsive to the independent 
+variables than was pointing latency, which was largely un-
+affected.1 In the interest of brevity, we will focus on the 
+error data. Pointing error (plotted in Figure 3 as a function 
+of imagined perspective) was analyzed in a 2 (gender)  2 
+(viewing order)  8 (imagined perspective) mixed-model 
+ANOV A. The significant main effect of imagined perspec-
+tive [F(7,140)  2.77, p  .01, hp2  .12] was qualified by 
+a significant interaction between imagined perspective 
+and viewing order [F(7,140)  2.18, p  .04, hp2  .10]. 
+No other main effects or interactions were significant. The 
+participants were more accurate for the imagined perspec-
+tive corresponding to the first learning perspective (0º for 
+the 0º–135º learning order and 135º for the 135º–0º learn-
+ing order) than for that corresponding to the second learn-
+ing perspective, as indicated by the interaction contrast 
+[F(1,20)  6.03, p  .023, hp2  .23]. There was no overall 
+benefit for imagined perspectives aligned with either the 
+intrinsic (i.e., the 0º, 90º, 180º, and 270º perspectives) or 
+the extrinsic (i.e., the 45º, 135º, 225º, and 315º perspec-
+tives) axes.
+Discussion
+In Experiment 1, the incongruent intrinsic and extrinsic 
+environmental structures resulted in spatial memories with 
+60
+50
+40
+30
+20
+10
+0
+Absolute Pointing Error [º]
+Imagined Perspective [º]
+0 45 90 135 180 225 270 315
+0º−135º
+135º−0º
+Figure 3. Absolute pointing error in Experiment 1 after the 
+incongruent environment was learned, plotted separately for 
+0º−135º and 135º−0º viewing orders. Error bars are standard er-
+rors estimated from the ANOV A.
+
+PAGE 5
+326    K ELL Y AND MCNAMARA
+GENERAL DISCUSSION
+The primary purpose of these experiments was to eval-
+uate the interaction between egocentric experience, intrin-
+sic structure, and extrinsic structure in a spatial memory 
+task. Previous work has indicated that the effect of mul-
+tiple extrinsic structures (such as the room walls and a 
+mat on the floor) depends on their congruency with one 
+another. Shelton and McNamara (2001) found that when 
+extrinsic structures were incongruent, spatial memories 
+were organized around a reference direction selected from 
+the initially experienced perspective. When the same ex-
+trinsic structures were congruent, spatial memories were 
+organized around the redundantly defined axes, rather 
+than the initially experienced view. Likewise, incongruent 
+intrinsic and extrinsic structures in Experiment 1 resulted 
+in egocentric selection of a reference direction from the 
+initially learned perspective. Neither intrinsic nor extrin-
+sic structure was preferentially used when the incongruent 
+environment was learned. Instead, incongruency between 
+multiple types of environmental structures resulted in 
+egocentric spatial memories. Because environments often 
+contain multiple potential reference frames, such as roads, 
+trees, and hills, it is possible that egocentric experience 
+predominates in spatial memories of our daily environ-
+ments. However, further research is needed to determine 
+how differences in spatial memory organization might 
+lead to differences in navigation performance within those 
+environments. In addition, the intrinsic structure provided 
+by the columnar object organization in these experiments 
+is rather artificial, and it remains to be seen how more 
+naturalistic structures would influence spatial memories.
+In Experiment 2, when intrinsic and extrinsic structures 
+were congruent with one another, spatial memories were 
+organized around the congruent environmental axes, rather 
+than egocentric experience. We hypothesize that when learn-
+ing first occurred from a perspective misaligned with the 
+congruent intrinsic and extrinsic structures (the 135º learn-
+ing view in Experiment 2), the participants selected an ego-
+centric reference direction from that misaligned perspective. 
+However, subsequent learning from an aligned perspective 
+(the 0º learning view in Experiment 2) resulted in restructur-
+ing of the memory around the redundantly provided intrinsic 
+and extrinsic axes. Recent experiments have shown that this 
+restructuring occurs within 10–30 sec of learning from the 
+aligned view (Valiquette, McNamara, & Lebrecque, 2007).
+Previous experiments using immersive VR have shown 
+that spatial memories for virtual environments lacking 
+strong extrinsic or intrinsic structure are heavily influ-
+enced by egocentric experience (Kelly et al., 2007), an im-
+portant replication of similar findings in real environments 
+(Diwadkar & McNamara, 1997; Shelton & McNamara, 
+1997). The present experiments extend this work to more 
+complex virtual environments, containing multiple envi-
+ronmental structures. On the basis of the present evidence, 
+it appears that spatial memories for virtual environments 
+are organized similarly to memories for real environments 
+and are similarly responsive to environment structure and 
+egocentric experience. VR holds obvious advantages for 
+studying spatial memory, due to the ease with which novel 
+Method
+Participants
+T wenty-four participants (12 of them male) from the Nashville 
+community participated in exchange for monetary compensation. 
+One female participant was replaced due to failure to follow experi-
+menter instructions.
+Stimuli, Design, and Procedure
+The design and procedure were identical to those in Experi-
+ment 1. The stimuli were modified so that intrinsic and extrinsic 
+structures defined congruent axes (see Figure 1, right). The 0º learn-
+ing view was aligned with both structures, and the 135º view was 
+misaligned with both structures. Viewing order was manipulated 
+between participants, and imagined perspective was manipulated 
+within participants.
+Results
+Pointing error (plotted in Figure 4) was analyzed in a 
+2 (gender)  2 (viewing order)  8 (imagined perspec-
+tive) mixed-model ANOV A. This analysis revealed only 
+a main effect of imagined perspective [ F(7,140)  9.71, 
+p  .001, hp2  .33], where performance was best on per-
+spectives aligned with the intrinsic and extrinsic structures 
+(0º, 90º, 180º, and 270º), as compared with misaligned per-
+spectives (45º, 135º, 225º, and 315º) [F(1,20)  53.17, p  
+.001, hp2  .73]. No other main effects or interactions were 
+significant.
+Discussion
+When axes defined by intrinsic and extrinsic structures 
+were congruent with one another, spatial memories were 
+organized around the orthogonal reference axes redun-
+dantly defined by the environment. Performance for the 
+135º perspective was no better than that for other novel 
+misaligned perspectives, and performance for the 0º per-
+spective was no better than that for other novel aligned 
+perspectives, indicating that memories were organized 
+around environmentally defined axes and were not based 
+strictly on egocentric experience. This replicates previous 
+findings with congruent extrinsic structures (Shelton & 
+McNamara, 2001) and serves to further validate immer-
+sive VR as a tool for studying spatial memory.
+60
+50
+40
+30
+20
+10
+0
+Absolute Pointing Error [º]
+Imagined Perspective [º]
+0 45 90 135 180 225 270 315
+0º−135º
+135º−0º
+Figure 4. Absolute pointing error in Experiment 2 after the con-
+gruent environment was learned, plotted separately for 0º−135º 
+and 135º−0º viewing orders. Error bars are standard errors esti-
+mated from the ANOV A.
+
+PAGE 6
+SP ATIAL MEMORIES OF VIRTUAL ENVIRONMENTS    3 2 7
+McNamara, T. P. (2003). How are the locations of objects in the envi-
+ronment represented in memory? In C. Freksa, W . Brauer, C. Habel, 
+& K. F . Wender (Eds.), Lecture notes in artificial intelligence: Spatial 
+cognition III (pp. 174-191). Berlin: Springer.
+McNamara, T. P., Rump, B., & Werner, S. (2003). Egocentric and 
+geocentric frames of reference in memory of large-scale space. Psy-
+chonomic Bulletin & Review, 10, 589-595.
+Montello, D. R. (1991). Spatial orientation and the angularity of urban 
+routes: A field study. Environment & Behavior, 23, 47-69.
+Mou, W., & McNamara, T. P. (2002). Intrinsic frames of reference 
+in spatial memory. Journal of Experimental Psychology: Learning, 
+Memory, & Cognition, 28, 162-170.
+Richardson, A. E., Montello, D. R., & Hegarty, M. (1999). Spatial 
+knowledge acquisition from maps and from navigation in real and 
+virtual environments. Memory & Cognition, 27, 741-750.
+Ruddle, R. A., & Lessels, S. (2006). For efficient navigational search, 
+humans require full physical movement, but not a rich visual scene. 
+Psychological Science, 17, 460-465.
+Shelton, A. L., & McNamara, T. P. (1997). Multiple views of spatial 
+memory. Psychonomic Bulletin & Review, 4, 102-106.
+Shelton, A. L., & McNamara, T. P. (2001). Systems of spatial refer-
+ence in human memory. Cognitive Psychology, 43, 274-310.
+Valiquette, C. M., McNamara, T. P., & Labrecque, J. S. (2007). 
+Biased representations of the spatial structure of navigable environ-
+ments. Psychological Research, 71, 288-297.
+Werner, S., & Schmidt, K. (1999). Environmental reference systems for 
+large-scale spaces. Spatial Cognition & Computation, 1, 447-473.
+Williams, B., Narasimham, G., Westerman, C., Rieser, J., & Boden-
+heimer, B. (2007). Functional similarities in spatial representations 
+between real and virtual environments. ACM Transactions on Applied 
+Perception, 4 (2, No. 12).
+NOTE
+1. Latency did not vary as a function of imagined perspective and was 
+slightly, but nonsignificantly, greater for the 0º–135º than for the 135º–0º 
+learning order.
+(Manuscript received July 11, 2007; 
+revision accepted for publication September 6, 2007.)
+environments can be created, from room-sized to city-
+sized environments. The present experiments, however, 
+addressed only room-sized environments. Other studies 
+in which joystick-based locomotion has been used have 
+shown substantial differences in spatial memories for real 
+and virtual large-scale environments (Richardson et al., 
+1999). It is unclear whether these divergent findings result 
+from differences in environmental scale or differences in 
+exploration mode, and further work is needed to disen-
+tangle these factors. Furthermore, learning in these ex-
+periments occurred only from two perspectives, whereas 
+natural exploration typically involves learning from many 
+perspectives. It remains to be seen how these results will 
+extend to more complex learning conditions.
+AUTHOR NOTE
+This work was supported by NIMH Grant 2-R01-MH57868 and a 
+Vanderbilt University Discovery Grant. We thank Nora Newcombe and 
+two anonymous reviewers for helpful feedback on a previous draft. Cor-
+respondence concerning this article should be addressed to J. W . Kelly, 
+Department of Psychology, Vanderbilt University, 111 21st Avenue 
+South, Nashville, TN 37203 (e-mail: jonathan.kelly@vanderbilt.edu).
+REFERENCES
+Avraamides, M. N., & Kelly, J. W. (2005). Imagined perspective-
+ changing within and across novel environments. In C. Freksa, B. Nebel, 
+M. Knauff, & B. Krieg-Brückner (Eds.), Lecture notes in artificial intel-
+ligence: Spatial cognition IV (pp. 245-258). Berlin: Springer.
+Diwadkar, V . A., & McNamara, T. P. (1997). Viewpoint dependence in 
+scene recognition. Psychological Science, 8, 302-307.
+Kelly, J. W., Avraamides, M. N., & Loomis, J. M. (2007). Sensorimo-
+tor alignment effects in the learning environment and in novel envi-
+ronments. Journal of Experimental Psychology: Learning, Memory, 
+& Cognition, 33, 1092-1107.
+Lessels, S., & Ruddle, R. A. (2005). Movement around real and virtual 
+cluttered environments. Presence: Teleoperators & Virtual Environ-
+ments, 14, 580-596.

@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-01",
+  "scope": "research_and_notes_only",
+  "manual_scoring_parameters_added": false,
+  "consensus": {
+    "thread_id": "T8c4NJQ4ToC-LZnoNblPRQ",
+    "interaction_id": "g1zAr8v1TFOuVsjjSxztOg",
+    "status": "idle",
+    "mode": "deep",
+    "skill": "literature-review",
+    "step_count": 55,
+    "cited_reference_count": 43,
+    "document_file": "Investigate two hypotheses for a research-only design of perceived spatial order.md",
+    "document_copy": "generated body, metadata and all citation markers preserved; long source quotations omitted",
+    "raw_document_characters": 55139,
+    "saved_document_characters": 41717,
+    "tool_reported_counts_unverified": {
+      "retrieved": 3808552,
+      "eligible": 465,
+      "included": 108
+    }
+  },
+  "scansci": {
+    "interface": "installed CLI; MCP tools unavailable in this session",
+    "searches": [
+      {
+        "query": "room geometry object layout intrinsic extrinsic reference frames",
+        "limit": 12,
+        "file": "local-adaptation-scansci-reference-search-2026-12-01.tsv"
+      },
+      {
+        "query": "interior visual order furniture alignment organization",
+        "limit": 12,
+        "file": "local-adaptation-scansci-order-search-2026-12-01.tsv"
+      },
+      {
+        "query": "Spatial memories of virtual environments",
+        "limit": 5,
+        "file": "local-adaptation-scansci-kelly-search-2026-12-01.tsv"
+      },
+      {
+        "query": "Managing the visual environment of a fashion store",
+        "limit": 5,
+        "file": "local-adaptation-scansci-jang-search-2026-12-01.tsv"
+      }
+    ],
+    "download": {
+      "doi": "10.3758/PBR.15.2.322",
+      "requested_strategy": "legal_only",
+      "reported_source": "CrossrefPage",
+      "pdf_file": "local-adaptation-literature-2026-12-01/Kelly2008_Spatial.pdf",
+      "pdf_bytes": 476666,
+      "exit_code": 1,
+      "postprocessing_status": "tool user-cache write denied after PDF retrieval; automatic markdown/bibtex not completed",
+      "independent_verification": "six PDF pages; title and both methods/results read"
+    }
+  },
+  "independent_followup": {
+    "ploydanai2019": "thesis chapter; 306 participants; direction organization/order ratings; wall/group not isolated",
+    "yildirim2026": "primary article published 2026-11-28; 22 participants; exploratory association; multiple confounds"
+  },
+  "followup_20261201": {
+    "scope": "research_and_notes_only",
+    "independent_report": "local-adaptation-support-followup-2026-12-01.md",
+    "consensus": {
+      "thread_id": "T8c4NJQ4ToC-LZnoNblPRQ",
+      "interaction_id": "I7kqhSwDREqD46zVeFLRqg",
+      "created_at": "2026-12-01T17:42:29.522939Z",
+      "status": "idle",
+      "step_count": 52,
+      "cited_reference_count": 37,
+      "document_file": "consensus-local-adaptation-followup-2026-12-01/Investigate two hypotheses for a research-only design of perceived spatial order.md",
+      "trace_file": "local-adaptation-consensus-followup-trace-2026-12-01.txt",
+      "document_copy": "generated body, metadata and all citation markers preserved; long source quotations omitted",
+      "raw_document_characters": 70564,
+      "saved_document_characters": 47535,
+      "citation_marker_count": 291,
+      "generated_body_exact_in_saved_memory": true,
+      "all_markers_preserved_in_order_in_saved_memory": true,
+      "tool_reported_counts_unverified": {
+        "retrieved": 4017612,
+        "eligible": 581,
+        "included": 112
+      },
+      "machine_strength_scores_adopted": false,
+      "saved_document_sha256": "2acea0ea01af48aaf5d9c5c01bdd6626585be60d4323a57011f47c53365a1682",
+      "saved_document_bytes": 61708,
+      "saved_disk_markers_match_generated_document": true
+    },
+    "scansci": {
+      "interface": "installed CLI; MCP tools unavailable in this session",
+      "searches": [
+        {
+          "query": "Scene context automatically drives predictions of object transformations",
+          "limit": 5,
+          "queue_file": "local-adaptation-scansci-predictions-search-2026-12-01.tsv"
+        },
+        {
+          "query": "The influence of scene orientation on visual perception of verticality",
+          "limit": 5,
+          "queue_file": "local-adaptation-scansci-verticality-search-2026-12-01.tsv"
+        }
+      ],
+      "new_pdf_download": false,
+      "access_configuration_changed": false,
+      "deduplication": "Aldegheri 2023 preprint and published Cognition record treated as one work"
+    },
+    "manual_scoring_parameters_added": false,
+    "scoring_formula_frozen": false,
+    "runtime_changed": false,
+    "project_gates_changed": false,
+    "verification": {
+      "all_inspected_markdown_file_links": 103,
+      "addendum_local_links": 7,
+      "addendum_missing_links": 0,
+      "new_research_targets": [
+        {
+          "file": "docs/project/evidence/local-adaptation-support-followup-2026-12-01.md",
+          "exists": true
+        },
+        {
+          "file": "docs/project/evidence/consensus-local-adaptation-followup-2026-12-01/Investigate two hypotheses for a research-only design of perceived spatial order.md",
+          "exists": true
+        },
+        {
+          "file": "docs/project/evidence/local-adaptation-consensus-followup-trace-2026-12-01.txt",
+          "exists": true
+        },
+        {
+          "file": "docs/project/evidence/local-adaptation-scansci-predictions-search-2026-12-01.tsv",
+          "exists": true
+        },
+        {
+          "file": "docs/project/evidence/local-adaptation-scansci-verticality-search-2026-12-01.tsv",
+          "exists": true
+        }
+      ],
+      "preexisting_missing_artifact_link": {
+        "from": "docs/project/group-evidence-design-index.md",
+        "target": "../../outputs/design/group_form_scale_view/real37-20261124/index.html",
+        "action": "left unchanged; historical Form+Scale artifact outside this research scope"
+      },
+      "independent_evidence_rows": 8,
+      "independent_review": "S2/S3/S7 title, authors, samples and outcome boundaries checked by delegated reader; wording of non-detected semantic effect corrected",
+      "runtime_tests": "not run; research documentation only"
+    }
+  },
+  "architectural_followup_20261201": {
+    "scope": "research_and_notes_only",
+    "primary_grounding": "architectural original writings; prior perception research supplementary",
+    "independent_report": "local-adaptation-architectural-grounding-2026-12-01.md",
+    "consensus": {
+      "thread_id": "T8c4NJQ4ToC-LZnoNblPRQ",
+      "interaction_id": "pnj6RF8US4uM-s8wLlSFsw",
+      "created_at": "2026-12-01T18:27:17.335541Z",
+      "status": "idle",
+      "step_count": 51,
+      "cited_reference_count": 35,
+      "document_file": "consensus-local-adaptation-architecture-2026-12-01/Investigate two hypotheses for a research-only design of perceived spatial order.md",
+      "trace_file": "local-adaptation-consensus-architecture-trace-2026-12-01.txt",
+      "raw_document_characters": 59032,
+      "saved_document_characters": 43424,
+      "citation_marker_count": 287,
+      "generated_body_exact": true,
+      "document_copy": "generated body and all citation markers preserved; long source quotations omitted",
+      "tool_reported_counts_unverified": {
+        "retrieved": 7512955,
+        "eligible": 350,
+        "included": 106
+      },
+      "machine_strength_scores_adopted": false,
+      "saved_document_sha256": "8930da415b5c0964fd5dff11403d7ba54e980c045ff7ad5fc07b9e5d82cea0eb",
+      "saved_disk_markers_match_generated_document": true
+    },
+    "scansci": {
+      "interface": "installed CLI; MCP unavailable",
+      "searches": [
+        {
+          "query": "The Uses of Levels Habraken",
+          "limit": 6,
+          "returned": 5,
+          "file": "local-adaptation-scansci-architecture-levels-2026-12-01.tsv"
+        },
+        {
+          "query": "Christopher Alexander wholeness architectural order",
+          "limit": 6,
+          "returned": 6,
+          "file": "local-adaptation-scansci-architecture-wholeness-2026-12-01.tsv"
+        }
+      ],
+      "bulk_download": false,
+      "access_configuration_changed": false
+    },
+    "independent_review": "Ching A1/A2 checked by independent reader; Habraken A3 original PDF and publication information independently checked; root read main source text",
+    "manuscript_year_ambiguity": "Alexander Book Two CES archive 2002 versus author CV 2003 retained",
+    "manual_scoring_parameters_added": false,
+    "scoring_formula_frozen": false,
+    "runtime_changed": false,
+    "project_gates_changed": false,
+    "verification": {
+      "local_links_checked": 5,
+      "missing_links": 0,
+      "independent_primary_source_groups": 4,
+      "runtime_tests": "not run; research documentation only"
+    }
+  }
+}
