@@ -1,12 +1,40 @@
 # Indoor Layout Matrix Architecture Memory
 
-**Stage 2 priority / arrangement deferral, 2026-12-01:** the user explicitly
-defers whole-space arrangement contract `2B.6` and implementation `2B.6d`.
-Keep both unchecked in the checklist, but remove them as necessary conditions
-for Stage 2 completion; do not mark them complete or delete their history.
-Current work prioritizes Stage 2's remaining evidence/readout and reality-review
-decisions. A separate child chat will discuss existing arrangement code and fit
-criteria with the user; this does not resume new package design/implementation.
+**Confirmed-region execution requirement, 2026-12-02 (required, retrofit pending):**
+the user requires model-level package analysis to stay within the explicitly
+selected, currently valid analysis domain and asks to assess/progress a common
+entry gate for prior packages. The remembered wall-enclosure feature is existing
+B4: a confirmed inferred candidate can become `AnalysisDomain` without creating
+an IFC entity; native `IfcSpace` creation/adoption is a separate supported route.
+A saved Region or old candidate name does not restore a current confirmation.
+Free-space/path already enforce domain constraints, but trend, axis potential,
+Form + Scale, Grid and standalone Euclidean entry points do not yet share this
+gate. Validate current source/plane/domain bindings before model-level computation
+and current-cache reuse/publication; do not fall back to whole-scene execution.
+Scope admission must preserve complete original groups and their measurements;
+the cross-boundary group rule has been asked and remains unanswered. Do not set
+`FieldQuery.domain_id` blindly: Form + Scale and Grid currently protect unclipped
+geometry/PCA queries. The gate belongs in model preparation/business entries,
+not `field_core`; enclosure generation/confirmation remains a prerequisite.
+Local-adaptation wall references retain the confirmed D21 union of interior walls
+and generating enclosure walls, without enlarging the evaluated domain. Rebuild
+scope-dependent aggregates/processors; reuse intrinsic facts only under their
+true dependencies and revalidate the current publication scope. The
+[master G0–G5 checklist](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#confirmed-region-scope-gate-20261202)
+and [retrofit draft](superpowers/plans/2026-12-02-confirmed-analysis-domain-scope-gate.md)
+record the work. No runtime retrofit is implemented by this note; `.6e` scoring,
+Stage 2/3, arrangement, view-obstruction and Grid final-position status do not change.
+
+**Stage 2 skip / package queue update, 2026-12-01:** the user keeps Stage 2
+skipped and unfinished. Completed Stage 2 subitems and evidence remain intact;
+unfinished items stay unchecked and do not automatically start Stage 3. The user
+also explicitly defers whole-space arrangement contract `2B.6` and implementation
+`2B.6d`: keep both unchecked, remove them as necessary conditions for Stage 2
+completion, and do not mark them complete or delete their history. New checklist
+candidates `.6e` local trend adaptation and `.6f` view-obstruction are retained
+as design-and-completion tasks, also unchecked. The user separately authorizes
+a new child chat to discuss `.6e` design first while Stage 2 stays skipped;
+this does not resume `.6d` or start either new package's implementation.
 The [maintained priority and gates](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)
 supersede earlier ordering suggestions. Grid final position remains paused;
 existing Form + Scale acceptance/calibration limitations remain open.

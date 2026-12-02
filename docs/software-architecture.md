@@ -1,10 +1,28 @@
 # 软件架构
 
-**阶段 2 优先级调整（2026-12-01）。**用户明确暂缓全空间排列契约 `.6`
-与实现 `.6d`：继续保留在 checklist，标为未完成，但移除阶段 2 完成必要条件。
-当前集中完成阶段 2 的现有证据、读数及现实解释性决策；独立子 chat 先讨论
-既有 `position_grammar`、OCTA 模板/位置偏离及模式契合判据，不恢复新包实现。
-这是排期与门条件调整，没有运行时或接口变更。详见[当前优先级与通过条件](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)。
+**确认region统一运行门（2026-12-02，要求已定、改造未实施）。**用户要求所有
+模型级分析始终限定在设定好的确认域，并评估／推进此前各包接入。该region复用
+已有B4围合候选→明确确认→`AnalysisDomain`；原生`IfcSpace`生成／采用是另一路
+已有能力，Saved Region存盘／选择不恢复当前确认。自由空间／路径已有精确域
+约束；趋势、势、Form＋Scale、Grid及独立欧氏入口尚无统一范围门，不能声称
+当前代码已整体满足。拟在模型准备／业务facade／runner、当前缓存读取前核验
+来源／平面／域几何／确认与freshness，形成原组准入scope；数值kernel保持只消费
+显式输入，`field_core`不加入墙域几何规则。无有效域拒绝模型级运行，不回退全场。
+跨界原家具组准入已问待答；入选组保留完整成员及几何，不能裁片重算PCA或形态。
+Form＋Scale／Grid既有完整几何query保护须保留，范围绑定不能简单等同于
+`FieldQuery.domain_id`。scope变化重建组对和范围聚合／加工，缓存复用仍需当前
+域发布核验；历史产物保留。`.6e`墙参照另保留域内墙与生成围合墙，不扩大被评域。
+B4生成／确认是前置准备，不要求自身先有确认域。详见[主清单G0–G5](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#confirmed-region-scope-gate-20261202)
+及[改造草案](superpowers/plans/2026-12-02-confirmed-analysis-domain-scope-gate.md)。
+本次只同步设计与现状，不批准本地适配评分或恢复暂停任务。
+
+**阶段 2 跳过与新包排队（2026-12-01）。**用户明确将阶段 2 当前标为跳过、
+未完成；已完成子项与历史证据保留，未完成项不自动补勾或启动阶段 3。全空间排列
+契约 `.6` 与实现 `.6d` 继续保留为未完成，移除阶段 2 完成必要条件；新增 `.6e`
+本地趋势适配包和 `.6f` 视域遮挡包也作为未勾选的设计/完成任务排队。用户单独授权
+新独立子 chat 先讨论 `.6e` 设计；阶段 2 整体仍跳过，不恢复 `.6d` 或启动新包实现。
+这是排期与门条件调整，没有运行时或接口
+变更。详见[当前 checklist 与通过条件](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)。
 Grid 最终位置保持暂停，Form + Scale 既有交互/实物标定未决保持开放。
 
 **Form + Scale 已本地接入主目录（2026-12-01）。** 原实现历史与 owner 接收

@@ -1,0 +1,52 @@
+- 我会先定位三部优先原著，再核查其中关于组织参照、部分—整体关系与局部自主性的原文。
+- Looked up "Architecture: Form, Space, and Order"
+- Looked up "Interior Design Illustrated"
+- Looked up "The Nature of Order"
+- 我已找到原著记录，但部分版本信息不完整。我会核读相关章节，并单独定位 Alexander 讨论生成过程的一卷。
+- Read 2 papers (metadata)
+- Read 2 papers (metadata)
+- Looked up "The Nature of Order, Book 2: The Process of Creating Life"
+- 这些原著记录暂未提供正文，不能据此核验页码或引文。我会尝试其他版本，同时寻找作者本人的可读论述。
+- Read 4 papers (abstracts)
+- Searched "Christopher Alexander wholeness centers structure-preserving transformations architectural order local symmetries contrast"
+- Searched "Habraken architectural levels environmental structure supports infill furniture spatial organization autonomy"
+- Searched "architectural composition order contrasting geometries counterpoint local autonomy part whole Venturi complexity contradiction"
+- 我找到了建筑师本人讨论整体性、适配和矛盾秩序的文本。我会核读其论证，并追查原著关联文献。
+- Read 2 papers (abstracts)
+- Read 2 papers (abstracts)
+- Read 2 papers (abstracts)
+- Backward citation search on 3 papers (4 papers)
+- Alexander 的形式—背景论述已提供直接线索，但围合与家具关系仍缺可读原文。我会针对这一关系检索，并扩展核心著作的文献网络。
+- Searched "Ching Binggeli architectural enclosure interior space furniture groupings spatial organization walls"
+- Searched "Ching axis datum hierarchy ordering principles contrasting forms spatial organization"
+- Found co-cited papers (50 papers)
+- Found papers sharing references (0 papers)
+- 文献网络补出了不同的原著记录。我会检查这些记录的正文，并进一步定位分层组织理论，避免把控制层级误作视觉主导。
+- Read 1 paper (abstracts)
+- Read 2 papers (abstracts)
+- Looked up "The Structure of the Ordinary: Form and Control in the Built Environment"
+- Searched papers by Christopher Alexander
+- 原著多次只返回书目或简介，页码仍无法核实。我会转查作者论文及建筑组织章节，明确哪些结论确有原文支持。
+- Read 2 papers (abstracts)
+- Read 2 papers (abstracts)
+- Read 2 papers (abstracts)
+- 轴线作为组织参照已有作者论述，但“家具群内部连贯、对外冲突”仍需更直接依据。我会聚焦群组与围合的关系及多重秩序。
+- Searched "interior architectural enclosure furniture grouping independent spatial order room walls furniture arrangement composition"
+- Searched "architectural wholeness centers local symmetries contrast structure-preserving transformations The Nature of Order"
+- Looked up "Complexity and Contradiction in Architecture"
+- 我找到了 Venturi 的早期原始论文及室内构成研究。接下来核查多重秩序的具体论证，并将 Alexander 的二手解释明确分开。
+- Read 1 paper (metadata)
+- Read 2 papers (abstracts)
+- Read 2 papers (abstracts and PDFs)
+- 已有建筑案例正文和明确标识的二手理论解释。我会把它们与尚未读到正文的原著分开列入矩阵，不把书目命中写成原文核验。
+- 矩阵发现了一篇直接讨论家具、群组与围合关系的文章。我会核读相关段落，并核查二手评析所引的 Alexander 原文定位。
+- Read 1 paper (full text)
+- Read 1 paper (abstracts and PDFs)
+- 家具文章的关键中段被截去了；我会定向核读这些段落。Alexander 的页码目前仅由二手文献转引，不能标作原著核验。
+- Read 1 paper (abstracts and PDFs)
+- 家具文章明确区分内部组织与要素间关系，也允许以差异形成强调。我会最后核查围合与并置论述，避免把一般构图原则扩大成墙体优势。
+- Read 1 paper (abstracts and PDFs)
+- 我会据已读材料给出有边界的建筑学表述，并明确披露：指定原著的正文、准确版次页码及第一手链接尚未完整核验。
+- Read 99 papers (abstracts)
+- Read 6 papers (metadata)
+Papers: 7,512,955 retrieved, 350 eligible, 106 included in the analysis.
