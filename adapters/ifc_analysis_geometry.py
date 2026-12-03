@@ -132,6 +132,7 @@ def read_exact_analysis_part(part, *, source_id, representation_ref, length_scal
         triangle_indices=triangles, normals=(), is_manifold=None,
         is_closed=getattr(part, "Closed", None),
         local_to_world_provenance={"method": EXTRACTION_VERSION, "source_scale_to_metres": scale,
+                                   "world_transform_applied": True,
                                    "world_transform_with_metre_translation": matrix.tolist(),
                                    "operation": "source coordinates times scale, then placement basis and metre translation exactly once",
                                    **({"form_scale_local_vertices_m": local_m.tolist()} if retain_local_witness else {})},
