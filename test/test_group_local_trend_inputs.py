@@ -12,7 +12,7 @@ def _metric_inputs():
     from ..features.confirmed_analysis_scope import ConfirmedAnalysisScope
     from ..features.field_core import FieldQuery
     from ..features.group_local_trend_inputs import SelectedMemberAnalysis
-    from ..features.group_trend_alignment_field import build_group_trend_alignment_envelopes
+    from ..features.group_trend_alignment_field import build_group_trend_alignment_envelopes_from_retained_facts
     from ..features.scene_contract import AnalysisPlane
 
     scene = _typed_scene(add_right_to_left_group=True)
@@ -36,7 +36,7 @@ def _metric_inputs():
     scope = ConfirmedAnalysisScope(scene, scene, scene.analysis_domain, (), {"type": "Polygon", "coordinates": ()},
                                    (scene.authored_groups[0].id,), (), {}, {}, "fixture-scope", True, "computed")
     query = FieldQuery(frame="fixture", plane=plane, revision="current")
-    envelopes = build_group_trend_alignment_envelopes(scene, query=query, input_fingerprint="input",
+    envelopes = build_group_trend_alignment_envelopes_from_retained_facts(scene, query=query, input_fingerprint="input",
         source_fingerprint="source", recipe_fingerprint="recipe", algorithm_version="1", schema_version="1")
     return scope, query, envelopes, tuple(selected)
 
@@ -146,7 +146,7 @@ def test_exact_selection_updates_only_originals_typed_trend_binding():
     from dataclasses import replace
     from ..adapters.ifc_local_trend_geometry import bind_selected_member_analysis
     from ..features.group_local_trend_inputs import build_group_local_trend_facts
-    from ..features.group_trend_alignment_field import build_group_trend_alignment_envelopes
+    from ..features.group_trend_alignment_field import build_group_trend_alignment_envelopes_from_retained_facts
 
     scope, query, _, selected = _metric_inputs()
     left, right = selected
@@ -166,7 +166,7 @@ def test_exact_selection_updates_only_originals_typed_trend_binding():
     import pytest
     with pytest.raises(ValueError, match="admitted original member"):
         bind_selected_member_analysis(scope, (replace(exact, member_id="outside"),))
-    envelopes = build_group_trend_alignment_envelopes(scene, query=query, input_fingerprint="input",
+    envelopes = build_group_trend_alignment_envelopes_from_retained_facts(scene, query=query, input_fingerprint="input",
         source_fingerprint="source", recipe_fingerprint="recipe", algorithm_version="1", schema_version="1")
     fact, = build_group_local_trend_facts(updated_scope, trend_query=query, trend_envelopes=envelopes,
                                          selected_analysis=(exact, right))

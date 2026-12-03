@@ -187,6 +187,35 @@ def distance_input_from_free_space(snapshot, native_request):
     return replace(bundle, dependency_fingerprints=group_distance_input_fingerprints(bundle))
 
 
+def distance_input_from_current_free_space(snapshot, native_request, *, scope):
+    """Keep exact sample guards while projecting admitted complete originals only.
+
+    The calling current owner must independently open the result with current
+    observation expectations. This seam does not turn a retained ref into consent.
+    """
+    if "." in (__package__ or ""):
+        from ..features.confirmed_analysis_scope import ConfirmedAnalysisScope
+    else:
+        from features.confirmed_analysis_scope import ConfirmedAnalysisScope
+    if not isinstance(scope, ConfirmedAnalysisScope):
+        raise TypeError("current free-space handoff requires a validated scope snapshot")
+    bundle = _distance_sample_handoff(snapshot, native_request)
+    if (_json_value(bundle.analysis_plane) != scope.metric_scene.context.analysis_plane.to_dict()
+            or bundle.domain.get("id") != scope.analysis_domain.id
+            or _json_value(bundle.domain.get("confirmation_binding")) != _json_value(scope.session_state["current_binding"])):
+        raise ValueError("free-space domain/plane/confirmation differs from current scope")
+    authored = tuple(group for group in snapshot.payload["binding"]["authored_groups"]
+                     if group["id"] in scope.admitted_group_ids)
+    expected = tuple(group.to_dict() for group in scope.metric_scene.authored_groups
+                     if group.id in scope.admitted_group_ids)
+    if fingerprint_evidence_dependency(authored) != fingerprint_evidence_dependency(expected):
+        raise ValueError("free-space authored groups differ from complete current originals")
+    groups = _group_projections(native_request["canonical_capture"], authored,
+                                scope.metric_scene.context.analysis_plane)
+    bundle = replace(bundle, groups=groups, dependency_fingerprints={})
+    return replace(bundle, dependency_fingerprints=group_distance_input_fingerprints(bundle))
+
+
 def build_distance_free_space_validator(bundle, *, native_request, context):
     """Bind stored native bytes to independent consumer intent and exact route samples.
 

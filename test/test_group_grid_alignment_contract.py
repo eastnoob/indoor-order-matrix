@@ -245,7 +245,7 @@ def test_new_entries_roundtrip_all_six_package_channels(synthetic_frame_inputs, 
     """The existing package serializer retains the added facts without a new output port."""
     inputs = _open(synthetic_frame_inputs) if kind == "open" else _body(
         synthetic_frame_inputs, ((1, 1), (2, 1), (3, 1)) if kind == "line" else ((1, 1),) * 3)
-    result = package.run_group_grid_alignment_package(**inputs)
+    result = package.run_group_grid_alignment_package_from_retained_facts(**inputs)
     raw = result["raw_output"]
     saved = json.loads(json.dumps(serialize_evidence_package_output(raw), allow_nan=False))
     assert deserialize_evidence_package_output(saved) == raw

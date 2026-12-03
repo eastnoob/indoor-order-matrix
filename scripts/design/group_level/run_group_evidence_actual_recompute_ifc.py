@@ -15,9 +15,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from features.field_core import FieldQuery, fingerprint_evidence_dependency  # noqa: E402
-from features.group_geometry_relation_field import build_group_geometry_relation_envelopes  # noqa: E402
+from features.group_geometry_relation_field import build_group_geometry_relation_envelopes_from_retained_facts  # noqa: E402
 from features.group_self_description import describe_group_relations  # noqa: E402
-from features.group_trend_alignment_field import build_group_trend_alignment_envelopes  # noqa: E402
+from features.group_trend_alignment_field import build_group_trend_alignment_envelopes_from_retained_facts  # noqa: E402
 from scripts.design.group_level.run_group_evidence_freshness_ifc_diagnostic import (  # noqa: E402
     EXPECTED_SOURCE_BYTES,
     EXPECTED_SOURCE_SHA256,
@@ -77,7 +77,7 @@ def _build_envelopes(
     input_fingerprint: str,
 ) -> dict[str, tuple[Any, ...]]:
     """Run both real evidence builders with stable source/query/recipe identity."""
-    geometry = build_group_geometry_relation_envelopes(
+    geometry = build_group_geometry_relation_envelopes_from_retained_facts(
         scene,
         query=geometry_query,
         input_fingerprint=input_fingerprint,
@@ -86,7 +86,7 @@ def _build_envelopes(
         algorithm_version=GEOMETRY_ALGORITHM,
         schema_version=GEOMETRY_SCHEMA,
     )
-    trend = build_group_trend_alignment_envelopes(
+    trend = build_group_trend_alignment_envelopes_from_retained_facts(
         scene,
         query=trend_query,
         input_fingerprint=input_fingerprint,
@@ -342,6 +342,7 @@ def run(source_path: Path, output_root: Path) -> Path:
     if final_source != before_source:
         raise RuntimeError("pinned IFC changed during evidence recomputation or artifact writing")
     report = {
+        "model_currentness": "unconfirmed_diagnostic",
         "schema": SCHEMA,
         "source_before": before_source,
         "source_after_extraction": after_extract,

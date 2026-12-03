@@ -45,7 +45,7 @@ def rendered_inputs(synthetic_frame_inputs):
             source_ids=(group_id, *original_group.source_refs), cache_identity=identity))
     inputs = {**inputs, "groups": tuple(groups), "axis_envelopes": tuple(sources),
               "group_completeness": {group_id: True for group_id in geometries}}
-    result = package.run_group_grid_alignment_package(**inputs,
+    result = package.run_group_grid_alignment_package_from_retained_facts(**inputs,
         output_processor=build_group_grid_alignment_processor(integration_max_triangles=128))
     assert result["processed_output"].error_code is None
     return inputs, result["raw_output"], result["processed_output"]

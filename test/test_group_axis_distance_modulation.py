@@ -26,8 +26,8 @@ def _by_key(outputs):
 def test_actual_full_scope_preserves_axis_and_adds_1369_addressed_cells(actual_inputs):
     """All 1,332 directional values use exact processed pairs and preserve pure-axis outputs."""
     _, envelopes, raw, processed, modulation, _ = actual_inputs
-    baseline = potential.run_group_axis_potential_package(envelopes, analysis_context=_package_context())["raw_output"]
-    opted = potential.run_group_axis_potential_package(envelopes, distance_modulation=modulation, analysis_context=_package_context())["raw_output"]
+    baseline = potential.run_group_axis_potential_package_from_retained_facts(envelopes, analysis_context=_package_context())["raw_output"]
+    opted = potential.run_group_axis_potential_package_from_retained_facts(envelopes, distance_modulation=modulation, analysis_context=_package_context())["raw_output"]
     base_channels = _by_key(baseline.outputs)
     opted_channels = _by_key(opted.outputs)
     assert all(opted_channels[key] == value for key, value in base_channels.items())
@@ -64,15 +64,15 @@ def test_actual_full_scope_preserves_axis_and_adds_1369_addressed_cells(actual_i
 def test_current_cache_reuses_and_stale_dependency_redacts_values(actual_inputs, tmp_path):
     """A full typed hit is reusable, while stale processed input has no numeric fallback."""
     _, envelopes, _, _, modulation, _ = actual_inputs
-    first = potential.run_group_axis_potential_package(envelopes, cache_directory=tmp_path,
+    first = potential.run_group_axis_potential_package_from_retained_facts(envelopes, cache_directory=tmp_path,
                                                         distance_modulation=modulation, analysis_context=_package_context())
-    second = potential.run_group_axis_potential_package(envelopes, cache_directory=tmp_path,
+    second = potential.run_group_axis_potential_package_from_retained_facts(envelopes, cache_directory=tmp_path,
                                                          distance_modulation=modulation, analysis_context=_package_context())
     assert first["cache_hit"] is False and second["cache_hit"] is True
     assert first["raw_output"] == second["raw_output"]
     stale_dependency = replace(modulation.dependency, package_freshness="stale")
     stale = replace(modulation, dependency=stale_dependency)
-    stale_result = potential.run_group_axis_potential_package(envelopes, cache_directory=tmp_path,
+    stale_result = potential.run_group_axis_potential_package_from_retained_facts(envelopes, cache_directory=tmp_path,
                                                                distance_modulation=stale, analysis_context=_package_context())["raw_output"]
     unavailable = [item for item in stale_result.outputs
                    if item.channel == "distance_modulated_axis_support"
@@ -89,10 +89,10 @@ def test_compatibility_or_recipe_drift_cannot_use_prior_values(actual_inputs):
     changed_refs[group] = ("foreign-member",)
     invalid = replace(modulation, compatibility={**modulation.compatibility, "distance_member_refs": changed_refs})
     with pytest.raises(ValueError, match="member refs"):
-        potential.run_group_axis_potential_package(envelopes, distance_modulation=invalid, analysis_context=_package_context())
+        potential.run_group_axis_potential_package_from_retained_facts(envelopes, distance_modulation=invalid, analysis_context=_package_context())
     wrong_recipe = replace(modulation, current_processing_identity="foreign-current-recipe")
     with pytest.raises(ValueError, match="does not match"):
-        potential.run_group_axis_potential_package(envelopes, distance_modulation=wrong_recipe, analysis_context=_package_context())
+        potential.run_group_axis_potential_package_from_retained_facts(envelopes, distance_modulation=wrong_recipe, analysis_context=_package_context())
 
 
 def test_missing_processed_address_does_not_fall_back(actual_inputs):
@@ -101,7 +101,7 @@ def test_missing_processed_address_does_not_fall_back(actual_inputs):
     dependency = replace(modulation.dependency, channels=modulation.dependency.channels[:-1])
     invalid = replace(modulation, dependency=dependency)
     with pytest.raises(ValueError, match="one processed reference"):
-        potential.run_group_axis_potential_package(envelopes, distance_modulation=invalid, analysis_context=_package_context())
+        potential.run_group_axis_potential_package_from_retained_facts(envelopes, distance_modulation=invalid, analysis_context=_package_context())
 
 
 def potential_processor_for_port(publication):
@@ -122,12 +122,12 @@ def semantic_distance_inputs(actual_inputs, tmp_path_factory):
     from features.cache_store import CacheStore
     from features.group_distance_evidence_package import (
         build_group_distance_evidence_package, build_group_distance_parameter_snapshot)
-    from features.group_distance_output_ports import evaluate_euclidean_port, euclidean_port_contract
+    from features.group_distance_output_ports import evaluate_euclidean_port_from_retained_facts, euclidean_port_contract
     from features.output_port_cache import run_port_processor, save_raw_port
     inputs, envelopes, _, _, modulation, _ = actual_inputs
     parameters = build_group_distance_parameter_snapshot(inputs.bundle)
     contract = euclidean_port_contract(inputs.bundle, parameters=parameters)
-    raw = evaluate_euclidean_port(inputs.bundle, parameters=parameters)
+    raw = evaluate_euclidean_port_from_retained_facts(inputs.bundle, parameters=parameters)
     root = tmp_path_factory.mktemp("semantic-distance")
     store = CacheStore(root)
     save_raw_port(store, raw)
@@ -200,7 +200,7 @@ def test_modulation_requires_current_distance_owner_before_loading(semantic_dist
     del kwargs["requested_distance_parameters"]
     monkeypatch.setattr(ports, "bind_port_distance_modulation", _forbidden)
     with pytest.raises(ValueError, match="requested_distance_parameters"):
-        ports.run_group_axis_output_ports(saved["envelopes"], parameters=
+        ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=
             potential.build_group_axis_parameter_snapshot(distance_modulation_enabled=True), **kwargs, analysis_context=_package_context())
 
 
@@ -232,12 +232,12 @@ def test_semantic_modulation_preserves_all_real_values_and_reuses_pure_switch(
             blocked.setattr(potential, "_distance_modulated_outputs", _forbidden)
             for invalid, message in invalid_graphs:
                 with pytest.raises(ValueError, match=message):
-                    ports.run_group_axis_output_ports(saved["envelopes"], parameters=on,
+                    ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=on,
                         **{**kwargs, "dependency_graph": invalid}, analysis_context=_package_context())
 
     reject_invalid_graphs()
     # A miss must retain normalized edges for the later EvidencePackage evaluation.
-    first = ports.run_group_axis_output_ports(saved["envelopes"], parameters=on,
+    first = ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=on,
         **{**kwargs, "dependency_graph": {package: (edge for edge in edges)
                                         for package, edges in graph.items()}}, analysis_context=_package_context())
     pure = first["axis_potential"].publication
@@ -271,8 +271,8 @@ def test_semantic_modulation_preserves_all_real_values_and_reuses_pure_switch(
     monkeypatch.setattr(potential, "aggregate_group_axis_potential_outputs", _forbidden)
     monkeypatch.setattr(potential, "_distance_modulated_outputs", _forbidden)
     reject_invalid_graphs()
-    disabled = ports.run_group_axis_output_ports(saved["envelopes"], store=store, parameters=off, analysis_context=_package_context())
-    enabled = ports.run_group_axis_output_ports(saved["envelopes"], parameters=on,
+    disabled = ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], store=store, parameters=off, analysis_context=_package_context())
+    enabled = ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=on,
         **{**kwargs, "dependency_graph": {package: (edge for edge in edges)
                                         for package, edges in graph.items()}}, analysis_context=_package_context())
     assert set(disabled) == {"axis_potential"}
@@ -334,7 +334,7 @@ def test_modulation_forwards_current_owner_and_recipe(
     before = {(item.address, item.status) for item in saved["store"].list()}
     monkeypatch.setattr(potential, "_distance_modulated_outputs", _forbidden)
     with pytest.raises(ValueError, match="(owner schema|requested_parameters|current raw contract|current processor)"):
-        ports.run_group_axis_output_ports(saved["envelopes"], parameters=
+        ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=
             potential.build_group_axis_parameter_snapshot(distance_modulation_enabled=True), **kwargs, analysis_context=_package_context())
     assert {(item.address, item.status) for item in saved["store"].list()} == before
     assert not saved["store"].list(package_id=potential.PACKAGE_ID,
@@ -351,11 +351,11 @@ def test_semantic_modulation_missing_upstream_redacts_nonself(
     store = _copied_port_store(saved, tmp_path)
     kwargs = _port_kwargs(saved, store=store)
     on = potential.build_group_axis_parameter_snapshot(distance_modulation_enabled=True)
-    first = ports.run_group_axis_output_ports(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
+    first = ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
     reference = saved["raw"].ref if layer == "raw" else saved["processed"].ref
     assert store.delete_exact(reference.address)
     monkeypatch.setattr(potential, "aggregate_group_axis_potential_outputs", _forbidden)
-    again = ports.run_group_axis_output_ports(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
+    again = ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
     assert again["axis_potential"].cache_hit
     assert again["axis_potential"].publication.ref == first["axis_potential"].publication.ref
     missing = again["distance_modulated_axis_support"]
@@ -385,7 +385,7 @@ def test_modulation_rejects_unknown_semantic_schema_before_numeric_use(
     before = entry.payload_paths[0].read_bytes()
     monkeypatch.setattr(potential, "_distance_modulated_outputs", _forbidden)
     with pytest.raises(ValueError, match="schema"):
-        ports.run_group_axis_output_ports(saved["envelopes"], parameters=
+        ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=
             potential.build_group_axis_parameter_snapshot(distance_modulation_enabled=True),
             **_port_kwargs(saved, store=store), analysis_context=_package_context())
     assert entry.payload_paths[0].read_bytes() == before
@@ -405,7 +405,7 @@ def test_corrupt_axis_port_retains_bytes_and_recomputes_only_its_producer(
     store = _copied_port_store(saved, tmp_path)
     kwargs = _port_kwargs(saved, store=store)
     on = potential.build_group_axis_parameter_snapshot(distance_modulation_enabled=True)
-    first = ports.run_group_axis_output_ports(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
+    first = ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
     reference = first[damaged_port].publication.ref
     entry = store.get(reference.address, validator=validate_port_payload)
     corrupted = entry.payload_paths[0].read_bytes() + b" "
@@ -428,10 +428,10 @@ def test_corrupt_axis_port_retains_bytes_and_recomputes_only_its_producer(
                         count_axis if damaged_port == "axis_potential" else _forbidden)
     monkeypatch.setattr(potential, "_distance_modulated_outputs",
                         count_modulation if damaged_port == "distance_modulated_axis_support" else _forbidden)
-    monkeypatch.setattr(distance_ports, "evaluate_euclidean_port", _forbidden)
+    monkeypatch.setattr(distance_ports, "evaluate_euclidean_port_from_retained_facts", _forbidden)
     monkeypatch.setattr(distance_ports, "evaluate_path_port", _forbidden)
     kwargs["distance_processor"] = replace(saved["processor"], function=_forbidden)
-    rebuilt = ports.run_group_axis_output_ports(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
+    rebuilt = ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
     assert calls == {name: int(name == damaged_port) for name in calls}
     assert not rebuilt[damaged_port].cache_hit
     intact_port = next(name for name in calls if name != damaged_port)
@@ -439,7 +439,7 @@ def test_corrupt_axis_port_retains_bytes_and_recomputes_only_its_producer(
     assert {name: run.publication.ref for name, run in rebuilt.items()} == {
         name: run.publication.ref for name, run in first.items()}
     assert [path.read_bytes() for path in (tmp_path / "cache" / "quarantine").rglob("payload.json")] == [corrupted]
-    again = ports.run_group_axis_output_ports(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
+    again = ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=on, **kwargs, analysis_context=_package_context())
     assert all(run.cache_hit for run in again.values())
     assert calls == {name: int(name == damaged_port) for name in calls}
 
@@ -487,7 +487,7 @@ def lifecycle_graph(actual_inputs, semantic_distance_inputs, stored_distance_fre
     save_raw_port(store, path)
 
     on = potential.build_group_axis_parameter_snapshot(distance_modulation_enabled=True)
-    axis = axis_ports.run_group_axis_output_ports(saved["envelopes"], parameters=on, **_port_kwargs(saved, store=store), analysis_context=_package_context())
+    axis = axis_ports.run_group_axis_output_ports_from_retained_facts(saved["envelopes"], parameters=on, **_port_kwargs(saved, store=store), analysis_context=_package_context())
     pure, modulation = axis["axis_potential"].publication, axis["distance_modulated_axis_support"].publication
     assert sum(item.status is FieldResultStatus.COMPUTED for item in modulation.raw_view.outputs) == 1_332
 
@@ -495,7 +495,7 @@ def lifecycle_graph(actual_inputs, semantic_distance_inputs, stored_distance_fre
                              dependency_fingerprints={})
     sibling_bundle = replace(sibling_bundle, dependency_fingerprints=kernel.group_distance_input_fingerprints(sibling_bundle))
     sibling_parameters = distance.build_group_distance_parameter_snapshot(sibling_bundle)
-    sibling = distance_ports.evaluate_euclidean_port(sibling_bundle, parameters=sibling_parameters)
+    sibling = distance_ports.evaluate_euclidean_port_from_retained_facts(sibling_bundle, parameters=sibling_parameters)
     save_raw_port(store, sibling)
     sibling_processor = potential_processor_for_port(sibling)
     sibling_processed = run_port_processor(sibling, distance.build_group_distance_evidence_package(
@@ -571,7 +571,7 @@ def test_real_dependency_deletion_preserves_only_independent_ports(lifecycle_gra
     euclidean_versions = store.list(package_id="group-walk-distance", output_port="euclidean_distance")
     assert {entry.address for entry in euclidean_versions} == {
         refs[name].address for name in ("euclidean_raw", "euclidean_processed", "sibling_raw", "sibling_processed")}
-    monkeypatch.setattr(distance_ports, "evaluate_euclidean_port", _forbidden)
+    monkeypatch.setattr(distance_ports, "evaluate_euclidean_port_from_retained_facts", _forbidden)
     monkeypatch.setattr(distance_ports, "evaluate_path_port", _forbidden)
     monkeypatch.setattr(potential, "aggregate_group_axis_potential_outputs", _forbidden)
     if deleted in {"path", "free_space"}:
@@ -604,7 +604,7 @@ def test_real_dependency_deletion_preserves_only_independent_ports(lifecycle_gra
         requested_raw_parameters=graph["sibling_parameters"], processor=graph["sibling_processor"])
     assert sibling.ref == refs["sibling_processed"]
 
-    result = axis_ports.run_group_axis_output_ports(graph["envelopes"], parameters=graph["axis_parameters"],
+    result = axis_ports.run_group_axis_output_ports_from_retained_facts(graph["envelopes"], parameters=graph["axis_parameters"],
         **_port_kwargs(graph, store=store), analysis_context=_package_context())
     assert result["axis_potential"].cache_hit
     assert result["axis_potential"].publication.ref == refs["pure_axis"]
@@ -633,7 +633,7 @@ def test_mixed_port_cache_migrates_original_owner_codecs_without_producers(lifec
 
     original_process_output = field_core.EvidencePackage.process_output
     graph = lifecycle_graph
-    monkeypatch.setattr(distance_ports, "evaluate_euclidean_port", _forbidden)
+    monkeypatch.setattr(distance_ports, "evaluate_euclidean_port_from_retained_facts", _forbidden)
     monkeypatch.setattr(distance_ports, "evaluate_path_port", _forbidden)
     monkeypatch.setattr(potential, "aggregate_group_axis_potential_outputs", _forbidden)
     monkeypatch.setattr(potential, "_distance_modulated_outputs", _forbidden)
@@ -651,9 +651,9 @@ def test_mixed_port_cache_migrates_original_owner_codecs_without_producers(lifec
         (graph["bundle"], graph["parameters"], graph["processor"], graph["refs"]["euclidean_processed"]),
         (graph["sibling_bundle"], graph["sibling_parameters"], graph["sibling_processor"], graph["refs"]["sibling_processed"]),
     ):
-        moved = distance_ports.run_euclidean_processed_port(bundle, store=store, parameters=parameters, processor=processor)
+        moved = distance_ports.run_euclidean_processed_port_from_retained_facts(bundle, store=store, parameters=parameters, processor=processor)
         assert moved.cache_hit and moved.cache_reuse == "migrated_reuse" and moved.publication.ref == reference
-    result = axis_ports.run_group_axis_output_ports(graph["envelopes"], parameters=graph["axis_parameters"],
+    result = axis_ports.run_group_axis_output_ports_from_retained_facts(graph["envelopes"], parameters=graph["axis_parameters"],
         **_port_kwargs(graph, store=store), analysis_context=_package_context())
     assert all(item.cache_hit and item.cache_reuse == "migrated_reuse" for item in result.values())
     assert {name: item.publication.ref for name, item in result.items()} == {
@@ -671,7 +671,7 @@ def test_mixed_port_cache_migrates_original_owner_codecs_without_producers(lifec
 
     with monkeypatch.context() as legacy_patch:
         legacy_patch.setattr(field_core.EvidencePackage, "process_output", process_unconfigured)
-        legacy = potential.run_group_axis_potential_package(graph["envelopes"], temporary_cache_root=store.root, analysis_context=_package_context())
+        legacy = potential.run_group_axis_potential_package_from_retained_facts(graph["envelopes"], temporary_cache_root=store.root, analysis_context=_package_context())
     assert legacy_facade_calls == ["fresh"]
     assert legacy["cache_hit"] and legacy["cache_reuse"] == "migrated_reuse"
     assert legacy["processed_output"].error_code == "OUTPUT_FUNCTION_NOT_CONFIGURED"

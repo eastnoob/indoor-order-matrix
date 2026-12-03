@@ -92,7 +92,7 @@ def test_original_and_current_binding_schemas_reuse_unchanged_pca(synthetic_fram
         del observation["member_bindings"]
     source = _with_observation(source, observation)
     monkeypatch.setattr(group_self_description, "_covariance_axis", _forbidden_work)
-    result = package_module.run_group_grid_alignment_package(**{**inputs, "axis_envelopes": (source,)})
+    result = package_module.run_group_grid_alignment_package_from_retained_facts(**{**inputs, "axis_envelopes": (source,)})
     raw = result["raw_output"]
     assert result["processed_output"] is None
     assert len(raw.outputs) == 6
@@ -131,7 +131,7 @@ def test_cropped_frame_queries_rejected_before_cache_or_kernel(synthetic_frame_i
     monkeypatch.setattr(package_module, "load_raw_entry", _forbidden_work)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
     with pytest.raises(ValueError, match="full-height whole-group Body"):
-        package_module.run_group_grid_alignment_package(**{
+        package_module.run_group_grid_alignment_package_from_retained_facts(**{
             **inputs, "query": replace(inputs["query"], **{field: value}),
             "axis_envelopes": inputs["axis_envelopes"] if with_pca else (),
         }, cache_path=path)
@@ -177,7 +177,7 @@ def test_unregistered_pca_rejected_before_cache_or_kernel(synthetic_frame_inputs
     monkeypatch.setattr(package_module, "load_raw_entry", _forbidden_work)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
     with pytest.raises(ValueError):
-        package_module.run_group_grid_alignment_package(**{**inputs, "axis_envelopes": (source,)}, cache_path=path)
+        package_module.run_group_grid_alignment_package_from_retained_facts(**{**inputs, "axis_envelopes": (source,)}, cache_path=path)
     assert not path.exists()
 
 
@@ -188,7 +188,7 @@ def test_exact_selected_plane_gate_precedes_cache(synthetic_frame_inputs, monkey
     monkeypatch.setattr(package_module, "load_raw_entry", _forbidden_work)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
     with pytest.raises(ValueError, match="selected analysis plane"):
-        package_module.run_group_grid_alignment_package(**{
+        package_module.run_group_grid_alignment_package_from_retained_facts(**{
             **inputs, "query": replace(inputs["query"], plane=replace(plane, revision=2).to_dict()),
         }, cache_path=tmp_path / "must-not-be-created.json")
 
@@ -196,8 +196,8 @@ def test_exact_selected_plane_gate_precedes_cache(synthetic_frame_inputs, monkey
 def test_absent_pca_preserves_all_independent_geometry_channels(synthetic_frame_inputs, monkeypatch):
     """Missing direction retains complete original-group geometry and all six addresses."""
     monkeypatch.setattr(group_self_description, "_covariance_axis", _forbidden_work)
-    complete = package_module.run_group_grid_alignment_package(**synthetic_frame_inputs)["raw_output"]
-    missing = package_module.run_group_grid_alignment_package(**{
+    complete = package_module.run_group_grid_alignment_package_from_retained_facts(**synthetic_frame_inputs)["raw_output"]
+    missing = package_module.run_group_grid_alignment_package_from_retained_facts(**{
         **synthetic_frame_inputs, "axis_envelopes": (),
     })["raw_output"]
     baseline = {output.channel: output for output in complete.outputs}
@@ -233,12 +233,12 @@ def test_identical_cache_hit_skips_kernel_and_save_with_distinct_status_receipts
     """An exact hit must preserve bytes and raw sources without recalculation or rewriting."""
     path = tmp_path / "raw-cache.json"
     source, = synthetic_frame_inputs["axis_envelopes"]
-    first = package_module.run_group_grid_alignment_package(**synthetic_frame_inputs, cache_path=path)
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(**synthetic_frame_inputs, cache_path=path)
     saved_bytes = path.read_bytes()
     saved_raw = serialize_evidence_package_output(first["raw_output"])
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
     monkeypatch.setattr(package_module, "save_raw_output", _forbidden_work)
-    second = package_module.run_group_grid_alignment_package(**synthetic_frame_inputs, cache_path=path)
+    second = package_module.run_group_grid_alignment_package_from_retained_facts(**synthetic_frame_inputs, cache_path=path)
     assert first["cache_hit"] is False and second["cache_hit"] is True
     assert first["cache_status"]["freshness"] == "unavailable"
     assert first["cache_status"]["recompute_required"] is True
@@ -302,9 +302,9 @@ def test_actual_dependency_changes_cannot_reuse_or_relabel_cached_raw(synthetic_
     elif change == "budget":
         changed = {**inputs, "integration_max_triangles": 1}
     path = tmp_path / "raw-cache.json"
-    baseline = package_module.run_group_grid_alignment_package(**inputs, cache_path=path)
+    baseline = package_module.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=path)
     previous_bytes = path.read_bytes()
-    result = package_module.run_group_grid_alignment_package(**changed, cache_path=path)
+    result = package_module.run_group_grid_alignment_package_from_retained_facts(**changed, cache_path=path)
     assert result["cache_hit"] is False
     assert result["cache_key"] != baseline["cache_key"]
     # Publication identity omits reading bytes; payload identity must still bind changed retained facts.
@@ -354,7 +354,7 @@ def test_original_group_addresses_sources_and_explanations_survive_saved_output(
     other = replace(group, group_id="group:without-pca", source_refs=("member:c",))
     inputs = {**synthetic_frame_inputs, "groups": (group, other),
               "group_completeness": {group.group_id: True, other.group_id: True}}
-    result = package_module.run_group_grid_alignment_package(**inputs)
+    result = package_module.run_group_grid_alignment_package_from_retained_facts(**inputs)
     raw = result["raw_output"]
     path = tmp_path / "raw.json"
     path.write_text(json.dumps(serialize_evidence_package_output(raw), allow_nan=False), encoding="utf-8")
@@ -385,7 +385,7 @@ def test_unpaired_u_keeps_known_area_and_computed_v(synthetic_frame_inputs):
     declared = {family: list(rows) for family, rows in grid.provenance["declared_axes"].items()}
     declared["UAxes"].append({**declared["UAxes"][0], "axis_id": extra.id,
                              "source_id": extra.source_id, **extra.provenance})
-    result = package_module.run_group_grid_alignment_package(**{
+    result = package_module.run_group_grid_alignment_package_from_retained_facts(**{
         **inputs, "axes": (first, *rest, extra), "grid": replace(grid, axis_refs=(*grid.axis_refs, extra.id),
             provenance={**grid.provenance, "declared_axes": declared})})
     channels = _channels(result["raw_output"])
@@ -416,7 +416,7 @@ def test_partial_and_unknown_domains_never_publish_a_whole_group_mean(
             {"exterior": ((left, 1), (right, 1), (right, 2), (left, 2)), "holes": ()},)),)}
     else:
         inputs = _axis_declaration(inputs, extraction_status="not_available")
-    result = package_module.run_group_grid_alignment_package(**inputs)
+    result = package_module.run_group_grid_alignment_package_from_retained_facts(**inputs)
     channels = _channels(result["raw_output"])
     area = channels["bay_overlap"].observation
     assert area["coverage"] == channels["direction_coverage"].observation["coverage"] == coverage
@@ -434,8 +434,8 @@ def test_budget_failure_preserves_complete_physical_coverage(synthetic_frame_inp
     axes = tuple(replace(axis, curve_points=((0, 10, 0), (10, 8, 0))) if axis.id == "u10" else
                  replace(axis, curve_points=((10, 0, 0), (10, 8, 0))) if axis.id == "v10" else axis
                  for axis in inputs["axes"])
-    small = package_module.run_group_grid_alignment_package(**{**inputs, "axes": axes}, integration_max_triangles=1)
-    complete = package_module.run_group_grid_alignment_package(**{**inputs, "axes": axes}, integration_max_triangles=2)
+    small = package_module.run_group_grid_alignment_package_from_retained_facts(**{**inputs, "axes": axes}, integration_max_triangles=1)
+    complete = package_module.run_group_grid_alignment_package_from_retained_facts(**{**inputs, "axes": axes}, integration_max_triangles=2)
     channels, baseline = _channels(small["raw_output"]), _channels(complete["raw_output"])
     for name in ("grid_reference", "bay_overlap", "axis_position_u", "axis_position_v", "direction_coverage"):
         assert channels[name].observation == baseline[name].observation
@@ -467,10 +467,10 @@ def test_facts_only_and_zero_area_positions_survive_persistent_cache(
         exterior = ((1, 1), (2, 1), (3, 1)) if kind == "line" else ((1, 1),) * 3
         inputs = {**inputs, "groups": (replace(group, components=({"exterior": exterior, "holes": ()},)),)}
     path = tmp_path / "raw-cache.json"
-    first = package_module.run_group_grid_alignment_package(**inputs, cache_path=path)
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=path)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
     monkeypatch.setattr(package_module, "save_raw_output", _forbidden_work)
-    restored = package_module.run_group_grid_alignment_package(**inputs, cache_path=path)
+    restored = package_module.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=path)
     assert restored["cache_hit"] is True and restored["raw_output"] == first["raw_output"]
     assert restored["processed_output"] is None
     json.dumps(json.loads(path.read_bytes()), allow_nan=False)
@@ -496,7 +496,7 @@ def test_actual_grid_saved_readback_requires_independent_current_binding(
     inputs = synthetic_frame_inputs
     if state == "partial":
         inputs = {**inputs, "group_completeness": {"group": False}}
-    saved = package_module.run_group_grid_alignment_package(**inputs)
+    saved = package_module.run_group_grid_alignment_package_from_retained_facts(**inputs)
     data = json.dumps(serialize_evidence_package_output(saved["raw_output"]), allow_nan=False).encode()
     path = tmp_path / "grid-raw.json"
     path.write_bytes(data)
@@ -508,7 +508,7 @@ def test_actual_grid_saved_readback_requires_independent_current_binding(
         observation = source.value["channels"][0].observation
         inputs = {**inputs, "axis_envelopes": (_with_observation(source, {
             **observation, "descriptor": {**observation["descriptor"], "angle": 30}}),)}
-    current = package_module.run_group_grid_alignment_package(**inputs)
+    current = package_module.run_group_grid_alignment_package_from_retained_facts(**inputs)
     # Pytest also imports features at top level; cross only JSON into the reader's type namespace.
     current_raw = adapter.deserialize_evidence_package_output(json.loads(json.dumps(
         serialize_evidence_package_output(current["raw_output"]), allow_nan=False)))

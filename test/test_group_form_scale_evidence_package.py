@@ -11,7 +11,7 @@ from features.field_core import (
     EvidenceChannelReference, EvidencePackageChannelReference, EvidencePackageDependency,
     FieldQuery, FieldResultStatus, serialize_evidence_package_output,
 )
-from features.group_form_scale_scene_input import form_scale_scene_inputs
+from features.group_form_scale_scene_input import form_scale_scene_inputs_from_retained_facts
 from features.scene_contract import AnalysisContext, AnalysisPlane, NeutralSceneV2, SourceObject, UncertaintyRecord
 from .test_group_form_scale import geometry, group, recipe
 
@@ -47,7 +47,7 @@ def run(*, groups=None, members=None, configured=None, parameter_sources=None, *
     groups = (group("A", "a"), group("B", "b")) if groups is None else groups
     members = {"a": qualified(geometry("a")), "b": qualified(geometry("b", scale=2))} if members is None else members
     sources = {spec.name: "test:explicit-control" for spec in package.PARAMETER_SCHEMA.specs}
-    return package.run_group_form_scale_package(
+    return package.run_group_form_scale_package_from_retained_facts(
         groups, members, up=(0., 0., 1.), recipe=configured or recipe(),
         parameter_sources=sources if parameter_sources is None else parameter_sources,
         query=kwargs.pop("query", QUERY), source_identity=kwargs.pop("source_identity", SOURCE),
@@ -454,7 +454,7 @@ def test_scene_adapter_selects_qualified_geometry_and_preserves_missing_shared_m
     """Do not apply source mm conversion or instance transform a second time."""
     a, shared = geometry("a"), geometry("shared")
     scene = scene_for((a, shared))
-    groups, members = form_scale_scene_inputs(scene, geometry_qualification={
+    groups, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification={
         "a": qualification(a), "shared": qualification(shared)})
     assert [item.id for item in groups] == ["A", "B"]
     assert groups[0].member_refs == ("a", "shared", "missing")
@@ -477,7 +477,7 @@ def test_scene_adapter_keeps_qualified_nominal_evidence_when_geometry_is_absent(
                     authored_groups=(group("A", "a"), group("B", "b")))
     nominal = {"variant_ref": "same-spec", "variant_qualified": True,
                "variant_evidence": {"source": "source:type-spec"}}
-    groups, members = form_scale_scene_inputs(scene, geometry_qualification={"a": nominal, "b": nominal})
+    groups, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification={"a": nominal, "b": nominal})
     assert all(not member.complete and not member.meshes and member.variant_ref == "same-spec"
                for member in members.values())
     result = run(groups=groups, members=members)
@@ -492,7 +492,7 @@ def test_scene_adapter_keeps_qualified_nominal_evidence_when_geometry_is_absent(
 def test_scene_adapter_never_silently_falls_back_to_unqualified_geometry(change):
     """Keep an unqualified original member as an explicit missing denominator slot."""
     a = geometry("a")
-    _, members = form_scale_scene_inputs(scene_for((a,)), geometry_qualification={
+    _, members = form_scale_scene_inputs_from_retained_facts(scene_for((a,)), geometry_qualification={
         "a": {**qualification(a), **change}})
     assert not members["a"].complete and members["a"].meshes == ()
     assert members["a"].provenance["qualification_reason"]
@@ -530,7 +530,7 @@ def test_scene_substitute_owner_and_om_facts_must_bind_original(facts, role):
     objects = tuple(replace(item, source_role=role,
                             factual_properties={"OM_AnalysisRepresentation": facts})
                     if item.id == "a:analysis" else item for item in scene.source_objects)
-    _, members = form_scale_scene_inputs(replace(scene, source_objects=objects),
+    _, members = form_scale_scene_inputs_from_retained_facts(replace(scene, source_objects=objects),
                                          geometry_qualification={"a": qualification(a)})
     assert not members["a"].complete and not members["a"].meshes
     assert members["a"].provenance["qualification_reason"]
@@ -542,7 +542,7 @@ def test_missing_substitute_never_falls_back_to_available_original_geometry():
     scene = scene_for((a,))
     objects = tuple(replace(item, geometry_refs=tuple(mesh.id for mesh in a.meshes))
                     for item in scene.source_objects if item.id == "a")
-    _, members = form_scale_scene_inputs(replace(scene, source_objects=objects),
+    _, members = form_scale_scene_inputs_from_retained_facts(replace(scene, source_objects=objects),
                                          geometry_qualification={"a": qualification(a)})
     assert not members["a"].complete and members["a"].meshes == ()
     assert "substitute" in members["a"].provenance["qualification_reason"]
@@ -555,7 +555,7 @@ def test_scene_substitute_geometry_ownership_is_exact():
     scene = scene_for((a,))
     objects = tuple(replace(item, geometry_refs=item.geometry_refs + (extra.id,))
                     if item.id == "a:analysis" else item for item in scene.source_objects)
-    _, members = form_scale_scene_inputs(replace(scene, source_objects=objects,
+    _, members = form_scale_scene_inputs_from_retained_facts(replace(scene, source_objects=objects,
                                                  geometries=scene.geometries + (extra,)),
                                          geometry_qualification={"a": qualification(a)})
     assert not members["a"].complete and not members["a"].meshes
@@ -570,7 +570,7 @@ def test_only_substitute_extents_are_measured_when_original_geometry_differs():
                     for item in scene.source_objects)
     scene = replace(scene, source_objects=objects, geometries=scene.geometries + (original,),
                     authored_groups=(group("A", "a"), group("B", "b")))
-    groups, members = form_scale_scene_inputs(scene, geometry_qualification={
+    groups, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification={
         "a": qualification(a), "b": qualification(b)})
     result = run(groups=groups, members=members)
     a_description = channel(result, "group_description", "A")

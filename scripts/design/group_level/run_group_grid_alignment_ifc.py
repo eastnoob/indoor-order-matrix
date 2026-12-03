@@ -21,7 +21,7 @@ from features.field_core import (
 )
 from features.group_distance import _shape
 from features.group_grid_alignment import read_axis_position
-from features.group_grid_alignment_evidence_package import _validate_axis_sources, run_group_grid_alignment_package
+from features.group_grid_alignment_evidence_package import _validate_axis_sources, run_group_grid_alignment_package_from_retained_facts
 from features.group_grid_alignment_processing import build_group_grid_alignment_processor
 from features.scene_contract import AnalysisPlane
 from scripts.design.group_level.run_group_distance_ifc import PINNED_SOURCE, retained_input, source_identity
@@ -471,14 +471,14 @@ def main() -> None:
                  "source_bytes": len(source_bytes), "copied_path": str(cache_path),
                  "copied_sha256": _hash(cache_path), "copied_bytes": cache_path.stat().st_size}
     try:
-        first = run_group_grid_alignment_package(**inputs, cache_path=cache_path, output_processor=processor,
+        first = run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=cache_path, output_processor=processor,
                                                 require_raw_cache_hit=source_path is not None)
     except ValueError:
         if source_bytes is not None:
             cache_path.unlink()
             directory.rmdir()
         raise
-    second = run_group_grid_alignment_package(**inputs, cache_path=cache_path, output_processor=processor,
+    second = run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=cache_path, output_processor=processor,
                                              require_raw_cache_hit=source_path is not None)
     if (not second["cache_hit"] or not second["processed_cache_hit"]
             or first["raw_output"] != second["raw_output"]
@@ -502,7 +502,8 @@ def main() -> None:
     readings = _channels(raw)
     reference = next(iter(readings.values()))["grid_reference"]["reference"]
     body_audit = _read_authenticated(BUNDLE, BUNDLE_HASH)
-    summary = {"groups": len(readings), "channels": len(raw.outputs), "sources": len(raw.source_envelopes),
+    summary = {"model_currentness": "historical",
+        "groups": len(readings), "channels": len(raw.outputs), "sources": len(raw.source_envelopes),
         "kernel_algorithm_version": raw.outputs[0].provenance["algorithm_version"],
         "finite_axes": len(reference["axes"]), "cells": len(reference["cells"]),
         "source_relative_complete": reference["source_relative_complete"],

@@ -187,7 +187,7 @@ def _run_pure(sources, store, parameters, analysis_context, allow_multiple_plane
         return _run_result(publication, entry, hit=False, parameters=parameters)
 
 
-def run_group_axis_output_ports(
+def _run_group_axis_output_ports_intrinsic(
     envelopes, *, store, parameters, distance_raw=None, distance_processed=None,
     distance_processor=None, current_distance_contract=None,
     requested_distance_parameters=REQUIRED, compatibility=None, dependency_graph=None,
@@ -262,3 +262,33 @@ def run_group_axis_output_ports(
         result[_MODULATION] = _run_result(publication, entry, hit=False, parameters=parameters,
                                            freshness="fresh" if available else "unavailable")
     return result
+
+
+def run_group_axis_output_ports_from_retained_facts(envelopes, **options):
+    """Replay historical selected ports without claiming current model consent."""
+    from .current_scope_entry import label_result
+    return label_result(_run_group_axis_output_ports_intrinsic(envelopes, **options), "historical")
+
+
+def run_group_axis_output_ports(envelopes=None, *, current_owner, **options):
+    """Gate before any upstream modulation or pure-axis store read."""
+    from .current_scope_entry import (current_distance_bundle, current_trend_sources,
+        label_result, revalidate_entry_owner, require_same_facts, normalize_envelopes)
+    scope = revalidate_entry_owner(current_owner)
+    sources = normalize_envelopes(current_trend_sources(scope, envelopes))
+    parameters = options.get("parameters")
+    if parameters is not None and parameters.effective_parameters.get("distance_modulation_enabled"):
+        from . import group_distance_evidence_package as distance_owner
+        from . import group_distance_output_ports as distance
+        bundle = current_distance_bundle(scope)
+        snapshot = distance_owner.build_group_distance_parameter_snapshot(bundle)
+        expected = distance.euclidean_port_contract(bundle, parameters=snapshot)
+        require_same_facts(options.get("current_distance_contract"), expected,
+                           "modulation contract differs from independently current scope/Body")
+        raw = options.get("distance_raw")
+        # Check complete raw content against the current producer before store
+        # reads. The ordinary binder then authenticates processed bytes/recipe.
+        actual = distance.evaluate_euclidean_port_from_retained_facts(bundle, parameters=snapshot,
+            analysis_context=options.get("analysis_context"), package_planes=options.get("package_planes"))
+        require_same_facts(raw, actual, "modulation raw content differs from current Euclidean facts")
+    return label_result(_run_group_axis_output_ports_intrinsic(sources, **options), "current", scope)

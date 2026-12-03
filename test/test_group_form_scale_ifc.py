@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from features.group_form_scale import FormScaleRecipe
-from features.group_form_scale_scene_input import form_scale_scene_inputs
+from features.group_form_scale_scene_input import form_scale_scene_inputs_from_retained_facts
 from features.scene_contract import AuthoredGroup
 from features.scene_contract import UncertaintyRecord
 from scripts.design.group_level import run_group_form_scale_ifc as runner
@@ -93,7 +93,7 @@ def test_exact_analysis_all_parts_without_body_fallback(monkeypatch):
     """All Analysis parts contribute; original Body geometry is never read."""
     source, calls = fake_source(monkeypatch)
     scene, qualification, facts = extract_fixture(source)
-    groups, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    groups, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     assert calls == [11, 13]
     assert groups[0].group_role == "furniture_group"
     assert len(members["ifc-object:a"].meshes) == 2
@@ -123,7 +123,7 @@ def test_source_units_and_complete_placement_are_applied_once(monkeypatch):
     """Source millimetres are converted before applying the metre placement once."""
     source, _ = fake_source(monkeypatch)
     scene, qualification, _ = extract_fixture(source)
-    _, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    _, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     mesh = members["ifc-object:a"].meshes[0]
     expected = tuple((point[0] + 100, point[1] + 200, point[2] + 300)
                      for point in arithmetic_mesh().vertices)
@@ -137,7 +137,7 @@ def test_failed_part_and_missing_source_keep_original_members(monkeypatch):
     """A failed Analysis part never shrinks membership or advertises complete geometry."""
     source, calls = fake_source(monkeypatch, second_analysis_failure=True, missing_member=True)
     scene, qualification, facts = extract_fixture(source)
-    groups, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    groups, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     assert calls == [11, 13]
     assert groups[0].member_refs == ("ifc-object:a", "ifc-object:missing")
     assert len(members) == 2 and not members["ifc-object:a"].complete
@@ -153,7 +153,7 @@ def test_no_analysis_does_not_use_body(monkeypatch):
     source, calls = fake_source(monkeypatch)
     source.by_type("IfcProduct")[0].Representation.Representations[:] = [ForbiddenBody()]
     scene, qualification, _ = extract_fixture(source)
-    _, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    _, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     assert calls == []
     assert members["ifc-object:a"].meshes == ()
     assert not members["ifc-object:a"].complete
@@ -186,7 +186,7 @@ def test_small_scene_strict_json_and_cold_warm_kernel_skip(monkeypatch, tmp_path
     """The executable replay path proves a warm raw receipt avoids numerical recomputation."""
     source, _ = fake_source(monkeypatch)
     scene, qualification, _ = extract_fixture(source)
-    groups, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    groups, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     groups = (*groups, replace(groups[0], id="B", source_id="source:B"))
     facts = {"sha256": "a" * 64, "bytes": 123, "revision": "sha256:" + "a" * 64}
     result, replay = runner.run_package_replay(groups, members, recipe=configured(),
@@ -212,7 +212,7 @@ def test_plot_draws_separate_substitute_owner_and_labels_proxy_extents(monkeypat
 
     source, _ = fake_source(monkeypatch)
     scene, qualification, _ = extract_fixture(source)
-    groups, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    groups, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     identity = {"sha256": "a" * 64, "bytes": 123, "revision": "sha256:" + "a" * 64}
     result, _ = runner.run_package_replay(groups, members, recipe=configured(),
         up=(0., 0., 1.), up_source="test:explicit-up", scene=scene,
@@ -292,7 +292,7 @@ def test_unsupported_source_never_falls_back_to_native(monkeypatch, unsupported)
     else:
         part.is_a = lambda: "IfcMappedItem"
     scene, qualification, _ = extract_fixture(source)
-    _, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    _, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     assert not members["ifc-object:a"].complete
 
 
@@ -303,7 +303,7 @@ def test_multiple_parts_in_one_analysis_preserve_every_part(monkeypatch):
     representations[:] = [representations[0]]
     representations[0].Items.append(fake_rep(14, "Analysis").Items[0])
     scene, qualification, facts = extract_fixture(source)
-    _, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    _, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     assert members["ifc-object:a"].complete
     assert len(members["ifc-object:a"].meshes) == 2
     assert facts["member_extraction"]["ifc-object:a"]["selected_analysis_count"] == 1
@@ -316,7 +316,7 @@ def test_source_basis_rotation_is_applied_before_metre_translation(monkeypatch):
     monkeypatch.setattr(runner, "_native_world_transform", lambda *_: (
         ((0, -1, 0, 100), (1, 0, 0, 200), (0, 0, 1, 300), (0, 0, 0, 1)), None))
     scene, qualification, _ = extract_fixture(source)
-    _, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    _, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     assert members["ifc-object:a"].meshes[0].vertices == tuple(
         (-point[1] + 100, point[0] + 200, point[2] + 300) for point in arithmetic_mesh().vertices)
 
@@ -335,7 +335,7 @@ def test_unqualified_placement_or_context_never_becomes_complete(monkeypatch, fa
                 continue
             rep.ContextOfItems.WorldCoordinateSystem.Location.Coordinates = (10, 0, 0)
     scene, qualification, _ = extract_fixture(source)
-    _, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    _, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     assert not members["ifc-object:a"].complete
     assert members["ifc-object:a"].meshes == ()
 
@@ -390,7 +390,7 @@ def test_native_labels_mode_keeps_family_without_reading_analysis(monkeypatch):
     scene, qualification, extraction = runner.extract_scene(
         source, ifc_module=object(), group_limit=None, all_groups=True, frame="fixture-world", up=(0., 0., 1.),
         up_source="test:up", family_namespace="source-revision", numeric_mode="labels")
-    groups, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
+    groups, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
     assert calls == [] and not scene.geometries and len(groups) == 1
     assert members["ifc-object:a"].provenance["form_scale_family"]["family_id"] == "CozyChair"
     assert extraction["member_extraction"]["ifc-object:a"]["status"] == "not_evaluated"

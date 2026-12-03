@@ -291,7 +291,7 @@ def _migration_request(family, root, value, modules, *, forbidden=False, origina
         processor = (_processor(function=_forbid_migration_calculation if forbidden else None)
                      if original and family == "processed" else
                      None if original else _migration_processor(value, forbidden=forbidden))
-        return potential.run_group_axis_potential_package(
+        return potential.run_group_axis_potential_package_from_retained_facts(
             _potential_sources(), temporary_cache_root=root, output_processor=processor,
          analysis_context=_package_context())
     if family == "auth_free_space":

@@ -11,7 +11,7 @@ from ..features.confirmed_analysis_scope import ConfirmedScopeError, prepare_con
 from ..features.evidence_package_storage import load_raw_bytes, save_raw_output, serialize_raw_output_bytes
 from ..features.field_core import EvidenceChannelReference, FieldQuery, FieldResultStatus, serialize_evidence_package_output
 from ..features.group_local_trend_inputs import SelectedMemberAnalysis, build_group_local_trend_facts
-from ..features.group_trend_alignment_field import build_group_trend_alignment_envelopes
+from ..features.group_trend_alignment_field import _build_group_trend_alignment_intrinsic
 from .test_group_local_trend_adaptation import _wall
 from .test_trend_core_checkpoint_1a import _typed_scene
 from ..features.group_local_trend_wall_geometry import AnalyticLineCarrier
@@ -73,7 +73,7 @@ class _FixtureOwner:
         """Prepare real producer envelopes and substrate facts for the fixture domain."""
         self.events.append("prepare")
         query = FieldQuery(frame="fixture", plane=scope.metric_scene.context.analysis_plane, revision="current")
-        trends = build_group_trend_alignment_envelopes(scope.metric_scene, query=query,
+        trends = _build_group_trend_alignment_intrinsic(scope.metric_scene, query=query,
             input_fingerprint="input", source_fingerprint="source", recipe_fingerprint="recipe",
             algorithm_version="fixture/1", schema_version="fixture/1")
         groups = build_group_local_trend_facts(scope, trend_envelopes=trends, trend_query=query,

@@ -32,7 +32,7 @@ from features.field_core import (  # noqa: E402
     fingerprint_evidence_dependency,
 )
 from features.group_self_description import describe_group_relations  # noqa: E402
-from features.group_trend_alignment_field import build_group_trend_alignment_envelopes  # noqa: E402
+from features.group_trend_alignment_field import build_group_trend_alignment_envelopes_from_retained_facts  # noqa: E402
 from features.scene_contract import AuthoredGroup, SourceObject  # noqa: E402
 
 
@@ -287,7 +287,7 @@ def _svg(group: Mapping[str, Any], descriptor: Mapping[str, Any], channel: str, 
         first = project((float(center[0]) - length * math.cos(radians), float(center[1]) - length * math.sin(radians)))
         second = project((float(center[0]) + length * math.cos(radians), float(center[1]) + length * math.sin(radians)))
         markup.append(f'<line x1="{first[0]:.2f}" y1="{first[1]:.2f}" x2="{second[0]:.2f}" y2="{second[1]:.2f}" stroke="#c1121f" stroke-width="4"><title>{channel} angle {angle}</title></line>')
-        direction = f"angle={float(angle):.4f}°"
+        direction = f"angle={float(angle):.4f}掳"
     else:
         direction = str(descriptor.get("direction_status", "undefined"))
     details = [
@@ -315,7 +315,7 @@ def run(source_path: Path, output_root: Path) -> Path:
         tolerance=scene.context.geometry_tolerance,
         revision="group-trend-alignment-v1",
     )
-    envelopes = build_group_trend_alignment_envelopes(
+    envelopes = build_group_trend_alignment_envelopes_from_retained_facts(
         scene,
         query=query,
         input_fingerprint=before["sha256"],
@@ -330,12 +330,12 @@ def run(source_path: Path, output_root: Path) -> Path:
     run_dir = output_root / datetime.now(timezone.utc).strftime("run_%Y%m%dT%H%M%SZ")
     run_dir.mkdir(parents=True, exist_ok=False)
     plane = _plain(scene.context.analysis_plane)
-    source_manifest = {"schema": "group-trend-alignment-source-manifest/v1", **metadata, "source_after": after, "analysis_plane": plane, "selection": metadata.get("selection")}
+    source_manifest = {"model_currentness": "unconfirmed_diagnostic", "schema": "group-trend-alignment-source-manifest/v1", **metadata, "source_after": after, "analysis_plane": plane, "selection": metadata.get("selection")}
     _write(run_dir / "source_manifest.json", source_manifest)
     _write(run_dir / "description.json", description)
     _write(run_dir / "envelopes.json", {"schema": PACKAGE_SCHEMA, "query": query, "envelopes": envelopes})
     by_group = {str(group["target_id"]): group for group in description.get("group_geometry", ())}
-    manifest = {
+    manifest = {"model_currentness": "unconfirmed_diagnostic", 
         "schema": "group-trend-alignment-visual-manifest/v2",
         "source": before,
         "analysis_plane": plane,

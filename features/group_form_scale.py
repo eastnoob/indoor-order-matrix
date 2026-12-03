@@ -27,7 +27,7 @@ from scipy.optimize._highspy import _core as _highs_core
 from scipy.sparse import lil_matrix
 from scipy.spatial.distance import cdist
 
-from features.scene_contract import AuthoredGroup, MeshGeometry3D
+from .scene_contract import AuthoredGroup, MeshGeometry3D
 
 
 FORM_SCALE = "group-form-scale.member-form-emd/v2"

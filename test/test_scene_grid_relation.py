@@ -21,7 +21,7 @@ def _run(inputs, groups, completeness=None):
     """Use the actual upstream producer, with direction intentionally absent."""
     completeness = completeness or {group.group_id: True for group in groups}
     arguments = {**inputs, "groups": groups, "group_completeness": completeness, "axis_envelopes": ()}
-    upstream = grid_package.run_group_grid_alignment_package(**arguments)
+    upstream = grid_package.run_group_grid_alignment_package_from_retained_facts(**arguments)
     geometry = next(source for source in upstream["raw_output"].source_envelopes
                     if grid_package.SOURCE_CHANNEL in source.channel_set)
     context = {**_json_value(geometry.value["channels"][0].observation["context"]),

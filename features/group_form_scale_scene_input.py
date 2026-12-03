@@ -53,7 +53,7 @@ def _qualification_reason(qualification, meshes, *, frame=None, member_id=None):
     return None
 
 
-def form_scale_scene_inputs(scene, *, geometry_qualification):
+def _form_scale_scene_inputs_intrinsic(scene, *, geometry_qualification):
     """Select only a separately owned Analysis/MassPatch for each original member.
 
     Source IFC units and object transforms remain audit facts. Neutral substitute
@@ -137,4 +137,22 @@ def form_scale_scene_inputs(scene, *, geometry_qualification):
     return groups, members
 
 
-__all__ = ["form_scale_scene_inputs"]
+def form_scale_scene_inputs_from_retained_facts(scene, *, geometry_qualification):
+    """Prepare explicit historical Analysis facts without current-consent claims."""
+    return _form_scale_scene_inputs_intrinsic(scene, geometry_qualification=geometry_qualification)
+
+
+def form_scale_scene_inputs(scene=None, *, current_owner, geometry_qualification=None):
+    """Admit on original Body before requesting owned Analysis qualification."""
+    from .current_scope_entry import scope_metric_scene, require_same_facts
+    scope, scene = scope_metric_scene(current_owner, scene)
+    prepare = getattr(current_owner, "prepare_form_scale_qualification", None)
+    if not callable(prepare):
+        raise ValueError("current Form + Scale requires source-owned Analysis qualification")
+    expected = prepare(scope)
+    if geometry_qualification is not None:
+        require_same_facts(geometry_qualification, expected, "Analysis qualification differs from current owner")
+    return _form_scale_scene_inputs_intrinsic(scene, geometry_qualification=expected)
+
+
+__all__ = ["form_scale_scene_inputs", "form_scale_scene_inputs_from_retained_facts"]

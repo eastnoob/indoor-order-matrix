@@ -244,7 +244,7 @@ def test_saved_hit_recomputes_facts_but_skips_callback_producers_and_all_saves(p
     if subdivision:
         position_arguments = _arguments(_subbay_inputs(position_inputs))
     path, processor = tmp_path / "raw.json", _processor()
-    first = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
+    first = scene_package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path, output_processor=processor)
     assert first["processed_output"].error_code is None, first["processed_output"].explanation
     saved = {file: file.read_bytes() for file in tmp_path.iterdir()}
     calls, comparison_facts = [], gaussian.comparison_facts
@@ -259,7 +259,7 @@ def test_saved_hit_recomputes_facts_but_skips_callback_producers_and_all_saves(p
     monkeypatch.setattr(scene_package.kernel, "calculate_scene_grid_relation", _forbidden)
     monkeypatch.setattr(scene_package, "save_raw_output", _forbidden)
     monkeypatch.setattr(scene_package, "save_processed_output", _forbidden)
-    second = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    second = scene_package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
         output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
     assert second["cache_hit"] is second["processed_cache_hit"] is True and calls
     assert second["processed_output"] == first["processed_output"]
@@ -270,7 +270,7 @@ def test_saved_hit_recomputes_facts_but_skips_callback_producers_and_all_saves(p
 def test_changed_processing_recipe_invalidates_only_processed_cache(position_arguments, tmp_path, monkeypatch, change):
     """Distinct Gaussian recipes reuse the authenticated byte-identical scene raw."""
     path, processor = tmp_path / "raw.json", _processor()
-    first = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
+    first = scene_package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path, output_processor=processor)
     saved = path.read_bytes()
     monkeypatch.setattr(scene_package, "save_raw_output", _forbidden)
     if change == "recipe":
@@ -278,7 +278,7 @@ def test_changed_processing_recipe_invalidates_only_processed_cache(position_arg
         changed = _processor()
     else:
         changed = replace(processor, version="gaussian-version-control/2")
-    second = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    second = scene_package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
         output_processor=changed, require_raw_cache_hit=True)
     assert second["cache_hit"] and not second["processed_cache_hit"]
     assert first["processed_output"].processing_identity != second["processed_output"].processing_identity

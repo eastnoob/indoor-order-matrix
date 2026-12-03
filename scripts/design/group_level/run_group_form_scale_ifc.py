@@ -35,7 +35,7 @@ from features import group_form_scale_v6 as v6  # noqa: E402
 from features import group_form_scale_v7 as v7  # noqa: E402
 from features.field_core import FieldQuery, _json_value, serialize_evidence_package_output  # noqa: E402
 from features.group_form_scale import FormScaleRecipe, MemberGeometry, OVERLAP_POLICY, SAMPLER  # noqa: E402
-from features.group_form_scale_scene_input import form_scale_scene_inputs  # noqa: E402
+from features.group_form_scale_scene_input import form_scale_scene_inputs_from_retained_facts  # noqa: E402
 from features.scene_contract import AnalysisPlane, SourceObject, UncertaintyRecord  # noqa: E402
 
 SOURCE_ROOT = ROOT.parent.parent if ROOT.parent.name == ".worktrees" else ROOT
@@ -404,7 +404,7 @@ def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, 
             arguments["dimension_policy"] = dimension_policy
     started = perf_counter()
     with patch.object(implementation, entry_point, wraps=getattr(implementation, entry_point)) as counted:
-        cold = package.run_group_form_scale_package(groups, members, **arguments)
+        cold = package.run_group_form_scale_package_from_retained_facts(groups, members, **arguments)
         cold_call_count = counted.call_count
     cold_seconds = perf_counter() - started
     if cold["cache_hit"]:
@@ -412,7 +412,7 @@ def run_package_replay(groups, members, *, recipe, up, up_source, scene, frame, 
     started = perf_counter()
     # A hit flag alone does not prove the numerical kernel was actually skipped.
     with patch.object(implementation, entry_point, side_effect=AssertionError("warm replay executed kernel")) as forbidden:
-        warm = package.run_group_form_scale_package(groups, members, **arguments)
+        warm = package.run_group_form_scale_package_from_retained_facts(groups, members, **arguments)
         warm_call_count = forbidden.call_count
     warm_seconds = perf_counter() - started
     cold_raw = serialize_evidence_package_output(cold["raw_output"])
@@ -690,8 +690,9 @@ def main(argv=None):
         group_limit=args.group_limit, all_groups=args.all_groups, frame=frame,
         up=tuple(args.up), up_source=args.up_source, **scope)
     extraction_seconds = perf_counter() - started
-    groups, members = form_scale_scene_inputs(scene, geometry_qualification=qualification)
-    _write_json(output / "source_manifest.json", {"schema": "group-form-scale-ifc-source/v2",
+    groups, members = form_scale_scene_inputs_from_retained_facts(scene, geometry_qualification=qualification)
+    _write_json(output / "source_manifest.json", {"model_currentness": "unconfirmed_diagnostic",
+                "schema": "group-form-scale-ifc-source/v2",
                 "representation_identifier": "Analysis", "overlap_policy": OVERLAP_POLICY,
                 "source_identity": source_before, **extraction})
     _write_json(output / "input_facts.json", _input_facts(scene, qualification))
@@ -713,7 +714,8 @@ def main(argv=None):
     source_after = _fingerprint(args.ifc)
     if source_before != source_after:
         raise AssertionError("source IFC identity changed during the read-only run")
-    report = {"schema": "group-form-scale-ifc-run/v2", "created_utc": datetime.now(timezone.utc).isoformat(),
+    report = {"model_currentness": "unconfirmed_diagnostic",
+              "schema": "group-form-scale-ifc-run/v2", "created_utc": datetime.now(timezone.utc).isoformat(),
               "extraction_version": EXTRACTION_VERSION, "representation_identifier": "Analysis",
               "overlap_policy": OVERLAP_POLICY, "dimension_scope": "complete selected Analysis substitute extents",
               "source_before": source_before, "source_after": source_after, "source_unchanged": True,

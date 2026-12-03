@@ -33,7 +33,7 @@ def _raw(inputs, geometry=None):
     components = tuple({"exterior": tuple(piece.exterior.coords),
                         "holes": tuple(tuple(ring.coords) for ring in piece.interiors)}
                        for piece in (geometry.geoms if hasattr(geometry, "geoms") else (geometry,)))
-    return package_module.run_group_grid_alignment_package(**{
+    return package_module.run_group_grid_alignment_package_from_retained_facts(**{
         **inputs, "axes": axes, "groups": (replace(group, components=components),),
     })["raw_output"]
 
@@ -274,7 +274,7 @@ def test_empty_common_domain_and_zero_area_are_null(synthetic_frame_inputs):
     assert _readings(_process(raw))["axis_distance_imbalance"].observation is None
     group, = synthetic_frame_inputs["groups"]
     group = replace(group, components=({"exterior": ((1, 1), (2, 1), (3, 1)), "holes": ()},))
-    raw = package_module.run_group_grid_alignment_package(**{**synthetic_frame_inputs, "groups": (group,)})["raw_output"]
+    raw = package_module.run_group_grid_alignment_package_from_retained_facts(**{**synthetic_frame_inputs, "groups": (group,)})["raw_output"]
     outputs = _readings(_process(raw))
     assert len(outputs) == 2 and all(output.observation is None and output.explanation for output in outputs.values())
 
@@ -361,7 +361,7 @@ def test_incomplete_body_keeps_covered_values_and_original_group_slots(synthetic
     """Every original group gets two outputs while an unknown full denominator stays unknown."""
     group, = synthetic_frame_inputs["groups"]
     other = replace(group, group_id="other", source_refs=("member:c",))
-    raw = package_module.run_group_grid_alignment_package(**{
+    raw = package_module.run_group_grid_alignment_package_from_retained_facts(**{
         **synthetic_frame_inputs, "groups": (group, other),
         "group_completeness": {"group": False, "other": True},
     })["raw_output"]

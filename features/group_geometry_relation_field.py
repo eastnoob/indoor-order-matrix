@@ -45,7 +45,7 @@ def _result_status(statuses: list[str]) -> FieldResultStatus:
     return FieldResultStatus.PARTIAL if statuses else FieldResultStatus.NOT_EVALUATED
 
 
-def build_group_geometry_relation_envelopes(
+def build_group_geometry_relation_envelopes_from_retained_facts(
     scene: Any,
     *,
     query: FieldQuery,
@@ -213,4 +213,20 @@ def build_group_geometry_relation_envelopes(
     return tuple(sorted(envelopes, key=lambda envelope: envelope.target["id"]))
 
 
-__all__ = ["build_group_geometry_relation_envelopes"]
+_build_group_geometry_relation_intrinsic = build_group_geometry_relation_envelopes_from_retained_facts
+
+
+def build_group_geometry_relation_envelopes_from_retained_facts(scene, **options):
+    """Publish explicitly unconfirmed diagnostic geometry from supplied facts."""
+    from .current_scope_entry import mark_envelopes
+    return mark_envelopes(_build_group_geometry_relation_intrinsic(scene, **options), "unconfirmed_diagnostic")
+
+
+def build_group_geometry_relation_envelopes(scene=None, *, current_owner, **options):
+    """Revalidate before building any original-group geometry observations."""
+    from .current_scope_entry import mark_envelopes, scope_metric_scene
+    scope, scene = scope_metric_scene(current_owner, scene)
+    return mark_envelopes(_build_group_geometry_relation_intrinsic(scene, **options), "current", scope)
+
+
+__all__ = ["build_group_geometry_relation_envelopes", "build_group_geometry_relation_envelopes_from_retained_facts"]
