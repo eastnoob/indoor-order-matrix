@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from adapters.blender_geometry import load_blender_neutral_scene
-from adapters.blender_analysis_capture import CanonicalCaptureInput
+from adapters.blender_analysis_capture import CanonicalCaptureInput, plain
 from adapters.bonsai_live import StructuralContext, load_bonsai_capture
 from adapters.blender_analysis_session import evaluate_domain_request
 from features._analysis_domain_handoff import domain_handoff
@@ -60,7 +60,9 @@ def evaluate(payload: dict) -> dict:
             prior=payload.get("previous"),
             action=payload.get("action"),
         ).to_dict()
-        return result | {"source_identity": identity}
+        # Canonical identities retain immutable nested mappings in memory;
+        # detach them at this JSON transport boundary without changing facts.
+        return result | {"source_identity": plain(identity)}
 
     snapshot = payload["snapshot"]
     ids = [row["id"] for row in snapshot["objects"]]

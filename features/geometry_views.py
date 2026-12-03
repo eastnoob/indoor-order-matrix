@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, fields
 import math
+import struct
+import sys
+from types import MappingProxyType
+import warnings
 from collections.abc import Mapping
 from typing import Iterable
 
 from .geometry_substitutes import MassPatch, SurfacePatch
+from .scene_contract import AnalysisPlane
 
 
 @dataclass(frozen=True)
@@ -94,7 +101,181 @@ def component_shape(components: Iterable[Mapping[str, object]]):
     return unary_union(polygons) if polygons else None
 
 
+_projection_reuse: ContextVar[_ProjectionReuse | None] = ContextVar(
+    "_projection_reuse", default=None
+)
+_projection_warning_attempts: ContextVar[list | None] = ContextVar(
+    "_projection_warning_attempts", default=None
+)
+
+
+class _ProjectionReuse:
+    """Own bounded FIFO entries and operational counters for one invocation."""
+
+    def __init__(self, max_bytes: int) -> None:
+        """Create an empty cache whose retained keys and results fit the budget."""
+        self.max_bytes = max_bytes
+        self.entries = {}
+        self.counters = dict(hits=0, misses=0, bypasses=0, stores=0, evictions=0,
+                             resident_bytes=0, peak_bytes=0)
+
+    def stats(self) -> dict[str, int]:
+        """Return detached operational diagnostics, never scientific payload data."""
+        return dict(self.counters)
+
+    def store(self, key: bytes, result: PlanProjection, attempts: tuple) -> None:
+        """Detach a successful value and evict oldest entries deterministically."""
+        private = _copy_projection(result)
+        # Count the entire detached object tree, the exact key and conservative
+        # dictionary/entry overhead; shared immutable objects are overcounted.
+        size = _projection_size((key, private, attempts)) + 512
+        if size > self.max_bytes:
+            return
+        while self.entries and self.counters["resident_bytes"] + size > self.max_bytes:
+            oldest = next(iter(self.entries))
+            removed = self.entries.pop(oldest)
+            self.counters["resident_bytes"] -= removed[2]
+            self.counters["evictions"] += 1
+        self.entries[key] = (private, attempts, size)
+        self.counters["resident_bytes"] += size
+        self.counters["peak_bytes"] = max(self.counters["peak_bytes"], self.counters["resident_bytes"])
+        self.counters["stores"] += 1
+
+
+@contextmanager
+def _projection_reuse_context(*, max_bytes: int = 256 * 1024 * 1024):
+    """Opt into private exact projection reuse for one explicitly bounded call."""
+    if type(max_bytes) is not int or max_bytes < 0:
+        raise ValueError("max_bytes must be a non-negative integer")
+    reuse = _ProjectionReuse(max_bytes)
+    token = _projection_reuse.set(reuse)
+    try:
+        yield reuse
+    finally:
+        # Restore an enclosing invocation even on failure, and release retained
+        # complete geometry bytes before any subsequent phase starts.
+        _projection_reuse.reset(token)
+        reuse.entries.clear()
+        reuse.counters["resident_bytes"] = 0
+
+
+def _projection_size(value: object) -> int:
+    """Conservatively count retained Python containers and their scalar leaves."""
+    size = sys.getsizeof(value)
+    if type(value) is PlanProjection:
+        size += sys.getsizeof(value.__dict__)
+        size += sum(_projection_size(getattr(value, field.name)) for field in fields(value))
+    elif type(value) is dict:
+        size += sum(_projection_size(key) + _projection_size(nested) for key, nested in value.items())
+    elif type(value) is tuple:
+        size += sum(_projection_size(nested) for nested in value)
+    return size
+
+
+def _copy_projection(result: PlanProjection) -> PlanProjection:
+    """Detach every mutable result container without geometric round-tripping."""
+    return PlanProjection(result.source_patch_id, result.coordinates, result.uncertainty,
+                          tuple(dict(component) for component in result.components))
+
+
+def _projection_key(patch, plane, band, tolerance) -> bytes | None:
+    """Encode complete supported immutable input values with exact type and bits."""
+    if type(patch) is not MassPatch or (plane is not None and type(plane) is not AnalysisPlane):
+        return None
+    output = bytearray()
+
+    def encode(value: object) -> bool:
+        """Append unambiguous lengths and tags, rejecting mutable or custom values."""
+        kind = type(value)
+        if value is None:
+            output.extend(b"n")
+        elif kind is bool:
+            output.extend(b"t" if value else b"f")
+        elif kind is float:
+            output.extend(b"d" + struct.pack(">d", value))
+        elif kind is int or kind is str or kind is bytes:
+            data = value.to_bytes((value.bit_length() + 8) // 8, "big", signed=True) if kind is int else value.encode("utf-8", "surrogatepass") if kind is str else value
+            output.extend((b"i" if kind is int else b"s" if kind is str else b"b") + struct.pack(">Q", len(data)) + data)
+        elif kind is tuple or kind is MappingProxyType:
+            output.extend((b"q" if kind is tuple else b"m") + struct.pack(">Q", len(value)))
+            values = value if kind is tuple else tuple(item for pair in value.items() for item in pair)
+            for nested in values:
+                if not encode(nested):
+                    return False
+        else:
+            return False
+        return True
+
+    # Dataclass type checks exclude duck types and subclasses with hidden mutable
+    # behavior. Complete fields preserve unreferenced vertices and provenance;
+    # binary64 encoding distinguishes signed zero and never relies on a digest.
+    values = (tuple(getattr(patch, field.name) for field in fields(MassPatch)),
+              None if plane is None else tuple(getattr(plane, field.name) for field in fields(AnalysisPlane)),
+              band, tolerance)
+    try:
+        return bytes(output) if encode(values) else None
+    except (RecursionError, OverflowError):
+        return None
+
+
+def _record_projection_warning(message: str, category: type[Warning]) -> None:
+    """Record a known warning attempt without changing its current filter action."""
+    attempts = _projection_warning_attempts.get()
+    if attempts is not None:
+        # Match warnings.warn(stacklevel=2) in _polygon_components. Keep only
+        # scalar source metadata; retaining frames would retain complete meshes.
+        frame = sys._getframe(2)
+        attempts.append((message, category, frame.f_code.co_filename, frame.f_lineno,
+                         frame.f_globals.get("__name__", "<string>")))
+
+
+def _replay_projection_warnings(attempts: tuple) -> None:
+    """Apply current warning filters and the originating module's live registry."""
+    for message, category, filename, lineno, module_name in attempts:
+        module_globals = vars(sys.modules[module_name])
+        warnings.warn_explicit(message, category, filename, lineno, module=module_name,
+                               registry=module_globals.setdefault("__warningregistry__", {}),
+                               module_globals=module_globals)
+
+
 def plan_projection(
+    patch: MassPatch,
+    analysis_plane: object | None = None,
+    height_band: tuple[float, float] | None = None,
+    *,
+    height_tolerance: float = 1e-9,
+) -> PlanProjection:
+    """Project complete geometry, optionally reusing exact invocation-local inputs."""
+    if not math.isfinite(height_tolerance) or height_tolerance < 0.0:
+        raise ValueError("height_tolerance must be finite and non-negative")
+    reuse = _projection_reuse.get()
+    if reuse is None:
+        return _plan_projection_uncached(patch, analysis_plane, height_band,
+                                         height_tolerance=height_tolerance)
+    key = _projection_key(patch, analysis_plane, height_band, height_tolerance)
+    if key is None or sys.getsizeof(key) + 512 > reuse.max_bytes:
+        reuse.counters["bypasses"] += 1
+        return _plan_projection_uncached(patch, analysis_plane, height_band,
+                                         height_tolerance=height_tolerance)
+    entry = reuse.entries.get(key)
+    if entry is not None:
+        reuse.counters["hits"] += 1
+        _replay_projection_warnings(entry[1])
+        return _copy_projection(entry[0])
+    reuse.counters["misses"] += 1
+    attempts = []
+    token = _projection_warning_attempts.set(attempts)
+    try:
+        result = _plan_projection_uncached(patch, analysis_plane, height_band,
+                                           height_tolerance=height_tolerance)
+    finally:
+        _projection_warning_attempts.reset(token)
+    # Exceptions, including warnings promoted to errors, never reach storage.
+    reuse.store(key, result, tuple(attempts))
+    return result
+
+
+def _plan_projection_uncached(
     patch: MassPatch,
     analysis_plane: object | None = None,
     height_band: tuple[float, float] | None = None,
@@ -106,8 +287,6 @@ def plan_projection(
     Height-band projections require positive vertical overlap beyond the
     supplied tolerance; contact with a support plane is not a collision.
     """
-    if not math.isfinite(height_tolerance) or height_tolerance < 0.0:
-        raise ValueError("height_tolerance must be finite and non-negative")
     plane = analysis_plane
     clipped_polygons = []
     if height_band is None:
@@ -545,6 +724,9 @@ def _polygon_components(
             raise
         # Dense projected faces can defeat floating overlay; retry only the
         # derived union at picometre precision, leaving source vertices intact.
+        _record_projection_warning(
+            "Plan face union topology retry on a 1e-12 plane-unit grid", RuntimeWarning
+        )
         warnings.warn(
             "Plan face union topology retry on a 1e-12 plane-unit grid",
             RuntimeWarning,

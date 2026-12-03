@@ -253,16 +253,29 @@ def _wall_plan(walls, plane, scope):
         if (coverage.get("analysis_plane", plane) != plane or coverage["domain_ref"] != scope["domain"]["id"]
                 or coverage["scope_content_fingerprint"] != scope["content_fingerprint"]):
             raise ValueError("saved wall support differs from the scope or plane")
-        carriers = _unique(fact["carriers"], "source_ref")
+        definitions = _unique(fact["carriers"], "source_ref")
+        carriers, plan_carriers = {}, []
+        for reference, definition in definitions.items():
+            kind = definition["kind"]
+            carrier_type = {"line": AnalyticLineCarrier,
+                "derived_prismatic_wall_longitudinal_axis": AnalyticLineCarrier,
+                "circle": AnalyticCircleCarrier}.get(kind)
+            if carrier_type is None:
+                raise ValueError("saved wall carrier kind is not supported")
+            # Rebuild every carrier through its validated geometry contract,
+            # including excluded carriers with no drawable support. The derived
+            # label records proof origin; the plan uses the geometric line tag.
+            carrier = carrier_type(**definition)
+            carriers[reference] = carrier
+            plan_carriers.append({**carrier.to_dict(),
+                "kind": "line" if isinstance(carrier, AnalyticLineCarrier) else "circle"})
         for interval in fact["support_intervals"]:
-            definition = carriers[interval["carrier_ref"]]
-            kind = {"line": AnalyticLineCarrier, "circle": AnalyticCircleCarrier}[definition["kind"]]
-            carrier = kind(**{key: value for key, value in definition.items() if key != "kind"})
+            carrier = carriers[interval["carrier_ref"]]
             support = SupportInterval(**interval)
             if support.start != interval["start"] or support.end != interval["end"] or not 0 <= support.start < support.end <= carrier.length:
                 raise ValueError("saved wall interval is outside its original analytic carrier")
         result.append({"wall_id": wall_id, "status": fact["status"], "scope_status": coverage["scope_status"],
-                       "support_status": coverage.get("support_status"), "carriers": fact["carriers"],
+                       "support_status": coverage.get("support_status"), "carriers": plan_carriers,
                        "support_intervals": fact["support_intervals"], "source_refs": fact["source_refs"],
                        "failures": fact["failures"]})
     return result
@@ -299,6 +312,7 @@ def _bound_contract(manifest, receipt, contract, input_receipt, saved_facts):
             or manifest["plane"] != plane or manifest["world"] != world):
         raise ValueError("saved source, domain and metric plane/world join differs")
     _source_pin(manifest["source"], world, input_receipt["source_context"], manifest["origin"])
+    _validate_compact_scope_bindings(scope, trends, input_receipt["source_context"])
     ordered_groups = sorted(groups)
     pair_scope = list(combinations(ordered_groups, 2))
     expected = publication._expected_addresses(scene_id, SimpleNamespace(
@@ -337,6 +351,32 @@ def _bound_contract(manifest, receipt, contract, input_receipt, saved_facts):
     if roster != facts["walls"]:
         raise ValueError("published wall roster differs from original wall evidence")
     return rows, recipe
+
+
+def _validate_compact_scope_bindings(scope, trends, source_context):
+    """Join compact current bindings to the independently retained complete scene."""
+    bindings = [item["value"]["provenance"].get("confirmed_scope") for item in trends.values()]
+    bindings.append(source_context.get("current_scope"))
+    for binding in bindings:
+        if binding is not None and (not isinstance(binding, dict) or binding.get("schema") not in {
+                "current-complete-original-scope/1", "current-complete-original-scope/2"}):
+            raise ValueError("saved current scope binding schema is not enrolled")
+    compact = [binding for binding in bindings if isinstance(binding, dict)
+               and binding.get("schema") == "current-complete-original-scope/2"]
+    if not compact:
+        # Historical envelopes retain their original full-scene /1 contract.
+        # Do not rewrite their declarations or their already enrolled bytes.
+        return
+    if len(compact) != len(bindings):
+        raise ValueError("saved compact scope declarations are incomplete or mixed")
+    expected = {"schema": "current-complete-original-scope/2", "fingerprint": scope["content_fingerprint"],
+                "binding": scope["binding"], "admissions": scope["admissions"],
+                "metric_scene_fingerprint": core.fingerprint_evidence_dependency(scope["metric_scene"])}
+    for binding in compact:
+        # A digest is useful only when it is recomputed from the full saved
+        # source scene; IDs or a self-consistent replacement hash are insufficient.
+        if binding != expected:
+            raise ValueError("saved compact scope binding differs from complete retained scope")
 
 
 def _row_indexes(address, row, scene_id, output_id):

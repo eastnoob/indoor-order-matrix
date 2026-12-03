@@ -10,12 +10,13 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from itertools import combinations
+import json
 
 from .confirmed_analysis_scope import ConfirmedAnalysisScope, _scene_content
 from .evidence_package_storage import load_raw_entry, save_raw_output
 from .field_core import (
     EvidenceChannelRecord, EvidencePackage, FieldQuery,
-    FieldResultEnvelope, FieldResultStatus, _freeze, _json_value,
+    FieldResultEnvelope, FieldResultStatus, _canonical_json, _freeze, _json_value,
     build_evidence_package_contract, build_field_result_cache_identity,
     evaluate_evidence_package_freshness, fingerprint_evidence_dependency,
     deserialize_field_result_envelope,
@@ -90,6 +91,20 @@ def _authenticate(current, inputs):
         raise ValueError("current owner must supply actual source identity/context")
     if not isinstance(inputs.trend_query, FieldQuery) or inputs.trend_query.plane != scope.metric_scene.context.analysis_plane:
         raise ValueError("trend query must match the independently current plane")
+    # Compact local-trend provenance is a reference to the complete independently
+    # checked metric scene. Verify it here before source construction or cache;
+    # saved readers repeat the same join against the retained full scope source.
+    compact_bindings = [source.provenance.get("confirmed_scope") for source in inputs.trend_envelopes]
+    compact_bindings.append(inputs.source_identity.get("current_scope"))
+    has_compact = any(isinstance(binding, Mapping)
+        and binding.get("schema") == "current-complete-original-scope/2" for binding in compact_bindings)
+    if has_compact:
+        from .current_scope_entry import scope_binding
+        expected_compact = scope_binding(scope, compact=True)
+        # A compact publication uses one protocol throughout. Missing, unknown or
+        # legacy claims cannot silently omit the complete-scene comparison.
+        if any(_json_value(binding) != expected_compact for binding in compact_bindings):
+            raise ValueError("compact scope binding differs from complete current scope")
     groups, walls, trends = {}, {}, {}
     for fact in inputs.groups:
         if not isinstance(fact, GroupLocalTrendFact) or fact.group_id in groups:
@@ -184,10 +199,11 @@ def _source_envelopes(scene_id, inputs, recipe):
         {SCOPE_CHANNEL: _scope_payload(scope), **walls},
         (*domain_ids, *(ref for fact in inputs.walls for ref in fact.source_refs)),
         {"scope": _scope_payload(scope), "walls": walls}, inputs.source_identity, recipe))
-    # The shared codec preserves complete JSON content but does not rehydrate
-    # AnalysisPlane objects in FieldQuery. Canonicalize that representation on
-    # cold input too, leaving every original serialized channel byte-equivalent.
-    return tuple(sorted((deserialize_field_result_envelope(_json_value(source)) for source in sources),
+    # Use the actual canonical JSON transport on cold input as saved input does.
+    # Native binary64 scalar subclasses (including IFC placement audit values)
+    # then become builtin floats without changing serialized bytes or identities;
+    # the strict reader still rejects Python-only values supplied directly.
+    return tuple(sorted((deserialize_field_result_envelope(json.loads(_canonical_json(source))) for source in sources),
                         key=lambda item: item.cache_identity["identity"]))
 
 

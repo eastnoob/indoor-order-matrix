@@ -8,7 +8,7 @@ from dataclasses import replace
 
 from .field_core import _json_value, fingerprint_evidence_dependency
 
-from .confirmed_analysis_scope import ConfirmedAnalysisScope
+from .confirmed_analysis_scope import ConfirmedAnalysisScope, _scene_content
 
 
 UNSPECIFIED = object()
@@ -41,17 +41,29 @@ def scope_metric_scene(current_owner: Any, scene: Any) -> tuple[ConfirmedAnalysi
     return scope, scope.metric_scene
 
 
-def scope_binding(scope):
-    """Bind complete scope content separately from full-geometry query semantics."""
-    return {"schema": "current-complete-original-scope/1", "fingerprint": scope.content_fingerprint,
-            "binding": _json_value(scope.binding), "admissions": _json_value(scope.group_admissions),
-            "metric_scene": scope.metric_scene.to_dict()}
+def scope_binding(scope, *, compact=False):
+    """Bind complete scope content, optionally retaining its full-scene digest."""
+    if type(compact) is not bool:
+        raise TypeError("compact scope binding must be a boolean")
+    metric_scene = _scene_content(scope.metric_scene) if compact else scope.metric_scene.to_dict()
+    binding = {"schema": "current-complete-original-scope/2" if compact else "current-complete-original-scope/1",
+               "fingerprint": scope.content_fingerprint, "binding": _json_value(scope.binding),
+               "admissions": _json_value(sorted(scope.group_admissions, key=lambda item: item.group_id)
+                                         if compact else scope.group_admissions)}
+    # Local-trend publications retain both complete scenes in their single scope
+    # source. Per-group provenance can bind that exact content without copying
+    # every mesh into every envelope; no currentness or geometry check is skipped.
+    if compact:
+        binding["metric_scene_fingerprint"] = fingerprint_evidence_dependency(metric_scene)
+    else:
+        binding["metric_scene"] = metric_scene
+    return binding
 
 
-def scoped_identity(scope):
+def scoped_identity(scope, *, compact_scope=False):
     """Derive the factual source namespace from independently observed scene content."""
     return {"id": "current-scene:" + fingerprint_evidence_dependency(scope.original_scene.to_dict()),
-            "current_scope": scope_binding(scope)}
+            "current_scope": scope_binding(scope, compact=compact_scope)}
 
 
 def label_result(result, currentness, scope=None):
@@ -71,9 +83,9 @@ def label_result(result, currentness, scope=None):
     return result
 
 
-def mark_envelopes(envelopes, currentness, scope=None):
+def mark_envelopes(envelopes, currentness, scope=None, *, compact_scope=False):
     """Keep raw observations intact while binding publication provenance/identity."""
-    binding = None if scope is None else scope_binding(scope)
+    binding = None if scope is None else scope_binding(scope, compact=compact_scope)
     marked = []
     for envelope in envelopes:
         identity = dict(envelope.cache_identity)
@@ -119,7 +131,7 @@ def require_same_facts(supplied, expected, message):
         raise ValueError(message)
 
 
-def current_trend_sources(scope, supplied=None, *, query=None):
+def current_trend_sources(scope, supplied=None, *, query=None, compact_scope=False):
     """Rebuild real trend sources from one validated snapshot and authenticate inputs."""
     from . import group_trend_alignment_field as trend
     from .field_core import FieldQuery
@@ -132,7 +144,7 @@ def current_trend_sources(scope, supplied=None, *, query=None):
         raise ValueError("current trend query plane differs from the current scene")
     query = replace(query, plane=scope.metric_scene.context.analysis_plane)
     metadata = (sources[0].cache_identity if sources else dict(input_fingerprint="current-body",
-                source_fingerprint=scoped_identity(scope)["id"], recipe_fingerprint="group-trend/1",
+                source_fingerprint=scoped_identity(scope, compact_scope=compact_scope)["id"], recipe_fingerprint="group-trend/1",
                 algorithm_version="group-trend/1", schema_version="group-trend/1"))
     options = {name: metadata[name] for name in ("input_fingerprint", "source_fingerprint", "recipe_fingerprint",
                                               "algorithm_version", "schema_version")}
@@ -144,7 +156,7 @@ def current_trend_sources(scope, supplied=None, *, query=None):
             ("target", "query", "raw_status", "channel_set", "value", "support", "source_ids")}
             for row in rows), key=lambda row: row["target"]["id"])
         require_same_facts(facts(sources), facts(expected), "trend envelopes differ from current scoped facts")
-    return mark_envelopes(expected, "current", scope)
+    return mark_envelopes(expected, "current", scope, compact_scope=compact_scope)
 
 
 def normalize_envelopes(envelopes):

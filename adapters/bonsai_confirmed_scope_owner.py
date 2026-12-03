@@ -198,7 +198,7 @@ class BonsaiConfirmedScopeOwner:
             from features.group_local_trend_evidence_package import LocalTrendCurrentInputs
         from .ifc_local_trend_geometry import prepare_confirmed_wall_support_roster
         query = FieldQuery(frame="world", plane=scope.metric_scene.context.analysis_plane)
-        trends = current_trend_sources(scope, query=query)
+        trends = current_trend_sources(scope, query=query, compact_scope=True)
         groups = build_group_local_trend_facts(scope, trend_envelopes=trends, trend_query=query,
                                                selected_analysis=selections)
         directions = (() if self.analysis_source is None else
@@ -206,7 +206,7 @@ class BonsaiConfirmedScopeOwner:
         walls = prepare_confirmed_wall_support_roster(scope, source_directions=directions,
                                                      enclosure=prepared["b2"])
         return LocalTrendCurrentInputs(scope=scope, trend_query=query, trend_envelopes=trends,
-            groups=groups, walls=walls, source_identity=scoped_identity(scope), selected_analysis=selections)
+            groups=groups, walls=walls, source_identity=scoped_identity(scope, compact_scope=True), selected_analysis=selections)
 
     def prepare_form_scale_qualification(self, scope):
         """Read only admitted owned Analysis evidence or preserve honest unavailability."""
