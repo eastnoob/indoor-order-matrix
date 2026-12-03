@@ -1,10 +1,151 @@
 # 软件架构
 
-**阶段 2 优先级调整（2026-12-01）。**用户明确暂缓全空间排列契约 `.6`
-与实现 `.6d`：继续保留在 checklist，标为未完成，但移除阶段 2 完成必要条件。
-当前集中完成阶段 2 的现有证据、读数及现实解释性决策；独立子 chat 先讨论
-既有 `position_grammar`、OCTA 模板/位置偏离及模式契合判据，不恢复新包实现。
-这是排期与门条件调整，没有运行时或接口变更。详见[当前优先级与通过条件](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)。
+**Task6 原生输出路径已本地验收（2026-12-03）。**JJ 提交
+`1c9644edc022c95bcbe338dcb341f67dbca0b372` 新增只读固定源入口
+`scripts/design/group_level/run_group_local_trend_ifc.py`：验证路径／字节／项目和
+原 IFC 身份，通过注入的 `CurrentBonsaiIfcProvider` 与持续会话调用已接受 owner；
+生产 provider 注册仍开放。`group_local_trend_saved.py` 以独立 manifest pin
+核对原始收据、七角色合同、scope／plane／source 及完整长表和 Body 图面。
+`render_group_local_trend_preview.py` 只读保存结果，在同一米制图面显示原组对、
+原组墙贡献，以及 A/B 各自的组、墙、综合、核心节点和全场覆盖。组墙图保留四个
+发布贡献字段及其独立状态。各读数链接精确地址、误差界、覆盖与来源收据。
+保存端按已登记的 `/1`、`/2` renderer 身份验证，预览 manifest 分别记录保存时身份和
+实际执行的渲染代码字节。Task 7 对受控数据的 157 项相关检查通过，旧 pin 和全部
+13 个原产物保持逐字节一致。最终独立复审与版本以[实施证据](project/evidence/group-local-trend-adaptation-implementation.md#task-7-final-delivery-fix-and-bounded-evidence-2026-12-03)指向的收据为准。
+独立初验的原生完整 Analysis 交接缺少世界变换凭据；共享精确 reader 在实际
+转换与几何校验后记录该凭据，owner 保护不变。R1 独立原失败探针及 224 项通过，
+SPEC PASS／QUALITY Approved，另行逐面核对两份 Analysis 世界坐标。真实当前域、原墙
+归属、浏览器交互、实际图面和感知验收继续开放。
+
+**统一范围门已本地验收（2026-12-03）。**Task5 在独立初验及四轮修复后，
+56 个冻结路径通过 SPEC PASS／QUALITY Pass，定向 JJ 提交
+`15c4646e6d607c42fd34a53ca1e380114d8a79f4`。最终独立 233 项与三项原回归
+探针通过；缺失 Space、外来距离来源／平面、typed Analysis owner、native 精确
+样本与重叠 Body 的原始缺陷及会话并发缺陷均有保留证据。无 reducer 状态的准入
+拒绝仍推进观测 epoch，保留原确认绑定并阻止较旧 capture 发布；新有效观测可恢复。
+这不是实际 live runtime 接通或整项目全绿结论。初验与各轮命令见
+[实施证据](project/evidence/group-local-trend-adaptation-implementation.md)。
+
+**旧包统一范围门已接受地图（2026-12-03）。**隔离工作线已接受
+`features/current_scope_entry.py`，集中执行 required-owner 复核、完整 scope／来源
+比较、Body 投影和 retained 外层标注；趋势／几何、轴势及 ports、距离及 ports、
+Form＋Scale、Grid 和 scene Grid 的 current 入口接入该门。纯计算 worker 和显式
+`*_from_retained_facts` 保留事实回放语义，历史输出不能借此成为当前授权。
+`adapters/blender_analysis_session.prepare_domain_revalidation_inputs` 抽出域操作的
+现有身份推导；`adapters/bonsai_confirmed_scope_owner.py` 的
+`BonsaiScopeObservation`、`BonsaiScopeSession` 与 `BonsaiConfirmedScopeOwner`
+负责 capture/context、完整 prior／epoch 比较、成功／拒绝状态保存，以及最终
+scope 返回前的 admitted-only exact Analysis 安装／复核。距离的可选
+`publication_scope` 单独绑定发布依赖，不改 native source／query／sample 身份；
+Body 投影保留完整原成员分片。生产 capture／持续 UI session／IFC provider
+尚未接通；完整既有回归已执行：4264 通过、58 跳过、19 失败、10 准备错误。
+69 个已接受文件退出后匹配；8 个失败节点在历史／精确父版本复现，其余 21 项
+因输入缺失无法检查目标行为，详见实施证据。主目录未集成。
+
+**本地适配发布层已本地验收（2026-12-03）。**独立 JJ 提交
+`1a77cfd214eb444aa67ba881e97fba2c3fc84575` 新增本地趋势包与冷暖共用发布校验。
+当前 owner 先复核最终 scope，再准备并核对完整事实，然后才构建来源／查缓存；raw
+保留原组对、组墙、节点及全场 A/B、四流、覆盖与数值误差收据，processed 默认未配置。
+scope 审计须与独立当前 scope／组／墙事实比较，不能用待验审计自证。
+该缺陷修复后的独立 43 项和公开 API 拒绝／重建／零工作暖命中探针通过，
+SPEC PASS／QUALITY Approved；初评共享范围 162 项与单独原 child control 1 项保留。
+三个提交文件逐字节匹配验收快照。Task5 owner 与旧包入口现已本地验收；
+Task6 真实当前 IFC／域／图面与感知验收仍未完成，主目录未集成。
+下方“候选未验收”为按时间保留的历史，不覆盖本条当前状态。
+
+当前隔离工作线的 `.6e` 模块接缝如下。Tasks 1–5 和 Task 6 原生输出路径已本地
+验收；实际 live provider 接线仍开放。
+
+| 模块 | 已接受职责与出口 |
+| --- | --- |
+| `features/confirmed_analysis_scope.py` | `prepare_confirmed_analysis_scope` 重放当前域确认，完整原组 Body 正面积准入，返回不可变 `ConfirmedAnalysisScope`；不是当前身份的独立采集者。 |
+| `adapters/ifc_analysis_geometry.py`、`ifc_local_trend_geometry.py` | 完整选定 Analysis 的只读提取／原 owner 核对与保守墙向、支撑证据准备；现有 F+S runner 复用前者。 |
+| `features/group_local_trend_inputs.py`、`group_local_trend_wall_geometry.py` | 完整原组事实和有限原墙 carrier／支撑；未知物理对应保留缺失。 |
+| `features/group_local_trend_adaptation.py`、两个 numerics helper | 纯 A/B、四因子与原墙长度积分、节点／等组全场及误差收据，不调用 IFC 或 current owner。 |
+| `features/group_local_trend_evidence_package.py` | `LocalTrendCurrentInputs`、包工厂和 `run_group_local_trend_package`；强制 owner 先复核，再比较完整事实，绑定七角色契约与缓存。 |
+| `features/group_local_trend_publication.py` | 原组对／节点／全场 raw 地址、直接来源链与冷暖共用 `validate_local_trend_publication`；不重算数值核。 |
+| `features/current_scope_entry.py` | current owner 前置复核、完整 scope／来源比较、保留原成员分片的 Body 投影及明确 retained 路径。 |
+| `adapters/bonsai_confirmed_scope_owner.py` | 持续会话 epoch／prior 比较、观测拒绝持久化、准入后 Analysis 安装及 final scope 准备；实际 capture／IFC provider 由应用提供。 |
+| `scripts/design/group_level/run_group_local_trend_ifc.py` | 只读固定源入口，经应用注入的 provider 接入当前 owner，产出保存结果。 |
+| `scripts/design/group_level/group_local_trend_saved.py`、`render_group_local_trend_preview.py` | 独立 pin 及已登记的发布时视图身份绑定只读回放。实际 renderer 另记身份；原组对、原组墙贡献、四流节点和全场共同消费保存的米制图面与读数。 |
+
+方向事实来自既有趋势源；距离使用本核的完整 Body 并集质心路径，没有另接外部距离
+发布消费口。raw 的数学派生量仍是主发布结果，包外长表／图面只读它们。features
+通过 owner 端口依赖事实，不导入 adapter 或 design runner；Task5 已接受 owner
+适配类与旧包门，Task 6 已交付当前源 runner 和固定 pin 的保留读入口，实际 live
+接线仍开放。
+
+**本地适配发布接缝实施中（2026-12-03，候选未验收）。**Task 1–3 的本地验收不变。
+Task 4 要求 owner 先返回独立复核后的最终 `ConfirmedAnalysisScope`，再由
+`prepare_local_trend_inputs(scope)` 准备绑定同一 scope 的事实。准入后的精确
+Analysis 安装／重放与最终复核属于 adapter owner；发布层不复制安装算法，
+也不接受准备 bundle 改写 scope。拟建缓存入口每次先复核当前上下文，再绑定
+完整事实并查缓存；普通无密钥校验和不认证任意重算哈希的分值。旧入口改造与
+真实当前 IFC／图面仍未验收，主目录未集成，root 统一执行验收后的 JJ 检查点。
+
+**本地适配数值核已本地验收（2026-12-03）。**独立 JJ 提交
+`ae027b4db7cb7e8c399c642a08d284bebc4d95b4` 新增
+`features/group_local_trend_adaptation.py`、`group_local_trend_numerics.py` 与
+`group_local_trend_wall_numerics.py`。纯核入口
+`calculate_local_trend_adaptation(scope, groups, walls, *, euclidean_pairs=None)`
+产出不可变的组对／组墙／节点／等组全场 A/B 读数、公共尺度、独立覆盖与向外误差界；
+`local_trend_adaptation_recipe()` 可在缓存前绑定固定数值政策。
+已知零汇总缺陷经一轮修复，独立 25 项与数学探针通过，SPEC PASS／QUALITY Approved。
+初轮宽集 231 通过、1 历史跳过，包含明确记账的只读历史 JSON 定位适配。
+有界算术以给定几何事实为条件；包发布、当前入口改造及真实 IFC／图面／感知仍未验收，
+主目录尚未接入。下方旧阶段说明按日期保留。
+
+**本地适配事实层已本地验收（2026-12-03）。**独立 JJ 工作线的
+`dcc7aad409c7d0852f656ef70ccf818719d363eb` 新增
+`features/group_local_trend_inputs.py`（完整原组 Body 并集质心、认证
+overall_group_axis、原成员自身高均值和 U/E/C）、
+`features/group_local_trend_wall_geometry.py`（不可变有限线／圆载体、规范支撑与
+原墙审计）和 `adapters/ifc_local_trend_geometry.py`（原 IFC owner 核对、选定
+Analysis、墙向及确认域真实支撑）。共享精确 Analysis reader 位于
+`adapters/ifc_analysis_geometry.py`，原 Form＋Scale runner 复用它。
+局部已证长度不能代替整墙总长／预算；复杂曲面映射、非凸墙高和缺失来源保持
+不可用。独立四模块 139 通过、1 历史样本跳过，SPEC PASS／QUALITY Approved。
+数值核、包发布、旧入口改造及真实当前 IFC 域／图面仍未完成；主目录未集成此工作线。
+
+**本地适配实施进度（2026-12-03，部分）。**隔离工作线已独立核验并本地提交
+`features/confirmed_analysis_scope.py`（`46994497a8aa3096e850e41df470df9c24653246`）：
+先复核当前域确认与失效事件，再按完整原组 Body 投影的正面积交集准入，输出完整
+原组的 `metric_scene` 和不可变审计绑定。该快照不能自证当前；业务入口仍须重算当前
+身份、保存成功／拒绝携带的会话状态。墙／组事实准备已在上述 Task 2 接受；数值核、
+发布缓存与旧包改造尚未完成。[实施证据](project/evidence/group-local-trend-adaptation-implementation.md)
+保留具体测试与剩余缺口。下方“设计、未实现”条目是本轮实施前的设计基线；阶段2仍跳过、未完成。
+
+当前工作线已恢复为 `.worktrees/local-trend-adaptation-jj-20261203` 的独立
+非 colocated JJ 仓库，精确保留已验收 Task 1 的祖先与原 Git 回退证据。
+主目录默认 change 未快照或改写；Task 2 与 Task 3 随后均已独立验收。
+任务内已验收书签仅指向独立核验后的提交；迁移本身不代表包功能验收。
+
+**本地趋势适配 R55 的原设计基线（2026-12-02）。**[完整方案](superpowers/specs/2026-12-02-group-local-trend-adaptation-design.md)取代讨论笔记 R49–R54 的冲突算法候选，提出原组离散 A/B 场、显式四因子作用量、原墙唯一预算及沿墙距离积分。B4 域已扣除墙实体，墙筛选须含全部边界环真实结构支撑；`wall_source_refs` 可能覆盖整个相连墙网。当前能力和验收边界见本页开头。阶段 2 仍跳过、未完成，`.6d` 暂缓，`.6f` 和阶段 3 不启动。
+
+**确认region统一运行门（2026-12-02，要求已定、改造未实施）。**用户要求模型级
+分析的对象准入资格与查询位置始终由设定好的确认域约束，并评估／推进此前各包接入。该region复用
+已有B4围合候选→明确确认→`AnalysisDomain`；原生`IfcSpace`生成／采用是另一路
+已有能力，Saved Region存盘／选择不恢复当前确认。自由空间／路径已有精确域
+约束；趋势、势、Form＋Scale、Grid及独立欧氏入口尚无统一范围门，不能声称
+当前代码已整体满足。拟在模型准备／业务facade／runner、当前缓存读取前核验
+来源／平面／域几何／确认与freshness，形成原组准入scope；数值kernel保持只消费
+显式输入，`field_core`不加入墙域几何规则。无有效域拒绝模型级运行，不回退全场。
+R29已确定正面积跨界家具组纳入且保留完整成员及几何；R30已确定零面积边界接触只保留审计、不进入数值计算。
+不能裁片重算PCA或形态。
+Form＋Scale／Grid既有完整几何query保护须保留，范围绑定不能简单等同于
+`FieldQuery.domain_id`。scope变化重建组对和范围聚合／加工，缓存复用仍需当前
+域发布核验；历史产物保留。`.6e`墙参照另保留域内墙与生成围合墙，不扩大被评域。
+B4生成／确认是前置准备，不要求自身先有确认域。详见[主清单G0–G5](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#confirmed-region-scope-gate-20261202)
+及[改造草案](superpowers/plans/2026-12-02-confirmed-analysis-domain-scope-gate.md)。
+本次只同步设计与现状，不批准本地适配评分或恢复暂停任务。
+
+**阶段 2 跳过与新包排队（2026-12-01）。**用户明确将阶段 2 当前标为跳过、
+未完成；已完成子项与历史证据保留，未完成项不自动补勾或启动阶段 3。全空间排列
+契约 `.6` 与实现 `.6d` 继续保留为未完成，移除阶段 2 完成必要条件；新增 `.6e`
+本地趋势适配包和 `.6f` 视域遮挡包也作为未勾选的设计/完成任务排队。用户单独授权
+新独立子 chat 先讨论 `.6e` 设计；阶段 2 整体仍跳过，不恢复 `.6d` 或启动新包实现。
+这是排期与门条件调整，没有运行时或接口
+变更。详见[当前 checklist 与通过条件](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)。
 Grid 最终位置保持暂停，Form + Scale 既有交互/实物标定未决保持开放。
 
 **Form + Scale 已本地接入主目录（2026-12-01）。** 原实现历史与 owner 接收

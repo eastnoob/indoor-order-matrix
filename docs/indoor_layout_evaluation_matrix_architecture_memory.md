@@ -1,12 +1,180 @@
 # Indoor Layout Matrix Architecture Memory
 
-**Stage 2 priority / arrangement deferral, 2026-12-01:** the user explicitly
-defers whole-space arrangement contract `2B.6` and implementation `2B.6d`.
-Keep both unchecked in the checklist, but remove them as necessary conditions
-for Stage 2 completion; do not mark them complete or delete their history.
-Current work prioritizes Stage 2's remaining evidence/readout and reality-review
-decisions. A separate child chat will discuss existing arrangement code and fit
-criteria with the user; this does not resume new package design/implementation.
+**Task6 native output locally accepted, 2026-12-03:** JJ commit
+`1c9644edc022c95bcbe338dcb341f67dbca0b372` adds the pinned IFC
+runner and strict independently pinned saved reader. The initial Task 6
+delivery had 178 passing checks and 13 controlled artifacts. Its parsed native
+IFC probe exposed missing explicit world-transform provenance for exact
+world-metre Analysis meshes. Producer-only R1 passed independent SPEC/QUALITY,
+the unchanged native probe and 224 affected tests, with independent authored-face
+world-coordinate readback. The millimetre/nonidentity placement regression keeps
+all selected Analysis parts and the whole crossing original. The full
+4,351-test regression exited before the shared reader was edited; all69
+accepted path hashes matched immediately after exit. Its actual result is
+4,264 passed, 58 skipped, 19 failed and10 setup errors. Eight failing nodes
+reproduce historical/exact-parent outcomes;21 checks stop on missing inputs.
+The Task 7 delivery fix exposes saved A/B group-pair readings and original-wall
+contributions alongside the complete metre plan. Group, wall, combined and core
+nodes and scene coverage have independent saved views. The reader accepts
+enrolled `/1` and `/2` provenance with independent publication pins. Each new
+preview carries the saved provenance and actual renderer bytes separately.
+The final six-module run passed 157 tests, and controlled static inspection
+matched the original pin and all 13 historical artifacts. See the
+[implementation evidence](project/evidence/group-local-trend-adaptation-implementation.md#task-7-final-delivery-fix-and-bounded-evidence-2026-12-03)
+for the exact findings, final fix and scoped independent acceptance receipt.
+Production current provider/session registration, actual Body/wall/domain replay,
+browser interaction, actual visuals and perceptual acceptance remain open.
+The bounded exact Task4-parent controls reproduce all four designated
+cache migration/distance concurrency failures; detailed full-suite classification
+and the zero-test/exit5 OCTA smoke are retained in the implementation evidence.
+
+**Shared current-scope gate locally accepted, 2026-12-03:** Task5 commit
+`15c4646e6d607c42fd34a53ca1e380114d8a79f4` binds 56 independently reviewed paths.
+The initial five source/Space/Analysis/native/plane findings and subsequent owner
+interleavings were repaired without discarding their failing probes. Final R4
+SPEC PASS / QUALITY Pass: 233 tests plus reverse-order, R1 CAS and R2 admission
+probes passed. Stateless admission refusal advances observation epoch while
+preserving reducer/active/binding; stale captures cannot republish, and fresh
+valid capture recovers. Root reread every committed byte against tested snapshots
+before moving the task-local accepted bookmark. Production live wiring and real
+current IFC/domain/visual/perceptual acceptance remain open.
+
+**Shared current-scope gate map, 2026-12-03 (locally accepted):** actual
+Task5 bytes now include `features/current_scope_entry.py`, required-owner current
+entries and explicitly non-current retained routes for the earlier packages.
+`prepare_domain_revalidation_inputs` shares existing adapter derivation;
+`adapters/bonsai_confirmed_scope_owner.py` owns observation/session/final-scope
+preparation. Optional distance `publication_scope` binds publication separately
+from native source/query/sample identity, and Body projections preserve complete
+per-member parts. Actual capture, persistent UI-session and IFC providers remain
+application wiring gaps. Task 6 has a locally accepted native runner and pinned
+saved readback. Root alone writes versions. Earlier dated candidate notes below
+record their original checkpoints.
+
+**Local-adaptation publication locally accepted, 2026-12-03:** isolated JJ commit
+`1a77cfd214eb444aa67ba881e97fba2c3fc84575` adds package publication and its shared
+cold/warm validator. Current owner revalidation and fact comparison precede
+source/cache access; raw retains original pair/node/scene A/B, group/wall/combined/
+core, full numerical receipts and expected form/style/trend versus actual trend.
+Processed remains unconfigured. An independently reproduced scope-audit binding
+defect was repaired; final independent 43 tests and a public-API refusal/rebuild/
+zero-work warm probe pass, SPEC PASS / QUALITY Approved. Initial shared coverage
+is 162 plus the original child control's one pass through a documented same-source
+namespace bootstrap. Root reread exactly three committed byte streams against
+the tested snapshots and advanced only the task-local accepted bookmark. Task5
+now implements the real owner/prior-entry gate; Task6 current IFC/domain and visual
+acceptance remain pending. Main is not integrated; Stage2 remains skipped/unfinished.
+
+**Local-adaptation publication boundary in progress, 2026-12-03:** Tasks 1–3
+remain locally accepted; Task 4 is an unaccepted working candidate. Its required
+owner port first returns the independently revalidated final
+`ConfirmedAnalysisScope`, then prepares local-trend inputs bound to exactly that
+scope. Any admitted-only exact Analysis installation/replay stays inside the
+adapter owner before scope return; package features do not duplicate it or let
+the preparation bundle extend consent. The planned publication binds complete
+current facts and revalidates before every cache lookup. Ordinary unkeyed cache
+checksums do not attest arbitrarily rehashed scores. Prior-package retrofit and
+real current-domain/visual acceptance are still pending. Root alone writes local
+JJ checkpoints after freeze and independent acceptance; main is not integrated.
+
+**Local-adaptation numerical kernel locally accepted, 2026-12-03:** isolated
+own-JJ commit `ae027b4db7cb7e8c399c642a08d284bebc4d95b4` adds
+`group_local_trend_adaptation` and focused Decimal/wall numerical helpers.
+`calculate_local_trend_adaptation(scope, groups, walls, *, euclidean_pairs=None)`
+returns immutable pair/group-wall/node/scene A/B readings, scales, coverage and
+outward error receipts. `local_trend_adaptation_recipe()` binds its fixed numerical
+policy before cache access. One independently found known-zero aggregation defect
+was repaired; final focused 25 tests and the independent mathematical probe pass,
+SPEC PASS / QUALITY Approved. Initial wider candidate coverage is 231 passed and
+one historical skip with a documented read-only fixture locator adaptation.
+Arithmetic bounds are conditional on supplied geometry facts, not physical or
+perceptual validation. Package publication/current-entry retrofit and actual
+current-domain IFC/visual acceptance remain unfinished; main is not integrated.
+
+**Local-adaptation facts locally accepted, 2026-12-03:** isolated own-JJ commit
+`dcc7aad409c7d0852f656ef70ccf818719d363eb` adds complete original-group facts,
+immutable line/circle wall carriers and conservative physical support preparation.
+`group_local_trend_inputs` uses Body union centroid, authenticated overall axis,
+complete-member own-height mean and U/E/C. `ifc_local_trend_geometry` owns IFC
+identity/Analysis/axis/source mapping; the shared exact Analysis reader now lives
+in `adapters/ifc_analysis_geometry.py` and is reused by the existing Form + Scale
+runner. Known partial wall support is not a complete original-wall budget.
+Unproved curved correspondence or related physical height remains unavailable.
+Independent SPEC PASS / QUALITY Approved, 139 tests passed and one historical IFC
+smoke-fixture skip. Scoring/publication/entry retrofit and actual current-domain
+IFC/visual acceptance remain unfinished; this workline is not integrated into main.
+
+**Local-adaptation implementation workline, 2026-12-03 (partial):** the isolated
+workline has locally accepted `features/confirmed_analysis_scope.py`, commit
+`46994497a8aa3096e850e41df470df9c24653246`. It revalidates current domain consent,
+preserves observed-payload invalidation, and admits complete original groups by
+positive-area Body-footprint intersection before later source construction.
+Its receipt is a snapshot, not independent currentness authority; callers must
+derive current identities and retain success/error session state. Geometry,
+scoring, package publication and prior-entry retrofit remain unfinished.
+[Implementation evidence](project/evidence/group-local-trend-adaptation-implementation.md)
+records exact scope and limitations. The design-only entries below describe
+the prior design baseline; Stage 2 remains skipped/unfinished.
+
+The active task workline now uses its own non-colocated JJ repository at
+`.worktrees/local-trend-adaptation-jj-20261203`, preserving accepted Task 1 ancestry
+and original Git-fallback evidence. Main's default change was not snapshotted or
+rewritten. Geometry facts and the numerical kernel were subsequently accepted at
+`dcc7aad4` and `ae027b4d`. The task-local accepted bookmark stays
+on independently verified commits. The implementation evidence owns the exact
+recovery reason, transfer hashes and remaining verification gates.
+
+**Local-adaptation R55 original design baseline, 2026-12-02:** the
+[complete proposal](superpowers/specs/2026-12-02-group-local-trend-adaptation-design.md)
+supersedes conflicting R49–R54 algorithm candidates. It specifies original-group
+A/B node fields, fixed four-factor influence, one budget per original wall and
+length-measure distance integration. Current implementation and verification are
+recorded above.
+B4 subtracts structural mass from the domain; wall admission must therefore include
+true structural support along every boundary ring, including interior wall holes.
+Existing wall_source_refs can describe a whole connected supporting component,
+not just the selected contour's generating walls. Actual-source attribution and
+wall Axis/support registration still need qualified production evidence.
+Stage 2 remains skipped and unfinished. `.6d` remains deferred, with `.6f` and
+Stage 3 unstarted.
+
+**Confirmed-region execution requirement, 2026-12-02 (required, retrofit pending):**
+the user requires model-level package analysis eligibility and query locations
+to stay within the explicitly selected, currently valid analysis domain and asks to assess/progress a common
+entry gate for prior packages. The remembered wall-enclosure feature is existing
+B4: a confirmed inferred candidate can become `AnalysisDomain` without creating
+an IFC entity; native `IfcSpace` creation/adoption is a separate supported route.
+A saved Region or old candidate name does not restore a current confirmation.
+Free-space/path already enforce domain constraints, but trend, axis potential,
+Form + Scale, Grid and standalone Euclidean entry points do not yet share this
+gate. Validate current source/plane/domain bindings before model-level computation
+and current-cache reuse/publication; do not fall back to whole-scene execution.
+Scope admission must preserve complete original groups and their measurements;
+R29 confirms that a group with positive-area crossing may be admitted while its
+complete contracted geometry is measured; R30 confirms that zero-area boundary
+contact is retained for audit only and excluded from numeric field inputs. Do not set
+`FieldQuery.domain_id` blindly: Form + Scale and Grid currently protect unclipped
+geometry/PCA queries. The gate belongs in model preparation/business entries,
+not `field_core`; enclosure generation/confirmation remains a prerequisite.
+Local-adaptation wall references retain the confirmed D21 union of interior walls
+and generating enclosure walls, without enlarging the evaluated domain. Rebuild
+scope-dependent aggregates/processors; reuse intrinsic facts only under their
+true dependencies and revalidate the current publication scope. The
+[master G0–G5 checklist](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#confirmed-region-scope-gate-20261202)
+and [retrofit draft](superpowers/plans/2026-12-02-confirmed-analysis-domain-scope-gate.md)
+record the work. No runtime retrofit is implemented by this note; `.6e` scoring,
+Stage 2/3, arrangement, view-obstruction and Grid final-position status do not change.
+
+**Stage 2 skip / package queue update, 2026-12-01:** the user keeps Stage 2
+skipped and unfinished. Completed Stage 2 subitems and evidence remain intact;
+unfinished items stay unchecked and do not automatically start Stage 3. The user
+also explicitly defers whole-space arrangement contract `2B.6` and implementation
+`2B.6d`: keep both unchecked, remove them as necessary conditions for Stage 2
+completion, and do not mark them complete or delete their history. New checklist
+candidates `.6e` local trend adaptation and `.6f` view-obstruction are retained
+as design-and-completion tasks, also unchecked. The user separately authorizes
+a new child chat to discuss `.6e` design first while Stage 2 stays skipped;
+this does not resume `.6d` or start either new package's implementation.
 The [maintained priority and gates](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#stage2-current-priority-20261201)
 supersede earlier ordering suggestions. Grid final position remains paused;
 existing Form + Scale acceptance/calibration limitations remain open.
@@ -1138,6 +1306,11 @@ Any project work must use the software architecture map to decide what to write,
 Read `docs/room_analysis_model_development_standard.md` when adding a model layer or metric.
 Read `docs/room_analysis_model_interface.md` only when changing the exported `room_analysis_model` shape.
 Read `docs/superpowers/specs/2026-07-22-local-reference-field-research-note.md` before implementing local reference, boundary cue, surface cue, or subject-cue relation features.
+The historical July reference is absent in the inspected 2026-12-03 checkout.
+For the authorized `.6e` workline, use the available
+[R55 design](superpowers/specs/2026-12-02-group-local-trend-adaptation-design.md),
+its implementation plan and actual source/test inspection; record this missing
+historical prerequisite rather than manufacturing its content.
 Use `docs/indoor_layout_evaluation_matrix_task_status.md` as a history ledger only when auditing old decisions; do not load it by default for ordinary feature work.
 
 ## Layer Contract

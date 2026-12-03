@@ -23,11 +23,17 @@ else:
 
 
 MANIFEST = "manifest.json"
-VIEW_VERSION = "group-local-trend-preview/1"
 SOURCE_IFC = "current-pinned-ifc"
 CONTROL = "controlled-fixture"
 FILES = ("raw_receipt.json", "contract.json", "status.json", "input_receipt.json",
          "long_results.json", "audit.json", "plan_geometry.json")
+
+# These are explicitly enrolled releases of the saved publisher's view contract.
+# A new renderer can reread either release without retroactively altering it.
+ENROLLED_VIEWS = (
+    ("group-local-trend-preview/1", 15432, "b5dfffc2e505cfc7e0a62b8bff81306e5620464b5308fb76283cc3388f25dc7c"),
+    ("group-local-trend-preview/2", 25287, "9dc19a7f5f92257461323e7b6c54ee130e7b10350097d94905ad1909158c6a1f"),
+)
 
 
 @dataclass(frozen=True)
@@ -89,10 +95,10 @@ def body_mesh_digest(*, vertices, triangles, units, world_transform, blender_wor
     return core.fingerprint_evidence_dependency(values)
 
 
-def _preview_identity():
-    """Bind the exact corresponding renderer implementation with the publication."""
-    path = Path(__file__).with_name("render_group_local_trend_preview.py")
-    return {"version": VIEW_VERSION, "implementation": artifact_identity(path.read_bytes())}
+def _view_identity(enrollment):
+    """Encode one enrolled saved-view provenance record in the original manifest shape."""
+    version, size, digest = enrollment
+    return {"version": version, "implementation": {"bytes": size, "sha256": digest}}
 
 
 def _source_pin(source, world, source_context, origin):
@@ -433,7 +439,7 @@ def save_local_trend(directory, result, *, scene_id, source, origin):
     context = result["scope"].original_scene.context
     manifest = {"schema": "local-trend-saved/1", "origin": origin, "scene_id": scene_id, "source": source,
                 "plane": context.analysis_plane.to_dict(), "world": core._json_value(context.world_coordinate_system),
-                "scope_fingerprint": result["scope"].content_fingerprint, "view": _preview_identity(),
+                "scope_fingerprint": result["scope"].content_fingerprint, "view": _view_identity(ENROLLED_VIEWS[-1]),
                 "package_identity": contract["package_identity"], "receipt_fingerprint": receipt["receipt_fingerprint"],
                 "output_identity": receipt["raw_output"]["output_identity"],
                 "payload_fingerprint": receipt["raw_output"]["payload_fingerprint"]}
@@ -465,11 +471,15 @@ def load_saved_local_trend(directory, *, manifest_sha256):
         raise ValueError("saved manifest does not match its independently supplied SHA-256")
     try:
         manifest = strict_json(payload)
+        # Enrollment describes a known saved publisher release. Rendering is
+        # a later operation and records the exact bytes it actually uses.
         if (set(manifest) != {"schema", "origin", "scene_id", "source", "plane", "world", "scope_fingerprint",
                               "view", "package_identity", "receipt_fingerprint", "output_identity",
                               "payload_fingerprint", "artifacts"}
                 or manifest["schema"] != "local-trend-saved/1" or manifest["origin"] not in {SOURCE_IFC, CONTROL}
-                or set(manifest["artifacts"]) != set(FILES) or manifest["view"] != _preview_identity()):
+                or set(manifest["artifacts"]) != set(FILES)
+                or not any(json_bytes(manifest["view"]) == json_bytes(_view_identity(enrollment))
+                           for enrollment in ENROLLED_VIEWS)):
             raise ValueError("saved manifest schema, artifact roster or renderer differs")
         decoded = {}
         for name in FILES:

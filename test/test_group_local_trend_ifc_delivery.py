@@ -3,7 +3,10 @@
 from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from hashlib import sha256
+from html import unescape
+from math import cos, radians, sin
 from pathlib import Path
+import re
 from types import SimpleNamespace
 from xml.etree import ElementTree
 
@@ -64,7 +67,7 @@ def _control_owner(*, partial=False, empty=False):
     return owner
 
 
-def _rich_control_owner():
+def _rich_control_owner(*, distinct_pair=False):
     """Build a controlled domain with a hole, a multipart Body and excluded originals."""
     owner = _control_owner()
     scene = owner.scene
@@ -89,6 +92,15 @@ def _rich_control_owner():
             AuthoredGroup("outside", None, ("outside_table",), "furniture_group"),
             AuthoredGroup("boundary", None, ("boundary_table",), "furniture_group"),
             AuthoredGroup('group:"未解"', None, ("missing:原",), "furniture_group")))
+    if distinct_pair:
+        # Give the right original a different Analysis axis without moving its Body.
+        c, s = cos(radians(30)), sin(radians(30))
+        original = next(mesh for mesh in owner.scene.geometries if mesh.id == "analysis-right-mesh")
+        tilted = replace(original, vertices=tuple((c*x - s*y, s*x + c*y, z) for x, y, z in original.vertices))
+        owner.scene = replace(owner.scene, geometries=tuple(
+            tilted if mesh.id == original.id else mesh for mesh in owner.scene.geometries))
+        owner.selections = tuple(replace(item, meshes=(tilted,)) if item.member_id == "right_table" else item
+                                 for item in owner.selections)
     scope = owner.scope_arguments
     parameters = dict(candidates=(), frame_request=scope["frame_request"], source_revision=scope["current_source_revision"],
                       frame_id=scope["current_frame_id"])
@@ -453,6 +465,10 @@ def test_saved_roundtrip_keeps_every_published_row_source_and_receipt(tmp_path):
     """Keep exact observation containers and distinguish native source and diagnostics joins."""
     result, pin = _save_control(tmp_path / "publication")
     opened = saved.load_saved_local_trend(tmp_path / "publication", manifest_sha256=pin)
+    assert opened.manifest["view"] == {
+        "version": preview.VIEW_VERSION,
+        "implementation": saved.artifact_identity(Path(preview.__file__).read_bytes()),
+    }
     typed = core.serialize_evidence_package_output(result["raw_output"])
     assert core.serialize_evidence_package_output(opened.raw) == typed
     assert opened.contract == result["contract"]
@@ -476,7 +492,7 @@ def test_renderer_uses_exact_saved_ab_without_current_owner_or_score(tmp_path, m
     _, pin = _save_control(directory)
     opened = saved.load_saved_local_trend(directory, manifest_sha256=pin)
     for module, name in ((package, "calculate_local_trend_adaptation"), (package, "run_group_local_trend_package"),
-                         (package, "save_raw_output"), (package.EvidencePackage, "evaluate"),
+                         (package, "load_raw_entry"), (package, "save_raw_output"), (package.EvidencePackage, "evaluate"),
                          (runner.BonsaiConfirmedScopeOwner, "revalidate_current_scope"),
                          (runner.BonsaiConfirmedScopeOwner, "prepare_local_trend_inputs"),
                          (runner.ifc_bonsai, "_open_source")):
@@ -521,6 +537,123 @@ def test_complete_same_plane_drawings_keep_holes_parts_crossing_and_exclusions(t
     assert "missing:原" in (output / "index.html").read_text(encoding="utf-8")
 
 
+def test_preview_reaches_every_saved_address_on_the_original_plan(tmp_path):
+    """Show each reading and receipt with the same complete original plan in both modes."""
+    directory, output = tmp_path / "publication", tmp_path / "preview"
+    _, pin = _save_control(directory, owner=_rich_control_owner(distinct_pair=True))
+    opened = saved.load_saved_local_trend(directory, manifest_sha256=pin)
+    rows = opened.table["rows"]
+    pair = [row for row in rows if row["channel"] in {"pair_A", "pair_B"}]
+    assert pair[0]["observation"] == pytest.approx(.75)
+    assert pair[1]["observation"] == pytest.approx(.25)
+    preview.render_preview(directory, output, manifest_sha256=pin)
+    html = (output / "index.html").read_text(encoding="utf-8")
+    missing = [row["channel"] for row in rows if row["mode"] and f'href="#{preview._anchor(row)}"' not in html]
+    assert not missing
+    indexed = {
+        anchor: saved.strict_json(unescape(payload).encode("utf-8"))
+        for anchor, payload in re.findall(r'<pre id="(row-[0-9a-f]+)-payload">([^<]+)</pre>', html)
+    }
+    assert len(indexed) == len(rows) == 44
+    for row in rows:
+        anchor = preview._anchor(row)
+        assert saved.json_bytes(indexed[anchor]) == saved.json_bytes(row)
+        assert f'href="#{preview._anchor({"row_id": row["diagnostics_row_id"]})}"' in html
+        assert f'href="#{preview._anchor({"row_id": row["recipe_row_id"]})}"' in html
+
+    plans = [ElementTree.fromstring(item) for item in re.findall(r"<svg [^>]+>.*?</svg>", html, re.S)]
+    view_box = ElementTree.parse(output / "mode_A.svg").getroot().attrib["viewBox"]
+    common = next(plan for plan in plans if plan.get("data-geometry") == "original")
+    outlines = common.find('.//svg:g[@id="relation-base"]', SVG_NS)
+    domain = outlines.find('./svg:path[@data-domain]', SVG_NS)
+    assert domain.get("d") == preview._polygon_path(opened.plan["domain"])
+    assert domain.get("fill-rule") == "evenodd" and domain.get("d").count("M ") == 2
+    for group in opened.plan["groups"]:
+        for member in group["members"]:
+            if member["footprint"] is not None:
+                member_id = member["member_id"]
+                path = outlines.find(f'.//svg:path[@data-member="{member_id}"]', SVG_NS)
+                assert path.get("d") == preview._polygon_path(member["footprint"])
+
+    for plan in plans:
+        if plan is common:
+            continue
+        assert plan.get("viewBox") == view_box
+        assert plan.get("data-plane") == opened.plan["plane"]["identity"] and plan.get("data-units") == "m"
+    for mode in ("A", "B"):
+        for stream in ("group", "wall", "combined", "core"):
+            node_plan = next(plan for plan in plans if plan.get("data-view") == f"{stream}_{mode}")
+            for row in (row for row in rows if row["channel"] == f"{stream}_{mode}"):
+                group_id = row["target"]["id"]
+                link = node_plan.find(f'.//svg:a[@href="#{preview._anchor(row)}"]', SVG_NS)
+                assert link.find(f'./svg:g[@data-group="{group_id}"]', SVG_NS).get("data-status") == row["status"]
+                assert {path.get("fill") for path in link.findall(".//svg:path", SVG_NS)} == {preview._color(row["observation"])}
+            scene = next(row for row in rows if row["channel"] == f"scene_{stream}_{mode}")
+            panel = html.split(f'data-view="{stream}_{mode}"', 1)[1].split("</details>", 1)[0]
+            assert f'data-scene-row="{preview._anchor(scene)}"' in panel
+            assert saved.json_bytes(scene["observation"]).decode().strip() in panel
+            receipt = scene["provenance"]["numerical_receipt"]
+            assert f'{receipt["observed_groups"]} of {receipt["expected_groups"]}' in panel
+
+        for row in (row for row in rows if row["mode"] == mode and (row["pair_group_ids"] or row["wall_id"])):
+            anchor = preview._anchor(row)
+            plan = next(plan for plan in plans if plan.get("data-relation-row") == anchor)
+            assert plan.find('./svg:use[@href="#relation-base"]', SVG_NS) is not None
+            link = plan.find(f'./svg:a[@href="#{anchor}"]', SVG_NS)
+            group_ids = row["pair_group_ids"] or [row["target"]["id"]]
+            assert {item.get("data-original-group") for item in link if item.get("data-original-group")} == set(group_ids)
+            for item in link:
+                assert common.find(f'.//svg:g[@id="{item.get("href")[1:]}"]', SVG_NS) is not None
+            if row["wall_id"] == 'wall:北"':
+                assert row["status"] == "partial"
+                assert set(row["observation"]) == {"weighted_numerator", "weighted_denominator", "core_numerator", "core_mass"}
+                assert link.find("svg:use[@data-original-wall]", SVG_NS).get("data-original-wall") == row["wall_id"]
+            elif row["wall_id"] == "outside-wall":
+                assert link.find("svg:use[@data-original-wall]", SVG_NS) is None
+                assert row["status"] == "not_available"
+                assert "No proved support on this plan" in html and row["explanation"] in html
+
+
+def test_saved_replay_policy_is_independent_of_installed_renderer_bytes(tmp_path, monkeypatch):
+    """Replay enrolled provenance after a renderer-only change and reject unknown identities."""
+    directory = tmp_path / "publication"
+    _save_control(directory)
+    path = directory / saved.MANIFEST
+    manifest = saved.strict_json(path.read_bytes())
+    legacy = {"version": "group-local-trend-preview/1", "implementation": {"bytes": 15432,
+        "sha256": "b5dfffc2e505cfc7e0a62b8bff81306e5620464b5308fb76283cc3388f25dc7c"}}
+    manifest["view"] = legacy
+    payload = saved.json_bytes(manifest)
+    path.write_bytes(payload)
+    pin = sha256(payload).hexdigest()
+    original = Path.read_bytes
+    renderer_path = Path(preview.__file__)
+    renderer_bytes = original(renderer_path)
+
+    def changed_bytes(path):
+        """Simulate a renderer-only source change at the identity read seam."""
+        if path == renderer_path:
+            return renderer_bytes + b"\n# renderer-only change\n"
+        return original(path)
+
+    with monkeypatch.context() as patched:
+        patched.setattr(type(path), "read_bytes", changed_bytes)
+        assert saved.load_saved_local_trend(directory, manifest_sha256=pin).manifest["view"] == legacy
+    view = preview.render_preview(directory, tmp_path / "preview", manifest_sha256=pin)
+    assert view["schema"] == view["renderer"]["version"] == "group-local-trend-preview/2"
+    assert view["renderer"]["implementation"] == saved.artifact_identity(renderer_bytes)
+    assert view["saved_view"] == legacy and view["saved_manifest_sha256"] == pin
+    assert path.read_bytes() == payload
+
+    for unknown in ({**legacy, "version": "group-local-trend-preview/999"},
+                    {**legacy, "implementation": {**legacy["implementation"], "bytes": 15432.0}},
+                    {**legacy, "implementation": {"bytes": 15432, "sha256": "0" * 64}}):
+        unknown_payload = saved.json_bytes({**manifest, "view": unknown})
+        path.write_bytes(unknown_payload)
+        with pytest.raises(ValueError, match="renderer"):
+            saved.load_saved_local_trend(directory, manifest_sha256=sha256(unknown_payload).hexdigest())
+
+
 @pytest.mark.parametrize("known", [True, False])
 def test_zero_and_unavailable_have_different_fill_and_keep_original_members(tmp_path, known):
     """Keep real zero on scale while an unavailable admitted group remains hatched."""
@@ -546,6 +679,12 @@ def test_zero_and_unavailable_have_different_fill_and_keep_original_members(tmp_
     svg = ElementTree.parse(output / "mode_A.svg")
     member = svg.find('.//svg:path[@data-member="left_table"]', SVG_NS)
     assert member.attrib["fill"] == (preview._color(0.) if known else "url(#unavailable-A)")
+    scene = next(row for row in opened.table["rows"] if row["channel"] == "scene_combined_A")
+    assert scene["observation"] == row["observation"]
+    html = (output / "index.html").read_text(encoding="utf-8")
+    card = html.split(f'data-scene-row="{preview._anchor(scene)}"', 1)[1].split("</details>", 1)[0]
+    assert ("<strong>0.0</strong>" if known else "<strong>Unavailable</strong>") in card
+    assert ("1 of 1 original groups observed" if known else "0 of 1 original groups observed") in card
 
 
 @pytest.mark.parametrize("change, message", [
@@ -607,6 +746,10 @@ def test_empty_scope_delivers_audit_without_inventing_group_rows(tmp_path):
     assert {row["target"]["kind"] for row in opened.table["rows"]} == {"layout_scene"}
     assert len(opened.table["rows"]) == len(publication.SCENE_CHANNELS)
     assert opened.plan["groups"] == [] and shape(opened.plan["domain"]).area > 0
+    preview.render_preview(directory, tmp_path / "preview", manifest_sha256=pin)
+    html = (tmp_path / "preview/index.html").read_text(encoding="utf-8")
+    assert html.count("0 of 0 original groups observed") == 8
+    assert "No published original group pairs" in html and "No published original group–wall contributions" in html
     with pytest.raises(TypeError, match="manifest_sha256"):
         saved.load_saved_local_trend(directory)
     with pytest.raises(ValueError, match="independently supplied"):
