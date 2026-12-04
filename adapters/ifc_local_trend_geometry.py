@@ -17,6 +17,7 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon, box, mappin
 from shapely.ops import unary_union
 
 from .ifc_analysis_geometry import _entity_ref, _identity_context, read_selected_analysis
+from .ifc_wall_direction import estimate_surface_pca_axis
 
 if __package__ == "adapters":
     from features.analysis_substitute_discovery import resolve_function_substitute
@@ -278,7 +279,7 @@ def _raw_wall(record):
         raise ValueError("wall_id is required")
     source_refs = tuple(str(item) for item in record.get("source_refs", (wall_id,)))
     failures = list(record.get("representation_failures", ()))
-    carriers, proof = (), None
+    carriers, proof, direction_estimation = (), None, None
     try:
         carriers = _axis_mapping(record.get("axis"), wall_id)
         if carriers:
@@ -292,6 +293,13 @@ def _raw_wall(record):
             fallback = _strict_prism_axis(record)
             if fallback is not None:
                 carriers, proof = (fallback,), "derived_prismatic_wall_longitudinal_axis"
+            elif isinstance(record.get("mesh"), Mapping):
+                mesh = record["mesh"]
+                fallback, direction_estimation = estimate_surface_pca_axis(
+                    mesh.get("vertices", ()), mesh.get("faces", ()),
+                    source_ref=mesh.get("source_ref", wall_id))
+                if fallback is not None:
+                    carriers, proof = (fallback,), fallback.kind
         if len({item.source_ref for item in carriers}) != len(carriers):
             failures.append({"reason": "ambiguous_duplicate_axis_source_ref"})
             carriers = ()
@@ -305,7 +313,7 @@ def _raw_wall(record):
             intervals.append(_support_item(item, carriers, source_refs))
         except (ValueError, TypeError, KeyError, AttributeError) as error:
             failures.append({"reason": str(error), "support": item})
-    return wall_id, source_refs, carriers, intervals, proof, failures
+    return wall_id, source_refs, carriers, intervals, proof, failures, direction_estimation
 
 
 def _clipped_coordinates(geometry):
@@ -478,7 +486,7 @@ def _height_source_in_frame(mesh, plane_record):
 
 def _finish_wall(record, raw, *, scope, coverage, body=None, body_ref=None, mapped_contacts=()):
     """Canonicalize retained supports and preserve the original source interval audit."""
-    wall_id, source_refs, carriers, intervals, proof, failures = raw
+    wall_id, source_refs, carriers, intervals, proof, failures, direction_estimation = raw
     unresolved = []
     canonical, union = canonicalize_wall_support(carriers, tuple(intervals), unresolved_intervals=unresolved)
     failures.extend({"reason": "unrepresentable_canonical_wall_support", "support": interval.to_dict()}
@@ -510,6 +518,9 @@ def _finish_wall(record, raw, *, scope, coverage, body=None, body_ref=None, mapp
                              "height_proof": height_proof,
                              "declared_height_audit": {"value_m": record.get("height_m"), "source_ref": record.get("height_source_ref")},
                              "geometry_precision": record.get("geometry_precision", "exact_binary_input_no_snapping"),
+                             **({"direction_estimation": direction_estimation,
+                                 "geometry_precision": "exact_source_coordinates_with_estimated_direction"}
+                                if direction_estimation is not None else {}),
                              "original_carriers": tuple(item.to_dict() for item in carriers),
                              "original_support_intervals": tuple(item.to_dict() for item in intervals)},
                             tuple(failures), source_refs)
@@ -661,7 +672,7 @@ def prepare_wall_support_roster(records, *, domain, domain_ref):
     seen = set()
     for record in sorted(records, key=_wall_identity):
         raw = _raw_wall({**record, "support_intervals": ()})
-        wall_id, _, carriers, intervals, _, failures = raw
+        wall_id, _, carriers, intervals, _, failures, _ = raw
         if wall_id in seen:
             raise ValueError(f"duplicate original wall source: {wall_id}")
         seen.add(wall_id)
@@ -801,7 +812,8 @@ def prepare_confirmed_wall_support_roster(scope, *, source_directions=(), enclos
                 record["body_projection"] = {"source_ref": body_ref, "geometry": mapping(unary_union(parts))}
             else:
                 body_ref = None
-            # Reuse actual per-source faces; disconnected vertex pools are acceptable only if six covers pass.
+            # Reuse complete source triangles in the common frame. Strict proof
+            # takes priority; the 3D estimate preserves its separate provenance.
             vertices, faces = [], []
             for ref in refs:
                 mesh = meshes[ref]

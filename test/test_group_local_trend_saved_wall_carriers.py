@@ -65,6 +65,43 @@ def test_actual_prism_carrier_survives_saved_details_and_summary(tmp_path):
     assert (tmp_path / 'summary' / 'group_AB.png').is_file()
 
 
+def test_estimated_body_axis_retains_estimation_identity_in_saved_audit(tmp_path):
+    """A recognized estimate stays a drawable line without becoming strict proof."""
+    owner = _actual_carrier_owner()
+    original_adjust = owner.adjust
+
+    def estimated(inputs):
+        """Replace only the controlled direction method and its bound diagnostics."""
+        prepared = original_adjust(inputs)
+        wall, = prepared.walls
+        kind = 'estimated_surface_pca_wall_longitudinal_axis'
+        return replace(prepared, walls=(replace(wall,
+            carriers=(replace(wall.carriers[0], kind=kind),), proof_identities=(kind,),
+            coverage={**wall.coverage, 'direction_estimation': {
+                'method': 'triangle_surface_area_weighted_3d_pca/1', 'status': 'estimated',
+                'source_ref': wall.carriers[0].source_ref}}),))
+
+    owner.adjust = estimated
+    directory = tmp_path / 'estimate'
+    _, pin = _save_control(directory, owner=owner)
+    opened = saved.load_saved_local_trend(directory, manifest_sha256=pin)
+    assert opened.plan['walls'][0]['carriers'][0]['kind'] == 'line'
+    assert opened.audit['walls'][0]['carriers'][0]['kind'] == 'estimated_surface_pca_wall_longitudinal_axis'
+    assert opened.audit['walls'][0]['coverage']['direction_estimation']['status'] == 'estimated'
+
+
+def test_summary_does_not_label_direction_present_or_excluded_walls_axisless():
+    """Direction, physical support and domain exclusion have separate visual states."""
+    assert summary._wall_body_style({'scope_status': 'excluded', 'has_direction': False})['linestyle'] == '--'
+    present = summary._wall_body_style({'scope_status': 'admitted', 'has_direction': True,
+        'support_status': 'partial'})
+    missing = summary._wall_body_style({'scope_status': 'admitted', 'has_direction': False,
+        'support_status': 'partial'})
+    assert present['linestyle'] == ':'
+    assert missing['linestyle'] == '--'
+    assert present['edgecolor'] != missing['edgecolor']
+
+
 @pytest.mark.parametrize('change', ('unknown', 'nonfinite', 'extra', 'invalid_interval'))
 def test_saved_wall_carriers_reject_unregistered_or_malformed_values(change):
     """Validate even unsupported-to-draw carriers through the typed line contract."""

@@ -259,12 +259,14 @@ def _wall_plan(walls, plane, scope):
             kind = definition["kind"]
             carrier_type = {"line": AnalyticLineCarrier,
                 "derived_prismatic_wall_longitudinal_axis": AnalyticLineCarrier,
+                "estimated_surface_pca_wall_longitudinal_axis": AnalyticLineCarrier,
                 "circle": AnalyticCircleCarrier}.get(kind)
             if carrier_type is None:
                 raise ValueError("saved wall carrier kind is not supported")
             # Rebuild every carrier through its validated geometry contract,
             # including excluded carriers with no drawable support. The derived
-            # label records proof origin; the plan uses the geometric line tag.
+            # label records strict or estimated origin; the plan uses the
+            # geometric line tag while the audit retains direction provenance.
             carrier = carrier_type(**definition)
             carriers[reference] = carrier
             plan_carriers.append({**carrier.to_dict(),

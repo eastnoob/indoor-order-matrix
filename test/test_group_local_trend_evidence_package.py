@@ -449,6 +449,31 @@ def test_partial_current_input_roundtrips_and_warm_does_not_relabel_missing_axis
     assert pair.observation is None and pair.status is FieldResultStatus.NOT_AVAILABLE
 
 
+def test_body_estimate_method_and_diagnostics_invalidate_old_wall_cache(tmp_path):
+    """Even equal line endpoints cannot reuse a cache with different direction evidence."""
+    api = _api()
+    owner = _FixtureOwner(api)
+    path = tmp_path / "direction-method.json"
+    before = _run(api, owner, cache_path=path)
+
+    def estimated(inputs):
+        """Bind the fallback's method and source diagnostics to the existing wall."""
+        wall, = inputs.walls
+        kind = "estimated_surface_pca_wall_longitudinal_axis"
+        carrier = replace(wall.carriers[0], kind=kind)
+        changed = replace(wall, carriers=(carrier,), proof_identities=(kind,),
+            coverage={**wall.coverage, "direction_estimation": {
+                "method": "triangle_surface_area_weighted_3d_pca/1", "status": "estimated",
+                "source_ref": carrier.source_ref, "eigenvalues_m2": (.001, 1., 2.)}})
+        return replace(inputs, walls=(changed,))
+
+    owner.adjust = estimated
+    after = _run(api, owner, cache_path=path)
+    assert not after["cache_hit"]
+    assert after["cache_key"] != before["cache_key"]
+    assert after["contract"]["package_identity"] != before["contract"]["package_identity"]
+
+
 @pytest.mark.parametrize("change", ["foreign_scope", "complete", "status", "admitted", "admission",
     "group_fact", "wall_fact", "missing", "extra", "dimensions", "wall_roster"])
 def test_scope_audit_must_match_independent_current_scope_facts(change):

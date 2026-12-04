@@ -94,8 +94,9 @@ def summary_data(saved):
             "member_ids": sorted({member["member_id"] for group in saved.plan["groups"]
                                   for member in group["members"]}),
             "nodes": nodes, "scene": scene,
-            "wall_states": {wall["wall_id"]: {key: wall[key] for key in
-                ("scope_status", "support_status", "status", "failures")}
+            "wall_states": {wall["wall_id"]: {**{key: wall[key] for key in
+                ("scope_status", "support_status", "status", "failures")},
+                "has_direction": bool(wall["carriers"])}
                 for wall in saved.plan["walls"]}}
 
 
@@ -177,15 +178,25 @@ def _place_labels(ax, labels, *, prefix, fontsize=7.5):
         occupied.append(bbox)
 
 
+def _wall_body_style(state):
+    """Distinguish domain exclusion, absent direction and incomplete support."""
+    if state.get("scope_status") == "excluded":
+        return {"edgecolor": "#aeb8c0", "linestyle": "--", "alpha": .6}
+    if not state.get("has_direction"):
+        return {"edgecolor": "#bb4f45", "linestyle": "--"}
+    if state.get("support_status") != "computed":
+        return {"edgecolor": "#a77a5a", "linestyle": ":"}
+    return {"edgecolor": "#5e6973", "linestyle": "-"}
+
+
 def _plan_panel(ax, saved, data, walls, mode, stream, bounds):
     """Locate unchanged original Body outlines and exact saved readings in one mode."""
     domain = shape(saved.plan["domain"])
     ax.add_patch(_polygon_patch(domain, facecolor="#eff6f3", edgecolor="#448d7b", linewidth=1.1, zorder=0))
     wall_states = data["wall_states"]
     for identity, footprint in walls.items():
-        missing = wall_states.get(identity, {}).get("support_status") != "computed"
-        patch = _polygon_patch(footprint, facecolor="#dce1e5", edgecolor="#a77a5a" if missing else "#5e6973",
-            linewidth=.6, linestyle="--" if missing else "-", zorder=2)
+        patch = _polygon_patch(footprint, facecolor="#dce1e5", linewidth=.6, zorder=2,
+            **_wall_body_style(wall_states.get(identity, {})))
         patch.set_gid(mode + ":wall-body:" + identity)
         ax.add_patch(patch)
     labels = []
@@ -265,11 +276,13 @@ def _sheet(saved, data, walls, stream, directory, *, dpi):
     colorbar.ax.tick_params(labelsize=8)
     colorbar.outline.set_edgecolor("#a9bac4")
     handles = [Patch(facecolor="#eff6f3", edgecolor="#448d7b", label="确认分析域"),
-        Patch(facecolor="#dce1e5", edgecolor="#a77a5a", linestyle="--", label="墙 Body / 缺失方向证据"),
+        Patch(facecolor="#dce1e5", edgecolor="#bb4f45", linestyle="--", label="墙方向缺失"),
+        Patch(facecolor="#dce1e5", edgecolor="#a77a5a", linestyle=":", label="有方向 / 支撑不完整"),
+        Patch(facecolor="#dce1e5", edgecolor="#aeb8c0", linestyle="--", label="域外墙"),
         Line2D([], [], color="#bc5137", lw=1.5, label="已证明的墙支撑"),
         Line2D([], [], color="#172b38", lw=.8, label="家具组 Analysis 主轴"),
         Patch(facecolor="#e1e6ea", hatch="///", edgecolor="#38515d", label="该项缺证")]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(.5, .048), ncol=5,
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(.5, .048), ncol=7,
                frameon=False, fontsize=9, handlelength=2)
     source = saved.manifest["source"].get("sha256") or "controlled-fixture"
     fig.text(.045, .027, "G 编号与既有 Form + Scale 一致，表示原组实例。* 表示部分证据；灰色组按标注未纳入。"
