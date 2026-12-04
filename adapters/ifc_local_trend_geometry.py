@@ -505,6 +505,12 @@ def _finish_wall(record, raw, *, scope, coverage, body=None, body_ref=None, mapp
         elevations = tuple(point[2] for point in mesh["vertices"])
         height = max(elevations) - min(elevations)
         height_proof = "uniform_up_span_of_proved_prism_in_supplied_common_frame"
+    if height is not None:
+        # Proven geometric spans may retain NumPy scalar types. Normalize only
+        # this producer-owned result before the neutral kernel's strict boundary.
+        height = float(height)
+        if not isfinite(height) or height < 0:
+            height, height_proof = None, None
     height_source = mesh.get("source_ref", carriers[0].source_ref) if height is not None else None
     if union and height is None:
         failures.append({"reason": "unproven_related_wall_height"})
@@ -516,6 +522,9 @@ def _finish_wall(record, raw, *, scope, coverage, body=None, body_ref=None, mapp
                              "total_supported_length_m": sum(item.length for item in union) if support_status == "computed" else None,
                              "height_status": "computed" if height is not None else "not_available", "height_source_ref": height_source,
                              "height_proof": height_proof,
+                             # Canonical JSON erases NumPy scalar identity; this
+                             # policy also invalidates pre-normalization caches.
+                             "height_scalar_policy": "proved_finite_builtin_float/1",
                              "declared_height_audit": {"value_m": record.get("height_m"), "source_ref": record.get("height_source_ref")},
                              "geometry_precision": record.get("geometry_precision", "exact_binary_input_no_snapping"),
                              **({"direction_estimation": direction_estimation,

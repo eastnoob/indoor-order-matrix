@@ -1,5 +1,7 @@
 """Focused contracts for immutable local-trend wall geometry facts."""
 
+import pytest
+
 from adapters.ifc_local_trend_geometry import (
     prepare_wall_support_roster,
     prove_strict_prism_axis,
@@ -397,6 +399,170 @@ def _world_xy_plane():
     from features.scene_contract import AnalysisPlane
 
     return AnalysisPlane("frame", (0., 0., 0.), ((1., 0., 0.), (0., 1., 0.), (0., 0., 1.))).to_dict()
+
+
+def _height_handoff_record(direction, numpy_coordinates):
+    """Build a closed source Body with an analytic 4.5 m related height."""
+    import numpy as np
+    from shapely.geometry import box
+
+    plane = _world_xy_plane()
+    vertices = _box_vertices(0., 4.5)
+    if numpy_coordinates:
+        vertices = tuple(tuple(np.float64(value) for value in point) for point in vertices)
+    faces = tuple(triangle for a, b, c, d in _box_faces() for triangle in ((a, b, c), (a, c, d)))
+    record = {
+        "wall_id": "height-wall", "cut_status": "below_or_outside_cut", "analysis_plane": plane,
+        "body_projection": {"source_ref": "body", "geometry": box(0., 0., 10., 1.)},
+        "mesh": {"vertices": vertices, "faces": faces, "source_ref": "wall-body",
+                 "body_projection_ref": "body", "units": "m", "analysis_plane": plane},
+        "coverage": {"scope_content_fingerprint": "height-fixture"},
+    }
+    if direction == "native_axis":
+        record["axis"] = {"kind": "line", "start": (0., .5), "end": (10., .5)}
+    return record
+
+
+def _height_handoff_result(wall):
+    """Exercise the public numerical kernel on the producer's exact wall fact."""
+    from features.confirmed_analysis_scope import ConfirmedAnalysisScope, GroupScopeAdmission
+    from features.group_local_trend_adaptation import calculate_local_trend_adaptation
+    from features.group_local_trend_inputs import GroupLocalTrendFact
+    from features.scene_contract import AnalysisDomain
+
+    group = GroupLocalTrendFact(
+        "height-group", ("height-member",), "computed", {"angle": 0., "direction_status": "computed"},
+        (5., 1.5), (5., 1.5), 2., 2., 2., 2., 1.,
+        {"scope_content_fingerprint": "height-fixture", "geometry_complete": True,
+         "mean_is_complete": True, "centroid_source_ref": "group-body"},
+    )
+    scope = ConfirmedAnalysisScope(
+        None, None, AnalysisDomain("height-room", (), None, "explicit"), (), {}, (group.group_id,),
+        (GroupScopeAdmission(group.group_id, group.member_ids, "admitted", None),),
+        {"admitted_group_ids": (group.group_id,)}, {}, "height-fixture", True, "computed",
+    )
+    return calculate_local_trend_adaptation(scope, (group,), (wall,)).to_dict()
+
+
+@pytest.mark.parametrize("direction", ("native_axis", "strict_prism"))
+@pytest.mark.parametrize("numpy_coordinates", (False, True))
+def test_proved_wall_height_enters_the_public_kernel_budget(direction, numpy_coordinates):
+    """Preserve proved related height across native and Body-prism direction handoffs."""
+    from shapely.geometry import box
+
+    wall, = prepare_wall_support_roster(
+        (_height_handoff_record(direction, numpy_coordinates),),
+        domain=box(-1., -1., 11., 2.), domain_ref="height-room",
+    )
+    assert wall.coverage["support_status"] == "computed"
+    assert wall.coverage["height_status"] == "computed"
+    assert wall.height_m == 4.5
+    result = _height_handoff_result(wall)
+    row, = result["group_walls"]
+    assert row["budget"]["status"] == "computed", row["budget"]
+    assert row["budget"]["value"] > 0
+    assert row["contribution"]["denominator"]["value"] > 0
+    assert result["height_scale"]["value"] == 3.25
+    assert type(wall.height_m) is float
+    for mode in ("A", "B"):
+        reading = result["nodes"][0]["wall"][mode]
+        assert reading["status"] == "computed"
+        assert reading["value"] == pytest.approx(1., abs=2.e-6)
+        assert reading["bounds"][0] <= 1. <= reading["bounds"][1]
+
+
+@pytest.mark.parametrize("numpy_coordinates", (False, True))
+def test_proved_prism_height_without_domain_uses_the_same_scalar_boundary(numpy_coordinates):
+    """Normalize the alternate uniform-prism span before any numerical handoff."""
+    from dataclasses import replace
+
+    record = _height_handoff_record("strict_prism", numpy_coordinates)
+    fact = read_ifc_wall_fact({**record, "support_intervals": ({"carrier_ref": "wall-body", "full_carrier": True},)})
+    assert fact.height_m == 4.5
+    assert fact.coverage["height_proof"] == "uniform_up_span_of_proved_prism_in_supplied_common_frame"
+    # Bind the already proved intrinsic fact to the controlled kernel fixture.
+    wall = replace(fact, coverage={**fact.coverage, "domain_ref": "height-room"})
+    row, = _height_handoff_result(wall)["group_walls"]
+    assert row["budget"]["status"] == "computed", row["budget"]
+    assert row["budget"]["value"] > 0
+    assert type(fact.height_m) is float
+
+
+@pytest.mark.parametrize("invalid", (True, "4.5", float("nan"), float("inf")))
+@pytest.mark.parametrize("with_domain", (False, True))
+def test_height_scalar_normalization_does_not_repair_invalid_source_coordinates(invalid, with_domain):
+    """Only proved geometry reaches normalization; malformed source scalars remain refused."""
+    from shapely.geometry import box
+
+    record = _height_handoff_record("native_axis" if with_domain else "strict_prism", False)
+    vertices = list(record["mesh"]["vertices"])
+    vertices[4] = (*vertices[4][:2], invalid)
+    record["mesh"] = {**record["mesh"], "vertices": tuple(vertices)}
+    if with_domain:
+        fact, = prepare_wall_support_roster((record,), domain=box(-1., -1., 11., 2.), domain_ref="height-room")
+    else:
+        fact = read_ifc_wall_fact({**record, "support_intervals": ({"carrier_ref": "wall-body", "full_carrier": True},)})
+    assert fact.height_m is None
+    assert fact.coverage["height_status"] == "not_available"
+    assert fact.coverage["height_proof"] is None
+
+
+def test_finite_prism_coordinates_cannot_publish_an_overflowed_height_span():
+    """Withhold a derived nonfinite span even when each source elevation is finite."""
+    record = _height_handoff_record("strict_prism", False)
+    record["mesh"] = {**record["mesh"], "vertices": tuple(
+        (x, y, 1.e308 if z else -1.e308) for x, y, z in record["mesh"]["vertices"]
+    )}
+    fact = read_ifc_wall_fact({**record, "support_intervals": ({"carrier_ref": "wall-body", "full_carrier": True},)})
+    assert fact.carriers
+    assert fact.height_m is None
+    assert fact.coverage["height_status"] == "not_available"
+    assert fact.coverage["height_proof"] is None
+
+
+def test_height_scalar_policy_invalidates_a_legacy_numpy_height_cache(tmp_path):
+    """A scalar normalization fix must not reuse an old canonically identical bad result."""
+    from dataclasses import replace
+    import numpy as np
+    from shapely.geometry import box
+
+    from .test_group_local_trend_evidence_package import _FixtureOwner, _api, _rows, _run
+
+    produced, = prepare_wall_support_roster(
+        (_height_handoff_record("native_axis", True),),
+        domain=box(-1., -1., 11., 2.), domain_ref="height-room",
+    )
+    policy = produced.coverage.get("height_scalar_policy")
+    api = _api()
+    owner = _FixtureOwner(api)
+
+    def legacy_height(inputs):
+        """Reproduce the old producer's NumPy scalar without its new provenance policy."""
+        wall, = inputs.walls
+        return replace(inputs, walls=(replace(wall, height_m=np.float64(produced.height_m)),))
+
+    def current_height(inputs):
+        """Bind the normalized scalar and its actual producer policy in the current facts."""
+        wall, = inputs.walls
+        coverage = wall.coverage if policy is None else {**wall.coverage, "height_scalar_policy": policy}
+        return replace(inputs, walls=(replace(wall, height_m=produced.height_m,
+            coverage=coverage),))
+
+    cache = tmp_path / "height-policy-cache.json"
+    owner.adjust = legacy_height
+    old = _run(api, owner, cache_path=cache)
+    assert not old["cache_hit"]
+    channel = api.group_wall_channel("north_wall", "diagnostics")
+    old_rows = [row.observation for (_, _, key), row in _rows(old["raw_output"]).items() if key == channel]
+    assert old_rows and all(row["budget"]["reasons"] == ("height:invalid",) for row in old_rows)
+    owner.adjust = current_height
+    current = _run(api, owner, cache_path=cache)
+    assert current["cache_key"] != old["cache_key"]
+    assert not current["cache_hit"]
+    current_rows = [row.observation for (_, _, key), row in _rows(current["raw_output"]).items() if key == channel]
+    assert current_rows and all(row["budget"]["value"] > 0 for row in current_rows)
+    assert _run(api, owner, cache_path=cache)["cache_hit"]
+    assert policy == "proved_finite_builtin_float/1"
 
 
 def test_invalid_face_indices_do_not_qualify_a_wall_prism():
