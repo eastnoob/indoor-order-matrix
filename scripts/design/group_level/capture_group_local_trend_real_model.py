@@ -170,6 +170,7 @@ def run(args):
     sys.path.insert(0, str(Path(__file__).parent))
     from adapters.blender_analysis_capture import begin_analysis_capture, capture_next_batch, finalize_capture
     from adapters.bonsai_analysis_plane import create_native_drawing, plane_from_camera, read_camera_binding
+    from features.group_local_trend_storage import LocalTrendObjectStore
 
     if bpy.ops.bim.load_project(filepath=str(SOURCE), use_relative_path=False,
             should_start_fresh_session=True, import_without_ifc_data=False) != {"FINISHED"}:
@@ -217,7 +218,13 @@ def run(args):
         "method": "removed newly created display-only DRAWING group from temporary native model before capture",
         "original_group_steps_unchanged": True}
     transport = args.output / "live_capture.json"
-    write_json(transport, payload)
+    # Retain the previous native-to-JSON boundary before enforcing the compact
+    # store's exact JSON tree types, including any JSON-compatible carrier values.
+    payload = json.loads(json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                                   separators=(",", ":"), allow_nan=False))
+    LocalTrendObjectStore(args.output).write_pointer(transport, payload)
+    transport_sha256 = hashlib.sha256(transport.read_bytes()).hexdigest()
+    del payload
     print(json.dumps({"stage": "qualified_capture", "bodies": len(proofs), "transport": str(transport)}), flush=True)
     command = [args.pixi, "run", "--as-is", "--manifest-path", str(MAIN / "pixi.toml"),
                "python", "-m", "scripts.design.group_level.group_local_trend_real_worker",
@@ -229,6 +236,7 @@ def run(args):
     secret = uuid.uuid4().hex
     env["LOCAL_TREND_HOST_TOKEN_SHA256"] = hashlib.sha256(secret.encode()).hexdigest()
     env["LOCAL_TREND_HOST_TRANSACTION"] = transaction_id
+    env["LOCAL_TREND_HOST_CAPTURE_SHA256"] = transport_sha256
     with (args.output / "worker_stdout.log").open("w", encoding="utf-8") as stdout, (
             args.output / "worker_stderr.log").open("w", encoding="utf-8") as stderr:
         completed = subprocess.run(command, cwd=ROOT, env=env, input=secret, text=True,
@@ -243,11 +251,13 @@ def run(args):
     after, after_audit = live_body_proofs(originals, captured, bpy, tool)
     if after != proofs or after_audit != audit:
         raise ValueError("actual host Body facts changed while worker computed")
+    if hashlib.sha256(transport.read_bytes()).hexdigest() != transport_sha256:
+        raise ValueError("actual host capture pointer changed before final acceptance")
     write_json(args.output / "host_acceptance.json", {
         "schema": "actual-local-trend-live-host-acceptance/1", "status": "accepted",
         "source": source, "transaction_id": transaction_id, "host_pid": os.getpid(),
         "native_binary": str(BINARY), "body_count": len(proofs),
-        "transport_sha256": hashlib.sha256(transport.read_bytes()).hexdigest(),
+        "transport_sha256": transport_sha256,
         "worker_receipt_sha256": hashlib.sha256((args.output / "run_receipt.json").read_bytes()).hexdigest(),
         "native_group_membership_product_inventory_camera_rechecked": True,
         "native_body_items_coordinates_placements_rechecked": True,

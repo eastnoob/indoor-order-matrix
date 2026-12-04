@@ -248,7 +248,7 @@ def _contract(scene_id, inputs, sources, recipe):
 
 def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=None, analysis_context=None,
                                   package_planes=None, cache_path=None, output_processor=None,
-                                  require_raw_cache_hit=False):
+                                  require_raw_cache_hit=False, receipt_store=None):
     """Revalidate current consent, authenticate facts, then reuse or publish raw.
 
     The owner must retain success/refusal reducer state in its revalidation port.
@@ -257,6 +257,8 @@ def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=No
     """
     if not isinstance(scene_id, str) or not scene_id.strip():
         raise ValueError("scene_id must explicitly identify the layout_scene")
+    if receipt_store is not None and cache_path is not None:
+        raise ValueError("choose either the local trend receipt port or the legacy cache path")
     current = current_owner.revalidate_current_scope()
     if not isinstance(current, ConfirmedAnalysisScope):
         raise TypeError("current owner must return its revalidated final ConfirmedAnalysisScope")
@@ -281,7 +283,10 @@ def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=No
         sources=sources, output_processor=output_processor)
     contract = _contract(scene_id, inputs, sources, recipe)
     cache_key = contract["package_identity"]
-    cached = load_raw_entry(cache_path, cache_key=cache_key, contract=contract, package=package) if cache_path is not None else None
+    if receipt_store is not None:
+        cached = receipt_store.load_raw_entry(cache_key=cache_key, contract=contract, package=package)
+    else:
+        cached = load_raw_entry(cache_path, cache_key=cache_key, contract=contract, package=package) if cache_path is not None else None
     if cached is not None:
         try:
             validate_local_trend_publication(cached.raw_output, scene_id=scene_id, inputs=inputs, sources=sources)
@@ -294,8 +299,11 @@ def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=No
         cached_contract=cached.cached_contract if cached is not None else None, current_contract=contract)
     raw = cached.raw_output if cache_hit else package.evaluate(sources, analysis_context=context)
     validate_local_trend_publication(raw, scene_id=scene_id, inputs=inputs, sources=sources)
-    if cache_path is not None and not cache_hit:
-        save_raw_output(cache_path, cache_key=cache_key, contract=contract, raw_output=raw)
+    if not cache_hit:
+        if receipt_store is not None:
+            receipt_store.save_raw_output(cache_key=cache_key, contract=contract, raw_output=raw)
+        elif cache_path is not None:
+            save_raw_output(cache_path, cache_key=cache_key, contract=contract, raw_output=raw)
     # Currentness is established by this invocation's independent owner gate,
     # full content binding and publication checks, not a self-contract comparison.
     status = {"freshness": "fresh", "recompute_required": False, "reasons": [],

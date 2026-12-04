@@ -22,6 +22,7 @@ from adapters.bonsai_confirmed_scope_owner import BonsaiScopeObservation, Bonsai
 from adapters.bonsai_live import StructuralContext, load_bonsai_capture
 from features.scene_contract import AnalysisPlane
 from features.geometry_views import _projection_reuse_context
+from features.group_local_trend_storage import LocalTrendObjectStore, POINTER_SCHEMA
 
 from .group_local_trend_body_proof import direct_body, prove_body_geometry
 from .run_group_local_trend_ifc import (CurrentBonsaiIfcProvider, QualifiedIfcObservation,
@@ -115,9 +116,25 @@ def fresh_confirmation(prepared, candidate, authority):
             "acknowledged_conflict_ids": []}
 
 
+def _read_host_capture(directory):
+    """Decode the current compact transport or the historical plain capture."""
+    path = Path(directory) / "live_capture.json"
+    pin = os.environ.get("LOCAL_TREND_HOST_CAPTURE_SHA256")
+    if pin is not None:
+        return LocalTrendObjectStore(directory).read_pointer(path, sha256_pin=pin)
+    payload = json.loads(path.read_bytes())
+    if type(payload) is not dict:
+        raise ValueError("invalid actual host capture")
+    if payload.get("schema") == POINTER_SCHEMA:
+        return LocalTrendObjectStore(directory).read_pointer(path)
+    if payload.get("schema") not in (None, "actual-local-trend-host-capture/1"):
+        raise ValueError("unknown actual host capture schema")
+    return payload
+
+
 def run(args, *, secret):
     """Prepare a fresh current domain and publish cold/warm actual-model results."""
-    payload = json.loads((args.output / "live_capture.json").read_text(encoding="utf-8"))
+    payload = _read_host_capture(args.output)
     host_guard(payload, secret)
     intended_bytes = args.intended_domain.read_bytes()
     intended, outline, intended_result_sha256 = read_intended(args.intended_domain)
@@ -173,7 +190,6 @@ def run(args, *, secret):
         return QualifiedIfcObservation(observation, Path(payload["source"]["path"]), payload["selected_body"])
 
     provider = CurrentBonsaiIfcProvider(session, transaction, read_qualified)
-    cache = args.output / "cache.json"
     summaries = []
     for name, warm in (("cold", False), ("warm", True), ("independent_no_cache", False)):
         print(json.dumps({"stage": name + "_start"}), flush=True)
@@ -187,7 +203,7 @@ def run(args, *, secret):
             # with separate empty contexts, including the independent rerun.
             with _projection_reuse_context() as projection_reuse:
                 result = run_current_ifc(scene_id="layout_scene:actual-local-trend", output=args.output / name,
-                    provider=provider, cache_path=None if name == "independent_no_cache" else cache,
+                    provider=provider, compact_storage_root=args.output, use_raw_cache=name != "independent_no_cache",
                     require_raw_cache_hit=warm)
                 projection_stats = projection_reuse.stats()
             print(json.dumps({"stage": name + "_projection_reuse", **projection_stats}), flush=True)
@@ -209,9 +225,10 @@ def run(args, *, secret):
         # Release this full publication before constructing the next invocation.
         del result
         gc.collect()
-    if (not summaries[1]["cache_hit"] or summaries[2]["cache_hit"]
+    if (summaries[0]["cache_hit"] or not summaries[1]["cache_hit"] or summaries[2]["cache_hit"]
             or len({row["output_identity"] for row in summaries}) != 1
-            or len({row["payload_fingerprint"] for row in summaries}) != 1):
+            or len({row["payload_fingerprint"] for row in summaries}) != 1
+            or len({row["scope_fingerprint"] for row in summaries}) != 1):
         raise ValueError("cold/warm/no-cache actual publication content differs")
     write_json(args.output / "run_receipt.json", {
         "schema": "actual-local-trend-run/1", "status": "awaiting_host_postcheck",

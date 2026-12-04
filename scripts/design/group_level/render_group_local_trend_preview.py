@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from shapely.geometry import shape
 
-from .group_local_trend_saved import CONTROL, artifact_identity, json_bytes, load_saved_local_trend
+from .group_local_trend_saved import CONTROL, SAVED_V2, artifact_identity, json_bytes, load_saved_local_trend
 
 if __package__.count(".") == 3:
     from ....features.group_local_trend_wall_geometry import AnalyticCircleCarrier, AnalyticLineCarrier
@@ -22,7 +22,7 @@ else:
 
 ENDPOINTS = {"A": ("Perpendicular axes", "Parallel axes"),
              "B": ("Diagonal axes", "Parallel or perpendicular axes")}
-VIEW_VERSION = "group-local-trend-preview/2"
+VIEW_VERSION = "group-local-trend-preview/3"
 STREAMS = ("combined", "group", "wall", "core")
 CONTRIBUTIONS = ("weighted_numerator", "weighted_denominator", "core_numerator", "core_mass")
 LOW, HIGH = (244, 230, 169), (20, 76, 129)
@@ -265,19 +265,41 @@ def _reading_card(row):
     return f'<p>{swatch}<strong>{_reading(row)}</strong> · {escape(row["status"])}</p>{reason}'
 
 
-def _details_html(saved):
-    """Index every row, with exact payloads and direct links to diagnostics and recipe."""
+def _compact_details(row):
+    """Expose numerical bounds and direct lineage counts with no full source payloads."""
+    provenance = row["provenance"]
+    receipt = provenance.get("numerical_receipt") or {}
+    bounds = receipt.get("bounds")
+    note = f'<p>{escape(row["explanation"])}</p>' if row["explanation"] else ""
+    if row["mode"] is not None and row["wall_id"] is None:
+        note += f'<p>Reading <code>{_reading(row)}</code></p>'
+    if bounds is not None:
+        note += f'<p>Numerical bounds <code>{escape(json_bytes(bounds).decode().strip())}</code></p>'
+    if row["channel"] == "scale_diagnostics":
+        scales = row["observation"]
+        for key, label in (("distance_scale", "Distance scale"), ("height_scale", "Height scale"),
+                           ("length_scale", "Length scale")):
+            value = scales[key]
+            if type(value) in (float, int):
+                note += f'<p>{label}: <code>{json_bytes(value).decode().strip()}</code></p>'
+    return note + f'<p>Direct evidence links: {len(row["derived_from"])}</p>'
+
+
+def _details_html(saved, *, include_debug_payloads):
+    """Index every row with diagnostic links and explicit opt-in full row JSON."""
     details = []
     for row in saved.table["rows"]:
         anchor = _anchor(row)
         diagnostics = _anchor({"row_id": row["diagnostics_row_id"]})
         recipe = _anchor({"row_id": row["recipe_row_id"]})
         label = escape(f'{_row_label(row)} · {row["channel"]} · {row["status"]}')
+        contents = (f'<pre id="{anchor}-payload">{escape(json_bytes(row).decode())}</pre>'
+                    if include_debug_payloads else _compact_details(row))
         details.append(f'<article class="receipt" id="{anchor}"><a href="#{anchor}">{label}</a>'
                        f'<div class="payload"><p>Address <code>{escape(row["row_id"])}</code></p>'
                        f'<p><a href="#{diagnostics}">Diagnostics</a> · <a href="#{recipe}">Scale and recipe</a>'
                        ' · <a href="#saved-sources">Source and input receipts</a></p>'
-                       f'<pre id="{anchor}-payload">{escape(json_bytes(row).decode())}</pre></div></article>')
+                       f'{contents}</div></article>')
     return "".join(details)
 
 
@@ -370,16 +392,16 @@ def _legend(mode):
             'originals. Geometry uses equal scale in metres. The color scale applies to scalar readings.</p>')
 
 
-def _html(saved, directory, drawing):
+def _html(saved, directory, drawing, *, include_debug_payloads):
     """Build the offline plan and receipt browser with relative links to saved artifacts."""
     source = saved.manifest["source"]
     origin = "Controlled fixture" if saved.manifest["origin"] == CONTROL else "Retained pinned IFC publication"
     relative = quote(Path(os.path.relpath(saved.directory.resolve(), directory.resolve())).as_posix())
-    links = " · ".join(
-        f'<a href="{relative}/{name}">{label}</a>' for name, label in
-        (("long_results.json", "Long result table"), ("audit.json", "Complete audit"),
+    files = (("manifest.json", "Manifest and bound source receipts"),) if saved.manifest["schema"] == SAVED_V2 else (
+        ("long_results.json", "Long result table"), ("audit.json", "Complete audit"),
          ("raw_receipt.json", "Raw and source receipts"), ("input_receipt.json", "Input receipt"),
-         ("contract.json", "Dependency contract"), ("manifest.json", "Manifest")))
+         ("contract.json", "Dependency contract"), ("manifest.json", "Manifest"))
+    links = " · ".join(f'<a href="{relative}/{name}">{label}</a>' for name, label in files)
     header = (f'<p>{origin} · Generation status {escape(saved.status["package_status"]["freshness"])} '
               f'· Plane {escape(saved.plan["plane"]["identity"])}</p>'
               f'<p>Manifest SHA-256 <code>{saved.manifest_sha256}</code><br>'
@@ -412,16 +434,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
             '<h1>Local trend adaptation</h1>' + header + geometry
             + '<input type="radio" name="mode" id="mode-A" checked><label for="mode-A">Show mode A</label>'
             '<input type="radio" name="mode" id="mode-B"><label for="mode-B">Show mode B</label>'
-            + sections + _audit_html(saved) + '<h2>Saved addresses and receipts</h2>' + _details_html(saved)
+            + sections + _audit_html(saved) + '<h2>Saved addresses and receipts</h2>'
+            + _details_html(saved, include_debug_payloads=include_debug_payloads)
             + '</body></html>\n')
 
 
-def render_preview(saved_directory, output_directory, *, manifest_sha256):
+def render_preview(saved_directory, output_directory, *, manifest_sha256, include_debug_payloads=False):
     """Open the pinned saved publication before producing any preview files."""
     saved = load_saved_local_trend(saved_directory, manifest_sha256=manifest_sha256)
     directory = Path(output_directory)
     drawing = _drawing(saved.plan)
-    artifacts = {"index.html": _html(saved, directory, drawing).encode("utf-8")}
+    if type(include_debug_payloads) is not bool:
+        raise ValueError("include_debug_payloads must be a boolean")
+    artifacts = {"index.html": _html(saved, directory, drawing,
+        include_debug_payloads=include_debug_payloads).encode("utf-8")}
     for mode in ("A", "B"):
         artifacts[f"mode_{mode}.svg"] = _plan_svg(saved, mode, href_prefix="index.html", drawing=drawing).encode("utf-8")
     # Record the renderer actually used separately from the saved publisher's
@@ -429,7 +455,8 @@ def render_preview(saved_directory, output_directory, *, manifest_sha256):
     renderer = {"version": VIEW_VERSION, "implementation": artifact_identity(Path(__file__).read_bytes())}
     manifest = {"schema": VIEW_VERSION, "origin": saved.manifest["origin"],
                 "saved_manifest_sha256": manifest_sha256, "saved_output_identity": saved.manifest["output_identity"],
-                "saved_view": saved.manifest["view"], "renderer": renderer, "artifacts": {
+                "saved_view": saved.manifest["view"], "renderer": renderer,
+                "options": {"include_debug_payloads": include_debug_payloads}, "artifacts": {
                     name: artifact_identity(payload) for name, payload in artifacts.items()}}
     directory.mkdir(parents=True, exist_ok=False)
     for name, payload in artifacts.items():
@@ -444,8 +471,10 @@ def main(argv=None):
     parser.add_argument("saved", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--manifest-sha256", required=True)
+    parser.add_argument("--include-debug-payloads", action="store_true")
     args = parser.parse_args(argv)
-    print(json_bytes(render_preview(args.saved, args.output, manifest_sha256=args.manifest_sha256)).decode(), end="")
+    print(json_bytes(render_preview(args.saved, args.output, manifest_sha256=args.manifest_sha256,
+        include_debug_payloads=args.include_debug_payloads)).decode(), end="")
     return 0
 
 

@@ -466,8 +466,9 @@ def test_saved_roundtrip_keeps_every_published_row_source_and_receipt(tmp_path):
     result, pin = _save_control(tmp_path / "publication")
     opened = saved.load_saved_local_trend(tmp_path / "publication", manifest_sha256=pin)
     assert opened.manifest["view"] == {
-        "version": preview.VIEW_VERSION,
-        "implementation": saved.artifact_identity(Path(preview.__file__).read_bytes()),
+        "version": "group-local-trend-preview/2",
+        "implementation": {"bytes": 25287,
+                           "sha256": "9dc19a7f5f92257461323e7b6c54ee130e7b10350097d94905ad1909158c6a1f"},
     }
     typed = core.serialize_evidence_package_output(result["raw_output"])
     assert core.serialize_evidence_package_output(opened.raw) == typed
@@ -546,7 +547,7 @@ def test_preview_reaches_every_saved_address_on_the_original_plan(tmp_path):
     pair = [row for row in rows if row["channel"] in {"pair_A", "pair_B"}]
     assert pair[0]["observation"] == pytest.approx(.75)
     assert pair[1]["observation"] == pytest.approx(.25)
-    preview.render_preview(directory, output, manifest_sha256=pin)
+    preview.render_preview(directory, output, manifest_sha256=pin, include_debug_payloads=True)
     html = (output / "index.html").read_text(encoding="utf-8")
     missing = [row["channel"] for row in rows if row["mode"] and f'href="#{preview._anchor(row)}"' not in html]
     assert not missing
@@ -640,7 +641,7 @@ def test_saved_replay_policy_is_independent_of_installed_renderer_bytes(tmp_path
         patched.setattr(type(path), "read_bytes", changed_bytes)
         assert saved.load_saved_local_trend(directory, manifest_sha256=pin).manifest["view"] == legacy
     view = preview.render_preview(directory, tmp_path / "preview", manifest_sha256=pin)
-    assert view["schema"] == view["renderer"]["version"] == "group-local-trend-preview/2"
+    assert view["schema"] == view["renderer"]["version"] == "group-local-trend-preview/3"
     assert view["renderer"]["implementation"] == saved.artifact_identity(renderer_bytes)
     assert view["saved_view"] == legacy and view["saved_manifest_sha256"] == pin
     assert path.read_bytes() == payload

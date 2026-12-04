@@ -185,6 +185,8 @@ def test_worker_releases_previous_publication_before_next_run(tmp_path, monkeypa
         assert not previous or previous[-1]() is None
         assert len(active) == 1 and active[0] is contexts[-1]
         directory = kwargs["output"]
+        assert kwargs["compact_storage_root"] == tmp_path
+        assert kwargs["use_raw_cache"] is (directory.name != "independent_no_cache")
         directory.mkdir()
         (directory / "manifest.json").write_text(json.dumps({"payload_fingerprint": "payload"}))
         result = Publication(raw_output=SimpleNamespace(output_identity="output"), manifest_sha256="manifest",

@@ -15,10 +15,14 @@ from shapely.geometry import shape
 if __package__.count(".") == 3:
     from ....features import field_core as core, group_local_trend_publication as publication
     from ....features.evidence_package_storage import serialize_raw_output_bytes
+    from ....features.group_local_trend_storage import (
+        MAX_MANIFEST_BYTES, LocalTrendObjectStore, _absolute, _checked_path, _encoded_size, _read_bytes)
     from ....features.group_local_trend_wall_geometry import AnalyticCircleCarrier, AnalyticLineCarrier, SupportInterval
 else:
     from features import field_core as core, group_local_trend_publication as publication
     from features.evidence_package_storage import serialize_raw_output_bytes
+    from features.group_local_trend_storage import (
+        MAX_MANIFEST_BYTES, LocalTrendObjectStore, _absolute, _checked_path, _encoded_size, _read_bytes)
     from features.group_local_trend_wall_geometry import AnalyticCircleCarrier, AnalyticLineCarrier, SupportInterval
 
 
@@ -27,12 +31,16 @@ SOURCE_IFC = "current-pinned-ifc"
 CONTROL = "controlled-fixture"
 FILES = ("raw_receipt.json", "contract.json", "status.json", "input_receipt.json",
          "long_results.json", "audit.json", "plan_geometry.json")
+COMPACT_FILES = FILES[:4]
+SAVED_V1 = "local-trend-saved/1"
+SAVED_V2 = "local-trend-saved/2"
 
 # These are explicitly enrolled releases of the saved publisher's view contract.
 # A new renderer can reread either release without retroactively altering it.
 ENROLLED_VIEWS = (
     ("group-local-trend-preview/1", 15432, "b5dfffc2e505cfc7e0a62b8bff81306e5620464b5308fb76283cc3388f25dc7c"),
     ("group-local-trend-preview/2", 25287, "9dc19a7f5f92257461323e7b6c54ee130e7b10350097d94905ad1909158c6a1f"),
+    ("group-local-trend-preview/3", 27105, "3e07c61db00dafed577dce22c9b13c519d21262f2f4ad3aaf1b2a21e7039810d"),
 )
 
 
@@ -55,6 +63,12 @@ def json_bytes(value):
     """Preserve JSON types and complete numeric receipts in deterministic bytes."""
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
                        allow_nan=False) + "\n").encode("utf-8")
+
+
+def _manifest_bytes(value):
+    """Keep the existing UTF-8 form within the version-independent marker limit."""
+    _encoded_size(value, MAX_MANIFEST_BYTES - 1, label="manifest", ascii_only=False)
+    return json_bytes(value)
 
 
 def _object(fields):
@@ -469,7 +483,28 @@ def _views(manifest, receipt, contract, status, input_receipt):
     return table, audit, plan
 
 
-def save_local_trend(directory, result, *, scene_id, source, origin):
+def _publish_compact_saved(directory, manifest, receipt, contract, status, inputs, *, storage_root):
+    """Publish prevalidated logical roles to /2, preserving their provenance labels."""
+    directory = _checked_path(_absolute(directory))
+    store = LocalTrendObjectStore(storage_root)
+    if store.root not in (directory, directory.parent):
+        raise ValueError("saved local trend storage must be in its own directory or its parent")
+    if (directory == store.root and directory.is_dir() and
+            {path.name for path in directory.iterdir()} <= {"cache.json", "objects"}):
+        # An own-root cache can create the pool before its first publication.
+        pass
+    else:
+        directory.mkdir(parents=True, exist_ok=False)
+    manifest = {**manifest, "schema": SAVED_V2, "storage_root": "self" if store.root == directory else "parent",
+                "artifacts": {name: store.write_document(value) for name, value in
+                              zip(COMPACT_FILES, (receipt, contract, status, inputs), strict=True)}}
+    # Publish the completion marker only once all authoritative roles exist.
+    payload = _manifest_bytes(manifest)
+    store.publish_manifest(directory / MANIFEST, payload)
+    return artifact_identity(payload)["sha256"]
+
+
+def save_local_trend(directory, result, *, scene_id, source, origin, storage_root=None):
     """Write a new saved delivery from a successful run, returning the manifest pin."""
     if origin not in {SOURCE_IFC, CONTROL} or result["raw_output"] is None:
         raise ValueError("a successful publication and explicit artifact origin are required")
@@ -479,9 +514,10 @@ def save_local_trend(directory, result, *, scene_id, source, origin):
     receipt = strict_json(raw_bytes)
     inputs = result["current_inputs"]
     context = result["scope"].original_scene.context
-    manifest = {"schema": "local-trend-saved/1", "origin": origin, "scene_id": scene_id, "source": source,
+    view = ENROLLED_VIEWS[1] if storage_root is None else ENROLLED_VIEWS[-1]
+    manifest = {"schema": SAVED_V1, "origin": origin, "scene_id": scene_id, "source": source,
                 "plane": context.analysis_plane.to_dict(), "world": core._json_value(context.world_coordinate_system),
-                "scope_fingerprint": result["scope"].content_fingerprint, "view": _view_identity(ENROLLED_VIEWS[-1]),
+                "scope_fingerprint": result["scope"].content_fingerprint, "view": _view_identity(view),
                 "package_identity": contract["package_identity"], "receipt_fingerprint": receipt["receipt_fingerprint"],
                 "output_identity": receipt["raw_output"]["output_identity"],
                 "payload_fingerprint": receipt["raw_output"]["payload_fingerprint"]}
@@ -491,11 +527,14 @@ def save_local_trend(directory, result, *, scene_id, source, origin):
     inputs = {"schema": "local-trend-input-receipt/1", "query": core._json_value(inputs.trend_query),
               "source_context": core._json_value(inputs.source_identity),
               "selections": core._json_value(sorted(inputs.selected_analysis, key=lambda item: item.member_id))}
+    if storage_root is not None:
+        _views(manifest, receipt, contract, status, inputs)
+        return _publish_compact_saved(directory, manifest, receipt, contract, status, inputs, storage_root=storage_root)
     table, audit, plan = _views(manifest, receipt, contract, status, inputs)
     artifacts = dict(zip(FILES, (raw_bytes, *(json_bytes(item) for item in (contract, status, inputs, table, audit, plan))),
                          strict=True))
     manifest["artifacts"] = {name: artifact_identity(payload) for name, payload in artifacts.items()}
-    payload = json_bytes(manifest)
+    payload = _manifest_bytes(manifest)
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
     # A manifest is the completion marker. Partial writes cannot open as a bundle.
@@ -508,31 +547,44 @@ def save_local_trend(directory, result, *, scene_id, source, origin):
 def load_saved_local_trend(directory, *, manifest_sha256):
     """Open independently pinned saved outputs, without obtaining current authorization."""
     directory = Path(directory)
-    payload = (directory / MANIFEST).read_bytes()
+    manifest_path = _absolute(directory / MANIFEST)
+    # The version is untrusted until after the bounded read and pin check.
+    payload = _read_bytes(manifest_path, MAX_MANIFEST_BYTES)
     if artifact_identity(payload)["sha256"] != manifest_sha256:
         raise ValueError("saved manifest does not match its independently supplied SHA-256")
     try:
         manifest = strict_json(payload)
+        compact = manifest["schema"] == SAVED_V2
+        roles = COMPACT_FILES if compact else FILES
+        required = {"schema", "origin", "scene_id", "source", "plane", "world", "scope_fingerprint",
+                    "view", "package_identity", "receipt_fingerprint", "output_identity",
+                    "payload_fingerprint", "artifacts"}
         # Enrollment describes a known saved publisher release. Rendering is
         # a later operation and records the exact bytes it actually uses.
-        if (set(manifest) != {"schema", "origin", "scene_id", "source", "plane", "world", "scope_fingerprint",
-                              "view", "package_identity", "receipt_fingerprint", "output_identity",
-                              "payload_fingerprint", "artifacts"}
-                or manifest["schema"] != "local-trend-saved/1" or manifest["origin"] not in {SOURCE_IFC, CONTROL}
-                or set(manifest["artifacts"]) != set(FILES)
+        if (set(manifest) != (required | {"storage_root"} if compact else required)
+                or manifest["schema"] not in {SAVED_V1, SAVED_V2} or manifest["origin"] not in {SOURCE_IFC, CONTROL}
+                or type(manifest["artifacts"]) is not dict or set(manifest["artifacts"]) != set(roles)
                 or not any(json_bytes(manifest["view"]) == json_bytes(_view_identity(enrollment))
                            for enrollment in ENROLLED_VIEWS)):
             raise ValueError("saved manifest schema, artifact roster or renderer differs")
-        decoded = {}
-        for name in FILES:
-            path = directory / name
-            if path.resolve().parent != directory.resolve():
-                raise ValueError(f"saved artifact escapes its directory: {name}")
-            artifact = path.read_bytes()
-            if artifact_identity(artifact) != manifest["artifacts"][name]:
-                raise ValueError(f"saved artifact hash or size differs: {name}")
-            decoded[name] = strict_json(artifact)
-        receipt, contract, status, inputs, table, audit, plan = (decoded[name] for name in FILES)
+        if compact:
+            layout = manifest["storage_root"]
+            if layout not in ("self", "parent"):
+                raise ValueError("invalid saved local trend storage root")
+            location = manifest_path.parent
+            store = LocalTrendObjectStore(location if layout == "self" else location.parent)
+            receipt, contract, status, inputs = (store.read_document(manifest["artifacts"][name]) for name in roles)
+        else:
+            decoded = {}
+            for name in FILES:
+                path = directory / name
+                if path.resolve().parent != directory.resolve():
+                    raise ValueError(f"saved artifact escapes its directory: {name}")
+                artifact = path.read_bytes()
+                if artifact_identity(artifact) != manifest["artifacts"][name]:
+                    raise ValueError(f"saved artifact hash or size differs: {name}")
+                decoded[name] = strict_json(artifact)
+            receipt, contract, status, inputs, table, audit, plan = (decoded[name] for name in FILES)
         raw = receipt["raw_output"]
         if (set(receipt) != {"schema", "cache_key", "contract", "raw_output", "receipt_fingerprint"} or
                 receipt["schema"] != "evidence-package-cache/v1" or
@@ -554,7 +606,9 @@ def load_saved_local_trend(directory, *, manifest_sha256):
                 or inputs["schema"] != "local-trend-input-receipt/1"):
             raise ValueError("saved status or input receipt schema differs")
         expected = _views(manifest, receipt, contract, status, inputs)
-        if any(json_bytes(actual) != json_bytes(derived) for actual, derived in zip((table, audit, plan), expected)):
+        if compact:
+            table, audit, plan = expected
+        elif any(json_bytes(actual) != json_bytes(derived) for actual, derived in zip((table, audit, plan), expected)):
             raise ValueError("saved long table, audit or plan differs from its bound raw facts")
     except (KeyError, IndexError, TypeError, AttributeError) as error:
         raise ValueError("malformed saved local-trend publication") from error

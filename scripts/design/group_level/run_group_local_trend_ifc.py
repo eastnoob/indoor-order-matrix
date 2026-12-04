@@ -21,6 +21,7 @@ if __package__.count(".") == 3:
     from ....features._analysis_domain_handoff import _session
     from ....features.confirmed_analysis_scope import ConfirmedScopeError
     from ....features.group_local_trend_evidence_package import run_group_local_trend_package
+    from ....features.group_local_trend_storage import LocalTrendObjectStore, LocalTrendReceiptStore, _absolute
 else:
     from adapters import ifc_bonsai
     from adapters.blender_analysis_capture import CanonicalCaptureInput, digest, freeze, plain
@@ -29,6 +30,7 @@ else:
     from features._analysis_domain_handoff import _session
     from features.confirmed_analysis_scope import ConfirmedScopeError
     from features.group_local_trend_evidence_package import run_group_local_trend_package
+    from features.group_local_trend_storage import LocalTrendObjectStore, LocalTrendReceiptStore, _absolute
 
 
 PINNED_SOURCE = Path("D:/PROJECTS/understandOtherPackage/order_analyzer/outputs/full-rhino-ifc-2026-09-23/"
@@ -308,12 +310,18 @@ def _invalidate_changed_source(session, token, state):
 
 
 def run_current_ifc(*, scene_id, output, source=PINNED_SOURCE, provider=None, cache_path=None,
-                    require_raw_cache_hit=False):
+                    require_raw_cache_hit=False, compact_storage_root=None, use_raw_cache=True):
     """Run only within a guarded current Bonsai transaction, publishing an immutable bundle."""
     if not isinstance(scene_id, str) or not scene_id.strip():
         raise ValueError("scene_id must explicitly identify the layout_scene")
     if provider is not None and not isinstance(provider, CurrentBonsaiIfcProvider):
         raise TypeError("saved-only scopes and historical transports cannot supply the live provider")
+    if cache_path is not None and (compact_storage_root is not None or not use_raw_cache):
+        raise ValueError("legacy cache path is incompatible with compact storage or uncached execution")
+    if compact_storage_root is not None:
+        destination = _absolute(output)
+        if _absolute(compact_storage_root) not in (destination, destination.parent):
+            raise ValueError("compact local trend storage must be the output directory or its parent")
     if cache_path is not None:
         cache = Path(cache_path).resolve()
         if (cache.suffix.lower() != ".json" or cache == PINNED_SOURCE.resolve()
@@ -333,9 +341,11 @@ def run_current_ifc(*, scene_id, output, source=PINNED_SOURCE, provider=None, ca
         with provider.transaction():
             token, _, state = provider.session.snapshot()
             owner = _current_owner(provider, native, identity)
+            receipt_store = (LocalTrendReceiptStore(LocalTrendObjectStore(compact_storage_root))
+                             if compact_storage_root is not None and use_raw_cache else None)
             try:
                 result = run_group_local_trend_package(scene_id=scene_id, current_owner=owner,
-                    cache_path=cache_path, require_raw_cache_hit=require_raw_cache_hit)
+                    cache_path=cache_path, require_raw_cache_hit=require_raw_cache_hit, receipt_store=receipt_store)
             except _ChangedIfcSource:
                 # A verified different live link cannot reuse the previous
                 # consent after the original source is restored.
@@ -343,7 +353,8 @@ def run_current_ifc(*, scene_id, output, source=PINNED_SOURCE, provider=None, ca
                 raise
             if result["raw_output"] is None:
                 return _unavailable(scene_id, identity, result["status"]["reasons"][0]["reason"])
-            pin = save_local_trend(output, result, scene_id=scene_id, source=identity, origin=SOURCE_IFC)
+            pin = save_local_trend(output, result, scene_id=scene_id, source=identity, origin=SOURCE_IFC,
+                                   storage_root=compact_storage_root)
     except (ConfirmedScopeError, CurrentIfcUnavailable) as error:
         return _unavailable(scene_id, identity, str(error))
     return {**result, "scene_id": scene_id, "source": identity, "manifest_sha256": pin}
