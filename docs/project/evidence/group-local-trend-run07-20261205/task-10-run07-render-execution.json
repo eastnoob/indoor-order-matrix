@@ -1,0 +1,65 @@
+{
+  "schema": "task-10-run07-render-execution/1",
+  "workspace": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203",
+  "helper_sha256": "372a8252e90f1c9f14ed5be50e9fa96dcb12adbba1d941eb7f194c21416558d1",
+  "runtime_freeze_sha256": "197beb09765b2529392ca1caa5e3c840aeafdb7585e18cfeb3803c8fc8971c2b",
+  "runtime_files_verified": 198,
+  "input_pins": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-input-pins.json",
+    "sha256": "41fa53e4b94742692b364caec4e5218f0bacbe09a1448501acdbc85e56d4df20"
+  },
+  "saved_manifest_sha256": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60",
+  "started_utc": "2026-12-05T04:41:26.491672+00:00",
+  "completed": true,
+  "stages": [
+    {
+      "name": "summary",
+      "command": [
+        "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.pixi\\envs\\default\\python.exe",
+        "-B",
+        "-m",
+        "scripts.design.group_level.render_group_local_trend_real_summary",
+        "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\cold",
+        "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\summary",
+        "--manifest-sha256",
+        "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60",
+        "--dpi",
+        "180"
+      ],
+      "log": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render-summary.log",
+      "started_utc": "2026-12-05T04:41:26.563720+00:00",
+      "exit_code": 0,
+      "elapsed_seconds": 370.59400000000096,
+      "finished_utc": "2026-12-05T04:47:37.151149+00:00",
+      "log_sha256": "4755ec69d9eda90bba0afe8bb336e4ae9f08af11e1f365804b15351cca431d87",
+      "manifest": {
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\summary\\manifest.json",
+        "sha256": "8b6452985bdd31edbbc302d8bbb9952db8adc92dbf08da4c58d1397b0735a106"
+      }
+    },
+    {
+      "name": "details",
+      "command": [
+        "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.pixi\\envs\\default\\python.exe",
+        "-B",
+        "-m",
+        "scripts.design.group_level.render_group_local_trend_preview",
+        "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\cold",
+        "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\details",
+        "--manifest-sha256",
+        "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60"
+      ],
+      "log": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render-details.log",
+      "started_utc": "2026-12-05T04:47:37.331630+00:00",
+      "exit_code": 0,
+      "elapsed_seconds": 363.4369999999981,
+      "finished_utc": "2026-12-05T04:53:40.780670+00:00",
+      "log_sha256": "386b91c22683e4af31a8f8a67a0a5314ef684c9a4e46f445b3a2df168a6a6c86",
+      "manifest": {
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\details\\manifest.json",
+        "sha256": "871e52a584febd5d53834e93475e61add3a8eba45e2b353e8baf70795b77b8e4"
+      }
+    }
+  ],
+  "finished_utc": "2026-12-05T04:53:40.866600+00:00"
+}

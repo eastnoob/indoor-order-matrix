@@ -1,0 +1,4069 @@
+{
+  "schema": "task10-run07-wall-audit-return-observer/1",
+  "recorded_utc": "2026-12-05T04:40:25.021677+00:00",
+  "status": "pass",
+  "audit_outcome": "audit_pass",
+  "audit_error": null,
+  "observer": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-audit-return-observer.py",
+    "bytes": 10217,
+    "sha256": "40b923046dc7ce83637f1deebf0c504c30ab13fcec2789acb62bea362fee148c"
+  },
+  "frozen_auditor": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-integral-audit-r3.py",
+    "bytes": 48466,
+    "sha256": "fc0e7543597d2dbc5485de0a176c7a13fea574738946dca5182c07eb4fca1aaf"
+  },
+  "manifest": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\cold\\manifest.json",
+    "bytes": 2535,
+    "sha256": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60"
+  },
+  "target_wall": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+  "observation_method": "thin delegate after successful pinned audit_wall_row return",
+  "original_arguments_return_values_and_exceptions_preserved": true,
+  "saved_read_performed_only_by_frozen_main": true,
+  "expected_group_ids": [
+    "ifc-group:0$9EwHOwDKmu25$icFA5wm",
+    "ifc-group:02Kyw_DsPG5BC3j07wct$4",
+    "ifc-group:0AG_FU1oHHxh9s_mH9GMgP",
+    "ifc-group:0Enn$e9D5PUQM64yHn2C$H",
+    "ifc-group:0IwgYPcYzJ7wT5dJZp4gKB",
+    "ifc-group:0WEjP61oTMbOLVcpUvUD7i",
+    "ifc-group:0aILbvu1bPLRmZCsqZRcR3",
+    "ifc-group:0hRrRMtynPNPzP6yh$HYbs",
+    "ifc-group:0js6ZvVxLNh92QynYPqk1L",
+    "ifc-group:0os72JnbDR9RmSEUWx5kk3",
+    "ifc-group:15Q2Qfhb1VL920J$1Xxxu3",
+    "ifc-group:17dp4zlbfGSf0_Im39MOdN",
+    "ifc-group:1JDpWPo1rSNPBBqhx62JNf",
+    "ifc-group:1MjgmtdBrGMeDxpe0HfC5h",
+    "ifc-group:1NlcVLoeXPOeA7YFm0NjMG",
+    "ifc-group:1Pv1Y1lgHKaOCYyr8zu1b5",
+    "ifc-group:1Qmjjyr5TLQvsed607jQQz",
+    "ifc-group:1Ym1ST8jHM8gdkQAlxgZZ5",
+    "ifc-group:1e5Vxu5lPKG9o2H5LeIr7N",
+    "ifc-group:1h3RZClnrIWBrXj7hUcWKo",
+    "ifc-group:1pqCYj4xrJTBBuRt3ezUcp",
+    "ifc-group:253MCEPizVVhXJgdbnIPAD",
+    "ifc-group:29vajDGprJ$h3$jUGpDYdd",
+    "ifc-group:2P1H6hEZrUeB6W8D2HFMbG",
+    "ifc-group:2VbkxSde9QTOXlxMyoDTd0",
+    "ifc-group:2YUldlHfjSawY3CBPVi5_Q",
+    "ifc-group:2ckUJw96bRRf32T_zhzxFQ",
+    "ifc-group:2dFiVqFU5JKBjRvzhpl9Sj",
+    "ifc-group:2hMNdvWdXSfPYrIo8oN6p2",
+    "ifc-group:2keaLJysnJJf5kkWh75nSt",
+    "ifc-group:31mS1kn4jGy8tfi62PTPP$",
+    "ifc-group:3JuMycUIrHxgC8LEsNW9DT",
+    "ifc-group:3oKhgzCizPDAXIgAVx0Tes",
+    "ifc-group:3rpMmDkvnJQ9sOnpwriTiP",
+    "ifc-group:3sMQ0Yl6zK4RKrIDv8JG6i",
+    "ifc-group:3vg93$6i5T0fPZYtdJUD36",
+    "ifc-group:3xGGPvwHLKieA3uVhpQjIN"
+  ],
+  "observed_rows": [
+    {
+      "group_id": "ifc-group:0$9EwHOwDKmu25$icFA5wm",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.9402130949124337,
+            1.9402132190031696
+          ],
+          "decimal_bounds": [
+            "1.94021309491243369126019483135122541558012390167482874817501",
+            "1.94021321900316955175039678273179138617886086135896891499023"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.9402131569578016
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.1962678970528906,
+              1.1962679735629216
+            ],
+            "decimal_bounds": [
+              "1.19626789705289074053075754806417491586833667131569542739191",
+              "1.19626797356292153087239843263429989493107879888793053736653"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1962679353079062
+          },
+          "B": {
+            "bounds": [
+              0.105450182117645,
+              0.10545018886195096
+            ],
+            "decimal_bounds": [
+              "0.105450182117645006667992550751216567160739647089521766605472",
+              "0.105450188861950943945386211818451711518441138323607695681413"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10545018548979798
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 10948
+      }
+    },
+    {
+      "group_id": "ifc-group:02Kyw_DsPG5BC3j07wct$4",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.8549538550483216,
+            1.8549539480592696
+          ],
+          "decimal_bounds": [
+            "1.85495385504832165338931395288902726289221008843335304905871",
+            "1.85495394805926944475689428181833608495823034874777489715684"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.8549539015537955
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.854953852475794,
+              1.8549539454867419
+            ],
+            "decimal_bounds": [
+              "1.85495385247579415086129958956226392507723399375096274046796",
+              "1.85495394548674181323741170579185901184397555619888120692600"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.854953898981268
+          },
+          "B": {
+            "bounds": [
+              1.8549538447582115,
+              1.854953937769159
+            ],
+            "decimal_bounds": [
+              "1.85495384475821165754801096229204781545837495903333145351088",
+              "1.85495393776915893294971915598553021165139894395403551328333"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.8549538912636854
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 8773
+      }
+    },
+    {
+      "group_id": "ifc-group:0AG_FU1oHHxh9s_mH9GMgP",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.9502331818918945,
+            1.950233314530609
+          ],
+          "decimal_bounds": [
+            "1.95023318189189463806358152581233638332467494679713591543717",
+            "1.95023331453060897047386392918129956098876207999769568058112"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.9502332482112519
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.9502331791872296,
+              1.9502333118259438
+            ],
+            "decimal_bounds": [
+              "1.95023317918722964124164864156088987031426749594378798896211",
+              "1.95023331182594378970301088025408621256202037546270346408397"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.9502332455065867
+          },
+          "B": {
+            "bounds": [
+              1.9502331710732346,
+              1.9502333037119484
+            ],
+            "decimal_bounds": [
+              "1.95023317107323466577962043627150014573353519648284513376180",
+              "1.95023330371194826239422320136964006846902308572535667264228"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.9502332373925915
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 11230
+      }
+    },
+    {
+      "group_id": "ifc-group:0Enn$e9D5PUQM64yHn2C$H",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.783764361657502,
+            1.7837644853997983
+          ],
+          "decimal_bounds": [
+            "1.78376436165750209904089112880663452869568456815223894654133",
+            "1.78376448539979821358789720659640613973921449159820773299542"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.78376442352865
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.104561469964056,
+              1.1045615465890721
+            ],
+            "decimal_bounds": [
+              "1.10456146996405621112465220099604301426394201156981290580002",
+              "1.10456154658907206580034368791634208035152716598208600031142"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.104561508276564
+          },
+          "B": {
+            "bounds": [
+              0.10143151416046454,
+              0.1014315211969144
+            ],
+            "decimal_bounds": [
+              "0.101431514160464547563595352107835641377004043981043820224965",
+              "0.101431521196914389474407735631143969333087960850987350190042"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10143151767868946
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 7518
+      }
+    },
+    {
+      "group_id": "ifc-group:0IwgYPcYzJ7wT5dJZp4gKB",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7155825195064784,
+            1.7155826244655437
+          ],
+          "decimal_bounds": [
+            "1.71558251950647845331801706605727659048266424366608284777640",
+            "1.71558262446554345430389188263930769767008350043204597574211"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.715582571986011
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.0577683022946915,
+              1.0577683670087878
+            ],
+            "decimal_bounds": [
+              "1.05776830229469175241336194844814317480503116108421754679160",
+              "1.05776836700878783009362924093153826057578310081387408541856"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.0577683346517397
+          },
+          "B": {
+            "bounds": [
+              0.09324137332695619,
+              0.09324137903144855
+            ],
+            "decimal_bounds": [
+              "0.0932413733269561873491403223727022710945311551380428558385023",
+              "0.0932413790314485405473268666976467268546916963000547271670199"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.09324137617920236
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 2488
+      }
+    },
+    {
+      "group_id": "ifc-group:0WEjP61oTMbOLVcpUvUD7i",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.6241631463161883,
+            1.6241632821396605
+          ],
+          "decimal_bounds": [
+            "1.62416314631618829996523003297573372274125265744599335959012",
+            "1.62416328213966039291672937842774237416051587149559585796807"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.6241632142279243
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              2.2545343821804573e-09,
+              2.2545345707198225e-09
+            ],
+            "decimal_bounds": [
+              "2.25453438218045769113173339222316379816162563548064101728760E-9",
+              "2.25453457071982236963128119192566328331990703375751321316388E-9"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 2.25453447645014e-09
+          },
+          "B": {
+            "bounds": [
+              1.6241631372980507,
+              1.6241632731215223
+            ],
+            "decimal_bounds": [
+              "1.62416313729805078376166208450283713605876776571114044992956",
+              "1.62416327312152212255570376281818700614019519761716162055622"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.6241632052097865
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 3323
+      }
+    },
+    {
+      "group_id": "ifc-group:0aILbvu1bPLRmZCsqZRcR3",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.9587563176045766,
+            1.9587564443589882
+          ],
+          "decimal_bounds": [
+            "1.95875631760457671915880143170999185994356651878868828705849",
+            "1.95875644435898818065343350962431566104427557609746535969610"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.9587563809817825
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.2077003982594552,
+              1.207700476411777
+            ],
+            "decimal_bounds": [
+              "1.20770039825945533135377875199111543729245092845661881051854",
+              "1.20770047641177669330748349044619204026788613148999863152763"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.207700437335616
+          },
+          "B": {
+            "bounds": [
+              0.10645743845153449,
+              0.10645744534057416
+            ],
+            "decimal_bounds": [
+              "0.106457438451534494122544887269598316735329287989602166328070",
+              "0.106457445340574154310959351958052790697152460388345376342016"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10645744189605433
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 7674
+      }
+    },
+    {
+      "group_id": "ifc-group:0hRrRMtynPNPzP6yh$HYbs",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            2.00721157507728,
+            2.0072117050231912
+          ],
+          "decimal_bounds": [
+            "2.00721157507728016432157206986117398239591884583580610828496",
+            "2.00721170502319085910331206523853126813210850230355516891394"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 2.0072116400502353
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              2.007211572293595,
+              2.007211702239506
+            ],
+            "decimal_bounds": [
+              "2.00721157229359525628717642788804330929346639270003721765127",
+              "2.00721170223950577085449610341332073453610606735201191375156"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 2.0072116372665505
+          },
+          "B": {
+            "bounds": [
+              2.0072115639425405,
+              2.0072116938884506
+            ],
+            "decimal_bounds": [
+              "2.00721156394254054762611182416603954546391214809937535051222",
+              "2.00721169388845052155017153985063958196547383699966370634612"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 2.0072116289154955
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 11843
+      }
+    },
+    {
+      "group_id": "ifc-group:0js6ZvVxLNh92QynYPqk1L",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.69198786271483,
+            1.6919879381692462
+          ],
+          "decimal_bounds": [
+            "1.69198786271483007347846193430085718271405151194470198867766",
+            "1.69198793816924600064310003217444652685352884883477065812771"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.691987900442038
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.0477311013320614,
+              1.0477311480557645
+            ],
+            "decimal_bounds": [
+              "1.04773110133206151785655400548246882514606613847729515562434",
+              "1.04773114805576447213705105334575798344734607125361538406279"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.047731124693913
+          },
+          "B": {
+            "bounds": [
+              0.09621318603096547,
+              0.09621319032160487
+            ],
+            "decimal_bounds": [
+              "0.0962131860309654774408758293545196183770378239599358941139953",
+              "0.0962131903216048587481264412569777723792637687378000654865783"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.09621318817628517
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 4363
+      }
+    },
+    {
+      "group_id": "ifc-group:0os72JnbDR9RmSEUWx5kk3",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.789085153682674,
+            1.7890852820415453
+          ],
+          "decimal_bounds": [
+            "1.78908515368267399960138405368335377079346861472478768347964",
+            "1.78908528204154516524395557301417395556483866370753043489240"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7890852178621095
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.7890851511442944,
+              1.7890852795031655
+            ],
+            "decimal_bounds": [
+              "1.78908515114429450639079730095920215540878724489867228564045",
+              "1.78908527950316548991597453760437444099244907113232493988612"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.78908521532373
+          },
+          "B": {
+            "bounds": [
+              1.789085143529156,
+              1.7890852718880266
+            ],
+            "decimal_bounds": [
+              "1.78908514352915604116499293211694590826285509489392644278257",
+              "1.78908527188802647833798835426818417762203305147283074843848"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.7890852077085913
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 7424
+      }
+    },
+    {
+      "group_id": "ifc-group:15Q2Qfhb1VL920J$1Xxxu3",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.6414338536599757,
+            1.6414338935035704
+          ],
+          "decimal_bounds": [
+            "1.64143385365997594728478631900352481189635002281487584889463",
+            "1.64143389350357017262532283007742501045624984887247904415704"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.641433873581773
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              2.279335094098928e-09,
+              2.2793351494267157e-09
+            ],
+            "decimal_bounds": [
+              "2.27933509409892836958365167910003784517579251506140094112328E-9",
+              "2.27933514942671534702274935070043334104059747611117465962841E-9"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 2.279335121762822e-09
+          },
+          "B": {
+            "bounds": [
+              1.6414338445426355,
+              1.6414338843862297
+            ],
+            "decimal_bounds": [
+              "1.64143384454263558354963411666949090653309990198510981427183",
+              "1.64143388438622958757902302530505957852276435929033643724198"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.6414338644644326
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 3920
+      }
+    },
+    {
+      "group_id": "ifc-group:17dp4zlbfGSf0_Im39MOdN",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7693772246780943,
+            1.7693773494865368
+          ],
+          "decimal_bounds": [
+            "1.76937722467809439975260811199384138068301968621085218483948",
+            "1.76937734948653672219746710018800624903787600150477038198151"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7693772870823155
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.7693772221256432,
+              1.7693773469340854
+            ],
+            "decimal_bounds": [
+              "1.76937722212564320066836006844434823514417655363141757389351",
+              "1.76937734693408534306825531538821293385886639622630261536518"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.7693772845298643
+          },
+          "B": {
+            "bounds": [
+              1.7693772144682895,
+              1.7693773392767314
+            ],
+            "decimal_bounds": [
+              "1.76937721446828961814397805942745293493113244187511105173044",
+              "1.76937733927673122040898312153055382334149989445624588371564"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.7693772768725105
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 7165
+      }
+    },
+    {
+      "group_id": "ifc-group:1JDpWPo1rSNPBBqhx62JNf",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7619672392799428,
+            1.7619673700316618
+          ],
+          "decimal_bounds": [
+            "1.76196723927994288058854745086386342905325576904317729312437",
+            "1.76196737003166169208428544373044851663932892895339329205221"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7619673046558022
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.0863681472015596,
+              1.086368227818554
+            ],
+            "decimal_bounds": [
+              "1.08636814720155978625758357740634320324940794080067820627628",
+              "1.08636822781855387220483207182330176729689327262708425931946"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.0863681875100568
+          },
+          "B": {
+            "bounds": [
+              0.0957629704373744,
+              0.09576297754373411
+            ],
+            "decimal_bounds": [
+              "0.0957629704373744090361406565646805903715287549266269328291674",
+              "0.0957629775437341097409861415281183330494388516723941988653527"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.09576297399055426
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 5759
+      }
+    },
+    {
+      "group_id": "ifc-group:1MjgmtdBrGMeDxpe0HfC5h",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.8116107350061246,
+            1.811610862451402
+          ],
+          "decimal_bounds": [
+            "1.81161073500612457438735335621717283632127979131371285082990",
+            "1.81161086245140193413038689054419581730918495145632952043028"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.8116107987287633
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.1218051406626506,
+              1.12180521958069
+            ],
+            "decimal_bounds": [
+              "1.12180514066265060574761795474249790360574063978789707964645",
+              "1.12180521958068996857669444369672972798817069879870954893341"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1218051801216702
+          },
+          "B": {
+            "bounds": [
+              0.10301529153797132,
+              0.10301529878500965
+            ],
+            "decimal_bounds": [
+              "0.103015291537971326900223165006325326515894497066849451163467",
+              "0.103015298785009638531314392737321405870467096128958683616281"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10301529516149048
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 7655
+      }
+    },
+    {
+      "group_id": "ifc-group:1NlcVLoeXPOeA7YFm0NjMG",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7860099079743872,
+            1.7860100403553112
+          ],
+          "decimal_bounds": [
+            "1.78600990797438726656288871098998196282419404966854397871038",
+            "1.78601004035531118806836861797498480055382614131728824373951"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7860099741648492
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.1059525660509948,
+              1.1059526480253568
+            ],
+            "decimal_bounds": [
+              "1.10595256605099480247887208815508285382830019436684276801888",
+              "1.10595264802535667667408211433615298748244152358974890269235"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1059526070381758
+          },
+          "B": {
+            "bounds": [
+              0.10155976242059114,
+              0.10155976994830705
+            ],
+            "decimal_bounds": [
+              "0.101559762420591147205606010491919202457941832710562014148920",
+              "0.101559769948307047580808890990068539198171496790988964528884"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10155976618444909
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 3093
+      }
+    },
+    {
+      "group_id": "ifc-group:1Pv1Y1lgHKaOCYyr8zu1b5",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7057066522102013,
+            1.7057067406657103
+          ],
+          "decimal_bounds": [
+            "1.70570665221020151813642933551148116630185170557947765597745",
+            "1.70570674066571021039392249906889604134463705065474052781230"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.705706696437956
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.705706649835845,
+              1.7057067382913538
+            ],
+            "decimal_bounds": [
+              "1.70570664983584513332832829295254693922570778236764260885620",
+              "1.70570673829135370245509346013008189049584407044589822202405"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.7057066940635994
+          },
+          "B": {
+            "bounds": [
+              1.7057066427127758,
+              1.7057067311682843
+            ],
+            "decimal_bounds": [
+              "1.70570664271277599212451236868556850513107712376524090299598",
+              "1.70570673116828419185909423231903149376379228907983934741484"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.7057066869405302
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 6178
+      }
+    },
+    {
+      "group_id": "ifc-group:1Qmjjyr5TLQvsed607jQQz",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7127405251321999,
+            1.7127406219692625
+          ],
+          "decimal_bounds": [
+            "1.71274052513220004934088149683039749062631256410622616163753",
+            "1.71274062196926243591918825965746411260399127091807998440749"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7127405735507313
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.056015992260577,
+              1.056016051966928
+            ],
+            "decimal_bounds": [
+              "1.05601599226057699256574227121396352088517183489033302373535",
+              "1.05601605196692773467170492037384406238095458939170242414554"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.0560160221137525
+          },
+          "B": {
+            "bounds": [
+              0.09308687871950397,
+              0.09308688398256616
+            ],
+            "decimal_bounds": [
+              "0.0930868787195039716846908287140446043539446917986031211486602",
+              "0.0930868839825661516589035557833811255249039312996107727633966"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.09308688135103506
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 6228
+      }
+    },
+    {
+      "group_id": "ifc-group:1Ym1ST8jHM8gdkQAlxgZZ5",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.922690717697163,
+            1.9226908363629196
+          ],
+          "decimal_bounds": [
+            "1.92269071769716323662624177194446778404335610366036339892938",
+            "1.92269083636291943677854242262576491098095019884226444880029"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.9226907770300414
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.9226907150306953,
+              1.9226908336964514
+            ],
+            "decimal_bounds": [
+              "1.92269071503069540430947975338096474137837698783299661747189",
+              "1.92269083369645143989115092485576557314635190762109278565049"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.9226907743635735
+          },
+          "B": {
+            "bounds": [
+              1.9226907070312917,
+              1.9226908256970476
+            ],
+            "decimal_bounds": [
+              "1.92269070703129192215106976041128819538857194173800388135289",
+              "1.92269082569704746402085340720030416661762123269390429018639"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.9226907663641697
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 10992
+      }
+    },
+    {
+      "group_id": "ifc-group:1e5Vxu5lPKG9o2H5LeIr7N",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.8245290771165403,
+            1.8245291771556285
+          ],
+          "decimal_bounds": [
+            "1.82452907711654054706863847023981513929445737223114958863016",
+            "1.82452917715562829427478450972873418040162377618179441860707"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.8245291271360844
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.129805012685068,
+              1.1298050746323751
+            ],
+            "decimal_bounds": [
+              "1.12980501268506811218720925082053209905346199977090909189011",
+              "1.12980507463237507418829153762649804938597844205664939577277"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1298050436587217
+          },
+          "B": {
+            "bounds": [
+              0.10375029584752234,
+              0.10375030153616009
+            ],
+            "decimal_bounds": [
+              "0.103750295847522348480231508390871622932772260157563196696539",
+              "0.103750301536160079862316087496538429235091337601221446581790"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10375029869184121
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 7630
+      }
+    },
+    {
+      "group_id": "ifc-group:1h3RZClnrIWBrXj7hUcWKo",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.6303151847477826,
+            1.6303152195840755
+          ],
+          "decimal_bounds": [
+            "1.63031518474778278187910175499328071269530021229391381046053",
+            "1.63031521958407540820726318792750753324807366056433710145281"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.630315202165929
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              2.263075169598276e-09,
+              2.2630752179552747e-09
+            ],
+            "decimal_bounds": [
+              "2.26307516959827583736458378865696965656881446426003289521371E-9",
+              "2.26307521795527427610465940715567463972821110425597393985950E-9"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 2.263075193776775e-09
+          },
+          "B": {
+            "bounds": [
+              1.630315175695482,
+              1.6303152105317746
+            ],
+            "decimal_bounds": [
+              "1.63031517569548211605168943550492244618507956783939744710907",
+              "1.63031521053177454895185738198035733947926439354503861664430"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.6303151931136284
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 3560
+      }
+    },
+    {
+      "group_id": "ifc-group:1pqCYj4xrJTBBuRt3ezUcp",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.660271683491891,
+            1.6602717334376782
+          ],
+          "decimal_bounds": [
+            "1.66027168349189101070054652572961817763837511318041925936983",
+            "1.66027173343767819150947098485768343693968090895168050783823"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.6602717084647847
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.6602716811807803,
+              1.6602717311265676
+            ],
+            "decimal_bounds": [
+              "1.66027168118078040701087432246578498056862638170931329832660",
+              "1.66027173112656751829488938819758488125012326707168699170749"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.660271706153674
+          },
+          "B": {
+            "bounds": [
+              1.6602716742474486,
+              1.6602717241932357
+            ],
+            "decimal_bounds": [
+              "1.66027167424744860881019071044760647180779247246034674871619",
+              "1.66027172419323551151947798310738622501143209370034096677226"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.6602716992203421
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 5202
+      }
+    },
+    {
+      "group_id": "ifc-group:253MCEPizVVhXJgdbnIPAD",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.674767764343529,
+            1.6747678242029471
+          ],
+          "decimal_bounds": [
+            "1.67476776434352909853993604534517361972220035578766579649897",
+            "1.67476782420294702219047862070692699238188917584764985538345"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.674767794273238
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.6747677620122396,
+              1.6747678218716577
+            ],
+            "decimal_bounds": [
+              "1.67476776201223981532914383890715765602099874581296010408891",
+              "1.67476782187165765565492791598076165734917053757008637842335"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.6747677919419488
+          },
+          "B": {
+            "bounds": [
+              1.674767755018372,
+              1.6747678148777896
+            ],
+            "decimal_bounds": [
+              "1.67476775501837197867745585648922390865020932544789548702212",
+              "1.67476781487778956902896490265313375992758927441541460310004"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.6747677849480809
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 5548
+      }
+    },
+    {
+      "group_id": "ifc-group:29vajDGprJ$h3$jUGpDYdd",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.784572817258477,
+            1.784572944085231
+          ],
+          "decimal_bounds": [
+            "1.78457281725847710304412851797275593762304608469284664527428",
+            "1.78457294408523086474213112130609904689496947490066307945981"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.784572880671854
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.1003049251438162,
+              1.1003050033407387
+            ],
+            "decimal_bounds": [
+              "1.10030492514381622060080875196657773541976186035454216219796",
+              "1.10030500334073845007698433765874321146704124760306759639484"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1003049642422773
+          },
+          "B": {
+            "bounds": [
+              0.09699061376358095,
+              0.09699062065654973
+            ],
+            "decimal_bounds": [
+              "0.0969906137635809550152272987582999832225906369389016896004488",
+              "0.0969906206565497204404850086825822374264745748519040073186104"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.09699061721006534
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 3325
+      }
+    },
+    {
+      "group_id": "ifc-group:2P1H6hEZrUeB6W8D2HFMbG",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.9246338397451022,
+            1.9246339597548614
+          ],
+          "decimal_bounds": [
+            "1.92463383974510220585441407175589586494620440299245321565771",
+            "1.92463395975486136649254632198691156882361477854866451916521"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.924633899749982
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.1866619695270197,
+              1.1866620435208437
+            ],
+            "decimal_bounds": [
+              "1.18666196952701984349910320784238862235066030740537788187179",
+              "1.18666204352084361773297008414938529928369899442908815550042"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1866620065239317
+          },
+          "B": {
+            "bounds": [
+              0.10460317233356309,
+              0.1046031788560513
+            ],
+            "decimal_bounds": [
+              "0.104603172333563093217947275562704237639862161378685595916556",
+              "0.104603178856051298482071965044121826685897212500255946043260"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.1046031755948072
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 11538
+      }
+    },
+    {
+      "group_id": "ifc-group:2VbkxSde9QTOXlxMyoDTd0",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7041162243854744,
+            1.7041163132815205
+          ],
+          "decimal_bounds": [
+            "1.70411622438547451997000816024266940972760765205202954661025",
+            "1.70411631328152029979604497819974151924892525780081541992157"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7041162688334974
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.0552411811298699,
+              1.0552412361770358
+            ],
+            "decimal_bounds": [
+              "1.05524118112986997515520419283664903361763048763865367590951",
+              "1.05524123617703577530859825537027642945991730687667701562940"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.0552412086534528
+          },
+          "B": {
+            "bounds": [
+              0.0969026851853345,
+              0.09690269024030988
+            ],
+            "decimal_bounds": [
+              "0.0969026851853345097833306412911667577046644284557546851878618",
+              "0.0969026902403098777515442127510152613714301122573657400910424"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.09690268771282219
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 3845
+      }
+    },
+    {
+      "group_id": "ifc-group:2YUldlHfjSawY3CBPVi5_Q",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.8654835377612904,
+            1.8654836304371682
+          ],
+          "decimal_bounds": [
+            "1.86548353776129053673006383539189072660249421594920646630334",
+            "1.86548363043716808986115431678195584870939472250504834285554"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.8654835840992292
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.1501910714112236,
+              1.1501911285518873
+            ],
+            "decimal_bounds": [
+              "1.15019107141122375776729521490868994970899349099475556772273",
+              "1.15019112855188715098735807426364967292520523415497942476153"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1501910999815554
+          },
+          "B": {
+            "bounds": [
+              0.10138754529622783,
+              0.10138755033308801
+            ],
+            "decimal_bounds": [
+              "0.101387545296227835734386111194239636279448625353745806040680",
+              "0.101387550333088007956441467496638526590899057726585106927947"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10138754781465792
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 4482
+      }
+    },
+    {
+      "group_id": "ifc-group:2ckUJw96bRRf32T_zhzxFQ",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.6360899159259572,
+            1.6360899532810405
+          ],
+          "decimal_bounds": [
+            "1.63608991592595722174404944531549915453164432025515880101657",
+            "1.63608995328104039137473338763005116019971268400168401853632"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.6360899346034987
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              2.271913467389581e-09,
+              2.2719135192617407e-09
+            ],
+            "decimal_bounds": [
+              "2.27191346738958144838856662411673688107270659064277414260300E-9",
+              "2.27191351926174061423150459234943983117118168517526813444015E-9"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 2.271913493325661e-09
+          },
+          "B": {
+            "bounds": [
+              1.6360899068383032,
+              1.6360899441933865
+            ],
+            "decimal_bounds": [
+              "1.63608990683830336480505649664319667163516088776253114963408",
+              "1.63608994419338632694710406370966493359486366571703390284953"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.6360899255158448
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 3759
+      }
+    },
+    {
+      "group_id": "ifc-group:2dFiVqFU5JKBjRvzhpl9Sj",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7808071685291973,
+            1.7808072961440073
+          ],
+          "decimal_bounds": [
+            "1.78080716852919745754564293084684785188097464916497437765769",
+            "1.78080729614400722307887584276515711092309016075180449888827"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7808072323366024
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.102730502669665,
+              1.1027305816926756
+            ],
+            "decimal_bounds": [
+              "1.10273050266966515046092095334442491911445290538639625763325",
+              "1.10273058169267550652737791477936196454993548393062759831475"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1027305421811704
+          },
+          "B": {
+            "bounds": [
+              0.10126356424458109,
+              0.1012635715012514
+            ],
+            "decimal_bounds": [
+              "0.101263564244581092754593633800746536330150553121241810626078",
+              "0.101263571501251391271640975899297654481066896291330515733987"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10126356787291624
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 3896
+      }
+    },
+    {
+      "group_id": "ifc-group:2hMNdvWdXSfPYrIo8oN6p2",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.701658883923814,
+            1.70165896791878
+          ],
+          "decimal_bounds": [
+            "1.70165888392381412108038066317193959687727110265129453444983",
+            "1.70165896791877971497521947315593528815274422651760195575997"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7016589259212969
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.0491835761145298,
+              1.0491836279028992
+            ],
+            "decimal_bounds": [
+              "1.04918357611452999900284360459707104208282874975965002821133",
+              "1.04918362790289910751157131189510564245593042773363204372437"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.0491836020087146
+          },
+          "B": {
+            "bounds": [
+              0.09248472277760751,
+              0.0924847273427123
+            ],
+            "decimal_bounds": [
+              "0.0924847227776075127187379714501602311601113248899060044963181",
+              "0.0924847273427122943265668770039887117850694135078891941111273"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.09248472506015991
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 6134
+      }
+    },
+    {
+      "group_id": "ifc-group:2keaLJysnJJf5kkWh75nSt",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7695136660599646,
+            1.7695137800986747
+          ],
+          "decimal_bounds": [
+            "1.76951366605996469477660455534198613527472846278553160517237",
+            "1.76951378009867463311698569506131387845822481443030565592355"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7695137230793196
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.091020438011766,
+              1.0910205083240592
+            ],
+            "decimal_bounds": [
+              "1.09102043801176617260735708778699519805258799604651615295758",
+              "1.09102050832405912271369414921663575481735159740865554258489"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.0910204731679127
+          },
+          "B": {
+            "bounds": [
+              0.09617258245834788,
+              0.0961725886563205
+            ],
+            "decimal_bounds": [
+              "0.0961725824583478912851255312254382644768452676648158381747011",
+              "0.0961725886563205011315859871019705231513203655701826978563383"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.0961725855573342
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 5373
+      }
+    },
+    {
+      "group_id": "ifc-group:31mS1kn4jGy8tfi62PTPP$",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7126392874763479,
+            1.7126393878304975
+          ],
+          "decimal_bounds": [
+            "1.71263928747634800352603845122331358723484811061058398857437",
+            "1.71263938783049738821212249125534159275103960143774517491193"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7126393376534228
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.05595345076767,
+              1.0559535126425268
+            ],
+            "decimal_bounds": [
+              "1.05595345076767015208211327031796715084077612452851640071275",
+              "1.05595351264252676462901925136020919777624506649633303491235"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.0559534817050984
+          },
+          "B": {
+            "bounds": [
+              0.09308126282170318,
+              0.09308126827591122
+            ],
+            "decimal_bounds": [
+              "0.0930812628217031859628474013838261900598147607107230053573724",
+              "0.0930812682759112158912927742478055682243448848418246556204040"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.0930812655488072
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 2908
+      }
+    },
+    {
+      "group_id": "ifc-group:3JuMycUIrHxgC8LEsNW9DT",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.862875340412459,
+            1.862875472881665
+          ],
+          "decimal_bounds": [
+            "1.86287534041245913798812781896451815734461581812500587345731",
+            "1.86287547288166492824644418195845439659531229273751338802517"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.862875406647062
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.1485834466792229,
+              1.1485835283550785
+            ],
+            "decimal_bounds": [
+              "1.14858344667922296700456680621467613776628200251869148180538",
+              "1.14858352835507838508435324634190918330582748726241844433847"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1485834875171508
+          },
+          "B": {
+            "bounds": [
+              0.10124625565040594,
+              0.10124626285003482
+            ],
+            "decimal_bounds": [
+              "0.101246255650405952121165029244542929060003451600344165126516",
+              "0.101246262850034818472027356434050854889076937464788251221416"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10124625925022039
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 4788
+      }
+    },
+    {
+      "group_id": "ifc-group:3oKhgzCizPDAXIgAVx0Tes",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.831902649515546,
+            1.8319027652004451
+          ],
+          "decimal_bounds": [
+            "1.83190264951554613498624305440790200051819441378113921396005",
+            "1.83190276520044512954037303495992898175415634315126898230128"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.8319027073579957
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.8319026469749868,
+              1.8319027626598858
+            ],
+            "decimal_bounds": [
+              "1.83190264697498695240142935240703669649684967683688808257463",
+              "1.83190276265988578651890484985356987928698983854466509765002"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.8319027048174363
+          },
+          "B": {
+            "bounds": [
+              1.8319026393533093,
+              1.8319027550382079
+            ],
+            "decimal_bounds": [
+              "1.83190263935330941874040300711330067524472562876429512119517",
+              "1.83190275503820777154791594524439237173796200800827460062627"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.8319026971957586
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 8004
+      }
+    },
+    {
+      "group_id": "ifc-group:3rpMmDkvnJQ9sOnpwriTiP",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.960739922839927,
+            1.9607400554192769
+          ],
+          "decimal_bounds": [
+            "1.96073992283992704950362655853011432434445332199724110962830",
+            "1.96074005541927675285775893213562179401563116531469656025005"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.9607399891296018
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.2089236505055956,
+              1.2089237322493853
+            ],
+            "decimal_bounds": [
+              "1.20892365050559580053605729139048386982906327162509145870762",
+              "1.20892373224938525369844233761040111502311292341604436334216"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.2089236913774906
+          },
+          "B": {
+            "bounds": [
+              0.10656546171404993,
+              0.10656546891968667
+            ],
+            "decimal_bounds": [
+              "0.106565461714049932225785835174675149014518162775433910836930",
+              "0.106565468919686666761664189485760577728319160688565939127447"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.1065654653168683
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 8937
+      }
+    },
+    {
+      "group_id": "ifc-group:3sMQ0Yl6zK4RKrIDv8JG6i",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.7222499957607518,
+            1.7222501050669508
+          ],
+          "decimal_bounds": [
+            "1.72224999576075179129029268728611423110814511064414184002379",
+            "1.72225010506695070742147297462841700847762237715650292646892"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.7222500504138512
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.7222499933633668,
+              1.7222501026695658
+            ],
+            "decimal_bounds": [
+              "1.72224999336336688171511638137653911671385172308795075209742",
+              "1.72225010266956564569124806974749556796459061523244946506320"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.7222500480164662
+          },
+          "B": {
+            "bounds": [
+              1.7222499861712122,
+              1.7222500954774105
+            ],
+            "decimal_bounds": [
+              "1.72224998617121216633829855392135400855183604671691777368708",
+              "1.72225009547741047384928529258214623767421175911890540696104"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.7222500408243113
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 6467
+      }
+    },
+    {
+      "group_id": "ifc-group:3vg93$6i5T0fPZYtdJUD36",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            1.8649662571635282,
+            1.8649663491476665
+          ],
+          "decimal_bounds": [
+            "1.86496625716352828036513182051697480199954861096168358599834",
+            "1.86496634914766638243119760656855021240054295474448011229627"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 1.8649663031555974
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              1.1498732865014174,
+              1.1498733432156358
+            ],
+            "decimal_bounds": [
+              "1.14987328650141748224736924817892662818910213445813857474192",
+              "1.14987334321563565061854467315334016020775297375534478303532"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 1.1498733148585265
+          },
+          "B": {
+            "bounds": [
+              0.10136050575458318,
+              0.10136051075390086
+            ],
+            "decimal_bounds": [
+              "0.101360505754583186282496078510361469687946330701024091772846",
+              "0.101360510753900854155621660061974280433336806448067155356886"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 0.10136050825424202
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 4788
+      }
+    },
+    {
+      "group_id": "ifc-group:3xGGPvwHLKieA3uVhpQjIN",
+      "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "budget": {
+        "bounds": [
+          2.177267400391503,
+          2.1772674003915036
+        ],
+        "decimal_bounds": [
+          "2.17726740039150353300546179661746421610495813742059468840435",
+          "2.17726740039150353300546179661746421610495813742059468840437"
+        ],
+        "numerical_status": "bounded",
+        "reasons": [],
+        "status": "computed",
+        "value": 2.1772674003915036
+      },
+      "contribution": {
+        "denominator": {
+          "bounds": [
+            2.0345273065124205,
+            2.0345274379659988
+          ],
+          "decimal_bounds": [
+            "2.03452730651242061287520342934474401626776319130158103964136",
+            "2.03452743796599869564208945869675865014495472775485867970244"
+          ],
+          "numerical_status": "bounded",
+          "reasons": [
+            "incomplete_or_unavailable_distance_scale"
+          ],
+          "status": "partial",
+          "value": 2.03452737223921
+        },
+        "numerators": {
+          "A": {
+            "bounds": [
+              2.034527303690853,
+              2.0345274351444314
+            ],
+            "decimal_bounds": [
+              "2.03452730369085311375756225156373773074652302405388814769085",
+              "2.03452743514443101421913226288579843355839940533629396977928"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 2.034527369417642
+          },
+          "B": {
+            "bounds": [
+              2.0345272952261504,
+              2.034527426679728
+            ],
+            "decimal_bounds": [
+              "2.03452729522615063205690964443230049122748292407042086733360",
+              "2.03452742667972798560253261297902527880560585470714396534082"
+            ],
+            "numerical_status": "bounded",
+            "reasons": [
+              "incomplete_or_unavailable_distance_scale"
+            ],
+            "status": "partial",
+            "value": 2.0345273609529393
+          }
+        }
+      },
+      "scale_scalars": {
+        "distance_scale": {
+          "value": 7.323195253661879,
+          "status": "partial",
+          "reasons": [
+            "incomplete_distance_source_pair_coverage"
+          ],
+          "all_distances_zero": false
+        },
+        "height_scale": {
+          "value": 0.6981052417755126,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        },
+        "length_scale": {
+          "value": 1.5489531868513144,
+          "status": "partial",
+          "reasons": [
+            "incomplete_positive_factor_roster"
+          ]
+        }
+      },
+      "wall_coverage": {
+        "scope_status": "admitted",
+        "support_status": "computed",
+        "height_status": "computed",
+        "total_supported_length_m": 5.399999976158142
+      },
+      "wall_height_m": 4.5,
+      "supported_length_m": 5.399999976158142,
+      "audit_result": {
+        "checks": 24,
+        "complete_support": true,
+        "has_budget": true,
+        "independent_panels": 14083
+      }
+    }
+  ],
+  "extraction_errors": [],
+  "audit_receipt": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-integral-cold-r3.json",
+    "bytes": 208209,
+    "sha256": "42341fd8f568ab41d7b88e60fc32868ab7992a32601c85dad3dce206f92394db"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "task-10-run07-native-execution/1",
+  "started_utc": "2026-12-05T02:34:34.621253+00:00",
+  "workspace": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203",
+  "command": [
+    "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.pixi\\envs\\default\\python.exe",
+    "-B",
+    "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\scripts\\design\\group_level\\run_group_local_trend_real_model.py",
+    "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07",
+    "--intended-domain",
+    "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_group_distance\\outputs\\design\\group_distance_ifc\\domain_correction_inspection\\confirmed_domain_manifest.json",
+    "--authority",
+    "User explicitly authorized the right furniture hall and left connecting passage, and requested a fresh rerun after accepted strict-then-3D Body PCA and lossless storage optimization. Run07 corrects only the independently reviewed derived-height scalar boundary while preserving that same spatial intent and full existing three-phase worker."
+  ],
+  "runtime_freeze": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-runtime-freeze.json",
+    "bytes": 39374,
+    "sha256": "197beb09765b2529392ca1caa5e3c840aeafdb7585e18cfeb3803c8fc8971c2b"
+  },
+  "prelaunch_continuity": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-prelaunch-continuity.json",
+    "bytes": 2446,
+    "sha256": "e48f1921296e797ea0fe9860647eaf087046f833ea5cac171de6b93867931c36"
+  },
+  "launch_helper": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-launch-native.py",
+    "bytes": 6470,
+    "sha256": "0f710d9bd09dc6d3b425b98d5ee0b3078b1d781615af7931f03680370c050481"
+  },
+  "source": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\outputs\\full-rhino-ifc-2026-09-23\\live-rhino-10500-furniture-groups.ifc",
+    "bytes": 408618044,
+    "sha256": "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077"
+  },
+  "accepted_storage_commit": "5ee45277cfb1eafa09092aec6196a33eb9072e1d",
+  "accepted_height_commit": "42555821ea9a75179b72493d7f44c054f6117e0a",
+  "accepted_height_receipt": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-fix-accepted.json",
+    "bytes": 1758,
+    "sha256": "00f35fe580ce7abb057371c3827e1f1c8d410235655baf4a9c1b72b946b237e4"
+  },
+  "height_candidate": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-scalar-candidate.json",
+    "bytes": 2679,
+    "sha256": "b8be39ec00fff1abad37108821dae1e27c55223e46e5b29734e56139c33e0900"
+  },
+  "output_absent_before_launch": true,
+  "output": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07",
+  "phases": [
+    "cold",
+    "warm",
+    "independent_no_cache"
+  ],
+  "worker_entry_unchanged_from_run06": true,
+  "exit_code": 0,
+  "host_acceptance": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\host_acceptance.json",
+    "bytes": 909,
+    "sha256": "d8ce40a96e9838c1379adde4d0eabb4e9b4ffbbce8c19cf922d56f39c5a35a84"
+  },
+  "run_receipt": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\run_receipt.json",
+    "bytes": 8117,
+    "sha256": "af572251625c3dad48209d97a0d93834f5baeb7ebb12af54f9a73cc37f8fb718"
+  },
+  "finished_utc": "2026-12-05T04:00:38.187870+00:00"
+}

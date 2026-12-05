@@ -1,0 +1,2 @@
+D:\Blender/BlenderPortableLTS5.2/Data/user_extensions\.local\lib\python3.13\site-packages\rdflib_sqlalchemy\__init__.py:4: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import get_distribution

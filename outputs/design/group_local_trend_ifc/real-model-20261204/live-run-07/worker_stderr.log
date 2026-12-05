@@ -1,0 +1,384 @@
+ WARN ignoring `SSL_CERT_DIR`: no certificates found in D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Library\ssl\certs
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 64 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 64 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 64 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\adapters\bonsai_confirmed_scope_owner.py", line 158 in revalidate_current_scope
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 285 in revalidate_current_scope
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 262 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 1519 in _convex_hull
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 1092 in _source_record
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 117 in _neutral_scene_view
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 28 in analysis_scene_view
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_inputs.py", line 99 in _components
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\adapters\ifc_local_trend_geometry.py", line 797 in prepare_confirmed_wall_support_roster
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\adapters\bonsai_confirmed_scope_owner.py", line 206 in prepare_local_trend_inputs
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 292 in prepare_local_trend_inputs
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 265 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\json\encoder.py", line 258 in iterencode
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\json\encoder.py", line 200 in encode
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\json\__init__.py", line 238 in dumps
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 146 in _canonical_json
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 166 in _source
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 198 in _source_envelopes
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 280 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 88 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 88 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 88 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 88 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 88 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 88 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 88 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 88 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\evidence_package_storage.py", line 148 in serialize_raw_output_bytes
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_storage.py", line 430 in save_raw_output
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 304 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 146 in _canonical_json
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_saved.py", line 364 in _bound_contract
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_saved.py", line 444 in _views
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_saved.py", line 531 in save_local_trend
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 356 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 64 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 64 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 64 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\adapters\bonsai_confirmed_scope_owner.py", line 158 in revalidate_current_scope
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 285 in revalidate_current_scope
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 262 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\site-packages\shapely\set_operations.py", line 553 in union_all
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\site-packages\shapely\decorators.py", line 88 in wrapped
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\site-packages\shapely\decorators.py", line 173 in wrapper
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\site-packages\shapely\ops.py", line 117 in unary_union
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py", line 721 in _polygon_components
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py", line 303 in _plan_projection_uncached
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py", line 269 in plan_projection
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 696 in _projection_components
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 75 in _neutral_scene_view
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 28 in analysis_scene_view
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_inputs.py", line 99 in _components
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\adapters\ifc_local_trend_geometry.py", line 797 in prepare_confirmed_wall_support_roster
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\adapters\bonsai_confirmed_scope_owner.py", line 206 in prepare_local_trend_inputs
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 292 in prepare_local_trend_inputs
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 265 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\json\encoder.py", line 258 in iterencode
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\json\encoder.py", line 200 in encode
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\json\__init__.py", line 238 in dumps
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 146 in _canonical_json
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 166 in _source
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 198 in _source_envelopes
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 280 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 146 in _canonical_json
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\evidence_package_storage.py", line 190 in _load_raw_receipt
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_storage.py", line 421 in load_raw_entry
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 287 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 119 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 137 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 146 in _canonical_json
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_saved.py", line 364 in _bound_contract
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_saved.py", line 444 in _views
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_saved.py", line 531 in save_local_trend
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 356 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 84 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 64 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in <genexpr>
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 90 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 64 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 64 in _freeze
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\adapters\bonsai_confirmed_scope_owner.py", line 158 in revalidate_current_scope
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 285 in revalidate_current_scope
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 262 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\site-packages\shapely\set_operations.py", line 553 in union_all
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\site-packages\shapely\decorators.py", line 88 in wrapped
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\site-packages\shapely\decorators.py", line 173 in wrapper
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.pixi\envs\default\Lib\site-packages\shapely\ops.py", line 117 in unary_union
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py", line 721 in _polygon_components
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py", line 303 in _plan_projection_uncached
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py", line 269 in plan_projection
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 696 in _projection_components
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 75 in _neutral_scene_view
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\neutral_scene_views.py", line 28 in analysis_scene_view
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_inputs.py", line 99 in _components
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\adapters\ifc_local_trend_geometry.py", line 797 in prepare_confirmed_wall_support_roster
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\adapters\bonsai_confirmed_scope_owner.py", line 206 in prepare_local_trend_inputs
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 292 in prepare_local_trend_inputs
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 265 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\geometry_views.py:303: RuntimeWarning: Plan face union topology retry on a 1e-12 plane-unit grid
+  components = _polygon_components(projected_polygons)
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 139 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 146 in _canonical_json
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1517 in fingerprint_evidence_dependency
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 166 in _source
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 198 in _source_envelopes
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\group_local_trend_evidence_package.py", line 280 in run_group_local_trend_package
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 347 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+Timeout (0:05:00)!
+Thread 0x00000c14 (most recent call first):
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 139 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 140 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 138 in _json_value
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 146 in _canonical_json
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\field_core.py", line 1135 in serialize_evidence_package_output
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\features\evidence_package_storage.py", line 147 in serialize_raw_output_bytes
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_saved.py", line 512 in save_local_trend
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\run_group_local_trend_ifc.py", line 356 in run_current_ifc
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 205 in run
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 253 in main
+  File "D:\PROJECTS\understandOtherPackage\order_analyzer\.worktrees\local-trend-adaptation-jj-20261203\scripts\design\group_level\group_local_trend_real_worker.py", line 257 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main

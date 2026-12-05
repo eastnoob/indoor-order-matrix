@@ -1,0 +1,170 @@
+{
+  "actual_saved_or_model_data_read": false,
+  "history_calls": 0,
+  "limits": [
+    "Metadata collation only; no independent numerical, geometry, native or visual correctness acceptance",
+    "No source IFC, expanded saved output or object-store payload was read",
+    "Memory observations describe descendant processes, not isolated kernel allocations"
+  ],
+  "memory": {
+    "declared_sampling_seconds": [
+      30
+    ],
+    "final_monitor_state": {
+      "native_exit_code": 0,
+      "native_finished": true,
+      "observed_utc": "2026-12-05T04:00:43.1558780Z",
+      "processes": [],
+      "sampling_seconds": 30,
+      "scope": "Observed descendant process working sets, not isolated kernel memory or exact combined lifetime peak",
+      "source_record_number": 165
+    },
+    "first_observation_utc": "2026-12-05T02:37:54.7812289Z",
+    "last_observation_utc": "2026-12-05T04:00:43.1558780Z",
+    "lifetime_peak_interpretation": "Maximum OS-reported lifetime peak working set recorded for each individual process; each high-water mark can occur at a different instant. A process can terminate between observations, so the last reported high-water mark is the available evidence.",
+    "maximum_observed_summed_tree_sample": {
+      "label": "Maximum observed summed process-tree working set in 30-second sampling; NOT a true lifetime maximum",
+      "observed_utc": "2026-12-05T02:59:06.7770806Z",
+      "processes_at_sample": [
+        {
+          "name": "python",
+          "pid": 49048,
+          "working_set_bytes": 16572416
+        },
+        {
+          "name": "blender",
+          "pid": 34992,
+          "working_set_bytes": 8629972992
+        },
+        {
+          "name": "pixi",
+          "pid": 34500,
+          "working_set_bytes": 59998208
+        },
+        {
+          "name": "python",
+          "pid": 16628,
+          "working_set_bytes": 9734045696
+        }
+      ],
+      "sampling_seconds": 30,
+      "source_record_number": 43,
+      "true_lifetime_maximum": false,
+      "working_set_bytes": 18440589312
+    },
+    "process_specific_lifetime_peaks": [
+      {
+        "first_observed_utc": "2026-12-05T02:37:54.7812289Z",
+        "last_observed_cpu_seconds": 5645.703125,
+        "last_observed_utc": "2026-12-05T03:59:42.7080969Z",
+        "lifetime_peak_first_reported_at_utc": "2026-12-05T03:34:29.3367122Z",
+        "max_observed_working_set_bytes": 13652701184,
+        "max_reported_lifetime_peak_working_set_bytes": 14492573696,
+        "name": "python",
+        "pid": 16628,
+        "role_from_authorized_process_ids": "worker_python",
+        "sampled_presence_count": 163,
+        "started_utc": "2026-12-05T02:37:48.5054662Z"
+      },
+      {
+        "first_observed_utc": "2026-12-05T02:37:54.7812289Z",
+        "last_observed_cpu_seconds": 0.078125,
+        "last_observed_utc": "2026-12-05T03:59:42.7080969Z",
+        "lifetime_peak_first_reported_at_utc": "2026-12-05T02:37:54.7812289Z",
+        "max_observed_working_set_bytes": 60157952,
+        "max_reported_lifetime_peak_working_set_bytes": 60157952,
+        "name": "pixi",
+        "pid": 34500,
+        "role_from_authorized_process_ids": "Pixi",
+        "sampled_presence_count": 163,
+        "started_utc": "2026-12-05T02:37:48.3760498Z"
+      },
+      {
+        "first_observed_utc": "2026-12-05T02:37:54.7812289Z",
+        "last_observed_cpu_seconds": 323.1875,
+        "last_observed_utc": "2026-12-05T04:00:12.9584317Z",
+        "lifetime_peak_first_reported_at_utc": "2026-12-05T02:37:54.7812289Z",
+        "max_observed_working_set_bytes": 11574394880,
+        "max_reported_lifetime_peak_working_set_bytes": 13242945536,
+        "name": "blender",
+        "pid": 34992,
+        "role_from_authorized_process_ids": "Blender",
+        "sampled_presence_count": 164,
+        "started_utc": "2026-12-05T02:34:34.6763524Z"
+      },
+      {
+        "first_observed_utc": "2026-12-05T02:37:54.7812289Z",
+        "last_observed_cpu_seconds": 0.09375,
+        "last_observed_utc": "2026-12-05T04:00:12.9584317Z",
+        "lifetime_peak_first_reported_at_utc": "2026-12-05T02:41:26.8353209Z",
+        "max_observed_working_set_bytes": 16592896,
+        "max_reported_lifetime_peak_working_set_bytes": 16592896,
+        "name": "python",
+        "pid": 49048,
+        "role_from_authorized_process_ids": "native_root_python",
+        "sampled_presence_count": 164,
+        "started_utc": "2026-12-05T02:34:34.6238815Z"
+      }
+    ],
+    "records": 165,
+    "sum_of_process_lifetime_peaks_computed": false
+  },
+  "native_calls": 0,
+  "native_wall_time": {
+    "elapsed_microseconds": 5163566617,
+    "elapsed_seconds": 5163.566617,
+    "elapsed_seconds_decimal": "5163.566617",
+    "exit_code": 0,
+    "finished_utc": "2026-12-05T04:00:38.187870+00:00",
+    "scope": "Exact recorded launcher start-to-finish interval; includes native preparation, all three worker phases and native postcheck; not isolated numerical-kernel time",
+    "started_utc": "2026-12-05T02:34:34.621253+00:00"
+  },
+  "phase_times": [
+    {
+      "cache_hit": false,
+      "completion_source_line": 4,
+      "elapsed_seconds": 1666.0150000000012,
+      "elapsed_seconds_literal": "1666.0150000000012",
+      "observation_source_line": 3,
+      "phase": "cold"
+    },
+    {
+      "cache_hit": true,
+      "completion_source_line": 8,
+      "elapsed_seconds": 1611.2030000000013,
+      "elapsed_seconds_literal": "1611.2030000000013",
+      "observation_source_line": 7,
+      "phase": "warm"
+    },
+    {
+      "cache_hit": false,
+      "completion_source_line": 12,
+      "elapsed_seconds": 1483.3439999999973,
+      "elapsed_seconds_literal": "1483.3439999999973",
+      "observation_source_line": 11,
+      "phase": "independent_no_cache"
+    }
+  ],
+  "recorded_utc": "2026-12-05T04:04:11.834879+00:00",
+  "run": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07",
+  "schema": "task-10-run07-memory-timing-summary/1",
+  "sources": {
+    "memory_observations": {
+      "bytes": 152416,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-memory-observations.jsonl",
+      "sha256": "f84c49e85a9d7778266c3ab37b0f95c918b7ad8e0f2c231139f941545e0fed1b"
+    },
+    "native_execution": {
+      "bytes": 4622,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-execution.json",
+      "sha256": "4d075317d8cb0c39c051cc7c1df91e20b36025a04b38ccf2cad3b1f53066d612"
+    },
+    "worker_stdout": {
+      "bytes": 6069,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\worker_stdout.log",
+      "sha256": "9de5ab082532717434927f906e17e3b3865aad68803b4fd2ad0cf6bd18a55a90"
+    }
+  },
+  "status": "collated",
+  "workspace": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203"
+}

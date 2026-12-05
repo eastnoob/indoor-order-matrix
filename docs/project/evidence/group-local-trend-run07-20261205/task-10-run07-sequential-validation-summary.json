@@ -1,0 +1,290 @@
+{
+  "actual_model_reads_after_release": 0,
+  "all_admitted_wall_rows_with_budget": 37,
+  "artifacts": {
+    "task-10-run07-native-r2-execution.json": {
+      "bytes": 2832,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-r2-execution.json",
+      "sha256": "c7e8bb5e53c8d3c0748332db3cc5a0e099df32ee67e2af942c2929ace67c3b82"
+    },
+    "task-10-run07-native-r2.json": {
+      "bytes": 114495,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-r2.json",
+      "sha256": "7f585a0e8600d28ab649854c1a26f6ec915d56c03b4b935ee16e2e5eee714b0b"
+    },
+    "task-10-run07-native-r2.log": {
+      "bytes": 467,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-r2.log",
+      "sha256": "a793c5b9177ada57913e17a20f5e3fd11101f0de83e4831505e307aa8100e9a5"
+    },
+    "task-10-run07-saved-cold-execution.json": {
+      "bytes": 2701,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-saved-cold-execution.json",
+      "sha256": "6dfe3db4b2a5a393a3917c3fbf6c611fd5933e682d7dc3028a234454f89a5143"
+    },
+    "task-10-run07-saved-cold.json": {
+      "bytes": 510621,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-saved-cold.json",
+      "sha256": "51f9d18b97a9febd9277d95a8214fb0ae030f0f27723657f01056b5f135252dd"
+    },
+    "task-10-run07-saved-cold.log": {
+      "bytes": 297,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-saved-cold.log",
+      "sha256": "d425f42677f430aff7a1ec4a4aa7fe95cd73bc97cd784e74a5bec37c8cae0f8b"
+    },
+    "task-10-run07-wall-budget-observer.json": {
+      "bytes": 126783,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-budget-observer.json",
+      "sha256": "b3e22a198bc4bae12a61483ac78f5ba86e37bb03735a2326e6c1774b4333be56"
+    },
+    "task-10-run07-wall-integral-cold-r3-execution.json": {
+      "bytes": 3840,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-integral-cold-r3-execution.json",
+      "sha256": "8fe23ba5a902ff154056fc8008cf9c7241eeed527394dbe7aedbcea893bdbf68"
+    },
+    "task-10-run07-wall-integral-cold-r3.json": {
+      "bytes": 208209,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-integral-cold-r3.json",
+      "sha256": "42341fd8f568ab41d7b88e60fc32868ab7992a32601c85dad3dce206f92394db"
+    },
+    "task-10-run07-wall-integral-cold-r3.log": {
+      "bytes": 525,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-integral-cold-r3.log",
+      "sha256": "67cbe5d8b234f7868107f0a4bcab9cb51da562c57a75ee9079e6d71350d33688"
+    }
+  },
+  "audit_executions_per_stage": 1,
+  "distance_median_certificate": {
+    "positive_atoms": 666,
+    "positive_lower_median_bracket_certified": true,
+    "source_rows": 777,
+    "wall_probability_measures": 111
+  },
+  "execution_order": [
+    "native_r2",
+    "saved_cold",
+    "wall_integral_cold_r3_via_accepted_observer"
+  ],
+  "executions_nonoverlapping": true,
+  "large_read_released_explicitly_to_root": true,
+  "native_audit": {
+    "all_nonstatus_logical_documents_equal": true,
+    "phases": [
+      {
+        "cache_hit": false,
+        "phase": "cold",
+        "score_checks": 2006
+      },
+      {
+        "cache_hit": true,
+        "phase": "warm",
+        "score_checks": 2006
+      },
+      {
+        "cache_hit": false,
+        "phase": "independent_no_cache",
+        "score_checks": 2006
+      }
+    ],
+    "scene": {
+      "combined_A": {
+        "groups_with_value": 37,
+        "status": "partial",
+        "value": 0.7160497986297278
+      },
+      "combined_B": {
+        "groups_with_value": 37,
+        "status": "partial",
+        "value": 0.5312542869619893
+      },
+      "core_A": {
+        "groups_with_value": 37,
+        "status": "partial",
+        "value": 0.6850371709846569
+      },
+      "core_B": {
+        "groups_with_value": 37,
+        "status": "partial",
+        "value": 0.518766464378134
+      },
+      "group_A": {
+        "groups_with_value": 37,
+        "status": "partial",
+        "value": 0.7182235536412847
+      },
+      "group_B": {
+        "groups_with_value": 37,
+        "status": "partial",
+        "value": 0.5352140385636294
+      },
+      "wall_A": {
+        "groups_with_value": 37,
+        "status": "partial",
+        "value": 0.6747709715391865
+      },
+      "wall_B": {
+        "groups_with_value": 37,
+        "status": "partial",
+        "value": 0.46375519142927296
+      }
+    },
+    "scene_scores_identical_across_three_phases": true,
+    "status": "pass"
+  },
+  "new_native_application_launches": 0,
+  "pca_estimates": 8,
+  "remaining_partial_statuses": "All eight scene scores remain partial. Returned target denominator/A/B numerator values remain partial because incomplete_or_unavailable_distance_scale is retained; the three returned scale statuses remain partial for their explicit source/factor-roster reasons.",
+  "rendering_status": "Root separately owns LARGE-READ and is running its accepted renderer; this child does not read or validate new render output here.",
+  "root_pins": {
+    "cold_manifest_sha256": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60",
+    "input_pins_sha256": "41fa53e4b94742692b364caec4e5218f0bacbe09a1448501acdbc85e56d4df20",
+    "postrun_continuity_sha256": "bfbcbf4790a002aa736bcae63d0883782bb1bb1a8baae8eb3c8a5661c76feb09",
+    "runtime_files": 198,
+    "runtime_freeze_sha256": "197beb09765b2529392ca1caa5e3c840aeafdb7585e18cfeb3803c8fc8971c2b"
+  },
+  "saved_cold_audit": {
+    "elementary_checks": 8444,
+    "geometry_fact_checks": 502,
+    "groups": 37,
+    "status": "pass",
+    "walls": 11
+  },
+  "schema": "task-10-run07-sequential-validation-summary/1",
+  "source_or_publication_written": false,
+  "stage_execution_facts": [
+    {
+      "child_pid": 28712,
+      "elapsed_seconds": 1130.6090000000004,
+      "exit_code": 0,
+      "finished_utc": "2026-12-05T04:21:43.081570+00:00",
+      "launcher_pid": 38036,
+      "stage": "native_r2",
+      "started_utc": "2026-12-05T04:02:52.471662+00:00"
+    },
+    {
+      "child_pid": 43664,
+      "elapsed_seconds": 360.5,
+      "exit_code": 0,
+      "finished_utc": "2026-12-05T04:28:55.619309+00:00",
+      "launcher_pid": 23204,
+      "stage": "saved_cold",
+      "started_utc": "2026-12-05T04:22:55.127949+00:00"
+    },
+    {
+      "child_pid": 44656,
+      "elapsed_seconds": 597.2350000000006,
+      "exit_code": 0,
+      "finished_utc": "2026-12-05T04:40:25.097244+00:00",
+      "launcher_pid": 6820,
+      "stage": "wall_integral_cold_r3",
+      "started_utc": "2026-12-05T04:30:27.848922+00:00"
+    }
+  ],
+  "status": "pass",
+  "target_wall": {
+    "all_budget_reasons_empty": true,
+    "budget_maximum": 2.1772674003915036,
+    "budget_minimum": 2.1772674003915036,
+    "budget_statuses": {
+      "computed": 37
+    },
+    "contributions": {
+      "A_numerator": {
+        "maximum": 2.034527369417642,
+        "minimum": 2.25453447645014e-09,
+        "positive_values": 37,
+        "reasons": {
+          "incomplete_or_unavailable_distance_scale": 37
+        },
+        "rows_with_finite_value": 37,
+        "statuses": {
+          "partial": 37
+        }
+      },
+      "B_numerator": {
+        "maximum": 2.0345273609529393,
+        "minimum": 0.09248472506015991,
+        "positive_values": 37,
+        "reasons": {
+          "incomplete_or_unavailable_distance_scale": 37
+        },
+        "rows_with_finite_value": 37,
+        "statuses": {
+          "partial": 37
+        }
+      },
+      "denominator": {
+        "maximum": 2.03452737223921,
+        "minimum": 1.6241632142279243,
+        "positive_values": 37,
+        "reasons": {
+          "incomplete_or_unavailable_distance_scale": 37
+        },
+        "rows_with_finite_value": 37,
+        "statuses": {
+          "partial": 37
+        }
+      }
+    },
+    "coverage_statuses": {
+      "height_status": {
+        "computed": 37
+      },
+      "scope_status": {
+        "admitted": 37
+      },
+      "support_status": {
+        "computed": 37
+      }
+    },
+    "exact_distinct_group_roster_verified": true,
+    "extraction_errors": [],
+    "group_roster_sha256": "cb65cd9641db3c5cb69e0873bd80599c010cb5cffbde079aa0076a7e62f7e9fb",
+    "height_invalid_reason_absent": true,
+    "height_m": [
+      4.5
+    ],
+    "observer_status": "pass",
+    "positive_budgets": 37,
+    "rows": 37,
+    "shared_scale_scalars": {
+      "distance_scale": {
+        "all_distances_zero": false,
+        "reasons": [
+          "incomplete_distance_source_pair_coverage"
+        ],
+        "status": "partial",
+        "value": 7.323195253661879
+      },
+      "height_scale": {
+        "reasons": [
+          "incomplete_positive_factor_roster"
+        ],
+        "status": "partial",
+        "value": 0.6981052417755126
+      },
+      "length_scale": {
+        "reasons": [
+          "incomplete_positive_factor_roster"
+        ],
+        "status": "partial",
+        "value": 1.5489531868513144
+      }
+    },
+    "supported_length_m": [
+      5.399999976158142
+    ],
+    "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW"
+  },
+  "total_validation_artifact_bytes": 970770,
+  "wall_r3_audit": {
+    "checks": 9694,
+    "groups": 37,
+    "independent_panels": 431262,
+    "original_walls": 11,
+    "status": "pass",
+    "wall_rows": 296
+  },
+  "wall_validation_finished_utc": "2026-12-05T04:40:25.097244+00:00",
+  "workspace": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203"
+}

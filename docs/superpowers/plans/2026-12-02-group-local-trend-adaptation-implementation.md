@@ -35,6 +35,144 @@ stay open. Main is not integrated.
 - No source IFC writes, automatic merge/push or cleanup. Protect unrelated main-workspace edits. No new RoomAnalysisModel shape.
 - English-first function docstrings and explanatory comments for consequential computations.
 
+### Task 9: Three-dimensional Body direction fallback (2026-12-04)
+
+User authorized method selection and implementation: keep the strict rectangular
+prism path, then estimate from the full three-dimensional Body when it fails.
+Workspace `local-trend-adaptation-jj-20261203` is
+`D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/local-trend-adaptation-jj-20261203`;
+base `2411016e545859ccbdaaeedf0bbea5faf9f6d7ff`, change `kpnotrkktzrn`, initial
+commit `a43bee2e65934c0d0410fdb3cf1b0fa4a88518a2`; root alone writes versions.
+
+Use analytic triangle-surface area weighted 3D covariance, its smallest principal
+component as a thickness normal, and the cross product with common analysis up
+as the longitudinal direction. This avoids vertex-density bias and the vertical
+largest-axis mistake. The result is an estimate, separately identified from the
+unchanged strict proof. A fixed versioned thickness eigenvalue ratio of at most
+0.1 is a geometric applicability gate, not a score weight or perception rule.
+Ambiguous, degenerate or malformed meshes retain an explicit refusal. Finite
+endpoints enclose source vertex stations; they do not prove physical support.
+Current physical contact, height and domain qualification remain independent.
+
+Files: a focused adapter math helper, `adapters/ifc_local_trend_geometry.py`,
+saved carrier normalization, focused tests, architecture and this plan/evidence.
+No new room-model shape or dependency. Existing complete fact fingerprints bind
+the new method and diagnostics into cache identity; historical pins stay valid.
+
+Visual: required. Draw actual eleven retained source Bodies and new axes on the
+verified B4/domain plan, plus 3D/side context; distinguish exact, estimated,
+unavailable and excluded. Preserve run05 and source IFC bytes. A retained-source
+replay is labeled as such and cannot claim a new native/current capture.
+
+- [x] RED: irregular/holed tall walls, subdivision/winding/frame invariance,
+  ambiguity, malformed meshes and saved estimate compatibility.
+- [x] Implement strict-then-PCA fallback with source-bound 3D diagnostics and
+  deterministic finite line; retain independent support/height decisions.
+- [x] GREEN: affected geometry, saved views, package invalidation and actual
+  eleven-wall replay; render actual new directions and report support separately.
+- [x] Freeze owned bytes; different agent runs acceptance and issues SPEC/QUALITY;
+  root checks exact paths and records a local JJ checkpoint.
+
+Task 9 independently accepted: 125 affected tests and independent analytic,
+retained-source and SVG/3D-input probes passed. SPEC PASS / QUALITY Approved.
+Exact nine-path JJ checkpoint `e6b8032bce1dd7c3605382a53ad208584c29b098`,
+candidate SHA-256 `f9580470797b08a3a5a30b733f16113c15e78754c403cd6564a1a207ea77cf7b`.
+Actual retained replay: 11/11 directions (3 strict, 8 estimated), admitted 8/8;
+support complete 3/8, height complete 1/8. No score recomputation or fresh native
+capture. Receipt: `task-9-accepted.json` in the existing implementation directory.
+
+### Task 10: Fresh actual-model rerun with accepted 3D fallback (2026-12-04)
+
+**Authorized scope update:** before launch, user paused over output size and
+approved structural storage optimization with Superpowers. Execute the compact
+storage brief `task-10-storage-brief.md` before the native steps below. The short
+design is the 2026-12-04 storage addendum in the existing design spec.
+
+- [x] 10.1 TDD: implement local lossless shared storage, saved `/2`, explicit
+  local-trend cache port, compact native capture and lean default detail HTML.
+  Keep historical `/1` and mathematical/current-source guards unchanged.
+- [x] 10.2 Freeze candidate; independent tests and retained run05 conversion,
+  exact semantic and rendered equivalence, measured disk/memory, SPEC/QUALITY.
+- [x] 10.3 Root checkpoint only accepted product files, repin runtime and resume
+  the native rerun below; independently verify actual results and scored plans.
+- [x] 10.4 Closing defect: reproduce the proved NumPy wall-height rejection,
+  normalize at the producer boundary with regression tests, independently
+  reject false budget absence, and run a separate corrected model publication.
+  Preserve run06 storage measurements and historical numerical evidence.
+
+Task10.4 producer fix is accepted at JJ
+`42555821ea9a75179b72493d7f44c054f6117e0a`, over the storage checkpoint below.
+Both proved height paths normalize at the adapter boundary; the explicit
+producer policy invalidates legacy bad caches. Root and independent review each
+passed 134 affected tests; this overlaps the separately reported 340-test storage
+suite. Wall auditor r3 requires eligible budgets and passed 58 controls.
+The separate native run07 completed exit 0 in 5163.566617 seconds with 198 pinned
+runtime files (one accepted adapter delta and 197 unchanged), fresh three-phase
+publication, identical nonstatus documents and host postcheck. Independent actual
+audits passed 2006 scene checks per phase, 8444 saved arithmetic / 502 geometry
+checks and wall r3's 9694 checks / 296 rows / 431262 panels / 8 PCA checks.
+The eligible 4.5 m wall now budgets all 37 distinct groups; only 37/296 wall rows
+are budgeted and all scene streams remain partial. Root and independent PNG
+review found no blocker in all four scored plans; summary and lean details both
+completed sequentially, and actual static bindings passed. Complete immutable
+run07 is 121,237,287 bytes / 2,127 files, 96.76933556196433% below run05.
+Exact values, manifests, memory/timing and size receipts are in the run07 closing
+evidence record. Worker and Blender lifetime peaks are 14,492,573,696 and
+13,242,945,536 bytes; the 18,440,589,312-byte tree maximum is a 30-second sampled
+observation, not a true lifetime maximum. Memory remains open. Independent final
+report/metadata closure passed within its recorded scope; its exact receipt is
+pinned in the run07 closing evidence. Browser/perceptual acceptance and
+integration/push/cleanup remain outside scope.
+Run06 remains closed at 120,587,149 bytes / 2,127 files, 96.78666% below run05,
+with an explicit height-defect limitation. Earlier run06 instructions below are
+retained as execution history, not authority to overwrite its measured output.
+
+Task10.1 r2 implementation is accepted at JJ
+`5ee45277cfb1eafa09092aec6196a33eb9072e1d`, with frozen candidate SHA-256
+`680da5e1ac642692bc8b6d8ad42f0a089187b95d5d95723f876cad44ee7298ce`.
+Independent SPEC PASS / QUALITY Approved covers the repaired Unicode, early
+limits and manifest guards (79 checks and four probe groups); root's affected
+16-module suite passed 340 tests. Retained conversion independently passed
+SPEC/QUALITY: strict r2 semantics, recovered warm, actual no-cache reference
+publication, capture roundtrip, current-renderer exact summary/four PNG equality
+and complete saved/capture object closure. The interrupted attempt is preserved.
+Actual converted package is 105,676,749 bytes against run05's 3,752,704,415;
+120,144,883 bytes is an estimated full-run equivalent including uncopied native
+metadata. The compact semantic harness peaked 9.31 GB RSS and full compact
+rendering 9.35 GB; memory is not considered solved. Native scoring remains open.
+
+The user authorized rerunning the model after inspecting Task 9. Reuse the
+already confirmed right furniture hall and left connecting passage; no region
+selection changes. This is execution and visual delivery of accepted code,
+not a new metric or a retained-source replay.
+
+Workline: `local-trend-adaptation-jj-20261203`, absolute path as Task 9;
+accepted storage parent `5ee45277cfb1eafa09092aec6196a33eb9072e1d`, current change
+`ytvnwqqrvlpz`, initial commit
+`3a56affd4113cc1631009eb66bec646a7b042b23`. Root is the sole native-run
+launcher and version writer. Preserve unrelated shared-document edits.
+
+Consume the actual IFC and unchanged intended-region manifest recorded in
+`task-10-input-pins.json`; freeze runtime bytes there before launch. Use the
+existing portable-Blender entry and its live host capability/confirmation
+guards. Produce a new `live-run-06`, with cold, warm and independent-no-cache
+publications and native postcheck, plus pinned Chinese A/B summary and detail
+views. Keep all historical outputs and source IFC untouched.
+
+Visual: required. Verify the new scored group/wall/combined/core plans use
+the actual original geometry and B4 analysis frame, the unchanged authorized
+domain and new saved readings. Separate estimated direction, support/height
+qualification and exclusion. Compare the new directions, coverage and values
+against run05; explain unchanged values when qualification still prevents use.
+
+- [x] Independent preflight: accepted bytes, source/intent pins, portable
+  Blender, no active owned run and sufficient space (11.82 GB free; run05 3.75 GB).
+- [x] Freeze inputs and runtime, launch exactly one fresh native run.
+- [x] Verify all three publications agree and native postcheck accepts.
+- [x] Render and inspect new pinned scored plans and compare with run05.
+- [x] Independent actual-source/numeric/visual acceptance; synchronize records
+  with limitations and exact artifacts. No automatic merge, push or cleanup.
+
 ## Review Focus
 
 1. Old confirmation revived after changed source/frame/domain: reject before compute/cache (Tasks 1, 4, 5).

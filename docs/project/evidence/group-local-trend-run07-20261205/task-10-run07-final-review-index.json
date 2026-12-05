@@ -1,0 +1,54 @@
+{
+  "runtime": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-runtime-freeze.json",
+    "sha256": "197beb09765b2529392ca1caa5e3c840aeafdb7585e18cfeb3803c8fc8971c2b"
+  },
+  "prelaunch": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-prelaunch-continuity.json",
+    "sha256": "e48f1921296e797ea0fe9860647eaf087046f833ea5cac171de6b93867931c36"
+  },
+  "execution": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-execution.json",
+    "sha256": "4d075317d8cb0c39c051cc7c1df91e20b36025a04b38ccf2cad3b1f53066d612"
+  },
+  "pins": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-input-pins.json",
+    "sha256": "41fa53e4b94742692b364caec4e5218f0bacbe09a1448501acdbc85e56d4df20"
+  },
+  "native": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-r2.json",
+    "sha256": "7f585a0e8600d28ab649854c1a26f6ec915d56c03b4b935ee16e2e5eee714b0b"
+  },
+  "saved": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-saved-cold.json",
+    "sha256": "51f9d18b97a9febd9277d95a8214fb0ae030f0f27723657f01056b5f135252dd"
+  },
+  "wall": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-integral-cold-r3.json",
+    "sha256": "42341fd8f568ab41d7b88e60fc32868ab7992a32601c85dad3dce206f92394db"
+  },
+  "postrun": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-postrun-continuity.json",
+    "sha256": "bfbcbf4790a002aa736bcae63d0883782bb1bb1a8baae8eb3c8a5661c76feb09"
+  },
+  "summary": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\summary\\manifest.json",
+    "sha256": "8b6452985bdd31edbbc302d8bbb9952db8adc92dbf08da4c58d1397b0735a106"
+  },
+  "detail": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\details\\manifest.json",
+    "sha256": "871e52a584febd5d53834e93475e61add3a8eba45e2b353e8baf70795b77b8e4"
+  },
+  "height_acceptance": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-fix-accepted.json",
+    "sha256": "00f35fe580ce7abb057371c3827e1f1c8d410235655baf4a9c1b72b946b237e4"
+  },
+  "wall_observer": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-budget-observer.json",
+    "sha256": "b3e22a198bc4bae12a61483ac78f5ba86e37bb03735a2326e6c1774b4333be56"
+  },
+  "render_execution": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render-execution.json",
+    "sha256": "c8a2c1723217d91aff24e307715ea9ed4ba5297c8949a97e29c4f64da8e9a287"
+  }
+}

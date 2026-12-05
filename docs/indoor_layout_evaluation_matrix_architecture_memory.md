@@ -1,5 +1,189 @@
 # Indoor Layout Matrix Architecture Memory
 
+**Run07 final closeout: storage and height fix accepted; corrected run07 delivered:**
+Storage JJ `5ee45277cfb1eafa09092aec6196a33eb9072e1d` and the two-file height fix
+JJ `42555821ea9a75179b72493d7f44c054f6117e0a` retain the strict kernel/formulas.
+Proved heights become finite nonnegative builtin floats after proof selection;
+`height_scalar_policy=proved_finite_builtin_float/1` invalidates legacy bad caches.
+Storage's 340-test and height's 134-test affected suites overlap and are reported
+separately. Run07 completed the fresh native cold/warm/independent-no-cache calls
+and host postcheck in 5163.566617 seconds, with cache false/true/false and identical
+nonstatus documents. Its 198 runtime files retain one accepted adapter delta and
+197 unchanged files, the original source/domain and the authorized portable Blender.
+Independent audits passed 2006 scene checks per phase, 8444 saved arithmetic plus
+502 geometry checks, and wall r3's 9694 checks / 296 rows / 431262 panels / 8 PCA
+checks. All 11 walls have direction (3 strict, 8 full-3D PCA); 8 are admitted,
+3 excluded, 3 have complete support and 1 complete height. The eligible 4.5 m wall
+now supplies positive budgets in 37 distinct groups; only 37/296 wall rows are
+budgeted, and all 37 groups and the scene readings remain partial. Wall A/B are
+0.6747709715391865 / 0.46375519142927296; combined A/B are
+0.7160497986297278 / 0.5312542869619893.
+The full immutable run07 delivery is 121,237,287 bytes / 2,127 files, a
+96.76933556196433% reduction from run05's 3,752,704,415 bytes (about 3.75 GB to
+121.24 MB). Summary and default lean details completed sequentially; root and an
+independent reviewer inspected all four scored PNGs, and actual static bindings
+passed. Worker lifetime peak working set is 14,492,573,696 bytes; Blender's is
+13,242,945,536 bytes. The maximum observed tree sum is 18,440,589,312 bytes under
+30-second sampling, not a true lifetime maximum; individual lifetime peaks are
+not summed. Memory remains unresolved. Independent final report/metadata closure
+passed within its recorded scope; the exact receipt is pinned in the run07 closing
+evidence. Browser/perceptual acceptance, main integration, push and cleanup remain
+outside this delivery. Preserve the run06 defect-bearing history.
+
+**Run06 closing discovery; numerical completeness not accepted:** The complete
+compact delivery measures120,587,149 bytes/2,127files,96.78666% below historical
+run05. All three actual native calls and host postcheck completed; saved arithmetic,
+wall integral and PCA checks passed within their recorded scopes. A separately
+pinned successful-return observer nevertheless exposed a real producer defect:
+the complete-support/height wall has proved4.5m height retained as numpy.float64,
+which the kernel's strict builtin numeric check rejects as height:invalid.
+The existing auditor recomputes budgets only when published and cannot establish
+absence correctness. Preserve run06 and all pass/failure receipts; do not claim
+full wall-budget correctness. Normalize proved finite height at the adapter
+boundary, add real-path RED/GREEN and independent false-absence controls, then
+use a separate corrected run. Do not relax kernel/current-authority gates or
+promote retained geometry replay to a fresh native transaction. Measured native
+peak14,442,868,736bytes remains an unresolved memory limit.
+
+**Task10 storage code and retained acceptance, 2026-12-04 Europe/Berlin:**
+Frozen r2's 11 product paths passed independent SPEC PASS / QUALITY Approved,
+79 scoped checks/four probes and root's 340 affected tests. The fixed strict
+reader preserves the full run05 semantics, complete capture and all four actual
+current-renderer PNGs. Saved `/2`, package-specific cache and capture share
+2,098 immutable objects /58,690,297 bytes; derived long tables are not stored
+again, and default detail HTML is lean (20,953,993 vs128,959,457 bytes).
+Actual converted package is105,676,749 bytes vs3,752,704,415 historical bytes;
+120,144,883 full-run equivalent is an estimate with uncopied native metadata.
+The interrupted warm process remains interrupted; separate recovered evidence
+joins the completed strict-cold proof to complete physical descriptors, without
+claiming a fresh kernel call. Final retained receipt SHA-256 is
+`fde35519d90928d46e704dd406ec91d895e560f440d7c347c0a02f618c6c6b35`.
+Full compact semantic verification peaked9.31GB RSS, compact rendering9.35GB;
+memory remains an open limitation. Root accepted exactly the 11 frozen paths in
+JJ `5ee45277cfb1eafa09092aec6196a33eb9072e1d` with committed-byte readback,
+froze 198 runtime files and source/intent, and launched sole native run06.
+Fresh confirmation, three actual calls and the host postcheck have completed in
+run06. Independent numerical auditing and new scored-plan acceptance remain in
+progress. Existing source/PCA/math/current-source guards and historical artifacts
+stay preserved.
+
+**3D wall-direction fallback, 2026-12-04 Europe/Berlin:** User authorized keeping
+strict prism direction and adding a fast full-Body alternative. The accepted
+adapter now falls back to analytic triangle-surface area-weighted 3D covariance,
+the smallest eigenvector as thickness normal and common-up cross normal as plan
+direction. Estimates retain their distinct kind, source, covariance/eigenvalues
+and qualification diagnostics; invalid/ambiguous meshes refuse explicitly.
+Support, related height and domain qualification stay independent. The summary
+no longer conflates absent direction, incomplete support and excluded walls.
+Actual retained-source replay yields 11/11 directions (3 strict + 8 estimated),
+including all 8 admitted walls; support complete 3/8, height complete 1/8. The
+actual 37-group plan/3D sheet is under
+`outputs/design/group_local_trend_ifc/real-model-20261204/wall-direction-3d-20261204/`.
+Root and independent reviewer inspected the PNG. Independent 125 tests and
+analytic/retained-source/SVG/3D probes passed, SPEC PASS / QUALITY Approved.
+JJ `e6b8032bce1dd7c3605382a53ad208584c29b098` accepts exactly 9 frozen paths;
+`task-9-accepted.json` records readback in the existing implementation directory.
+This is retained real geometry replay, not a new native/current capture. Old
+scores, run05, source IFC and main remain unchanged; no integration/push/cleanup.
+
+**Final actual-model delivery, 2026-12-04 Europe/Berlin (supersedes earlier
+dated stage status below):** `live-run-05` completed cold, warm and independent
+no-cache publications in 1733.234, 1701.5 and 1571.813 seconds. All three output,
+payload and scope identities agree exactly; cache hits are false/true/false.
+The portable-Blender host accepted its postcheck of 106 complete Bodies, native
+representations/items/coordinates/placements, original group membership, product
+inventory and camera. The source IFC was not written. Freshly revalidated intent
+is the authorized right hall and left passage, 207.24092382549588 m², no holes.
+The four official Chinese summary A/B plans now exist for group, wall, combined
+and equal-weight direction consistency. They consume the independently pinned
+run05 saved publication and retain 37 original groups, 95 group members and 11
+original walls. Root inspected all four official PNGs and displayed the combined
+plan inline to the user. The summary manifest SHA-256 is
+`7eb32840e5994e51b1e6dc741d3e0bba71448c3f1eb648134580fbd3fb91a704`.
+Detail SVGs and offline HTML are complete. The independent saved audit passed
+8,444 elementary and 502 geometry checks. Three-run/full-B4-plane, native
+postcheck, complete-capture identity and fresh-confirmation/historical-intent
+joins also passed. Final independent verdict is SPEC PASS / QUALITY Approved.
+JJ commit `2411016e545859ccbdaaeedf0bbea5faf9f6d7ff` accepts exactly nineteen
+frozen operational paths; root before/after audits preserve historical artifacts,
+source IFC and main identity. Actual plans, readings and their user explanation
+are in `outputs/design/group_local_trend_ifc/real-model-20261204/live-run-05/`.
+Combined/group A=0.7183677719170264 and B=0.5353956967843368; core
+A=0.7044862602657535 and B=0.5217400461455. All 37 groups have readings but
+remain partial; wall is unavailable because no positive common denominator
+exists. A endpoints are perpendicular=0/parallel=1; B endpoints are 45-degree
+oblique=0/parallel-or-perpendicular=1. These are directional metrics, not overall
+layout-quality scores. This is bounded standalone technical acceptance.
+Persistent production UI, browser interaction and perceptual/user acceptance
+remain open. Main integration and remote push were not performed, and no
+whole-suite green claim follows. Earlier dated failures remain historical.
+
+**Actual model continuation, 2026-12-04 04:13 Europe/Berlin:** run04 completed
+the numerical kernel and wrote its 480,813,126-byte cache, then failed saved-plan
+construction on the actual derived prismatic line carrier. The saved-only typed
+geometry normalization preserves raw/audit proof labels and rejects malformed or
+unknown carriers. The frozen nineteen-path runtime04 candidate passed independent
+SPEC PASS / QUALITY Approved, 97 affected checks and the actual eleven-wall replay.
+Root launched the sole fresh live-run-05 after the retained export released large
+objects. Its current domain, three-publication parity, native postcheck and actual
+saved views remain pending. Separately pinned actual run04 preview data carries
+false whole-run/native/current-authority flags and cannot replace those gates.
+The fresh domain check subsequently passed, and run05 cold computation and all
+seven saved roles completed at 04:48 Berlin, manifest pin
+`b28e5e024e8f2433dea9bb2256f369f4ca7126d5c8e68eaaa73ca58268010941`.
+Warm and independent rerun parity and host postcheck are still pending. The four
+explicitly retained run04 previews passed independent Body/score/label/color/metre
+aspect checks and were shown inline; all available scores stay partial, and the
+wall scene values remain unavailable.
+
+**Actual-model standalone host candidate, 2026-12-04 (run03 publication failed):**
+Run03 exited1 at approximately02:56 Berlin before any cold manifest or valid
+score. Full geometry fact preparation and current fact authentication returned;
+strict source-envelope JSON validation rejected a Python-only value. A replay of
+the same 11 captured walls, actual IFC placements and confirmed B4 sections finds
+wall #143854 observation.height_m as numpy.float64(4.5). Actual tuple placements
+disprove the initial matrix attribution. The package source boundary now performs
+the existing canonical JSON encode/decode before the unchanged strict reader;
+canonical bytes and fingerprints match. The exited process did not save its
+in-memory sources, so this is same-source production replay, not direct capture
+of its first offending source. All failed artifacts are preserved.
+Its approximately50minute prepublication preparation also establishes material
+repeated complete-projection cost. A separate candidate will assess explicit
+per-invocation exact-input-bound pure projection reuse in geometry_views, with
+default algorithm and all source/geometry/scope/Analysis guards unchanged.
+Cold/warm/no-cache contexts stay separate and retry diagnostics preserve current
+warning semantics. The cumulative 18-path candidate and snapshots are frozen;
+independent implementation review passes SPEC PASS / QUALITY Approved with291
+checks and preserved30historical artifacts/two strict saved pins. The sole fresh
+live-run-04 exited1 after the numerical kernel and cache write: saved _wall_plan
+did not recognize the proved prismatic line's provenance kind. The narrow repair
+normalizes the recognized geometry kind only in the plan, preserving raw/audit
+proof labels and typed validation. Test actual wall records through saved/views
+before another run. No cold manifest or host acceptance; actual delivery remains
+open and failed cache/logs are retained.
+Run02 passed native complete-Body capture and fresh intended-domain confirmation,
+but repeated full-scene per-group provenance implied at least 20.57 GB of saved
+geometry against 16.84 GB free. Root stopped only the owned worker and retained
+the failed run. The opt-in compact local-trend repair's exact 15 frozen paths
+passed independent 165 tests and SPEC PASS / QUALITY Approved. Root launched
+one fresh `live-run-03` at 02:01 Europe/Berlin on 2026-12-04; fresh intended-domain
+confirmation passes, but strict publication failed before scores. Host postcheck
+and scored-plan acceptance remain open. The authoritative scope source retains complete
+scenes and all currentness, geometry and numerical checks. Implementation review
+does not attest actual runtime or scores.
+The new design runner owns one synchronous portable-Blender/Bonsai transaction
+and a private Pixi worker. It installs complete direct-source Body triangles in
+the temporary scene, proves every original triangle and bounded binary32 world
+conversion, and rereads source/groups/camera/native placement/item/mesh facts
+before host acceptance. Fresh source and full plane geometry must match the
+already authorized corrected hall/passage intent; a new reducer confirmation
+uses the existing request-specific 10 mm² residual policy, not saved authority.
+Cold/warm/no-cache publications must agree. The new summary renderer consumes
+independently pinned saved values and complete Body plans. This is a standalone
+operational entry, not persistent production UI registration. Source IFC and
+accepted provider/kernel/reader rules remain unchanged. Actual runtime and visual
+acceptance are pending; see the Task 8 evidence/ledger for current receipts.
+
 **Task6 native output locally accepted, 2026-12-03:** JJ commit
 `1c9644edc022c95bcbe338dcb341f67dbca0b372` adds the pinned IFC
 runner and strict independently pinned saved reader. The initial Task 6
