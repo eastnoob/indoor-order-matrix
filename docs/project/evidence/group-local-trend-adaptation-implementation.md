@@ -1,5 +1,21 @@
 # Local trend adaptation implementation evidence
 
+Latest follow-up, 2026-12-05: the user-authorized GitHub backup of the accepted
+code, complete immutable run07, five task documents and focused verification
+receipts is JJ `aec079fd8062bc0dfa24b996105d40a676cacf3d`, on
+`codex/local-trend-adaptation-accepted`. The exact 2,152-path scope and run-local
+object roots were independently checked; the remote ref was confirmed before
+old-output cleanup. [Follow-up evidence](group-local-trend-run07-20261205/README.md)
+records the cleanup separately from the immutable run.
+
+The marked-plan investigation found genuine support/height qualification limits
+for both the upper window wall and right diagonal wall. Neither has a numerical
+wall budget despite an available direction. The [diagnosis](group-local-trend-run07-20261205/plan-diagnosis.md)
+also explains why the left horizontal groups have low A values under the current
+all-pair weighted parallelism metric. This follow-up does not accept an algorithm
+fix or claim complete wall influence; the prior run07 measurements below remain
+historical, bounded and partial.
+
 Latest delivery status — Run07 final closeout: storage optimization and the producer height
 correction are accepted; the corrected fresh native run07, numerical audits,
 sequential summary/details rendering and actual static bindings have completed.

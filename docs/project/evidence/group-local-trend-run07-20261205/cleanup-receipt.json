@@ -1,0 +1,104 @@
+{
+  "schema": "group-local-trend-obsolete-output-cleanup/1",
+  "date": "2026-12-05",
+  "status": "completed",
+  "remote": "https://github.com/eastnoob/indoor-order-matrix.git",
+  "bookmark": "codex/local-trend-adaptation-accepted",
+  "verified_backup_commit": "aec079fd8062bc0dfa24b996105d40a676cacf3d",
+  "verification": "Remote ls-remote matched before deletion; all retained files have identical lengths and SHA256 afterward.",
+  "deleted_directories": [
+    {
+      "name": "domain-capture",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\domain-capture",
+      "files": 13,
+      "bytes": 1153593638,
+      "status": "deleted"
+    },
+    {
+      "name": "live-run-01",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-01",
+      "files": 2,
+      "bytes": 2571,
+      "status": "deleted"
+    },
+    {
+      "name": "live-run-02",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-02",
+      "files": 7,
+      "bytes": 180015400,
+      "status": "deleted"
+    },
+    {
+      "name": "live-run-03",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-03",
+      "files": 7,
+      "bytes": 180051009,
+      "status": "deleted"
+    },
+    {
+      "name": "live-run-04",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-04",
+      "files": 18,
+      "bytes": 688411186,
+      "status": "deleted"
+    },
+    {
+      "name": "live-run-05",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-05",
+      "files": 50,
+      "bytes": 3752704415,
+      "status": "deleted"
+    },
+    {
+      "name": "live-run-06",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-06",
+      "files": 2127,
+      "bytes": 120587149,
+      "status": "deleted"
+    },
+    {
+      "name": "model-plan",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\model-plan",
+      "files": 3,
+      "bytes": 1135947,
+      "status": "deleted"
+    },
+    {
+      "name": "storage-replay-20261204",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\storage-replay-20261204",
+      "files": 2138,
+      "bytes": 129726657,
+      "status": "deleted"
+    },
+    {
+      "name": "wall-direction-3d-20261204",
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\wall-direction-3d-20261204",
+      "files": 4,
+      "bytes": 9647108,
+      "status": "deleted"
+    }
+  ],
+  "deleted_files": 4369,
+  "deleted_logical_bytes": 6215875080,
+  "retained_run": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07",
+    "files": 2127,
+    "bytes": 121237287,
+    "per_file_before_manifest": "run07-before-cleanup-files.json",
+    "per_file_before_manifest_sha256": "3cb000263244acedc3e967e8f5267f3eacb71f598704c2bc8b501d1873cd1142",
+    "all_files_unchanged": true
+  },
+  "preserved_external_sources": [
+    {
+      "path": "D:/PROJECTS/understandOtherPackage/order_analyzer/outputs/full-rhino-ifc-2026-09-23/live-rhino-10500-furniture-groups.ifc",
+      "sha256": "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077",
+      "bytes": 408618044
+    },
+    {
+      "path": "D:/PROJECTS/understandOtherPackage/order_analyzer_group_distance/outputs/design/group_distance_ifc/domain_correction_inspection/confirmed_domain_manifest.json",
+      "sha256": "21d6bc7b3164a12d51c03790febabca672b6855ebbea9f00f87224dba8d12055",
+      "bytes": 6174
+    }
+  ],
+  "scope_note": "Only the ten superseded output directories were deleted. Historical small evidence and unrelated working changes were preserved; no version-store garbage collection was performed."
+}

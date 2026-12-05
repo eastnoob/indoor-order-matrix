@@ -1,5 +1,20 @@
 # Indoor Layout Matrix Architecture Memory
 
+**2026-12-05 follow-up: run07 does not establish complete wall influence.**
+The user's marked plan exposed two adapter limitations: boundary-window Body
+material above/below the B4 cut is not mapped to support, and exact global
+convexity gates discard valid offset contacts and nonconvex closed-wall height.
+Both marked walls have directions but no numerical wall budget. The displayed
+A score measures weighted parallelism over all group pairs, not overall layout
+quality or a continuous spatial potential. See the bounded [plan diagnosis](project/evidence/group-local-trend-run07-20261205/plan-diagnosis.md).
+The user explicitly authorized a remote backup followed by old-output deletion;
+this supersedes the historical physical-output retention instructions below.
+Run07 and focused acceptance receipts were backed up at JJ `aec079fd8062` on
+GitHub before cleanup. The immutable run07 is not rewritten by this follow-up.
+Cleanup completed for ten superseded directories (4,369 files / 6,215,875,080
+logical bytes). All 2,127 retained run07 per-file hashes and both external source
+pins matched afterward; the exact receipt is in the follow-up evidence directory.
+
 **Run07 final closeout: storage and height fix accepted; corrected run07 delivered:**
 Storage JJ `5ee45277cfb1eafa09092aec6196a33eb9072e1d` and the two-file height fix
 JJ `42555821ea9a75179b72493d7f44c054f6117e0a` retain the strict kernel/formulas.
