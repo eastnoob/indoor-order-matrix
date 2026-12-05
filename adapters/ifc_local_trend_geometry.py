@@ -278,12 +278,16 @@ def _raw_wall(record):
     if not wall_id:
         raise ValueError("wall_id is required")
     source_refs = tuple(str(item) for item in record.get("source_refs", (wall_id,)))
-    failures = list(record.get("representation_failures", ()))
+    failures = []
+    direction_diagnostics = list(record.get("representation_failures", ()))
     carriers, proof, direction_estimation = (), None, None
     try:
         carriers = _axis_mapping(record.get("axis"), wall_id)
         if carriers:
             proof = "native_ifc_axis"
+    except (ValueError, TypeError, KeyError, OverflowError) as error:
+        direction_diagnostics.append({"reason": "wall_direction_decode_failed", "detail": str(error)})
+    try:
         patch = record.get("longitudinal_patch")
         if not carriers and isinstance(patch, Mapping) and patch.get("source_ref") and patch.get("role") == "longitudinal_wall_surface":
             carriers = _axis_mapping(patch.get("carrier"), str(patch["source_ref"]))
@@ -306,6 +310,7 @@ def _raw_wall(record):
     except (ValueError, TypeError, KeyError, OverflowError) as error:
         failures.append({"reason": "wall_direction_decode_failed", "detail": str(error)})
     if not carriers:
+        failures.extend(direction_diagnostics)
         failures.append({"reason": "unsupported_wall_direction"})
     intervals = []
     for item in record.get("support_intervals", ()):
@@ -313,7 +318,7 @@ def _raw_wall(record):
             intervals.append(_support_item(item, carriers, source_refs))
         except (ValueError, TypeError, KeyError, AttributeError) as error:
             failures.append({"reason": str(error), "support": item})
-    return wall_id, source_refs, carriers, intervals, proof, failures, direction_estimation
+    return wall_id, source_refs, carriers, intervals, proof, failures, direction_estimation, direction_diagnostics
 
 
 def _clipped_coordinates(geometry):
@@ -336,8 +341,12 @@ def _triangle_height_extrema(points, region, *, ring_contact):
         clipped = Polygon(tuple(point[:2] for point in points)).intersection(region)
         if not _positive_components(clipped, 1 if ring_contact else 2):
             return ()
-        return tuple(a[2] + ((x - a[0]) * (ab[2] * ac[1] - ac[2] * ab[1])
-                             + (y - a[1]) * (ab[0] * ac[2] - ac[0] * ab[2])) / determinant
+        lower, upper = min(point[2] for point in points), max(point[2] for point in points)
+        # A point clipped inside a triangle cannot exceed its vertex heights.
+        # Clamp only this mathematical bound to contain interpolation roundoff.
+        return tuple(min(upper, max(lower, a[2] +
+                         ((x - a[0]) * (ab[2] * ac[1] - ac[2] * ab[1])
+                          + (y - a[1]) * (ab[0] * ac[2] - ac[0] * ab[2])) / determinant))
                      for x, y in _clipped_coordinates(clipped))
     # A vertical triangle has several heights over one plan coordinate. Its
     # intersecting source edges contain the upper and lower extrema.
@@ -426,7 +435,7 @@ def _closed_convex_body(triangles):
 
 
 def _related_line_height(mesh, plane_record, body, body_ref, carriers, mapped_contacts):
-    """Measure a frame-bound solid Body only on mapped physical contact footprints."""
+    """Measure related source-surface up span without imposing global solid convexity."""
     if not (body is not None and _height_source_in_frame(mesh, plane_record)
             and mesh.get("body_projection_ref") == body_ref and mapped_contacts and _same_line_group(carriers)):
         return None
@@ -442,33 +451,26 @@ def _related_line_height(mesh, plane_record, body, body_ref, carriers, mapped_co
     except (KeyError, TypeError, ValueError):
         return None
     triangles = tuple(tuple(vertices[index] for index in face) for face in faces)
-    if not _closed_convex_body(triangles):
+    if (len({frozenset(face) for face in triangles}) != len(triangles)
+            or any(_triangle_plane(face) is None for face in triangles)):
         return None
     projected = tuple(MultiPoint(tuple(point[:2] for point in face)).convex_hull for face in triangles)
     if not unary_union([part for part in projected if part.area > 0]).equals(body):
         return None
 
     values = []
-    for carrier, interval, piece in mapped_contacts:
-        dx, dy = carrier.tangent_at(0.)
-        x0, y0 = carrier.start
-        coordinate_map = (dx, dy, -dy, dx, -dx * x0 - dy * y0, dy * x0 - dx * y0)
-        local = affine_transform(piece, coordinate_map)
-        _, bottom, _, top = local.bounds
-        # The transverse bounds only bound the clipping polygon. The actual
-        # lateral restriction is the retained physical contact, also for cut rings.
-        padding = max(1., top - bottom)
-        region = local.intersection(box(interval.start, bottom - padding, interval.end, top + padding))
-        if region.is_empty:
+    seen = set()
+    for _, _, piece in mapped_contacts:
+        if piece.wkb in seen:
             continue
+        seen.add(piece.wkb)
         ring_contact = piece.geom_type == "LineString"
         for face, projection in zip(triangles, projected):
-            # Check the actual footprint as well as the longitudinal stations.
+            # Clip in the original common XY frame. Rotating an almost vertical
+            # face into a PCA frame can amplify cancellation in height lifting.
             if not projection.intersects(piece):
                 continue
-            points = tuple((dx * x + dy * y + coordinate_map[4], -dy * x + dx * y + coordinate_map[5], z)
-                           for x, y, z in face)
-            values.extend(_triangle_height_extrema(points, region, ring_contact=ring_contact))
+            values.extend(_triangle_height_extrema(face, piece, ring_contact=ring_contact))
     if not values or not all(map(isfinite, values)):
         return None
     return max(values) - min(values)
@@ -486,7 +488,7 @@ def _height_source_in_frame(mesh, plane_record):
 
 def _finish_wall(record, raw, *, scope, coverage, body=None, body_ref=None, mapped_contacts=()):
     """Canonicalize retained supports and preserve the original source interval audit."""
-    wall_id, source_refs, carriers, intervals, proof, failures, direction_estimation = raw
+    wall_id, source_refs, carriers, intervals, proof, failures, direction_estimation, direction_diagnostics = raw
     unresolved = []
     canonical, union = canonicalize_wall_support(carriers, tuple(intervals), unresolved_intervals=unresolved)
     failures.extend({"reason": "unrepresentable_canonical_wall_support", "support": interval.to_dict()}
@@ -495,8 +497,7 @@ def _finish_wall(record, raw, *, scope, coverage, body=None, body_ref=None, mapp
     mesh = record.get("mesh")
     plane = record.get("analysis_plane")
     try:
-        height = (_related_line_height(mesh, plane, body, body_ref, carriers, mapped_contacts)
-                  if support_status == "computed" else None)
+        height = _related_line_height(mesh, plane, body, body_ref, carriers, mapped_contacts)
     except GEOSException:
         height = None
     height_proof = "common_up_on_mapped_physical_body" if height is not None else None
@@ -522,6 +523,9 @@ def _finish_wall(record, raw, *, scope, coverage, body=None, body_ref=None, mapp
                              "total_supported_length_m": sum(item.length for item in union) if support_status == "computed" else None,
                              "height_status": "computed" if height is not None else "not_available", "height_source_ref": height_source,
                              "height_proof": height_proof,
+                              "wall_geometry_policy": "related_body_longitudinal_projection_surface_up/1",
+                              "height_measurement": "related_source_surface_up_span",
+                              "direction_source_diagnostics": tuple(direction_diagnostics),
                              # Canonical JSON erases NumPy scalar identity; this
                              # policy also invalidates pre-normalization caches.
                              "height_scalar_policy": "proved_finite_builtin_float/1",
@@ -606,6 +610,16 @@ def _mapped_line_support(carrier, piece, source_polygon, source_ref, ring_ref, *
     return tuple(intervals)
 
 
+def _projected_line_support(carrier, piece, source_ref, ring_ref):
+    """Project actual related material onto one finite wall direction without filling gaps."""
+    first, last = _piece_stations(carrier, piece)
+    start, end = max(0., first), min(carrier.length, last)
+    if end <= start:
+        return ()
+    return (SupportInterval(carrier.source_ref, start, end, (source_ref,),
+                            (ring_ref,) if ring_ref else (), "related_body_longitudinal_projection"),)
+
+
 def _line_contact_complete(carriers, intervals, piece):
     """Verify complete station coverage for one previously qualified physical contact."""
     (axis,), coverage = canonicalize_wall_support(carriers, tuple(intervals))
@@ -613,7 +627,25 @@ def _line_contact_complete(carriers, intervals, piece):
     if end <= start or len(coverage) != 1:
         return False
     have, = coverage
-    return have.start <= start and have.end >= end
+    if axis.kind != "estimated_surface_pca_wall_longitudinal_axis":
+        # Compare native endpoint bounds before normalizing the direction. Exact
+        # input-coordinate dot products distinguish a truly short Axis from
+        # roundoff such as a rotated end face projecting just below station zero.
+        origin = tuple(map(Fraction, axis.start))
+        delta = tuple(Fraction(value) - base for value, base in zip(axis.end, origin))
+        squared_length = sum(value * value for value in delta)
+        coordinates = piece.exterior.coords if piece.geom_type == "Polygon" else piece.coords
+        numerators = tuple(sum((Fraction(value) - base) * direction
+                               for value, base, direction in zip(point, origin, delta))
+                           for point in coordinates)
+        if min(numerators) < 0 or max(numerators) > squared_length:
+            return False
+    # PCA endpoints are reconstructed from normalized source coordinates. Native
+    # bounds were checked exactly above, so this operation-level roundoff bound
+    # cannot conceal a genuinely short native Axis.
+    magnitude = max(abs(start), abs(end), axis.length)
+    return ((have.start <= start or _arithmetic_equal(have.start, start, magnitude))
+            and (have.end >= end or _arithmetic_equal(have.end, end, magnitude)))
 
 
 def _physical_contacts(physical, geometry, dimension):
@@ -669,9 +701,9 @@ def prepare_wall_support_roster(records, *, domain, domain_ref):
     """Resolve original-wall relevance and source support against one confirmed domain.
 
     Geometry records are qualified, current-plane Body projections and B4 physical
-    sections. Straight carriers can contribute direct contact overlap even when
-    mixed. Only a single supporting line can establish transverse station coverage;
-    mixed and curved patch claims retain verified containment as diagnostics.
+    sections. A single supporting line measures the longitudinal projection of
+    actual material, including full-height Body boundary contacts. Mixed and
+    curved carriers retain their separate parameter-mapping requirements.
     """
     domain = domain if hasattr(domain, "geom_type") else shape(domain)
     if not domain_ref or not domain.is_valid or domain.geom_type not in {"Polygon", "MultiPolygon"} or domain.area <= 0:
@@ -681,7 +713,7 @@ def prepare_wall_support_roster(records, *, domain, domain_ref):
     seen = set()
     for record in sorted(records, key=_wall_identity):
         raw = _raw_wall({**record, "support_intervals": ()})
-        wall_id, _, carriers, intervals, _, failures, _ = raw
+        wall_id, _, carriers, intervals, _, failures, _, _ = raw
         if wall_id in seen:
             raise ValueError(f"duplicate original wall source: {wall_id}")
         seen.add(wall_id)
@@ -692,6 +724,12 @@ def prepare_wall_support_roster(records, *, domain, domain_ref):
             interior = _physical_contacts(body, domain, 2)
             if interior:
                 contacts.append((interior, body, body_ref, None))
+            # A selected cut can cross a window while sill/header material
+            # still touches the domain boundary in the complete source Body.
+            for ring_ref, ring in rings:
+                boundary = _physical_contacts(body, ring, 1)
+                if boundary:
+                    contacts.append((boundary, body, body_ref, ring_ref))
         if cut is not None:
             for ring_ref, ring in rings:
                 related = _physical_contacts(cut, ring, 1)
@@ -704,18 +742,19 @@ def prepare_wall_support_roster(records, *, domain, domain_ref):
             mapped, witnesses, component_mappings = [], [], []
             for piece, component in contact_components:
                 piece_runs = []
-                # A mixed axis has no proved transverse correspondence. Direct overlap
-                # still supplies stations within this individual contact.
-                convex = single_line and component.equals(component.convex_hull)
                 for carrier in line_carriers:
-                    runs = _mapped_line_support(carrier, piece, component, source_ref, ring_ref, convex=convex)
+                    runs = (_projected_line_support(carrier, piece, source_ref, ring_ref) if single_line else
+                            _mapped_line_support(carrier, piece, component, source_ref, ring_ref, convex=False))
                     piece_runs.extend(runs)
                     mapped_contacts.extend((carrier, interval, piece) for interval in runs)
-                complete = convex and _line_contact_complete(line_carriers, piece_runs, piece)
+                zero_measure = single_line and all(
+                    end <= start for start, end in (_piece_stations(carrier, piece) for carrier in line_carriers))
+                complete = single_line and _line_contact_complete(line_carriers, piece_runs, piece)
                 mapped.extend(piece_runs)
                 component_mappings.append({"physical_contact": piece.wkt,
                                            "source_component": component.wkt,
-                                           "mapping_status": "computed" if complete else "partial" if piece_runs else "not_available",
+                                            "mapping_status": ("zero_longitudinal_measure" if zero_measure else
+                                                               "computed" if complete else "partial" if piece_runs else "not_available"),
                                            "source_support_intervals": tuple(run.to_dict() for run in piece_runs)})
             if not single_line:
                 pieces = tuple(piece for piece, _ in contact_components)
@@ -733,9 +772,10 @@ def prepare_wall_support_roster(records, *, domain, domain_ref):
                 if witnesses:
                     failures.append({"reason": "unproven_physical_to_station_mapping",
                                      "source_ref": source_ref, "ring_ref": ring_ref})
-            if mapped and any(item["mapping_status"] != "computed" for item in component_mappings):
+            if mapped and any(item["mapping_status"] not in {"computed", "zero_longitudinal_measure"}
+                              for item in component_mappings):
                 failures.append({"reason": "partial_source_contact_mapping", "source_ref": source_ref, "ring_ref": ring_ref})
-            if not mapped:
+            if not mapped and any(item["mapping_status"] != "zero_longitudinal_measure" for item in component_mappings):
                 failures.append({"reason": "unresolved_wall_domain_support", "source_ref": source_ref,
                                  "ring_ref": ring_ref})
             intervals.extend(mapped)
@@ -746,7 +786,8 @@ def prepare_wall_support_roster(records, *, domain, domain_ref):
                                   "mapped_interval_count": len(mapped)})
         if body is None:
             failures.append({"reason": "missing_original_wall_body_projection"})
-        if cut is None and record.get("cut_status") != "below_or_outside_cut" and record.get("cut_status") != "not_a_source_of_selected_contour":
+        if (body is None and cut is None and record.get("cut_status") not in
+                {"below_or_outside_cut", "not_a_source_of_selected_contour"}):
             failures.append({"reason": "wall_cut_source_unresolved"})
         scope = "admitted" if contacts else "unresolved" if body is None or (cut is None and failures) else "excluded"
         if not contacts and body is not None and record.get("cut_status") in {"below_or_outside_cut", "not_a_source_of_selected_contour"}:

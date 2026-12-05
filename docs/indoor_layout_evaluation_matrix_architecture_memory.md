@@ -1,5 +1,24 @@
 # Indoor Layout Matrix Architecture Memory
 
+**2026-12-07 Body contribution correction has passed code and retained-model checks.**
+The IFC adapter projects actual domain-related Body contact onto a single straight
+wall direction, including full-height boundary material, without global convexity
+or direct axis/material-overlap qualification. Related surface up span is measured
+in the original common XY frame, independently of support completeness. Successful
+Body fallback retains unavailable Axis as diagnostics; explicit geometry policy
+invalidates old inputs. Native curves/mixed directions and h/U/C/P remain unchanged.
+Native finite bounds use exact input-coordinate dot products before operation-level
+roundoff protection, avoiding rotated-axis false absence without accepting genuinely
+short native axes. Root passed 61 geometry checks and 158 affected tests; independent
+135 tests and behavior probes passed, with SPEC PASS / QUALITY Approved. The retained
+Body replay preserves 37 groups, 95 members and the original 8 admitted / 3 excluded
+walls. All eight admitted walls have complete support measurements and 4.5 m height; all 296
+group-wall relations have positive budgets and denominators. Combined A/B become
+0.6492832534959965 / 0.5184297540321795; 1491 independent arithmetic checks passed.
+No fresh native capture or domain confirmation occurred and run07 is unchanged.
+See the [follow-up plan](superpowers/plans/2026-12-07-wall-body-contribution-followup.md)
+and [replay receipt](../outputs/design/group_local_trend_ifc/body-support-20261207/replay-receipt.json).
+
 **2026-12-05 follow-up: run07 does not establish complete wall influence.**
 The user's marked plan exposed two adapter limitations: boundary-window Body
 material above/below the B4 cut is not mapped to support, and exact global

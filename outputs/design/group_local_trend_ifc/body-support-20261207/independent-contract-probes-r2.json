@@ -1,0 +1,31 @@
+{
+  "schema": "independent-body-contract-probes/1",
+  "candidate_hashes": {
+    "adapters/ifc_local_trend_geometry.py": "a362c11ef8b90226ed10f8110611f726377ec53f15de3f4cf9368c395389dfbc",
+    "test/test_group_local_trend_wall_geometry.py": "ef95729908dfed00c0422b877b10325a29728b7e381369d7ae452f628b890b6d",
+    "test/test_group_local_trend_body_support.py": "077ed784a0ffafa5995fe644564c47d0ede7d8a842d0e89fe2f1c2445c6add19"
+  },
+  "candidate_unchanged_during_probes": true,
+  "probes": [
+    {
+      "name": "exact_rotated_native_axis_covers_rectangle",
+      "expected_support_status": "computed",
+      "actual_support_status": "computed",
+      "actual_length_m": 10.0,
+      "pass": true
+    },
+    {
+      "name": "short_native_axis_keeps_independent_height",
+      "pass": true
+    },
+    {
+      "name": "body_boundary_survives_empty_window_cut",
+      "pass": true
+    },
+    {
+      "name": "body_fallback_does_not_inherit_axis_failure",
+      "pass": true
+    }
+  ],
+  "pass": true
+}

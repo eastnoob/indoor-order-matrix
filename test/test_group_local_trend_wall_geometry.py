@@ -293,12 +293,13 @@ def test_confirmed_body_and_selected_b4_source_are_bound_to_same_original_wall()
     facts = {fact.wall_id: fact for fact in prepare_confirmed_wall_support_roster(scope, source_directions=(native,), enclosure=cuts)}
     assert facts["wall"].coverage["contour_ref"] == "C4"
     assert facts["wall"].supported_length_m == 10.
-    assert facts["wall"].support_intervals[0].source_refs == ("wall:B4:C4:physical-section",)
+    assert facts["wall"].support_intervals[0].source_refs == ("wall:B4:C4:physical-section", "wall:whole-height-body")
     assert facts["extension"].coverage["scope_status"] == "excluded"
     cuts["enclosure_contours"][0]["geometry"]["geojson"] = mapping(box(0, 0, 9, 10))
     changed = {fact.wall_id: fact for fact in prepare_confirmed_wall_support_roster(scope, source_directions=(native,), enclosure=cuts)}
-    assert changed["wall"].coverage["scope_status"] == "unresolved"
-    assert changed["wall"].supported_length_m == 0.
+    assert changed["wall"].coverage["scope_status"] == "admitted"
+    assert changed["wall"].supported_length_m == 10.
+    assert changed["wall"].support_intervals[0].source_refs == ("wall:whole-height-body",)
 
 
 def test_curved_support_requires_a_source_bound_longitudinal_patch():
@@ -621,7 +622,8 @@ def test_wall_height_excludes_laterally_unrelated_body_at_the_same_stations():
     assert fact.coverage["height_proof"] == "common_up_on_mapped_physical_body"
     open_body = {**record["mesh"], "faces": record["mesh"]["faces"][1:]}
     incomplete, = prepare_wall_support_roster(({**record, "mesh": open_body},), domain=domain, domain_ref="domain")
-    assert incomplete.height_m is None
+    assert incomplete.height_m == 2.
+    assert incomplete.coverage["height_measurement"] == "related_source_surface_up_span"
     assert incomplete.coverage["support_status"] == "computed"
 
 
@@ -729,8 +731,8 @@ def test_mixed_carriers_preserve_direct_line_contact_as_partial_support():
     assert line_only.coverage["total_supported_length_m"] == 10.
 
 
-def test_detached_contacts_at_the_same_stations_cannot_complete_each_other():
-    """Keep the mapped strip while exposing the separate unmapped strip at identical stations."""
+def test_detached_contacts_at_the_same_stations_share_one_projected_length():
+    """Project both related source components while counting overlapping stations once."""
     from shapely.geometry import box
     from shapely.ops import unary_union
 
@@ -740,18 +742,18 @@ def test_detached_contacts_at_the_same_stations_cannot_complete_each_other():
         "axis": {"kind": "line", "start": (0., .5), "end": (10., .5)},
         "body_projection": {"source_ref": "body", "geometry": unary_union(strips)},
     },), domain=box(-1, -1, 11, 22), domain_ref="domain")
-    assert fact.coverage["support_status"] == "partial"
+    assert fact.coverage["support_status"] == "computed"
     assert fact.supported_length_m == 10.
-    assert fact.coverage["total_supported_length_m"] is None
-    assert fact.envelope_length_m is None and fact.support_coverage is None
+    assert fact.coverage["total_supported_length_m"] == 10.
+    assert fact.envelope_length_m == 10. and fact.support_coverage == 1.
     contact, = fact.coverage["contacts"]
     assert len(contact["physical_contacts"]) == 2
-    assert sorted(piece["mapping_status"] for piece in contact["component_mappings"]) == ["computed", "not_available"]
-    assert any(issue["reason"] == "partial_source_contact_mapping" for issue in fact.failures)
+    assert all(piece["mapping_status"] == "computed" for piece in contact["component_mappings"])
+    assert not any(issue["reason"] == "partial_source_contact_mapping" for issue in fact.failures)
 
 
-def test_concave_body_preserves_direct_overlap_without_assigning_a_remote_arm():
-    """A bridge elsewhere in the source cannot transfer one arm's stations across a gap."""
+def test_concave_body_projects_only_related_material_stations():
+    """Nonconvex material supplies a projection without bridging longitudinal gaps."""
     from shapely.geometry import box
     from shapely.ops import unary_union
 
@@ -762,14 +764,13 @@ def test_concave_body_preserves_direct_overlap_without_assigning_a_remote_arm():
         "body_projection": {"source_ref": "body", "geometry": body},
     },), domain=box(2, -1, 11, 22), domain_ref="domain")
     assert fact.supported_length_m == 8.
-    assert fact.coverage["support_status"] == "partial"
-    assert {piece["mapping_status"] for piece in fact.coverage["contacts"][0]["component_mappings"]} == {
-        "partial", "not_available",
-    }
+    assert fact.coverage["support_status"] == "computed"
+    assert all(piece["mapping_status"] == "computed"
+               for piece in fact.coverage["contacts"][0]["component_mappings"])
 
 
-def test_edges_of_open_or_zero_volume_surfaces_cannot_prove_related_wall_height():
-    """Withhold height for reversed sheets, flat closed incidence and a duplicate on a solid."""
+def test_surface_height_retains_zero_span_but_rejects_duplicate_triangles():
+    """Publish actual zero height as a degenerate fact while rejecting duplicated input faces."""
     from shapely.geometry import Polygon, box
 
     plane = _world_xy_plane()
@@ -782,7 +783,7 @@ def test_edges_of_open_or_zero_volume_surfaces_cannot_prove_related_wall_height(
         (projected_triangle, (*triangle, (1., .5, 0.)), ((0, 1, 2), (0, 1, 3), (1, 2, 3), (0, 2, 3))),
         (box(0, 0, 10, 1), _box_vertices(0., 2.), (*solid_faces, (2, 1, 0))),
     )
-    for projection, vertices, faces in specimens:
+    for specimen, (projection, vertices, faces) in enumerate(specimens):
         fact, = prepare_wall_support_roster(({
             "wall_id": "wall", "cut_status": "below_or_outside_cut", "analysis_plane": plane,
             "axis": {"kind": "line", "start": (0., 0.), "end": (10., 0.)},
@@ -790,8 +791,8 @@ def test_edges_of_open_or_zero_volume_surfaces_cannot_prove_related_wall_height(
             "mesh": {"vertices": vertices, "faces": faces, "source_ref": "mesh",
                      "body_projection_ref": "body", "units": "m", "analysis_plane": plane},
         },), domain=box(-1, -1, 11, 2), domain_ref="domain")
-        assert fact.height_m is None
-        assert fact.coverage["height_status"] == "not_available"
+        assert fact.height_m == (0. if specimen == 1 else None)
+        assert fact.coverage["height_status"] == ("computed" if specimen == 1 else "not_available")
         assert fact.supported_length_m == 10.
         assert fact.coverage["support_status"] == "computed"
 
