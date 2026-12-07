@@ -44,3 +44,8 @@ The complete path manifest is
 Every row was read back after the overlay and matches its planned delivery
 SHA-256. The manifest distinguishes accepted-tree paths from the four
 reviewed overlays and records the main baseline state.
+
+The source closure checkpoint is
+`fbfb175ce4e2c66a0c096e1b876b5bdfc3674e56`; the manifest records this identity
+so the accepted source can be imported without relying on the dirty source
+working child.

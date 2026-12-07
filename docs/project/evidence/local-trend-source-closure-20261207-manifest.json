@@ -1257,7 +1257,7 @@
       "delivery_origin": "accepted e4db1d1e tree"
     }
   ],
-  "source_closure_status": "incomplete: four reviewed working overlays are absent from the accepted commit tree",
+  "source_closure_status": "closed at fbfb175ce4e2c66a0c096e1b876b5bdfc3674e56; manifest identity correction is this follow-up change",
   "overlay_evidence": {
     "path": "docs/project/evidence/wall-direction-use-20261205.md",
     "status": "working evidence exists; absent from e4db1d1e tree; include in closure review",
@@ -1273,7 +1273,7 @@
     "main_new_path_collisions": 0
   },
   "source_closure_parent": "e4db1d1e5ad8d846ec529518be1f6a0378d7ec7b",
-  "source_closure_commit": "assigned after checkpoint",
+  "source_closure_commit": "fbfb175ce4e2c66a0c096e1b876b5bdfc3674e56",
   "generated_at": "2026-12-07",
   "closure_evidence": {
     "path": "docs/project/evidence/local-trend-source-closure-20261207.md",
