@@ -156,6 +156,58 @@ def test_unweighted_wall_core_is_independent_of_target_centroid_and_wall_height(
     assert result["distance_scale"]["status"] == "not_available"
 
 
+@pytest.mark.parametrize("angle,a,b", ((0., 1., 1.), (45., .5, 0.), (90., 0., 1.)))
+@pytest.mark.parametrize("support", ((), (SupportInterval("line", 1., 2.),)))
+def test_original_wall_direction_survives_missing_physical_support_and_height(angle, a, b, support):
+    """A constant wall direction remains one usable reference without a size budget."""
+    wall = _wall(AnalyticLineCarrier((0., 2.), (4., 2.), "line"),
+                 support=support, status="partial", height=None)
+    result = _run((_group("g", None, angle),), (wall,))
+    row, = result["group_walls"]
+    node, = result["nodes"]
+    _value(row["core"]["source_mass"], 1.)
+    _value(row["core"]["numerators"]["A"], a)
+    _value(row["core"]["numerators"]["B"], b)
+    _value(node["wall"]["core"]["A"], a)
+    _value(node["wall"]["core"]["B"], b)
+    assert row["core"]["basis"] == "original_wall_constant_tangent"
+    assert row["budget"]["value"] is None
+    assert row["contribution"]["denominator"]["value"] is None
+    assert result["distance_scale"]["status"] == "not_available"
+
+
+def test_parallel_wall_carriers_supply_one_direction_without_inventing_length():
+    """Splitting or offsetting parallel carriers cannot add original-wall direction votes."""
+    wall = _wall(AnalyticLineCarrier((0., 0.), (4., 0.), "line"),
+                 support=(), status="partial", height=None)
+    wall = replace(wall, carriers=(*wall.carriers,
+                   AnalyticLineCarrier((8., .2), (5., .2), "reverse-offset")))
+    result = _run((_group("g", None, 90.),), (wall,))
+    row, = result["group_walls"]
+    _value(row["core"]["source_mass"], 1.)
+    _value(result["nodes"][0]["wall"]["core"]["A"], 0.)
+    assert row["original_length_m"]["value"] is None
+    assert row["occupancy"]["value"] is None
+
+
+def test_unresolved_wall_scope_cannot_supply_a_direction_vote():
+    """Direction availability does not authorize an unresolved wall to enter the domain."""
+    wall = _wall(AnalyticLineCarrier((0., 0.), (4., 0.), "line"),
+                 support=(), status="partial", height=None, scope_status="unresolved")
+    row, = _run((_group("g", None),), (wall,))["group_walls"]
+    assert row["core"]["source_mass"]["value"] is None
+
+
+def test_bent_wall_without_support_cannot_take_only_its_first_direction():
+    """Distinct native directions need their measure rather than an arbitrary first branch."""
+    wall = _wall(AnalyticLineCarrier((0., 0.), (4., 0.), "line"),
+                 support=(), status="partial", height=None)
+    wall = replace(wall, carriers=(*wall.carriers,
+                   AnalyticLineCarrier((4., 0.), (4., 2.), "vertical")))
+    row, = _run((_group("g", None),), (wall,))["group_walls"]
+    assert row["core"]["source_mass"]["value"] is None
+
+
 def test_zero_complete_reference_does_not_reduce_coverage():
     """A known zero source budget has exact zero effect without becoming an unknown reference."""
     groups = (_group("a", (0., 0.)), _group("b", (1., 0.), 90., height=0.), _group("c", (-1., 0.)))

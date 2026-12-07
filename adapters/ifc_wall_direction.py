@@ -1,6 +1,5 @@
 """Source-bound three-dimensional surface PCA estimates for straight wall direction."""
 
-from collections import Counter
 from math import isfinite
 from numbers import Real
 
@@ -12,36 +11,31 @@ else:
     from ..features.group_local_trend_wall_geometry import AnalyticLineCarrier
 
 
-METHOD = "triangle_surface_area_weighted_3d_pca/1"
+METHOD = "triangle_surface_area_weighted_3d_pca/2"
 ESTIMATED_KIND = "estimated_surface_pca_wall_longitudinal_axis"
-MAX_THICKNESS_VARIANCE_RATIO = .1
 
 
-def _closed_triangles(vertices, faces):
-    """Validate a closed triangle surface without tolerant welding or face repair."""
-    if (len(vertices) < 4 or len(faces) < 4
-            or any(len(point) != 3 or any(not isinstance(x, Real) or isinstance(x, bool)
-                                         or not isfinite(x) for x in point) for point in vertices)
+def _direction_triangles(vertices, faces):
+    """Validate the referenced triangle surface without requiring a closed solid."""
+    if (len(vertices) < 3 or not len(faces)
             or any(len(face) != 3 or any(type(i) is not int or i < 0 or i >= len(vertices)
                                         for i in face) for face in faces)):
         return "invalid_triangle_mesh"
-    if {i for face in faces for i in face} != set(range(len(vertices))):
-        return "unused_body_vertices"
+    referenced = {i for face in faces for i in face}
+    if any(len(vertices[i]) != 3 or any(not isinstance(x, Real) or isinstance(x, bool)
+                                      or not isfinite(x) for x in vertices[i]) for i in referenced):
+        return "invalid_triangle_mesh"
     # Native tessellation may duplicate vertices at face seams. Only exactly
-    # identical coordinates share an adjacency identity; no source point moves.
+    # identical coordinates share a face identity; no source point moves.
     identities = {}
-    indices = [identities.setdefault(tuple(point), len(identities)) for point in vertices]
-    triangles, edges = set(), Counter()
+    indices = {i: identities.setdefault(tuple(vertices[i]), len(identities)) for i in sorted(referenced)}
+    triangles = set()
     for face in faces:
         triangle = tuple(indices[i] for i in face)
         key = tuple(sorted(triangle))
         if len(set(triangle)) != 3 or key in triangles:
             return "duplicate_or_degenerate_triangle"
         triangles.add(key)
-        edges.update(tuple(sorted(edge)) for edge in (
-            (triangle[0], triangle[1]), (triangle[1], triangle[2]), (triangle[2], triangle[0])))
-    if any(count != 2 for count in edges.values()):
-        return "body_surface_not_closed_two_manifold"
     return None
 
 
@@ -50,16 +44,24 @@ def estimate_surface_pca_axis(vertices, faces, *, source_ref):
 
     Inputs must already be expressed in the common metric analysis frame. The
     smallest covariance eigenvector is a best-fit thickness normal, not an IFC
-    Axis or a proof of straightness. The fixed ratio gate limits this method to
-    thin surfaces; physical support, height and scoring remain separate callers.
+    Axis or a proof of straightness, closure or physical wall support. Only a
+    numerically unique surface normal and a nonzero common-up cross product are
+    required; physical support, height and scoring remain separate callers.
     """
     diagnostic = {"method": METHOD, "status": "not_available", "source_ref": source_ref,
-                  "max_thickness_variance_ratio": MAX_THICKNESS_VARIANCE_RATIO,
+                  "qualification_policy": "finite_referenced_surface_unique_normal_common_up/1",
+                  "solid_proof": False,
                   "interpretation": "global_body_direction_estimate_not_authored_axis_or_straightness_proof"}
-    reason = _closed_triangles(vertices, faces)
+    reason = _direction_triangles(vertices, faces)
     if reason or not isinstance(source_ref, str) or not source_ref:
         return None, {**diagnostic, "reason": reason or "missing_body_source_ref"}
-    points = np.asarray(vertices, dtype=float)
+    # A Body vertex pool may contain unrelated or unused coordinates. Both the
+    # surface moments and the finite carrier belong only to referenced geometry.
+    referenced = sorted({i for face in faces for i in face})
+    remap = {index: offset for offset, index in enumerate(referenced)}
+    points = np.asarray([vertices[index] for index in referenced], dtype=float)
+    triangle_indices = np.asarray([[remap[index] for index in face] for face in faces], dtype=int)
+    diagnostic.update(referenced_vertex_count=len(referenced), ignored_vertex_count=len(vertices) - len(referenced))
     # Normalize before areas/moments to avoid scale overflow and cancellation
     # from large world offsets; the returned diagnostics are converted to SI.
     origin = points.min(axis=0)
@@ -67,7 +69,7 @@ def estimate_surface_pca_axis(vertices, faces, *, source_ref):
     if not isfinite(scale) or scale <= 0:
         return None, {**diagnostic, "reason": "degenerate_body_extent"}
     normalized = (points - origin) / scale
-    triangles = normalized[np.asarray(faces, dtype=int)]
+    triangles = normalized[triangle_indices]
     areas = np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0],
                                     triangles[:, 2] - triangles[:, 0]), axis=1) / 2
     if not np.all(np.isfinite(areas)) or np.any(areas <= 0):
@@ -83,13 +85,19 @@ def estimate_surface_pca_axis(vertices, faces, *, source_ref):
                   + np.einsum("n,ni,nj->ij", weights, sums, sums)) / 12
     values, vectors = np.linalg.eigh(covariance)
     tolerance = 128 * np.finfo(float).eps * float(values[-1])
+    if not np.all(np.isfinite(values)) or values[-1] <= 0 or values[0] < -tolerance:
+        return None, {**diagnostic, "reason": "invalid_surface_covariance"}
+    # Surface covariance is positive semidefinite. Roundoff near zero is not
+    # missing thickness: a planar wall can have a perfectly unique normal.
+    values = np.maximum(values, 0.)
     ratio = float(values[0] / values[1]) if values[1] > 0 else None
+    gap = float(values[1] - values[0])
     diagnostic.update(covariance_m2=(covariance * scale ** 2).tolist(),
         eigenvalues_m2=(values * scale ** 2).tolist(), thickness_variance_ratio=ratio,
+        eigenvalue_tolerance_m2=tolerance * scale ** 2, normal_eigengap_m2=gap * scale ** 2,
         surface_centroid_m=(origin + scale * centroid).tolist(),
         surface_area_m2=float(areas.sum() * scale ** 2), triangle_count=len(faces))
-    if (values[0] <= tolerance or values[1] - values[0] <= tolerance
-            or ratio is None or ratio > MAX_THICKNESS_VARIANCE_RATIO):
+    if gap <= tolerance:
         return None, {**diagnostic, "reason": "ambiguous_body_thickness_normal"}
     normal = vectors[:, 0]
     normal *= 1 if normal[np.argmax(np.abs(normal))] > 0 else -1

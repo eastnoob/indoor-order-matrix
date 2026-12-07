@@ -119,36 +119,76 @@ def test_horizontal_thin_solid_cannot_supply_a_wall_longitudinal_normal():
     assert diagnostic["reason"] == "body_normal_parallel_to_common_up"
 
 
-@pytest.mark.parametrize("ring", (
-    ((0., 0.), (1., 0.), (1., 1.), (0., 1.)),
-    ((0., 0.), (4., 0.), (4., .2), (.2, .2), (.2, 4.), (0., 4.)),
-))
-def test_square_or_balanced_bent_body_does_not_claim_a_unique_direction(ring):
-    """Ambiguous solid shapes retain an explicit geometric applicability refusal."""
-    axis, diagnostic = _estimate(*_extruded(ring))
+@pytest.mark.parametrize("scale", (.001, 1., 1000.))
+@pytest.mark.parametrize("width", (1., 1. + 1e-14))
+def test_equal_or_numerically_tied_surface_variances_remain_ambiguous(scale, width):
+    """A numerical eigenspace tie remains unavailable independently of source scale."""
+    ring = ((0., 0.), (scale, 0.), (scale, scale * width), (0., scale * width))
+    axis, diagnostic = _estimate(*_extruded(ring, 5. * scale))
     assert axis is None
     assert diagnostic["status"] == "not_available"
     assert diagnostic["reason"] == "ambiguous_body_thickness_normal"
 
 
-@pytest.mark.parametrize("fault", ("float_index", "bool_index", "nonfinite", "degenerate", "duplicate", "open", "unused"))
-def test_fallback_does_not_rescue_malformed_or_incomplete_triangle_mesh(fault):
-    """A statistical estimate cannot bypass the supplied Body mesh contract."""
+def test_open_planar_surface_supplies_direction_without_a_solid_proof():
+    """A zero-thickness vertical rectangle supplies its unique 3D surface normal."""
+    vertices = ((0., 0., 0.), (4., 0., 0.), (4., 0., 3.), (0., 0., 3.))
+    axis, diagnostic = _estimate(vertices, ((0, 1, 2), (0, 2, 3)))
+    assert axis is not None
+    assert axis.start == (0., 0.)
+    assert axis.end == (4., 0.)
+    assert diagnostic["eigenvalues_m2"] == pytest.approx((0., .75, 4. / 3.))
+    assert diagnostic["surface_area_m2"] == pytest.approx(12.)
+    assert diagnostic["status"] == "estimated"
+    assert diagnostic["solid_proof"] is False
+
+
+@pytest.mark.parametrize("unused", ((1e9, -2e9, 3e9), (float("nan"), 0., 0.)))
+def test_unreferenced_vertices_do_not_change_surface_moments_or_carrier(unused):
+    """Unused pool coordinates cannot alter a face-bound estimate or its finite extent."""
+    vertices, faces = _extruded(((0., 0.), (4., 0.), (4., .2), (0., .4)))
+    expected, original = _estimate(vertices, faces)
+    axis, diagnostic = _estimate([*vertices, unused], faces)
+    assert axis is not None
+    assert axis.start == pytest.approx(expected.start)
+    assert axis.end == pytest.approx(expected.end)
+    assert diagnostic["eigenvalues_m2"] == pytest.approx(original["eigenvalues_m2"])
+    assert diagnostic["surface_area_m2"] == pytest.approx(original["surface_area_m2"])
+    assert diagnostic["ignored_vertex_count"] == 1
+
+
+@pytest.mark.parametrize(("ring", "tangent"), (
+    (((0., 0.), (4., 0.), (4., 2.), (0., 2.)), (1., 0.)),
+    (((0., 0.), (4., 0.), (4., .2), (.2, .2), (.2, 4.), (0., 4.)), (2. ** -.5, -(2. ** -.5))),
+))
+def test_unique_surface_normal_needs_no_thinness_or_straightness_proof(ring, tangent):
+    """A unique statistical direction remains an estimate even for a thick or bent Body."""
+    axis, diagnostic = _estimate(*_extruded(ring))
+    assert axis is not None
+    assert abs(np.dot(axis.tangent, tangent)) == pytest.approx(1.)
+    assert diagnostic["thickness_variance_ratio"] > .1
+    assert diagnostic["status"] == "estimated"
+    assert diagnostic["solid_proof"] is False
+
+
+@pytest.mark.parametrize("fault", ("float_index", "bool_index", "out_of_range", "nonfinite", "degenerate", "duplicate", "empty_faces"))
+def test_fallback_does_not_rescue_malformed_referenced_triangle_geometry(fault):
+    """Direction estimation still rejects invalid referenced geometry without repairing it."""
     vertices, faces = _extruded(((0., 0.), (4., 0.), (4., .2), (0., .4)))
     if fault == "float_index":
         faces[0] = (0., 1, 2)
     elif fault == "bool_index":
         faces[0] = (False, 1, 2)
+    elif fault == "out_of_range":
+        faces[0] = (len(vertices), 1, 2)
     elif fault == "nonfinite":
         vertices[0] = (float("nan"), 0., 0.)
     elif fault == "degenerate":
         faces.append((0, 0, 0))
     elif fault == "duplicate":
         faces.append(faces[0])
-    elif fault == "open":
-        faces.pop()
     else:
-        vertices.append((100., 100., 100.))
+        faces = []
     axis, diagnostic = _estimate(vertices, faces)
     assert axis is None
     assert diagnostic["status"] == "not_available"

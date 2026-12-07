@@ -12,21 +12,23 @@ from .group_distance import EuclideanPairObservation
 from .group_local_trend_inputs import GroupLocalTrendFact
 from .group_local_trend_numerics import (
     ABS_TARGET, DOWN, MAX_PANELS, MAX_TOTAL_PANELS, ONE, PI, QUANTILE_PROBES, QUANTILE_TARGET,
-    ZERO, Interval, NumericalLimit, angle_degrees, degree_alignment, float_bounds, iv,
+    ZERO, Interval, NumericalLimit, alignment_from_dot, angle_degrees, degree_alignment, float_bounds, iv,
     maximum, minimum, precision_policy, sincos, weight,
 )
 from .group_local_trend_wall_geometry import (
-    AnalyticCircleCarrier, OriginalWallFact, _line_key, canonicalize_support_intervals,
+    AnalyticCircleCarrier, AnalyticLineCarrier, OriginalWallFact, _line_key, canonicalize_support_intervals,
 )
 from .group_local_trend_wall_numerics import carrier_occupancy, core_integrals, integrate, norm, station_run, target_run
 
 _RECIPE = "group-local-trend-adaptation/R55/1"
+_WALL_CORE_POLICY = "constant_original_wall_tangent_independent_of_size/1"
 _MODES = ("A", "B")
 
 
 def local_trend_adaptation_recipe() -> dict[str, Any]:
     """Return the versioned calculation policy for identity binding before evaluation."""
-    return {"recipe": _RECIPE, "numerical_policy": precision_policy()}
+    return {"recipe": _RECIPE, "numerical_policy": {
+        **precision_policy(), "wall_direction_core_policy": _WALL_CORE_POLICY}}
 
 
 def _containers(value, mapping_type):
@@ -583,6 +585,22 @@ def _direction_vector(axis):
     return cosine, sine
 
 
+def _constant_wall_alignment(wall, direction):
+    """Read one original-wall direction without requiring a physical support measure."""
+    carriers = wall.fact.carriers
+    if (wall.fact.coverage["scope_status"] != "admitted" or not carriers
+            or any(not isinstance(carrier, AnalyticLineCarrier) for carrier in carriers)
+            or len({_line_key(carrier)[:2] for carrier in carriers}) != 1):
+        return None
+    # Constant tangents have the same A/B at every station. No unknown support
+    # length, occupancy or height is needed, and carrier pieces add no votes.
+    carrier = carriers[0]
+    dx, dy = (iv(end) - start for start, end in zip(carrier.start, carrier.end))
+    length = norm(dx, dy)
+    dot = (dx * direction[0] + dy * direction[1]) / length
+    return alignment_from_dot(dot)
+
+
 def _wall_output(law, axis_fact, budget_fact, work, scale, scale_available, scale_reasons, geometry_reasons):
     """Use identical wall shares in both weighted numerators and their denominator."""
     wall, runs = law.wall, law.runs
@@ -662,6 +680,15 @@ def _wall_output(law, axis_fact, budget_fact, work, scale, scale_available, scal
                           for index in (1, 2))
     if len(core_values) != len(wall.runs):
         core_reason = core_reason or "incomplete_wall_tangent_length"
+    core_basis = "related_support_tangent_integral"
+    if direction is not None:
+        try:
+            constant = _constant_wall_alignment(wall, direction)
+            if constant is not None:
+                core_mass, core_sums, core_reason = ONE, constant, None
+                core_basis = "original_wall_constant_tangent"
+        except NumericalLimit as error:
+            core_reason = str(error)
     if full_length is not None and budget is not None and weighted_values:
         terms = tuple((sum((item[index] for item in weighted_values), ZERO) / full_length).clamp(ZERO.lo, ONE.hi)
                       for index in (1, 2, 3))
@@ -691,7 +718,7 @@ def _wall_output(law, axis_fact, budget_fact, work, scale, scale_available, scal
                         "incomplete_wall_distance_integral" if len(distance_values) != len(wall.runs) else None)),
            "budget": _record(budget, reasons=(*budget_reasons, *geometry_reasons), invalid=invalid_budget),
            "weighted_length_fraction": _record(fraction_consumed, reasons=(weighted_reason,)),
-           "core": {"source_mass": _record(core_mass, reasons=(core_reason,)),
+           "core": {"basis": core_basis, "source_mass": _record(core_mass, reasons=(core_reason,)),
                     "numerators": _modes(core_sums, reasons=(core_reason,), tolerance=ABS_TARGET)},
            "contribution": {"denominator": _record(denominator, reasons=weighted_reasons, tolerance=ABS_TARGET),
                             "numerators": _modes(numerators, reasons=weighted_reasons, tolerance=ABS_TARGET)},
