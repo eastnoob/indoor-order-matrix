@@ -76,3 +76,16 @@ Window material above/below a cut must remain usable; actual full-height gaps re
   contribution requirements are met for this retained model. New native capture,
   domain revision, remote push and merge are outside this correction. A local
   task-only jj acceptance is recorded separately under the operation directory.
+
+## Persistence assurance follow-up
+
+- [x] Trace formal adapter → current owner → public package → numerical kernel,
+  and verify the retained replay uses those modules without replacement values.
+- [x] Verify full wall facts and versioned geometry/height/core policies enter
+  publication and cache identity before reuse.
+- [x] Add three cross-layer tests for native-axis-free window/concave Bodies,
+  positive package weights, warm reuse and policy-only invalidation. Root's
+  affected suite passes 133 tests; fixtures do not constitute a fresh native run.
+- [x] Record the main-integration boundary and capture-launcher relocation issue
+  separately from algorithm durability in the
+  [persistence record](../../project/evidence/local-trend-wall-package-persistence-20261207.md).

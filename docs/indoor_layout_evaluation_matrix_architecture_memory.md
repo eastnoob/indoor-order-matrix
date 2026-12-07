@@ -1,5 +1,14 @@
 # Indoor Layout Matrix Architecture Memory
 
+**2026-12-07 wall corrections are part of the formal evidence-package algorithm.**
+The IFC adapter, current owner, package and numerical kernel consume the same
+direction/support/height facts; full wall facts and versioned policies bind cache
+identity. Three new cross-layer regressions cover no-Axis window/concave Body
+contribution, warm reuse and policy-only invalidation; 133 affected tests pass.
+This adds assurance rather than a production algorithm change. Main integration
+remains separate, and fixture-owner checks are not fresh native-host acceptance.
+See the [persistence record](project/evidence/local-trend-wall-package-persistence-20261207.md).
+
 **2026-12-07 Body contribution correction has passed code and retained-model checks.**
 The IFC adapter projects actual domain-related Body contact onto a single straight
 wall direction, including full-height boundary material, without global convexity
