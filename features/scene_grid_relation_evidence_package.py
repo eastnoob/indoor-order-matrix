@@ -163,7 +163,7 @@ def build_scene_grid_relation_evidence_package(*, scene_id, grid_output, grid_co
         output_processor=output_processor)
 
 
-def run_scene_grid_relation_package(grid_result, *, scene_id, current_grid_sources, current_grid_contract,
+def _run_scene_grid_relation_intrinsic(grid_result, *, scene_id, current_grid_sources, current_grid_contract,
                                    domain_binding=None, analysis_context=None, package_planes=None,
                                    cache_path: Path | None = None, output_processor: EvidenceOutputProcessor | None = None,
                                    require_raw_cache_hit: bool = False) -> dict:
@@ -280,5 +280,55 @@ def run_scene_grid_relation_package(grid_result, *, scene_id, current_grid_sourc
             "package_freshness": status["freshness"], "analysis_context": context}
 
 
+def run_scene_grid_relation_package_from_retained_facts(grid_result, **options):
+    """Authenticate explicit historical Grid context without current model claims."""
+    from .current_scope_entry import label_result
+    return label_result(_run_scene_grid_relation_intrinsic(grid_result, **options), "historical")
+
+
+def run_scene_grid_relation_package(grid_result=None, *, current_owner, scene_id,
+        current_grid_sources=None, current_grid_contract=None, grid_options=None, **options):
+    """Revalidate before independently rebuilding expected Grid source/contract facts."""
+    from .current_scope_entry import (current_grid_arguments, label_result, revalidate_entry_owner,
+                                     require_same_facts, scope_binding)
+    scope = revalidate_entry_owner(current_owner)
+    if options.get("analysis_context") is None and options.get("package_planes") is None:
+        options["analysis_context"] = scope.metric_scene.context
+    grid_options = dict(grid_options or {})
+    if "query" not in grid_options:
+        grid_options["query"] = FieldQuery(frame="world", plane=scope.metric_scene.context.analysis_plane)
+    arguments = current_grid_arguments(scope, **grid_options)
+    internally_produced = grid_result is None
+    if internally_produced:
+        grid_result = upstream._run_group_grid_alignment_intrinsic(**arguments)
+        grid_result = label_result(grid_result, "current", scope)
+    if grid_result.get("model_currentness") != "current":
+        raise ValueError("historical Grid publication cannot authorize current scene relation")
+    require_same_facts(grid_result.get("confirmed_scope"), scope_binding(scope),
+                       "Grid publication differs from current confirmed scope")
+    # Expected preparation invokes no Grid numerical kernel or cache. This is
+    # independent of whatever source/contract the supplied receipt claims.
+    expected_sources, expected_contract = upstream.prepare_group_grid_contract(**arguments)
+    if current_grid_sources is not None:
+        require_same_facts(tuple(current_grid_sources), expected_sources, "supplied Grid sources are not current")
+    if current_grid_contract is not None:
+        require_same_facts(current_grid_contract, expected_contract, "supplied Grid contract is not current")
+    require_same_facts(grid_result["contract"], expected_contract, "upstream Grid contract is not current")
+    require_same_facts(tuple(sorted(grid_result["raw_output"].source_envelopes,
+        key=lambda source: source.cache_identity["identity"])), expected_sources,
+        "upstream Grid sources are not the independently current sources")
+    if not internally_produced:
+        authenticate = getattr(current_owner, "authenticate_current_grid_publication", None)
+        if not callable(authenticate):
+            raise ValueError("external current Grid requires its owning producer/read authentication")
+        authenticate(scope, grid_result, expected_sources, expected_contract)
+    options.pop("domain_binding", None)
+    domain = {"status": "authenticated", "domain_id": scope.analysis_domain.id,
+              "source_identity": arguments["source_identity"], "provenance": scope_binding(scope)}
+    return label_result(_run_scene_grid_relation_intrinsic(grid_result, scene_id=scene_id,
+        current_grid_sources=expected_sources, current_grid_contract=expected_contract,
+        domain_binding=domain, **options), "current", scope)
+
+
 __all__ = ["PACKAGE_ID", "PACKAGE_SCHEMA", "build_scene_grid_relation_evidence_package",
-           "run_scene_grid_relation_package"]
+           "run_scene_grid_relation_package", "run_scene_grid_relation_package_from_retained_facts"]

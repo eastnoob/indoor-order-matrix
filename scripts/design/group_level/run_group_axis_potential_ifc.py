@@ -20,7 +20,7 @@ from features.group_axis_potential_field import (
     FIELD_RECIPE_ID,
     HIERARCHY_OUTPUT_FUNCTION_VERSION,
     OUTPUT_FUNCTION_VERSION,
-    run_group_axis_potential_package,
+    run_group_axis_potential_package_from_retained_facts,
 )
 from features.group_self_description import describe_group_relations
 from features.cache_paths import create_run_directory, run_journal
@@ -35,7 +35,7 @@ from .run_group_trend_alignment_field_ifc import (
     _write,
     _artifacts_readable,
 )
-from features.group_trend_alignment_field import build_group_trend_alignment_envelopes
+from features.group_trend_alignment_field import build_group_trend_alignment_envelopes_from_retained_facts
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -184,7 +184,7 @@ def _aggregate_svg(description: dict[str, Any], angle: float | None, source: dic
         first = project((center[0] - length * math.cos(theta), center[1] - length * math.sin(theta)))
         second = project((center[0] + length * math.cos(theta), center[1] + length * math.sin(theta)))
         markup.append(f'<line x1="{first[0]:.2f}" y1="{first[1]:.2f}" x2="{second[0]:.2f}" y2="{second[1]:.2f}" stroke="#c1121f" stroke-width="5"><title>aggregate_direction angle {angle}</title></line>')
-        direction = f"angle={float(angle):.4f}°"
+        direction = f"angle={float(angle):.4f}掳"
     details = [
         "axis-only furniture-group potential",
         f"groups: {len(groups)}",
@@ -272,7 +272,7 @@ def run(source_path: Path, output_root: Path | None = None, *, group_limit: int 
             tolerance=scene.context.geometry_tolerance,
             revision="group-axis-potential-v1",
         )
-        envelopes = build_group_trend_alignment_envelopes(
+        envelopes = build_group_trend_alignment_envelopes_from_retained_facts(
             scene,
             query=query,
             input_fingerprint=before["sha256"],
@@ -282,7 +282,7 @@ def run(source_path: Path, output_root: Path | None = None, *, group_limit: int 
             schema_version="group-axis-potential-source-envelope/v1",
         )
         # Preserve original producer order for historical per-group audit lists.
-        result = run_group_axis_potential_package(
+        result = run_group_axis_potential_package_from_retained_facts(
             envelopes, model_path=model_path, temporary_cache_root=temporary_cache_root,
             analysis_context=PackageAnalysisContext((scene.context.analysis_plane,)),
         )["raw_output"]
@@ -290,14 +290,14 @@ def run(source_path: Path, output_root: Path | None = None, *, group_limit: int 
         if before != after:
             raise RuntimeError("pinned IFC changed during axis-potential extraction")
         plane = _plain(scene.context.analysis_plane)
-        _write(run_dir / "source_manifest.json", {"schema": "group-axis-potential-source-manifest/v1", **metadata, "source_after": after, "analysis_plane": plane})
+        _write(run_dir / "source_manifest.json", {"model_currentness": "unconfirmed_diagnostic", "schema": "group-axis-potential-source-manifest/v1", **metadata, "source_after": after, "analysis_plane": plane})
         _write(run_dir / "description.json", description)
         _write(run_dir / "envelopes.json", {"schema": "group-trend-alignment-envelopes/v2", "query": query, "envelopes": envelopes})
         _write(run_dir / "axis_potential_output.json", serialize_evidence_package_output(result))
         aggregate = next(output for output in result.outputs if output.channel == "aggregate_direction")
         svg_path = run_dir / "aggregate_axis.svg"
         svg_path.write_text(_aggregate_svg(description, aggregate.observation.get("angle"), before, plane), encoding="utf-8")
-        _write(run_dir / "view_manifest.json", {"schema": "group-axis-potential-view-manifest/v1", "source": before, "analysis_plane": plane, "artifacts": [str(svg_path.resolve())], "channel": "aggregate_direction"})
+        _write(run_dir / "view_manifest.json", {"model_currentness": "unconfirmed_diagnostic", "schema": "group-axis-potential-view-manifest/v1", "source": before, "analysis_plane": plane, "artifacts": [str(svg_path.resolve())], "channel": "aggregate_direction"})
         field_views_dir = run_dir / "field_views"
         field_views_dir.mkdir()
         field_cells: dict[str, list[dict[str, Any]]] = {}
@@ -319,7 +319,7 @@ def run(source_path: Path, output_root: Path | None = None, *, group_limit: int 
                     for status in ("computed", "partial", "not_available", "invalid", "ambiguous")
                 },
             })
-        field_manifest = {"schema": "group-axis-potential-field-view-manifest/v1", "source": before, "analysis_plane": plane, "fields": [fields_by_id[key] for key in sorted(fields_by_id)]}
+        field_manifest = {"model_currentness": "unconfirmed_diagnostic", "schema": "group-axis-potential-field-view-manifest/v1", "source": before, "analysis_plane": plane, "fields": [fields_by_id[key] for key in sorted(fields_by_id)]}
         _write(run_dir / "field_view_manifest.json", field_manifest)
         matrix, profiles, directions = _field_metadata(result)
         _write(run_dir / "field_matrix.json", matrix)

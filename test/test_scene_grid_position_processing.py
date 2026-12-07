@@ -46,7 +46,7 @@ def position_arguments(position_inputs):
 
 def _arguments(inputs):
     """Prepare an authenticated upstream result without importing lifecycle test fixtures."""
-    grid = grid_package.run_group_grid_alignment_package(**inputs)
+    grid = grid_package.run_group_grid_alignment_package_from_retained_facts(**inputs)
     return {"grid_result": grid, "scene_id": "mathematical-scene",
         "current_grid_sources": grid["raw_output"].source_envelopes,
         "current_grid_contract": grid["contract"], "package_planes": inputs["package_planes"]}
@@ -66,7 +66,7 @@ def _package(processor=None):
 
 def _raw(arguments):
     """Obtain the actual top-level publication before applying a transform."""
-    return scene_package.run_scene_grid_relation_package(**arguments)["raw_output"]
+    return scene_package.run_scene_grid_relation_package_from_retained_facts(**arguments)["raw_output"]
 
 
 def _change_relation(raw, change):

@@ -22,7 +22,7 @@ def test_specified_ifc_group_pairs_produce_descriptive_envelopes(monkeypatch) ->
     )
     from ..features.group_geometry_relation_field import (
         _result_status,
-        build_group_geometry_relation_envelopes,
+        build_group_geometry_relation_envelopes_from_retained_facts,
     )
     from ..features import group_geometry_relation_field
     from ..scripts.design.group_level import render_group_geometry_relation_field_ifc
@@ -54,7 +54,7 @@ def test_specified_ifc_group_pairs_produce_descriptive_envelopes(monkeypatch) ->
         plane=replace(query.plane, name=f"{query.plane.name}-mismatch"),
     )
     with pytest.raises(ValueError, match="query plane must equal the scene analysis plane"):
-        build_group_geometry_relation_envelopes(
+        build_group_geometry_relation_envelopes_from_retained_facts(
             scene,
             query=mismatched_query,
             input_fingerprint=digest,
@@ -70,7 +70,7 @@ def test_specified_ifc_group_pairs_produce_descriptive_envelopes(monkeypatch) ->
         "describe_group_relations",
         lambda _scene: description,
     )
-    envelopes = build_group_geometry_relation_envelopes(
+    envelopes = build_group_geometry_relation_envelopes_from_retained_facts(
         scene,
         query=query,
         input_fingerprint=digest,
@@ -79,7 +79,7 @@ def test_specified_ifc_group_pairs_produce_descriptive_envelopes(monkeypatch) ->
         algorithm_version="group-geometry-relation/v1",
         schema_version="group-geometry-relation-field/v1",
     )
-    replayed_envelopes = build_group_geometry_relation_envelopes(
+    replayed_envelopes = build_group_geometry_relation_envelopes_from_retained_facts(
         scene,
         query=query,
         input_fingerprint=digest,

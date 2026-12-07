@@ -130,17 +130,17 @@ def test_gaussian_replay_preserves_raw_direction_and_miss_hit_lifecycle(accepted
         inputs = {**inputs, "axes": (*inputs["axes"], middle),
             "grid": replace(inputs["grid"], axis_refs=(*inputs["grid"].axis_refs, "v5"), provenance=provenance)}
         monkeypatch.setattr(runner.frame, "load_frame_inputs", lambda: inputs)
-        grid = runner.frame.run_group_grid_alignment_package(**inputs, cache_path=accepted / "frame_raw_cache.json")
+        grid = runner.frame.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=accepted / "frame_raw_cache.json")
         runner.frame._write_json(accepted / "package_raw.json", serialize_evidence_package_output(grid["raw_output"]))
         hashes = {name: runner.frame._hash(accepted / name) for name in runner.ACCEPTED_HASHES}
         runner.frame._write_json(accepted / "manifest.json", {"source": runner.frame.source_identity(runner.frame.IFC),
             "artifacts": {name: {"sha256": digest} for name, digest in hashes.items()}})
         monkeypatch.setattr(runner, "ACCEPTED_HASHES", hashes)
-        scene_package.run_scene_grid_relation_package(grid, scene_id="designated-ifc-furniture-layout",
+        scene_package.run_scene_grid_relation_package_from_retained_facts(grid, scene_id="designated-ifc-furniture-layout",
             current_grid_sources=grid["raw_output"].source_envelopes, current_grid_contract=grid["contract"],
             package_planes=inputs["package_planes"], cache_path=source)
     factory = processing.build_scene_grid_position_processor
-    original_run, original_save = runner.run_scene_grid_relation_package, scene_package.save_processed_output
+    original_run, original_save = runner.run_scene_grid_relation_package_from_retained_facts, scene_package.save_processed_output
     selections, saves = [], []
 
     def select(**kwargs):
@@ -162,7 +162,7 @@ def test_gaussian_replay_preserves_raw_direction_and_miss_hit_lifecycle(accepted
 
     monkeypatch.setattr(processing, "build_scene_grid_position_processor", select)
     monkeypatch.setattr(scene_package, "save_processed_output", save_once)
-    monkeypatch.setattr(runner, "run_scene_grid_relation_package", scene_call)
+    monkeypatch.setattr(runner, "run_scene_grid_relation_package_from_retained_facts", scene_call)
     monkeypatch.setattr(scene_package.kernel, "calculate_scene_grid_relation", _forbidden)
     monkeypatch.setattr(scene_package, "save_raw_output", _forbidden)
     monkeypatch.setattr(scene_package.EvidencePackage, "evaluate", _forbidden)

@@ -17,7 +17,7 @@ from .test_group_grid_alignment_package_contract import synthetic_frame_inputs
 
 def _arguments(inputs):
     """Authenticate a current upstream result using an independently explicit handoff."""
-    result = grid_package.run_group_grid_alignment_package(**inputs)
+    result = grid_package.run_group_grid_alignment_package_from_retained_facts(**inputs)
     return {"grid_result": result, "scene_id": "mathematical-scene",
             "current_grid_sources": result["raw_output"].source_envelopes,
             "current_grid_contract": result["contract"], "package_planes": inputs["package_planes"]}
@@ -32,7 +32,7 @@ def test_separate_scene_target_and_exact_source_round_trip(synthetic_frame_input
     """Scene publication preserves upstream objects and serializes through the shared core."""
     arguments = _arguments(synthetic_frame_inputs)
     original = serialize_evidence_package_output(arguments["grid_result"]["raw_output"])
-    result = package.run_scene_grid_relation_package(**arguments)
+    result = package.run_scene_grid_relation_package_from_retained_facts(**arguments)
     raw = result["raw_output"]
     output, = raw.outputs
     assert output.target == {"kind": "layout_scene", "id": "mathematical-scene", "identity": "mathematical-scene"}
@@ -50,11 +50,11 @@ def test_identical_hit_skips_kernel_and_save(synthetic_frame_inputs, monkeypatch
     """The current handoff authenticates first, then a valid exact receipt avoids all work."""
     arguments = _arguments(synthetic_frame_inputs)
     path = tmp_path / "raw.json"
-    first = package.run_scene_grid_relation_package(**arguments, cache_path=path)
+    first = package.run_scene_grid_relation_package_from_retained_facts(**arguments, cache_path=path)
     saved = path.read_bytes()
     monkeypatch.setattr(package.kernel, "calculate_scene_grid_relation", _forbidden)
     monkeypatch.setattr(package, "save_raw_output", _forbidden)
-    second = package.run_scene_grid_relation_package(**arguments, cache_path=path)
+    second = package.run_scene_grid_relation_package_from_retained_facts(**arguments, cache_path=path)
     assert not first["cache_hit"] and second["cache_hit"]
     assert first["raw_output"] == second["raw_output"] and path.read_bytes() == saved
     assert second["status"]["freshness"] == second["cache_status"]["freshness"] == "fresh"
@@ -64,7 +64,7 @@ def test_identical_hit_skips_kernel_and_save(synthetic_frame_inputs, monkeypatch
 def test_bad_upstream_rejected_before_cache(synthetic_frame_inputs, monkeypatch, tmp_path, fault):
     """A matching scene receipt never substitutes its historical context for current facts."""
     arguments = _arguments(synthetic_frame_inputs)
-    package.run_scene_grid_relation_package(**arguments, cache_path=tmp_path / "raw.json")
+    package.run_scene_grid_relation_package_from_retained_facts(**arguments, cache_path=tmp_path / "raw.json")
     result = dict(arguments["grid_result"])
     if fault == "stale":
         result["status"] = {**result["status"], "freshness": "stale", "recompute_required": True}
@@ -90,21 +90,21 @@ def test_bad_upstream_rejected_before_cache(synthetic_frame_inputs, monkeypatch,
     monkeypatch.setattr(package, "load_raw_entry", _forbidden)
     monkeypatch.setattr(package.kernel, "calculate_scene_grid_relation", _forbidden)
     with pytest.raises((ValueError, TypeError)):
-        package.run_scene_grid_relation_package(**arguments, cache_path=tmp_path / "raw.json")
+        package.run_scene_grid_relation_package_from_retained_facts(**arguments, cache_path=tmp_path / "raw.json")
 
 
 def test_domain_and_recipe_invalidate(synthetic_frame_inputs, monkeypatch, tmp_path):
     """An explicit domain declaration and relation recipe are real scene dependencies."""
     arguments = _arguments(synthetic_frame_inputs)
-    first = package.run_scene_grid_relation_package(**arguments, cache_path=tmp_path / "raw.json")
-    domain = package.run_scene_grid_relation_package(**arguments, domain_binding={
+    first = package.run_scene_grid_relation_package_from_retained_facts(**arguments, cache_path=tmp_path / "raw.json")
+    domain = package.run_scene_grid_relation_package_from_retained_facts(**arguments, domain_binding={
         "status": "authenticated", "domain_id": "room", "source_identity": {"sha256": "independent-room"},
         "provenance": {"basis": "caller_authenticated_independent_finite_domain"}},
                                                      cache_path=tmp_path / "raw.json")
     assert domain["cache_key"] != first["cache_key"] and not domain["cache_hit"]
     assert domain["raw_output"].output_identity != first["raw_output"].output_identity
     monkeypatch.setattr(package.kernel, "ALGORITHM_VERSION", "scene-grid-relation/test-next")
-    changed = package.run_scene_grid_relation_package(**arguments, cache_path=tmp_path / "raw.json")
+    changed = package.run_scene_grid_relation_package_from_retained_facts(**arguments, cache_path=tmp_path / "raw.json")
     assert changed["cache_key"] != first["cache_key"] and not changed["cache_hit"]
     assert changed["raw_output"].output_identity != first["raw_output"].output_identity
 
@@ -135,7 +135,7 @@ def test_original_pca_order_need_not_match_saved_source_order(synthetic_frame_in
     second_arguments = _arguments({**inputs, "axis_envelopes": inputs["axis_envelopes"][::-1]})
     assert first_arguments["grid_result"]["contract"]["package_identity"] != second_arguments["grid_result"]["contract"]["package_identity"]
     for arguments in (first_arguments, second_arguments):
-        result = package.run_scene_grid_relation_package(**arguments)
+        result = package.run_scene_grid_relation_package_from_retained_facts(**arguments)
         relation = result["raw_output"].outputs[0].observation
         assert len(relation["groups"]) == 2 and len(relation["pairs"]) == 1
         assert relation["pairs"][0]["delta_xy"] == (3, 4)
@@ -147,7 +147,7 @@ def test_current_dependency_changes_invalidate(synthetic_frame_inputs, tmp_path,
     inputs = {**synthetic_frame_inputs, "axis_envelopes": ()}
     arguments = _arguments(inputs)
     path = tmp_path / "raw.json"
-    baseline = package.run_scene_grid_relation_package(**arguments, cache_path=path)
+    baseline = package.run_scene_grid_relation_package_from_retained_facts(**arguments, cache_path=path)
     group, = inputs["groups"]
     if dependency == "source":
         inputs["source_identity"] = {"original_ifc": {"sha256": "other-original"}}
@@ -169,7 +169,7 @@ def test_current_dependency_changes_invalidate(synthetic_frame_inputs, tmp_path,
         inputs["groups"] = (replace(group, components=({"exterior": ((2, 2), (3, 2), (3, 3), (2, 3)), "holes": ()},)),)
     else:
         inputs["integration_max_triangles"] = 4
-    changed = package.run_scene_grid_relation_package(**_arguments(inputs), cache_path=path)
+    changed = package.run_scene_grid_relation_package_from_retained_facts(**_arguments(inputs), cache_path=path)
     assert not changed["cache_hit"] and changed["cache_key"] != baseline["cache_key"]
     assert changed["raw_output"].output_identity != baseline["raw_output"].output_identity
 
@@ -199,7 +199,7 @@ def test_changed_current_facts_with_old_identities_reject_before_cache(synthetic
     arguments.update(current_grid_sources=(source,), grid_result={**arguments["grid_result"], "raw_output": raw})
     monkeypatch.setattr(package, "load_raw_entry", _forbidden)
     with pytest.raises((ValueError, TypeError)):
-        package.run_scene_grid_relation_package(**arguments)
+        package.run_scene_grid_relation_package_from_retained_facts(**arguments)
 
 
 @pytest.mark.parametrize("domain", ({}, {"status": "unknown"}, {"status": "authenticated"},
@@ -210,7 +210,7 @@ def test_invalid_domain_binding_rejects_before_cache(synthetic_frame_inputs, mon
     arguments = _arguments(synthetic_frame_inputs)
     monkeypatch.setattr(package, "load_raw_entry", _forbidden)
     with pytest.raises((ValueError, TypeError), match="domain_binding"):
-        package.run_scene_grid_relation_package(**arguments, domain_binding=domain, cache_path=tmp_path / "raw.json")
+        package.run_scene_grid_relation_package_from_retained_facts(**arguments, domain_binding=domain, cache_path=tmp_path / "raw.json")
 
 
 def _position_processor():
@@ -249,7 +249,7 @@ data = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))
 raw = core.deserialize_evidence_package_output(data['raw'])
 grid = {'raw_output': raw, 'contract': data['contract'], 'status': {'freshness': 'fresh', 'recompute_required': False},
         'package_freshness': 'fresh'}
-result = scene.run_scene_grid_relation_package(grid, scene_id='lazy-control', current_grid_sources=raw.source_envelopes,
+result = scene.run_scene_grid_relation_package_from_retained_facts(grid, scene_id='lazy-control', current_grid_sources=raw.source_envelopes,
     current_grid_contract=data['contract'])
 assert result['processed_output'] is None and result['processed_cache_hit'] is False
 processing = importlib.import_module(sys.argv[2].rsplit('.', 1)[0] + '.scene_grid_position_processing')
@@ -270,9 +270,9 @@ def test_default_raw_lifecycle_never_enters_processed_work(synthetic_frame_input
     monkeypatch.setattr(EvidencePackage, "process_output", _forbidden)
     monkeypatch.setattr(package, "load_processed_entry", _forbidden)
     monkeypatch.setattr(package, "save_processed_output", _forbidden)
-    first = package.run_scene_grid_relation_package(**arguments, cache_path=path)
+    first = package.run_scene_grid_relation_package_from_retained_facts(**arguments, cache_path=path)
     saved = path.read_bytes()
-    second = package.run_scene_grid_relation_package(**arguments, cache_path=path)
+    second = package.run_scene_grid_relation_package_from_retained_facts(**arguments, cache_path=path)
     assert first["processed_output"] is second["processed_output"] is None
     assert first["processed_cache_hit"] is second["processed_cache_hit"] is False
     assert second["cache_hit"] and path.read_bytes() == saved
@@ -283,7 +283,7 @@ def test_processed_hit_skips_callback_solver_and_all_saves(position_arguments, t
     from ..features import grid_position_recurrence as solver
     from ..features.field_core import EvidencePackage
     path, processor = tmp_path / "raw.json", _position_processor()
-    first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
+    first = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path, output_processor=processor)
     assert first["processed_output"].error_code is None, first["processed_output"].explanation
     saved = {item: item.read_bytes() for item in (path, _processed_path(path, first))}
     monkeypatch.setattr(package.kernel, "calculate_scene_grid_relation", _forbidden)
@@ -292,7 +292,7 @@ def test_processed_hit_skips_callback_solver_and_all_saves(position_arguments, t
     monkeypatch.setattr(solver, "solve_centroid_recurrence", _forbidden)
     monkeypatch.setattr(package, "save_raw_output", _forbidden)
     monkeypatch.setattr(package, "save_processed_output", _forbidden)
-    second = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    second = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
         output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
     assert first["cache_hit"] is first["processed_cache_hit"] is False
     assert second["cache_hit"] is second["processed_cache_hit"] is True
@@ -303,13 +303,13 @@ def test_processed_hit_skips_callback_solver_and_all_saves(position_arguments, t
 def test_opt_in_and_recipe_change_only_process_the_existing_raw(position_arguments, tmp_path, monkeypatch):
     """Processing configuration never changes raw identities or receipt bytes."""
     path, processor = tmp_path / "raw.json", _position_processor()
-    raw_only = package.run_scene_grid_relation_package(**position_arguments, cache_path=path)
+    raw_only = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path)
     raw_bytes = path.read_bytes()
     monkeypatch.setattr(package.kernel, "calculate_scene_grid_relation", _forbidden)
     monkeypatch.setattr(package, "save_raw_output", _forbidden)
-    first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    first = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
                                                    output_processor=processor, require_raw_cache_hit=True)
-    second = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    second = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
         output_processor=replace(processor, version="processing-recipe-control/2"), require_raw_cache_hit=True)
     assert first["cache_hit"] and second["cache_hit"]
     assert not first["processed_cache_hit"] and not second["processed_cache_hit"]
@@ -317,7 +317,7 @@ def test_opt_in_and_recipe_change_only_process_the_existing_raw(position_argumen
     assert first["contract"] == second["contract"] == raw_only["contract"]
     assert first["processed_output"].processing_identity != second["processed_output"].processing_identity
     assert len(list(tmp_path.glob("processed-*.json"))) == 2 and path.read_bytes() == raw_bytes
-    restored = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    restored = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
         output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
     assert restored["processed_cache_hit"] and restored["processed_output"] == first["processed_output"]
 
@@ -327,7 +327,7 @@ def test_opt_in_and_recipe_change_only_process_the_existing_raw(position_argumen
 def test_invalid_processed_candidate_reprocesses_only(position_arguments, tmp_path, monkeypatch, fault):
     """Even digest-consistent semantic damage is a processed-only cache miss."""
     path, processor = tmp_path / "raw.json", _position_processor()
-    first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
+    first = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path, output_processor=processor)
     processed_path = _processed_path(path, first)
     raw_bytes = path.read_bytes()
     if fault == "corrupt":
@@ -356,7 +356,7 @@ def test_invalid_processed_candidate_reprocesses_only(position_arguments, tmp_pa
 
     monkeypatch.setattr(package.kernel, "calculate_scene_grid_relation", _forbidden)
     monkeypatch.setattr(package, "save_raw_output", _forbidden)
-    repaired = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    repaired = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
         output_processor=replace(processor, function=reprocess), require_raw_cache_hit=True)
     assert repaired["cache_hit"] is True and repaired["processed_cache_hit"] is False
     assert repaired["processed_output"] == first["processed_output"] or (
@@ -365,7 +365,7 @@ def test_invalid_processed_candidate_reprocesses_only(position_arguments, tmp_pa
     assert calls == [first["raw_output"].output_identity] and path.read_bytes() == raw_bytes
     assert len(repaired["processed_output"].outputs) == 2
     monkeypatch.setattr(package, "save_processed_output", _forbidden)
-    restored = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    restored = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
         output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
     assert restored["processed_cache_hit"] is True
 
@@ -384,7 +384,7 @@ def test_invalid_fresh_manifest_becomes_empty_uncached_error(position_arguments,
             diagnostics=None if fault == "geometry_null" else {"terminal_status": "TIME_CAP", "message": "bounded control"})
 
     monkeypatch.setattr(package, "save_processed_output", _forbidden)
-    result = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    result = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
                                                     output_processor=replace(processor, function=incomplete))
     assert result["processed_output"].error_code == "OUTPUT_PROCESSING_FAILED"
     assert result["processed_output"].outputs == () and result["raw_output"].outputs
@@ -396,7 +396,7 @@ def test_processing_obeys_current_publication_freshness(position_arguments, tmp_
     """An old hit cannot replace the current freshness decision for either processing path."""
     path, processor = tmp_path / "raw.json", _position_processor()
     if cached:
-        first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path, output_processor=processor)
+        first = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path, output_processor=processor)
         saved = _processed_path(path, first).read_bytes()
     evaluate = package.evaluate_evidence_package_freshness
 
@@ -410,7 +410,7 @@ def test_processing_obeys_current_publication_freshness(position_arguments, tmp_
     monkeypatch.setattr(package, "evaluate_evidence_package_freshness", current_stale)
     monkeypatch.setattr(package, "load_processed_entry", _forbidden)
     monkeypatch.setattr(package, "save_processed_output", _forbidden)
-    result = package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    result = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
                                                    output_processor=replace(processor, function=_forbidden))
     assert result["package_freshness"] == "stale" and result["processed_cache_hit"] is False
     assert result["processed_output"].error_code == "OUTPUT_SOURCE_NOT_FRESH" and not result["processed_output"].outputs
@@ -424,7 +424,7 @@ def test_strict_scene_raw_miss_rejects_before_any_work(position_arguments, tmp_p
     from ..features.field_core import EvidencePackage
     path, processor = tmp_path / "raw.json", _position_processor()
     if fault not in {"missing", "no_path"}:
-        first = package.run_scene_grid_relation_package(**position_arguments, cache_path=path)
+        first = package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path)
         if fault == "corrupt":
             path.write_bytes(b"{truncated")
         elif fault == "stale":
@@ -443,7 +443,7 @@ def test_strict_scene_raw_miss_rejects_before_any_work(position_arguments, tmp_p
     monkeypatch.setattr(EvidencePackage, "evaluate", _forbidden)
     monkeypatch.setattr(EvidencePackage, "process_output", _forbidden)
     with pytest.raises(ValueError, match="raw cache hit"):
-        package.run_scene_grid_relation_package(**position_arguments, cache_path=None if fault == "no_path" else path,
+        package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=None if fault == "no_path" else path,
             output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
     assert (path.read_bytes() if path.exists() else None) == saved
 

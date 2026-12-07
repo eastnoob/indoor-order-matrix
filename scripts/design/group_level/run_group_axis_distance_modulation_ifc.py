@@ -21,7 +21,7 @@ from features.field_core import (
     _json_value, serialize_evidence_processed_output,
 )
 from features.group_axis_potential_field import (
-    DistanceModulationInput, run_group_axis_potential_package,
+    DistanceModulationInput, run_group_axis_potential_package_from_retained_facts,
 )
 from features.group_distance_evidence_package import (
     build_euclidean_symmetric_reciprocal_proximity_processor,
@@ -307,10 +307,10 @@ def _write_outputs(output_dir, rows, inputs, raw, processed, result, modulation,
         body.append(f'<tr><th>{html.escape(anchor)}</th>{"".join(line)}</tr>')
     html_path.write_text("<!doctype html><meta charset=utf-8><title>Distance-modulated axis diagnostic</title>"
         "<style>body{font:13px system-ui;margin:24px;color:#222}table{border-collapse:collapse;font-size:10px}th,td{border:1px solid #bbb;padding:4px;text-align:right}th{position:sticky;top:0;background:#fff}img{max-width:100%}</style>"
-        "<h1>Distance-modulated axis diagnostic</h1><p>Experimental size-neutral feasibility diagnostic M=S×p; no furniture-size weight is applied. Fixed [0,1] display. Gray NA includes self cells (distance_self_not_applicable).</p>"
-        f'<p><a href="distance_modulated_matrix.csv">Complete 37×37 matrix CSV</a> · <a href="distance_pair_table.csv">All 666 unordered distance pairs</a> · <a href="distance_modulated_matrix.json">Indexed JSON and lineages</a></p><img src="same_source_contrast.png">'
+        "<h1>Distance-modulated axis diagnostic</h1><p>Experimental size-neutral feasibility diagnostic M=S脳p; no furniture-size weight is applied. Fixed [0,1] display. Gray NA includes self cells (distance_self_not_applicable).</p>"
+        f'<p><a href="distance_modulated_matrix.csv">Complete 37脳37 matrix CSV</a> 路 <a href="distance_pair_table.csv">All 666 unordered distance pairs</a> 路 <a href="distance_modulated_matrix.json">Indexed JSON and lineages</a></p><img src="same_source_contrast.png">'
         f'<table><thead><tr><th>Anchor / target</th>{headers}</tr></thead><tbody>{"".join(body)}</tbody></table>', encoding="utf-8")
-    manifest = {
+    manifest = {"model_currentness": "historical", 
         "schema": "distance-potential-ifc-diagnostic-manifest/1",
         "experimental_formula": "M_d(g,k)=S(g,k)*p(g,anchor(k))",
         "processed_channel": CHANNEL,
@@ -358,7 +358,7 @@ def run(output_root: Path | None = None, *, model_path: Path | None = None,
         analysis_context = PackageAnalysisContext((
             AnalysisPlane.from_dict(_read(AXIS_REPLAY / "source_manifest.json")["analysis_plane"]),
         ))
-        result = run_group_axis_potential_package(
+        result = run_group_axis_potential_package_from_retained_facts(
             envelopes, distance_modulation=modulation, model_path=model_path,
             temporary_cache_root=temporary_cache_root,
             analysis_context=analysis_context,

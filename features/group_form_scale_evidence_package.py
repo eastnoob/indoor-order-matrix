@@ -752,7 +752,7 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity, numer
     return tuple(sources), retained, common
 
 
-def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sources,
+def _run_group_form_scale_intrinsic(groups, members, *, up, recipe, parameter_sources,
                                  query, source_identity, cache_path=None, spatial_context=None,
                                  analysis_context=None, package_planes=None, pairs=None,
                                  output_processor: EvidenceOutputProcessor | None = None,
@@ -886,9 +886,47 @@ def run_group_form_scale_package(groups, members, *, up, recipe, parameter_sourc
             **({"runtime": runtime} if implementation else {})}
 
 
+def run_group_form_scale_package_from_retained_facts(groups, members, **options):
+    """Replay historical qualified inputs with an explicit non-current wrapper."""
+    from .current_scope_entry import label_result
+    return label_result(_run_group_form_scale_intrinsic(groups, members, **options), "historical")
+
+
+def run_group_form_scale_package(groups=None, members=None, *, current_owner, **options):
+    """Revalidate Body admission before obtaining Analysis members or planning pairs."""
+    from .current_scope_entry import label_result, revalidate_entry_owner, require_same_facts, scoped_identity
+    from .group_form_scale_scene_input import _form_scale_scene_inputs_intrinsic
+    scope = revalidate_entry_owner(current_owner)
+    if options.get("analysis_context") is None and options.get("package_planes") is None:
+        options["analysis_context"] = scope.metric_scene.context
+    current_context = resolve_package_analysis_context((), analysis_context=options.get("analysis_context"),
+        package_planes=options.get("package_planes"))
+    plane = scope.metric_scene.context.analysis_plane
+    if current_context.planes != (plane,):
+        raise ValueError("Form + Scale package plane differs from current scope plane")
+    query = options.get("query")
+    if not isinstance(query, FieldQuery) or _json_value(query.plane) != plane.to_dict():
+        raise ValueError("Form + Scale query plane differs from current scope plane")
+    prepare = getattr(current_owner, "prepare_form_scale_qualification", None)
+    if not callable(prepare):
+        raise ValueError("current Form + Scale requires source-owned Analysis qualification")
+    expected_groups, expected_members = _form_scale_scene_inputs_intrinsic(
+        scope.metric_scene, geometry_qualification=prepare(scope))
+    if groups is not None:
+        require_same_facts(tuple(groups), expected_groups, "Form + Scale groups differ from current originals")
+    if members is not None:
+        require_same_facts(members, expected_members, "Form + Scale Analysis members differ from current facts")
+    supplied_identity = options.pop("source_identity", None)
+    identity = scoped_identity(scope)
+    if supplied_identity is not None:
+        require_same_facts(supplied_identity, identity, "Form + Scale source identity differs from current scope")
+    return label_result(_run_group_form_scale_intrinsic(expected_groups, expected_members,
+        source_identity=identity, **options), "current", scope)
+
+
 __all__ = ["PACKAGE_ID", "SOURCE_CHANNEL", "CHANNELS", "PARAMETER_SCHEMA",
            "STANDARDIZATION_PROCESSOR_ID", "STANDARDIZATION_PROCESSOR_VERSION",
            "STANDARDIZATION_FORM_SCALE_ID",
            "build_group_form_scale_evidence_package", "build_group_form_scale_standardization_processor",
-           "run_group_form_scale_package"]
+           "run_group_form_scale_package", "run_group_form_scale_package_from_retained_facts"]
 

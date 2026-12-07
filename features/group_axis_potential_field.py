@@ -1204,7 +1204,7 @@ def _potential_processed_validator(raw, processor):
     return validate
 
 
-def run_group_axis_potential_package(source_envelopes, *, scene_namespace=None,
+def _run_group_axis_potential_intrinsic(source_envelopes, *, scene_namespace=None,
                                      cache_directory=None, model_path: Path | None = None,
                                      temporary_cache_root: Path | None = None,
                                      output_processor=None,
@@ -1435,6 +1435,25 @@ def run_group_axis_potential_package(source_envelopes, *, scene_namespace=None,
     return result
 
 
+def run_group_axis_potential_package_from_retained_facts(source_envelopes, **options):
+    """Replay explicit retained inputs with non-current outer provenance."""
+    from .current_scope_entry import label_result
+    return label_result(_run_group_axis_potential_intrinsic(source_envelopes, **options), "historical")
+
+
+def run_group_axis_potential_package(source_envelopes=None, *, current_owner, **options):
+    """Revalidate and rebuild admitted trend/support/hierarchy before cache reuse."""
+    from .current_scope_entry import current_trend_sources, label_result, revalidate_entry_owner, normalize_envelopes
+    scope = revalidate_entry_owner(current_owner)
+    sources = normalize_envelopes(current_trend_sources(scope, source_envelopes))
+    modulation = options.get("distance_modulation")
+    if modulation is not None:
+        # Combined retained modulation has no independently current selected-port
+        # owner handoff. Require the current output-port entry for this mode.
+        raise ValueError("current modulation requires authenticated current Euclidean output ports")
+    return label_result(_run_group_axis_potential_intrinsic(sources, **options), "current", scope)
+
+
 __all__ = [
     "aggregate_axis_observations",
     "aggregate_group_axis_potential_outputs",
@@ -1446,4 +1465,5 @@ __all__ = [
     "build_group_axis_parameter_snapshot",
     "DistanceModulationInput",
     "run_group_axis_potential_package",
+    "run_group_axis_potential_package_from_retained_facts",
 ]

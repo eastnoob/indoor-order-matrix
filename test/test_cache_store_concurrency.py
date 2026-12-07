@@ -117,7 +117,7 @@ def _worker_real_runner(producer, root, ready, counter, results, version=1):
             return real(*args, **kwargs)
 
         owner.evaluate_group_distance_package = wrapped
-        run = owner.run_group_distance_package
+        run = owner.run_group_distance_package_from_retained_facts
         model = Path(root) / "layout.ifc"
         options = {}
     elif producer == "free_space":

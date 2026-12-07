@@ -108,6 +108,14 @@ def _validate_axis_sources(axis_envelopes, groups, source_identity, query) -> No
     """Reject stale/same-ID directions before they can be cached as current evidence."""
     if not axis_envelopes:
         return
+    if source_identity.get("current_scope") is not None:
+        # The current facade rebuilt and compared complete observations using
+        # the same operation snapshot; retain a distinct scope-bound lineage.
+        scope = source_identity["current_scope"]
+        if any(_json_value(source.provenance.get("confirmed_scope")) != _json_value(scope)
+               or source.provenance.get("model_currentness") != "current" for source in axis_envelopes):
+            raise ValueError("PCA sources differ from the current scope binding")
+        return
     original = source_identity.get("original_ifc", source_identity)
     source_hash = original.get("sha256") if isinstance(original, Mapping) else None
     if not isinstance(source_hash, str) or not source_hash:
@@ -196,7 +204,40 @@ def _source_envelopes(grid, axes, groups, axis_envelopes, *, query, plane, sourc
     return tuple(sources) + axis_envelopes
 
 
-def run_group_grid_alignment_package(
+def prepare_group_grid_contract(grid, axes, groups, axis_envelopes=(), *, query,
+        source_identity, reference_provenance, body_provenance, group_completeness,
+        origin_offset=(0., 0.), integration_max_triangles=kernel.INTEGRATION_MAX_TRIANGLES,
+        analysis_context=None, package_planes=None, **unused):
+    """Prepare exact source/contract data without a numerical kernel or cache read."""
+    context = resolve_package_analysis_context((), analysis_context=analysis_context, package_planes=package_planes)
+    plane = context.primary_plane
+    parameters = PARAMETER_SCHEMA.resolve({"integration_max_triangles": integration_max_triangles})
+    sources = _source_envelopes(
+        grid, tuple(axes), tuple(groups), tuple(axis_envelopes), query=query, plane=plane,
+        source_identity=source_identity, reference_provenance=reference_provenance,
+        body_provenance=body_provenance, origin_offset=origin_offset,
+        group_completeness=group_completeness,
+        integration_max_triangles=parameters.effective_parameters["integration_max_triangles"],
+    )
+    recipe = {"kernel": kernel.ALGORITHM_VERSION, "publication": OUTPUT_FUNCTION_VERSION,
+              "channels": kernel.CHANNELS, "parameters": parameters.identity_payload()}
+    contract = build_evidence_package_contract(
+        package_id=PACKAGE_ID, package_schema=PACKAGE_SCHEMA, producer=__name__,
+        target_ids=tuple(source.target["identity"] for source in sources if SOURCE_CHANNEL in source.channel_set),
+        dependencies={"scene": fingerprint_evidence_dependency(source_identity),
+                      "model": fingerprint_evidence_dependency([_json_value(source) for source in sources]),
+                      "source": fingerprint_evidence_dependency([source.cache_identity for source in sources]),
+                      "plane": fingerprint_evidence_dependency(plane.to_dict()),
+                      "query": fingerprint_evidence_dependency(query),
+                      "recipe": fingerprint_evidence_dependency(recipe),
+                      "channels": fingerprint_evidence_dependency(kernel.CHANNELS)},
+        algorithm_version=OUTPUT_FUNCTION_VERSION, schema_version=PACKAGE_SCHEMA,
+        parameter_snapshot=parameters,
+    )
+    return tuple(sorted(sources, key=lambda source: source.cache_identity["identity"])), contract
+
+
+def _run_group_grid_alignment_intrinsic(
     grid: AuthoredGrid, axes: Iterable[AuthoredGridAxis], groups: Iterable[GroupProjection],
     axis_envelopes: Iterable[FieldResultEnvelope] = (), *, query: FieldQuery,
     source_identity: Mapping, reference_provenance: Mapping, body_provenance: Mapping,
@@ -273,5 +314,26 @@ def run_group_grid_alignment_package(
             "package_freshness": status["freshness"], "analysis_context": context}
 
 
+def run_group_grid_alignment_package_from_retained_facts(*args, **options):
+    """Replay authenticated historical Grid facts with non-current outer status."""
+    from .current_scope_entry import label_result
+    return label_result(_run_group_grid_alignment_intrinsic(*args, **options), "historical")
+
+
+def run_group_grid_alignment_package(grid=None, axes=None, groups=None, axis_envelopes=None,
+                                      *, current_owner, **options):
+    """Gate before Grid/PCA source construction and current raw-cache reuse."""
+    from .current_scope_entry import current_grid_arguments, label_result, revalidate_entry_owner
+    scope = revalidate_entry_owner(current_owner)
+    arguments = current_grid_arguments(scope, grid=grid, axes=axes, groups=groups,
+                                       axis_envelopes=axis_envelopes, **options)
+    result = label_result(_run_group_grid_alignment_intrinsic(**arguments), "current", scope)
+    record = getattr(current_owner, "record_current_grid_publication", None)
+    if callable(record):
+        record(scope, result)
+    return result
+
+
 __all__ = ["PACKAGE_ID", "PACKAGE_SCHEMA", "SOURCE_CHANNEL", "PARAMETER_SCHEMA",
-           "build_group_grid_alignment_evidence_package", "run_group_grid_alignment_package"]
+           "build_group_grid_alignment_evidence_package", "run_group_grid_alignment_package",
+           "run_group_grid_alignment_package_from_retained_facts"]

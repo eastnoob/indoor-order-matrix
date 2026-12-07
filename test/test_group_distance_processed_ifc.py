@@ -93,13 +93,13 @@ def test_real_euclidean_excludes_route_only_inputs(retained_trial, stored_distan
     store, reference, original_validator = stored_distance_free_space
     bundle = inputs.bundle
     parameters = distance_package.build_group_distance_parameter_snapshot(bundle)
-    baseline = ports.evaluate_euclidean_port(bundle, parameters=parameters, analysis_context=_package_context())
+    baseline = ports.evaluate_euclidean_port_from_retained_facts(bundle, parameters=parameters, analysis_context=_package_context())
     assert all(item.observation["value"] is not None for item in baseline.raw_view.outputs)
     assert ports.euclidean_port_contract(bundle, parameters=parameters) == baseline.contract
     original_bytes = selected_raw_bytes(baseline.raw_view)
     assert b"free_space" not in original_bytes and b"clearance" not in original_bytes
     reordered = replace(bundle, groups=tuple(replace(group, source_refs=tuple(reversed(group.source_refs))) for group in reversed(bundle.groups)))
-    assert ports.evaluate_euclidean_port(reordered, parameters=parameters, analysis_context=_package_context()).ref == baseline.ref
+    assert ports.evaluate_euclidean_port_from_retained_facts(reordered, parameters=parameters, analysis_context=_package_context()).ref == baseline.ref
     path = ports.distance_port_contracts(bundle, parameters=parameters, free_space_ref=reference)["path_distance"]
     entry = save_raw_port(store, baseline)
     original_payload = entry.payload_paths[0].read_bytes()
@@ -164,7 +164,7 @@ def test_route_policy_change_preserves_actual_processed_port(retained_trial, tmp
 
     monkeypatch.setattr(ports, "distance_port_contracts", forbidden)
     monkeypatch.setattr(ports, "evaluate_path_port", forbidden)
-    first = ports.run_euclidean_processed_port(first_bundle, store=store,
+    first = ports.run_euclidean_processed_port_from_retained_facts(first_bundle, store=store,
         parameters=first_parameters, processor=processor, analysis_context=_package_context())
     assert first.publication.processed_output.error_code is None
     assert len(first.publication.processed_output.outputs) == 666

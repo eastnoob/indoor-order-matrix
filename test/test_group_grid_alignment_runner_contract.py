@@ -103,7 +103,7 @@ def test_unused_authenticated_container_changes_reuse_grid(retained_runner, monk
     """Authenticated but unconsumed bytes never invalidate the complete Grid result."""
     state = retained_runner
     initial = runner.load_frame_inputs()
-    first = runner.run_group_grid_alignment_package(**initial, cache_path=state.path)
+    first = runner.run_group_grid_alignment_package_from_retained_facts(**initial, cache_path=state.path)
     if change == "receipt":
         state.receipt["processed_output"] = {"unused": "changed"}
         state.receipt["metadata"] = {"unused_potential_channel": [1, 2]}
@@ -131,7 +131,7 @@ def test_unused_authenticated_container_changes_reuse_grid(retained_runner, monk
     current = runner.load_frame_inputs()
     monkeypatch.setattr(package.kernel, "calculate_group_grid_alignment", _forbidden)
     monkeypatch.setattr(package, "save_raw_output", _forbidden)
-    second = runner.run_group_grid_alignment_package(**current, cache_path=state.path)
+    second = runner.run_group_grid_alignment_package_from_retained_facts(**current, cache_path=state.path)
     assert second["cache_key"] == first["cache_key"]
     assert second["cache_hit"] and second["raw_output"] == first["raw_output"]
     assert current["axis_envelopes"] == initial["axis_envelopes"]
@@ -179,7 +179,7 @@ def test_forged_registration_rejects(retained_runner, monkeypatch, fault):
 def test_consumed_facts_never_reuse_grid(retained_runner, fact):
     """Every consumed fact remains a dependency after the authenticated runner boundary."""
     inputs = runner.load_frame_inputs()
-    first = runner.run_group_grid_alignment_package(**inputs, cache_path=retained_runner.path)
+    first = runner.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=retained_runner.path)
     changed = dict(inputs)
     if fact == "body":
         group, *others = inputs["groups"]
@@ -203,9 +203,9 @@ def test_consumed_facts_never_reuse_grid(retained_runner, fact):
     else:
         changed["source_identity"] = {**inputs["source_identity"], "original_ifc": {"sha256": "other-original"}}
         with pytest.raises(ValueError, match="PCA source fingerprint"):
-            runner.run_group_grid_alignment_package(**changed, cache_path=retained_runner.path)
+            runner.run_group_grid_alignment_package_from_retained_facts(**changed, cache_path=retained_runner.path)
         return
-    result = runner.run_group_grid_alignment_package(**changed, cache_path=retained_runner.path)
+    result = runner.run_group_grid_alignment_package_from_retained_facts(**changed, cache_path=retained_runner.path)
     assert result["cache_hit"] is False
     assert result["cache_key"] != first["cache_key"]
 
@@ -224,7 +224,7 @@ def test_bundle_internal_fingerprints_remain_enforced(retained_runner, monkeypat
 def test_cli_strict_replay_copies_receipt_and_reuses_both_layers(retained_runner, monkeypatch, tmp_path):
     """A new replay directory must process exact accepted bytes without any raw kernel or save."""
     inputs = runner.load_frame_inputs()
-    accepted = runner.run_group_grid_alignment_package(**inputs, cache_path=retained_runner.path)
+    accepted = runner.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=retained_runner.path)
     source_bytes = retained_runner.path.read_bytes()
     destination = tmp_path / "processed-run"
     monkeypatch.setattr(package.kernel, "calculate_group_grid_alignment", _forbidden)
@@ -260,7 +260,7 @@ def test_cli_strict_replay_copies_receipt_and_reuses_both_layers(retained_runner
 def test_cli_replay_rejects_without_cold_fallback(retained_runner, monkeypatch, tmp_path, fault):
     """Malformed or current-source-incompatible receipts cannot produce processed artifacts."""
     inputs = runner.load_frame_inputs()
-    runner.run_group_grid_alignment_package(**inputs, cache_path=retained_runner.path)
+    runner.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=retained_runner.path)
     if fault == "corrupt":
         retained_runner.path.write_text("not a receipt", encoding="utf-8")
     else:
@@ -296,7 +296,7 @@ def test_cli_refuses_an_existing_output_directory(retained_runner, monkeypatch, 
 def test_cli_default_cold_path_keeps_raw_publication_and_default_processing_budget(retained_runner, monkeypatch, tmp_path):
     """An omitted replay flag still calculates raw once and uses the independent 4096 default."""
     inputs = runner.load_frame_inputs()
-    expected = runner.run_group_grid_alignment_package(**inputs)["raw_output"]
+    expected = runner.run_group_grid_alignment_package_from_retained_facts(**inputs)["raw_output"]
     monkeypatch.setattr(runner, "load_frame_inputs", lambda: inputs)
     monkeypatch.setattr(runner, "visualize_frame", lambda *args: {"legacy": "separately verified"})
     monkeypatch.setattr(runner, "visualize_processed_frame", lambda *args: {"views": "separately verified"})

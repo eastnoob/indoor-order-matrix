@@ -20,7 +20,7 @@ from features.cache_paths import create_run_directory, run_journal
 from features.group_distance_evidence_package import (
     build_group_distance_package_contract,
     build_group_distance_visualization_manifest,
-    run_group_distance_package,
+    run_group_distance_package_from_retained_facts,
     serialize_group_distance_package_output,
 )
 from scripts.design.group_level.run_group_distance_ifc import file_hash, retained_input
@@ -58,6 +58,7 @@ def write_visualization_manifest(
         blender=blender,
         preview=preview,
     )
+    manifest["model_currentness"] = "historical"
     _write_json(output, manifest)
     return manifest
 
@@ -91,7 +92,7 @@ def publish_saved_repair_result(
             "observation_lookup": "observations[*].pair_id",
         }
         # Keep saved-repair publication on its package-owned adapter path without kernel execution.
-        package = run_group_distance_package(
+        package = run_group_distance_package_from_retained_facts(
             bundle, repaired_result=repair, model_path=model_path,
             temporary_cache_root=temporary_cache_root,
             analysis_context=analysis_context, allow_multiple_planes=allow_multiple_planes,
@@ -101,6 +102,7 @@ def publish_saved_repair_result(
         package_path = output_dir / "group_distance_package_output.json"
         manifest = build_group_distance_visualization_manifest(
             serialized, overview=overview, blender=blender, preview=preview)
+        manifest["model_currentness"] = "historical"
         if pair_view_index is not None:
             index = json.loads(pair_view_index.read_text(encoding="utf-8"))
             pairs = index["pairs"]
@@ -147,6 +149,7 @@ def publish_saved_repair_result(
         status["freshness_scope"] = "retained input publication; live scene not observed"
         _write_json(output_dir / "package_status.json", status)
         receipt = {
+            "model_currentness": "historical",
             "output": str(package_path),
             "visualization_manifest": str(manifest_path),
             "package_contract": str(contract_path),

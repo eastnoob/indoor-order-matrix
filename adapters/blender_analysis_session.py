@@ -399,9 +399,9 @@ def _support_binding_from_source(scene, *, source_id, storey_ref, confirmation_i
                           geometry_digest(scene, source), source_capture_fingerprint(scene), confirmation_id)
 
 
-def evaluate_domain_request(scene, *, context, prior, action, domain_source_id=None,
-                            storey_ref=None, support_source_id=None, space_binding=None):
-    """Run existing structural diagnostics/reducer without a free-space request."""
+def prepare_domain_revalidation_inputs(scene, *, context, domain_source_id=None,
+                                       storey_ref=None, space_binding=None):
+    """Derive actual reducer inputs once for UI domain jobs and current group jobs."""
     if storey_ref is not None and context.storey_ref is not None and storey_ref != context.storey_ref:
         raise ValueError("selected storey conflicts with the frozen structural context")
     storey_ref = storey_ref or context.storey_ref
@@ -440,9 +440,27 @@ def evaluate_domain_request(scene, *, context, prior, action, domain_source_id=N
     else:
         b2 = _analysis_scene_view_with_semantic_enclosure(
             scene, request=request)["_analysis_view"]["b2_boundary_diagnostics"]["semantic_enclosure"]
-    previous = prior or {}
     source_revision = (_authored_space_revision(base_scene, context, authored_domain, storey_ref)
                        if authored_domain is not None else digest(structural_source_facts(base_scene)))
+    return {"scene": scene, "full_scene": full_scene, "base_scene": base_scene,
+            "authored_domain": authored_domain, "space_binding": space_binding,
+            "storey_ref": storey_ref, "parameters": parameters, "tolerance": tolerance,
+            "frame": frame, "identity": identity, "request": request, "b2": b2,
+            "selected_wall_scope": selected_wall_scope, "source_revision": source_revision,
+            "frame_id": context.structural_frame_key}
+
+
+def evaluate_domain_request(scene, *, context, prior, action, domain_source_id=None,
+                            storey_ref=None, support_source_id=None, space_binding=None):
+    """Run existing structural diagnostics/reducer without a free-space request."""
+    prepared = prepare_domain_revalidation_inputs(scene, context=context,
+        domain_source_id=domain_source_id, storey_ref=storey_ref, space_binding=space_binding)
+    scene, full_scene, base_scene = (prepared[name] for name in ("scene", "full_scene", "base_scene"))
+    authored_domain, space_binding, storey_ref = (prepared[name] for name in ("authored_domain", "space_binding", "storey_ref"))
+    parameters, tolerance, frame, identity, request, b2, selected_wall_scope = (prepared[name]
+        for name in ("parameters", "tolerance", "frame", "identity", "request", "b2", "selected_wall_scope"))
+    previous = prior or {}
+    source_revision = prepared["source_revision"]
     # `domain_handoff` already catalogs `scene.analysis_domain`; passing it again
     # would create a duplicate candidate version.
     candidates = ()

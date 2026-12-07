@@ -22,7 +22,7 @@ from .test_scene_grid_relation_ifc_runner import (
 from .test_scene_grid_relation import _group, _run
 from ..features.field_core import serialize_evidence_package_output as serialize_fixture_output
 from ..features.group_distance import GroupProjection
-from ..features.scene_grid_relation_evidence_package import run_scene_grid_relation_package
+from ..features.scene_grid_relation_evidence_package import run_scene_grid_relation_package_from_retained_facts
 
 
 PEER_SCALE = "grid-observed-peer-centroid-discrepancy/1"
@@ -49,7 +49,7 @@ def peer_scene(synthetic_frame_inputs):
         *_group("first", 5, 1).components, *_group("second", 7, 1).components))
     _, grid, _ = _run(inputs, (ring, disconnected, _group("c:peer", 11, 3),
         _group("d:peer", 15, 1), _group("e:peer", 18, 7)))
-    raw = run_scene_grid_relation_package(grid, scene_id="peer-visual-test",
+    raw = run_scene_grid_relation_package_from_retained_facts(grid, scene_id="peer-visual-test",
         current_grid_sources=grid["raw_output"].source_envelopes, current_grid_contract=grid["contract"],
         package_planes=inputs["package_planes"])["raw_output"]
     # The runner receives the same authenticated serialization boundary as a saved publication.

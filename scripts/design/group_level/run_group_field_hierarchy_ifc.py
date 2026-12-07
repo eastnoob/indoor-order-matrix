@@ -10,7 +10,7 @@ from typing import Any
 from urllib.parse import quote
 
 from features.field_core import evaluate_evidence_package_freshness, serialize_evidence_package_output
-from features.group_axis_potential_field import run_group_axis_potential_package
+from features.group_axis_potential_field import run_group_axis_potential_package_from_retained_facts
 from features.cache_paths import SidecarLocator, create_run_directory, run_journal
 from features.package_analysis_context import PackageAnalysisContext
 from features.scene_contract import AnalysisPlane
@@ -90,7 +90,7 @@ def _family_artifacts(result: Any, description: dict[str, Any]) -> tuple[dict[st
         "residuals": residuals,
         "scope": _output_rows(result, "axis_family_scope_diagnostics"),
     }
-    family_views = {
+    family_views = {"model_currentness": "historical", 
         "schema": "group-axis-family-view-manifest/v1",
         "families": [
             {
@@ -194,7 +194,7 @@ def run(retained_run: Path, output_root: Path | None = None, *, model_path: Path
         # Use the retained scenario default without relabelling its immutable source queries.
         analysis_context = PackageAnalysisContext((AnalysisPlane.from_dict(source_manifest["analysis_plane"]),))
         # Preserve original producer order for historical per-group audit lists.
-        result = run_group_axis_potential_package(
+        result = run_group_axis_potential_package_from_retained_facts(
             envelopes, scene_namespace=namespace, model_path=model_path,
             temporary_cache_root=temporary_cache_root,
             analysis_context=analysis_context,
@@ -258,7 +258,7 @@ def run(retained_run: Path, output_root: Path | None = None, *, model_path: Path
         _write(output_root / "field_matrix.json", field_matrix)
         _write(output_root / "field_profiles.json", field_profiles)
         _write(output_root / "field_directions.json", field_directions)
-        _write(output_root / "field_view_manifest.json", {"schema": "group-axis-potential-field-view-manifest/v1", "source": source, "analysis_plane": plane, "fields": field_entries})
+        _write(output_root / "field_view_manifest.json", {"model_currentness": "historical", "schema": "group-axis-potential-field-view-manifest/v1", "source": source, "analysis_plane": plane, "fields": field_entries})
         _write(output_root / "family_view_manifest.json", {**family_view_manifest, "source": source, "analysis_plane": plane, "families": family_entries})
 
         targets = []
@@ -269,7 +269,7 @@ def run(retained_run: Path, output_root: Path | None = None, *, model_path: Path
         field_indexes = {entry["field_id"]: index for index, entry in enumerate(field_entries)}
         family_by_id = {entry["family_id"]: entry for entry in family_entries}
         target_index = _target_index(result, field_indexes, family_by_id)
-        view_manifest = {
+        view_manifest = {"model_currentness": "historical", 
             "schema": "group-axis-field-hierarchy-view-manifest/v1",
             "source": source,
             "analysis_plane": plane,
@@ -282,7 +282,7 @@ def run(retained_run: Path, output_root: Path | None = None, *, model_path: Path
             "artifacts": ["aggregate_axis.svg", "field_views", "index.html"],
         }
         _write(output_root / "view_manifest.json", view_manifest)
-        _write(output_root / "source_reuse.json", {
+        _write(output_root / "source_reuse.json", {"model_currentness": "historical", 
             "schema": "group-axis-field-hierarchy-source-reuse/v1",
             "mode": "retained-replay",
             "retained_run": str(retained_run.resolve()),

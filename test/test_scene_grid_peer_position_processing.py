@@ -402,7 +402,7 @@ def test_mixed_context_null_cannot_be_forged_as_computed_zero(position_inputs):
 def test_saved_peer_hit_skips_solver_processing_and_all_saves(position_arguments, tmp_path, monkeypatch):
     """Warm cache admission may rebuild the atlas but cannot solve or rewrite the receipt."""
     path, processor = tmp_path / "raw.json", _processor()
-    first = scene_package.run_scene_grid_relation_package(**position_arguments,
+    first = scene_package.run_scene_grid_relation_package_from_retained_facts(**position_arguments,
         cache_path=path, output_processor=processor)
     assert first["processed_output"].error_code is None, first["processed_output"].explanation
     saved = {file: file.read_bytes() for file in tmp_path.iterdir()}
@@ -410,7 +410,7 @@ def test_saved_peer_hit_skips_solver_processing_and_all_saves(position_arguments
     monkeypatch.setattr(solver, "solve_peer_bay_recurrence", _forbidden)
     monkeypatch.setattr(scene_package, "save_raw_output", _forbidden)
     monkeypatch.setattr(scene_package, "save_processed_output", _forbidden)
-    second = scene_package.run_scene_grid_relation_package(**position_arguments,
+    second = scene_package.run_scene_grid_relation_package_from_retained_facts(**position_arguments,
         cache_path=path, output_processor=replace(processor, function=_forbidden), require_raw_cache_hit=True)
     assert second["cache_hit"] is second["processed_cache_hit"] is True
     assert second["processed_output"] == first["processed_output"]
@@ -420,12 +420,12 @@ def test_saved_peer_hit_skips_solver_processing_and_all_saves(position_arguments
 def test_new_peer_recipe_invalidates_only_processed_cache(position_arguments, tmp_path, monkeypatch):
     """Distinct processing recipes share the same authenticated unchanged raw receipt."""
     path = tmp_path / "raw.json"
-    original = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path)
+    original = scene_package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path)
     saved = path.read_bytes()
     monkeypatch.setattr(scene_package, "save_raw_output", _forbidden)
-    first = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    first = scene_package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
         output_processor=_processor(), require_raw_cache_hit=True)
-    changed = scene_package.run_scene_grid_relation_package(**position_arguments, cache_path=path,
+    changed = scene_package.run_scene_grid_relation_package_from_retained_facts(**position_arguments, cache_path=path,
         output_processor=replace(_processor(), version="peer-recipe-control/2"), require_raw_cache_hit=True)
     assert first["processed_output"].error_code is changed["processed_output"].error_code is None
     assert first["cache_hit"] and changed["cache_hit"]

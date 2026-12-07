@@ -55,7 +55,7 @@ def test_actual_package_preserves_original_sources_and_six_independent_channels(
         """Fail if package integration attempts to create another group PCA."""
         raise AssertionError("Frame must reuse original whole-group PCA")
     monkeypatch.setattr(group_self_description, "_covariance_axis", forbidden_pca)
-    result = package_module.run_group_grid_alignment_package(**frame_package_inputs)
+    result = package_module.run_group_grid_alignment_package_from_retained_facts(**frame_package_inputs)
     raw = result["raw_output"]
     assert result["processed_output"] is None
     assert len(raw.outputs) == 37 * 6
@@ -80,7 +80,7 @@ def test_actual_package_preserves_original_sources_and_six_independent_channels(
 def test_actual_cache_reuse_skips_kernel_and_changed_inputs_invalidate(frame_package_inputs, tmp_path, monkeypatch):
     """Retain raw reuse and report lifecycle decisions for actual dependency changes."""
     path = tmp_path / "frame_raw.json"
-    first = package_module.run_group_grid_alignment_package(**frame_package_inputs, cache_path=path)
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(**frame_package_inputs, cache_path=path)
     assert first["cache_hit"] is False
     assert first["status"]["freshness"] == "fresh"
     with monkeypatch.context() as patch:
@@ -88,20 +88,20 @@ def test_actual_cache_reuse_skips_kernel_and_changed_inputs_invalidate(frame_pac
             """Fail if a saved complete raw result is needlessly recalculated."""
             raise AssertionError("unchanged Frame cache hit must skip the numerical kernel")
         patch.setattr(package_module.kernel, "calculate_group_grid_alignment", forbidden_geometry)
-        second = package_module.run_group_grid_alignment_package(**frame_package_inputs, cache_path=path)
+        second = package_module.run_group_grid_alignment_package_from_retained_facts(**frame_package_inputs, cache_path=path)
         assert second["cache_hit"] and second["raw_output"] == first["raw_output"]
     target_id = frame_package_inputs["groups"][0].group_id
     incomplete = {**frame_package_inputs, "group_completeness": {
         **frame_package_inputs["group_completeness"], target_id: False}}
-    changed = package_module.run_group_grid_alignment_package(**incomplete, cache_path=path)
+    changed = package_module.run_group_grid_alignment_package_from_retained_facts(**incomplete, cache_path=path)
     assert not changed["cache_hit"]
     assert changed["contract"]["package_identity"] != first["contract"]["package_identity"]
     assert _readings(changed["raw_output"])[target_id, "bay_overlap"].observation["group_area_m2"] is None
-    changed_budget = package_module.run_group_grid_alignment_package(**frame_package_inputs,
+    changed_budget = package_module.run_group_grid_alignment_package_from_retained_facts(**frame_package_inputs,
         integration_max_triangles=package_module.kernel.INTEGRATION_MAX_TRIANGLES + 1, cache_path=path)
     assert not changed_budget["cache_hit"]
     assert changed_budget["contract"]["package_identity"] != first["contract"]["package_identity"]
-    changed_reference = package_module.run_group_grid_alignment_package(
+    changed_reference = package_module.run_group_grid_alignment_package_from_retained_facts(
         **{**frame_package_inputs, "reference_provenance": {
             **frame_package_inputs["reference_provenance"], "selection_revision": "changed"}}, cache_path=path)
     assert not changed_reference["cache_hit"]
@@ -125,9 +125,9 @@ def test_actual_cache_reuse_skips_kernel_and_changed_inputs_invalidate(frame_pac
 
 def test_missing_real_pca_retains_independent_area_and_position(frame_package_inputs):
     """One absent original direction does not erase the same group's other observations."""
-    first = package_module.run_group_grid_alignment_package(**frame_package_inputs)["raw_output"]
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(**frame_package_inputs)["raw_output"]
     missing = frame_package_inputs["axis_envelopes"][0]
-    changed = package_module.run_group_grid_alignment_package(**{
+    changed = package_module.run_group_grid_alignment_package_from_retained_facts(**{
         **frame_package_inputs, "axis_envelopes": frame_package_inputs["axis_envelopes"][1:]})["raw_output"]
     baseline, readings = _readings(first), _readings(changed)
     for channel in ("grid_reference", "bay_overlap", "axis_position_u", "axis_position_v"):
@@ -146,7 +146,7 @@ def test_plane_disagreement_fails_before_geometry(frame_package_inputs, monkeypa
     plane = frame_package_inputs["package_planes"][0]
     changed_plane = replace(plane, revision=plane.revision + 1)
     with pytest.raises(ValueError, match="selected analysis plane"):
-        package_module.run_group_grid_alignment_package(**{
+        package_module.run_group_grid_alignment_package_from_retained_facts(**{
             **frame_package_inputs, "query": replace(frame_package_inputs["query"], plane=changed_plane.to_dict())})
 
 
@@ -161,7 +161,7 @@ def test_same_group_id_with_wrong_actual_pca_source_is_rejected_before_cache(fra
     monkeypatch.setattr(package_module, "load_raw_entry", forbidden_lookup)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", forbidden_lookup)
     with pytest.raises(ValueError, match="PCA source fingerprint"):
-        package_module.run_group_grid_alignment_package(**{
+        package_module.run_group_grid_alignment_package_from_retained_facts(**{
             **frame_package_inputs, "axis_envelopes": (changed, *frame_package_inputs["axis_envelopes"][1:])},
             cache_path=Path("unused-rejected-source.json"))
 
@@ -175,7 +175,7 @@ def test_actual_pca_member_query_registration_is_required(frame_package_inputs, 
         raise AssertionError("mismatched PCA scope reached geometry")
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", forbidden_geometry)
     with pytest.raises(ValueError, match="PCA target/query"):
-        package_module.run_group_grid_alignment_package(**{
+        package_module.run_group_grid_alignment_package_from_retained_facts(**{
             **frame_package_inputs, "axis_envelopes": (changed, *frame_package_inputs["axis_envelopes"][1:])})
 
 
@@ -194,5 +194,5 @@ def test_actual_pca_member_binding_mismatch_is_rejected(frame_package_inputs, mo
         raise AssertionError("mismatched PCA members reached geometry")
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", forbidden_geometry)
     with pytest.raises(ValueError, match="original member bindings"):
-        package_module.run_group_grid_alignment_package(**{
+        package_module.run_group_grid_alignment_package_from_retained_facts(**{
             **frame_package_inputs, "axis_envelopes": (changed, *frame_package_inputs["axis_envelopes"][1:])})

@@ -2055,6 +2055,18 @@ def test_legacy_b4_wrapper_delegates_to_independent_service():
     assert result["source_identity"]["project_global_id"] == "project"
 
 
+def test_canonical_b4_cli_result_serializes_nested_source_identity():
+    """Actual linked-source facts must cross the CLI boundary as strict JSON."""
+    import json
+    from ..scripts.design.live_domain.run_live_domain import evaluate
+
+    data = capture("wall").to_dict()
+    data["identity"]["external_dependencies"] = {"linked_ifc": "source-sha256"}
+    result = evaluate({"canonical_capture": data, "tolerance_mm2": 10})
+    restored = json.loads(json.dumps(result, allow_nan=False))
+    assert restored["source_identity"]["external_dependencies"] == {"linked_ifc": "source-sha256"}
+
+
 def test_b4_apertures_holes_and_conflicts_are_preserved():
     """The complete diagnostics retain significant residuals, holes and reducer conflicts."""
     from .test_neutral_scene_analysis_regression import _enclosure_scene

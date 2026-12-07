@@ -1212,7 +1212,21 @@ def _distance_processed_validator(raw, processor):
     return validate
 
 
-def run_group_distance_package(bundle, *, repaired_result=None, cache_directory=None,
+def run_group_distance_package_from_retained_facts(bundle, **options):
+    """Replay exact historical distance inputs without model-current claims."""
+    from .current_scope_entry import label_result
+    return label_result(_run_group_distance_intrinsic(bundle, **options), "historical")
+
+
+def run_group_distance_package(bundle=None, *, current_owner, **options):
+    """Gate before path preparation, source construction and combined cache reads."""
+    from .current_scope_entry import current_distance_bundle, label_result, revalidate_entry_owner
+    scope = revalidate_entry_owner(current_owner)
+    current = current_distance_bundle(scope, bundle, path=True, current_owner=current_owner)
+    return label_result(_run_group_distance_intrinsic(current, **options), "current", scope)
+
+
+def _run_group_distance_intrinsic(bundle, *, repaired_result=None, cache_directory=None,
                                model_path: Path | None = None,
                                temporary_cache_root: Path | None = None,
                                output_processor=None, parameter_sources=None,
@@ -1531,5 +1545,6 @@ __all__ = [
     "serialize_group_distance_package_output",
     "build_group_distance_package_contract",
     "run_group_distance_package",
+    "run_group_distance_package_from_retained_facts",
     "build_group_distance_visualization_manifest",
 ]

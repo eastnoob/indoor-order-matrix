@@ -13,7 +13,7 @@ from features.field_core import (
     evaluate_evidence_package_freshness,
     serialize_evidence_package_output,
 )
-from features.group_axis_potential_field import run_group_axis_potential_package
+from features.group_axis_potential_field import run_group_axis_potential_package_from_retained_facts
 from features.cache_paths import create_run_directory, run_journal
 from features.package_analysis_context import PackageAnalysisContext
 from features.scene_contract import AnalysisPlane
@@ -88,7 +88,7 @@ def run(retained_run: Path, output_root: Path | None = None, *, model_path: Path
         # This retained scenario declares name/revision-one defaults; source queries remain historical.
         analysis_context = PackageAnalysisContext((AnalysisPlane.from_dict(source_manifest["analysis_plane"]),))
         # Preserve original producer order for historical per-group audit lists.
-        result = run_group_axis_potential_package(
+        result = run_group_axis_potential_package_from_retained_facts(
             envelopes, model_path=model_path, temporary_cache_root=temporary_cache_root,
             analysis_context=analysis_context,
         )["raw_output"]
@@ -160,7 +160,7 @@ def run(retained_run: Path, output_root: Path | None = None, *, model_path: Path
                 "profile_status": profile_by_field[field_id].status.value,
                 "direction_status": direction_by_field[field_id].status.value,
             })
-        (run_dir / "field_view_manifest.json").write_text(json.dumps({
+        (run_dir / "field_view_manifest.json").write_text(json.dumps({"model_currentness": "historical", 
             "schema": "group-axis-potential-field-view-manifest/v1",
             "source": source,
             "analysis_plane": source_manifest["analysis_plane"],
@@ -169,7 +169,7 @@ def run(retained_run: Path, output_root: Path | None = None, *, model_path: Path
         matrix, profiles, directions = _field_metadata(result)
         for name, payload in (("field_matrix.json", matrix), ("field_profiles.json", profiles), ("field_directions.json", directions)):
             (run_dir / name).write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
-        (run_dir / "view_manifest.json").write_text(json.dumps({
+        (run_dir / "view_manifest.json").write_text(json.dumps({"model_currentness": "historical", 
             "schema": "group-axis-potential-view-manifest/v1",
             "source": source,
             "analysis_plane": source_manifest["analysis_plane"],

@@ -54,7 +54,7 @@ def _source_ids(group: Mapping[str, Any], descriptors: Mapping[str, Any]) -> tup
     return tuple(sorted(values))
 
 
-def build_group_trend_alignment_envelopes(
+def build_group_trend_alignment_envelopes_from_retained_facts(
     scene: Any,
     *,
     query: FieldQuery,
@@ -158,4 +158,20 @@ def build_group_trend_alignment_envelopes(
     return tuple(sorted(envelopes, key=lambda item: item.target["id"]))
 
 
-__all__ = ["build_group_trend_alignment_envelopes"]
+_build_group_trend_alignment_intrinsic = build_group_trend_alignment_envelopes_from_retained_facts
+
+
+def build_group_trend_alignment_envelopes_from_retained_facts(scene, **options):
+    """Describe explicit scene facts as an unconfirmed diagnostic publication."""
+    from .current_scope_entry import mark_envelopes
+    return mark_envelopes(_build_group_trend_alignment_intrinsic(scene, **options), "unconfirmed_diagnostic")
+
+
+def build_group_trend_alignment_envelopes(scene=None, *, current_owner, **options):
+    """Revalidate current consent before describing complete admitted originals."""
+    from .current_scope_entry import mark_envelopes, scope_metric_scene
+    scope, scene = scope_metric_scene(current_owner, scene)
+    return mark_envelopes(_build_group_trend_alignment_intrinsic(scene, **options), "current", scope)
+
+
+__all__ = ["build_group_trend_alignment_envelopes", "build_group_trend_alignment_envelopes_from_retained_facts"]

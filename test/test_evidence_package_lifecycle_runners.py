@@ -69,7 +69,7 @@ def _cli_retained_source(tmp_path, runner, monkeypatch):
                 item.cache_identity["identity"] for item in result.source_envelopes}
             return {"raw_output": result}
 
-        monkeypatch.setattr(hierarchy_runner, "run_group_axis_potential_package", retained_package)
+        monkeypatch.setattr(hierarchy_runner, "run_group_axis_potential_package_from_retained_facts", retained_package)
         return RETAINED
     source, _ = _retained_subset(tmp_path)
     return source
@@ -131,7 +131,7 @@ def test_extraction_potential_runner_hands_retained_envelopes_to_owned_entry(tmp
 
     monkeypatch.setattr(potential_runner, "_build_scene", source_scene)
     monkeypatch.setattr(potential_runner, "describe_group_relations", source_description)
-    monkeypatch.setattr(potential_runner, "build_group_trend_alignment_envelopes", source_envelopes)
+    monkeypatch.setattr(potential_runner, "build_group_trend_alignment_envelopes_from_retained_facts", source_envelopes)
     monkeypatch.setattr(potential_runner, "build_group_axis_potential_package", _forbidden_shortcut, raising=False)
     source_path = tmp_path / "retained-source-marker"
     source_path.write_bytes(b"retained extraction handoff")
@@ -230,13 +230,13 @@ def test_replay_cli_temporary_root_is_session_local(tmp_path, capsys):
 
 def test_distance_cli_default_and_explicit_exact_outputs(tmp_path, monkeypatch, capsys):
     """Saved distance publication parses a model default while keeping exact exports."""
-    run_package = distance_runner.run_group_distance_package
+    run_package = distance_runner.run_group_distance_package_from_retained_facts
 
     def run_contract_package(*args, **kwargs):
         """Supply call selection for this nonspatial fixture at the CLI package handoff."""
         return run_package(*args, **{**kwargs, "analysis_context": _package_context()})
 
-    monkeypatch.setattr(distance_runner, "run_group_distance_package", run_contract_package)
+    monkeypatch.setattr(distance_runner, "run_group_distance_package_from_retained_facts", run_contract_package)
     bundle = _missing_bundle()
     fingerprints = group_distance_input_fingerprints(bundle)
     bundle = replace(bundle, grid=replace(bundle.grid, domain_fingerprint=fingerprints["domain"],
@@ -277,7 +277,7 @@ def test_live_cli_default_and_explicit_parent_outputs(tmp_path, monkeypatch, cap
 
     monkeypatch.setattr(potential_runner, "_build_scene", source_scene)
     monkeypatch.setattr(potential_runner, "describe_group_relations", source_description)
-    monkeypatch.setattr(potential_runner, "build_group_trend_alignment_envelopes", source_envelopes)
+    monkeypatch.setattr(potential_runner, "build_group_trend_alignment_envelopes_from_retained_facts", source_envelopes)
     model = tmp_path / "layout.ifc"
     model.write_bytes(b"retained extraction handoff")
     potential_runner.main(["--ifc", str(model)])
@@ -354,20 +354,20 @@ def _journal_cli_case(tmp_path, monkeypatch, kind, failure):
         repair = _unresolved_repair(calculate_group_pair_distances(bundle))
         _write(repair_path, repair)
         result = evaluate_group_distance_package(bundle, repaired_result=repair, analysis_context=_package_context())
-        monkeypatch.setattr(distance_runner, "run_group_distance_package", enter_package)
+        monkeypatch.setattr(distance_runner, "run_group_distance_package_from_retained_facts", enter_package)
         return distance_runner, ["--input-bundle", str(input_path), "--repair-result", str(repair_path)], root
 
     if kind == "hierarchy":
         source = RETAINED
         result = (None if failure is not None else deserialize_evidence_package_output(_read(
             modulation_runner.AXIS_REPLAY / "axis_potential_output.json")))
-        monkeypatch.setattr(hierarchy_runner, "run_group_axis_potential_package", enter_package)
+        monkeypatch.setattr(hierarchy_runner, "run_group_axis_potential_package_from_retained_facts", enter_package)
         return hierarchy_runner, ["--retained-run", str(source)], root
 
     source, envelopes = _retained_subset(tmp_path)
     result = build_group_axis_potential_package().evaluate(envelopes, analysis_context=_package_context())
     runner = {"live": potential_runner, "replay": replay_runner, "modulation": modulation_runner}[kind]
-    monkeypatch.setattr(runner, "run_group_axis_potential_package", enter_package)
+    monkeypatch.setattr(runner, "run_group_axis_potential_package_from_retained_facts", enter_package)
     if kind == "replay":
         return runner, ["--retained-run", str(source)], root
     if kind == "live":
@@ -389,7 +389,7 @@ def _journal_cli_case(tmp_path, monkeypatch, kind, failure):
 
         monkeypatch.setattr(runner, "_build_scene", source_scene)
         monkeypatch.setattr(runner, "describe_group_relations", source_description)
-        monkeypatch.setattr(runner, "build_group_trend_alignment_envelopes", source_envelopes)
+        monkeypatch.setattr(runner, "build_group_trend_alignment_envelopes_from_retained_facts", source_envelopes)
         model = tmp_path / "model.ifc"
         model.write_bytes(b"retained extraction handoff")
         return runner, ["--ifc", str(model)], root

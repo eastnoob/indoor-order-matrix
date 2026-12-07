@@ -66,6 +66,14 @@ def _source_facts(bundle):
         identity = {name: source[name] for name in ("sha256", "bytes")}
     else:
         raise ValueError("source_identity has no supported explicit factual identity")
+    if "current_scope" in source:
+        # Scope is factual publication data consumed by both geometry and
+        # registration contracts; an arbitrary unrecognized source key is not.
+        identity = {**identity, "current_scope": _json_value(source["current_scope"])}
+    if bundle.publication_scope is not None:
+        # Consume scope in semantic-port geometry/registration while preserving
+        # the independent native source used by exact saved free-space samples.
+        identity = {**identity, "current_scope": _json_value(bundle.publication_scope)}
     return {"identity": identity, "groups": tuple({
         "group_id": group.group_id, "components": kernel._ordered(group.components),
         "source_refs": kernel._ordered(group.source_refs), "status": group.status,
@@ -233,7 +241,7 @@ def _selected_publication(bundle, parameters, contract, rows):
     return bind_raw_port(contract, view, parameter_snapshot=parameters)
 
 
-def evaluate_euclidean_port(bundle, *, parameters, analysis_context=None, package_planes=None,
+def evaluate_euclidean_port_from_retained_facts(bundle, *, parameters, analysis_context=None, package_planes=None,
                             allow_multiple_planes=False):
     """Measure only group centroids and publish no route-dependent facts."""
     resolve_package_analysis_context((bundle,), analysis_context=analysis_context,
@@ -301,7 +309,7 @@ def _run_result(publication, entry, *, hit, parameters, reuse=None):
     return PortRun(publication, hit, "fresh", status, mode, str(entry.payload_paths[0].parent))
 
 
-def run_group_distance_ports(bundle, *, store, parameters, repaired_result=None, legacy_entry=None,
+def run_group_distance_ports_from_retained_facts(bundle, *, store, parameters, repaired_result=None, legacy_entry=None,
                              free_space_ref=None, free_space_validator=None,
                              analysis_context=None, package_planes=None, allow_multiple_planes=False):
     """Reuse and calculate each independent port under its existing B identity lock."""
@@ -347,7 +355,7 @@ def run_group_distance_ports(bundle, *, store, parameters, repaired_result=None,
                         allow_multiple_planes=allow_multiple_planes)
                 publication = adopted[port]
             else:
-                publication = (evaluate_euclidean_port(bundle, parameters=parameters,
+                publication = (evaluate_euclidean_port_from_retained_facts(bundle, parameters=parameters,
                                                        analysis_context=analysis_context,
                                                        allow_multiple_planes=allow_multiple_planes) if port == "euclidean_distance" else
                     evaluate_path_port(bundle, parameters=parameters, repaired_result=repaired_result, store=store,
@@ -366,7 +374,7 @@ def run_group_distance_ports(bundle, *, store, parameters, repaired_result=None,
     return result
 
 
-def run_euclidean_processed_port(bundle, *, store, parameters, processor,
+def run_euclidean_processed_port_from_retained_facts(bundle, *, store, parameters, processor,
                                  analysis_context=None, package_planes=None,
                                  allow_multiple_planes=False):
     """Process the independent centroid port without requesting route inputs or work."""
@@ -381,10 +389,33 @@ def run_euclidean_processed_port(bundle, *, store, parameters, processor,
         if raw is None:
             # Keep a rejected publication before rebuilding only this centroid version.
             store.quarantine(address, reason="selected Euclidean raw publication is unavailable")
-            raw = evaluate_euclidean_port(bundle, parameters=parameters, analysis_context=analysis_context,
+            raw = evaluate_euclidean_port_from_retained_facts(bundle, parameters=parameters, analysis_context=analysis_context,
                                           allow_multiple_planes=allow_multiple_planes)
             save_raw_port(store, raw)
     package = owner.build_group_distance_evidence_package(output_processor=processor)
     return run_port_processor(raw, package, store=store,
         current_raw_contract=contract, requested_raw_parameters=parameters,
         analysis_context=analysis_context, allow_multiple_planes=allow_multiple_planes)
+
+
+def evaluate_euclidean_port(bundle=None, *, current_owner, **options):
+    """Publish current complete-group centroid evidence after live revalidation."""
+    from .current_scope_entry import current_distance_bundle, revalidate_entry_owner
+    scope = revalidate_entry_owner(current_owner)
+    return evaluate_euclidean_port_from_retained_facts(current_distance_bundle(scope, bundle), **options)
+
+
+def run_group_distance_ports(bundle=None, *, current_owner, **options):
+    """Revalidate before upstream free-space/legacy/raw store reads."""
+    from .current_scope_entry import current_distance_bundle, label_result, revalidate_entry_owner
+    scope = revalidate_entry_owner(current_owner)
+    current = current_distance_bundle(scope, bundle, path=True, current_owner=current_owner)
+    return label_result(run_group_distance_ports_from_retained_facts(current, **options), "current", scope)
+
+
+def run_euclidean_processed_port(bundle=None, *, current_owner, **options):
+    """Gate every warm processed publication before reading its raw/store layers."""
+    from .current_scope_entry import current_distance_bundle, label_result, revalidate_entry_owner
+    scope = revalidate_entry_owner(current_owner)
+    return label_result(run_euclidean_processed_port_from_retained_facts(
+        current_distance_bundle(scope, bundle), **options), "current", scope)

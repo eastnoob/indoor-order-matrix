@@ -41,7 +41,7 @@ def _changed_pca(inputs):
 
 def test_factory_opt_in_processes_existing_raw_without_changing_it(synthetic_frame_inputs):
     """The factory must configure the public processing port without replacing raw publication."""
-    raw = package_module.run_group_grid_alignment_package(**synthetic_frame_inputs)["raw_output"]
+    raw = package_module.run_group_grid_alignment_package_from_retained_facts(**synthetic_frame_inputs)["raw_output"]
     before = serialize_evidence_package_output(raw)
     package = package_module.build_group_grid_alignment_evidence_package(output_processor=_processor())
     processed = package.process_output(raw, package_freshness="fresh",
@@ -50,7 +50,7 @@ def test_factory_opt_in_processes_existing_raw_without_changing_it(synthetic_fra
     readings = {output.channel: output.observation for output in processed.outputs}
     assert readings == pytest.approx({"axis_distance_imbalance": .7, "paired_direction_deviation": 0})
     assert serialize_evidence_package_output(raw) == before
-    unsaved = package_module.run_group_grid_alignment_package(
+    unsaved = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, output_processor=_processor())
     assert unsaved["processed_output"] == processed and unsaved["processed_cache_hit"] is False
     assert serialize_evidence_package_output(unsaved["raw_output"]) == before
@@ -60,7 +60,7 @@ def test_exact_hits_skip_raw_and_processed_callbacks_and_saves(synthetic_frame_i
     """Cold processing uses current freshness; a repeat authenticates both saved receipts without work."""
     path = tmp_path / "raw.json"
     processor = _processor()
-    first = package_module.run_group_grid_alignment_package(
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=processor)
     assert first["cache_hit"] is first["processed_cache_hit"] is False
     assert first["cache_status"]["freshness"] == "unavailable"
@@ -71,7 +71,7 @@ def test_exact_hits_skip_raw_and_processed_callbacks_and_saves(synthetic_frame_i
     for name in ("_output_records", "save_raw_output", "save_processed_output"):
         monkeypatch.setattr(package_module, name, _forbidden_work)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
-    second = package_module.run_group_grid_alignment_package(
+    second = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, require_raw_cache_hit=True,
         output_processor=replace(processor, function=_forbidden_work))
     assert second["cache_hit"] is second["processed_cache_hit"] is True
@@ -88,9 +88,9 @@ def test_default_runner_does_no_processing_work(synthetic_frame_inputs, tmp_path
     monkeypatch.setattr(EvidencePackage, "process_output", _forbidden_work)
     for name in ("load_processed_entry", "save_processed_output"):
         monkeypatch.setattr(package_module, name, _forbidden_work, raising=False)
-    first = package_module.run_group_grid_alignment_package(**synthetic_frame_inputs, cache_path=path)
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(**synthetic_frame_inputs, cache_path=path)
     saved = path.read_bytes()
-    second = package_module.run_group_grid_alignment_package(**synthetic_frame_inputs, cache_path=path)
+    second = package_module.run_group_grid_alignment_package_from_retained_facts(**synthetic_frame_inputs, cache_path=path)
     assert first["processed_output"] is second["processed_output"] is None
     assert first["processed_cache_hit"] is second["processed_cache_hit"] is False
     assert second["cache_hit"] is True
@@ -102,12 +102,12 @@ def test_default_runner_does_no_processing_work(synthetic_frame_inputs, tmp_path
 def test_opt_in_reuses_existing_raw_only_receipt(synthetic_frame_inputs, tmp_path, monkeypatch):
     """Enabling the processed port must not change or recalculate an accepted raw-only result."""
     path = tmp_path / "raw.json"
-    original = package_module.run_group_grid_alignment_package(**synthetic_frame_inputs, cache_path=path)
+    original = package_module.run_group_grid_alignment_package_from_retained_facts(**synthetic_frame_inputs, cache_path=path)
     raw_bytes = path.read_bytes()
     for name in ("_output_records", "save_raw_output"):
         monkeypatch.setattr(package_module, name, _forbidden_work)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
-    configured = package_module.run_group_grid_alignment_package(
+    configured = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=_processor(), require_raw_cache_hit=True)
     assert configured["cache_hit"] is True and configured["processed_cache_hit"] is False
     assert configured["processed_output"].error_code is None
@@ -119,7 +119,7 @@ def test_opt_in_reuses_existing_raw_only_receipt(synthetic_frame_inputs, tmp_pat
 def test_processing_budget_changes_only_processed_identity(synthetic_frame_inputs, tmp_path, monkeypatch):
     """Independent recipe changes must reuse raw bytes and preserve earlier processed versions."""
     path = tmp_path / "raw.json"
-    first = package_module.run_group_grid_alignment_package(
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=_processor(16))
     original_bytes = path.read_bytes()
     first_processed_path = _processed_path(path, first)
@@ -127,7 +127,7 @@ def test_processing_budget_changes_only_processed_identity(synthetic_frame_input
     for name in ("_output_records", "save_raw_output"):
         monkeypatch.setattr(package_module, name, _forbidden_work)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
-    changed = package_module.run_group_grid_alignment_package(
+    changed = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=_processor(64))
     assert changed["cache_hit"] is True and changed["processed_cache_hit"] is False
     assert changed["raw_output"] == first["raw_output"]
@@ -136,7 +136,7 @@ def test_processing_budget_changes_only_processed_identity(synthetic_frame_input
     assert changed["processed_output"].processing_identity != first["processed_output"].processing_identity
     assert len(tuple(tmp_path.glob("processed-*.json"))) == 2
     monkeypatch.setattr(package_module, "save_processed_output", _forbidden_work)
-    restored = package_module.run_group_grid_alignment_package(
+    restored = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path,
         output_processor=replace(_processor(16), function=_forbidden_work))
     assert restored["processed_cache_hit"] is True
@@ -148,7 +148,7 @@ def test_corrupt_processed_receipt_reprocesses_only(synthetic_frame_inputs, tmp_
     """A broken processed JSON file must not trigger raw evaluation or raw rewriting."""
     path = tmp_path / "raw.json"
     processor = _processor()
-    first = package_module.run_group_grid_alignment_package(
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=processor)
     raw_bytes = path.read_bytes()
     _processed_path(path, first).write_bytes(b"{truncated")
@@ -162,14 +162,14 @@ def test_corrupt_processed_receipt_reprocesses_only(synthetic_frame_inputs, tmp_
     for name in ("_output_records", "save_raw_output"):
         monkeypatch.setattr(package_module, name, _forbidden_work)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
-    repaired = package_module.run_group_grid_alignment_package(
+    repaired = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=replace(processor, function=reprocess))
     assert repaired["cache_hit"] is True and repaired["processed_cache_hit"] is False
     assert repaired["processed_output"] == first["processed_output"]
     assert calls == [first["raw_output"].output_identity]
     assert path.read_bytes() == raw_bytes
     monkeypatch.setattr(package_module, "save_processed_output", _forbidden_work)
-    restored = package_module.run_group_grid_alignment_package(
+    restored = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path,
         output_processor=replace(processor, function=_forbidden_work))
     assert restored["processed_cache_hit"] is True
@@ -180,7 +180,7 @@ def test_corrupt_processed_receipt_reprocesses_only(synthetic_frame_inputs, tmp_
 def test_raw_dependency_changes_invalidate_both_ports(synthetic_frame_inputs, tmp_path, dependency):
     """Changed consumed facts must not reuse either old raw or its descendant processed receipt."""
     path = tmp_path / "raw.json"
-    first = package_module.run_group_grid_alignment_package(
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=_processor())
     old_processed_path = _processed_path(path, first)
     old_processed_bytes = old_processed_path.read_bytes()
@@ -192,7 +192,7 @@ def test_raw_dependency_changes_invalidate_both_ports(synthetic_frame_inputs, tm
         group, = synthetic_frame_inputs["groups"]
         inputs = {**synthetic_frame_inputs, "groups": (replace(group, components=(
             {"exterior": ((1, 1), (3, 1), (3, 2), (1, 2)), "holes": ()},)),)}
-    changed = package_module.run_group_grid_alignment_package(
+    changed = package_module.run_group_grid_alignment_package_from_retained_facts(
         **inputs, cache_path=path, output_processor=_processor())
     assert changed["cache_hit"] is changed["processed_cache_hit"] is False
     assert changed["cache_key"] != first["cache_key"]
@@ -207,7 +207,7 @@ def test_saved_json_preserves_exact_original_pca_and_raw_channel_lineage(synthet
     """Processed readback must bind the saved raw result and its untouched original PCA envelope."""
     path = tmp_path / "raw.json"
     source, = synthetic_frame_inputs["axis_envelopes"]
-    result = package_module.run_group_grid_alignment_package(
+    result = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=_processor())
     raw_payload = json.loads(path.read_text(encoding="utf-8"))["raw_output"]
     original_json = _json_value(source)
@@ -245,10 +245,10 @@ def test_processing_errors_are_empty_uncached_and_never_raw_fallback(synthetic_f
 
     processor = replace(_processor(), function=fail_processing)
     monkeypatch.setattr(package_module, "save_processed_output", _forbidden_work, raising=False)
-    first = package_module.run_group_grid_alignment_package(
+    first = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=processor)
     raw_bytes = path.read_bytes()
-    second = package_module.run_group_grid_alignment_package(
+    second = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path, output_processor=processor)
     for result in (first, second):
         assert result["processed_cache_hit"] is False
@@ -267,7 +267,7 @@ def test_strict_raw_replay_rejects_miss_before_any_work(synthetic_frame_inputs, 
     path = tmp_path / "raw.json"
     if fault not in {"missing", "no_path"}:
         inputs = {**synthetic_frame_inputs, "integration_max_triangles": 1} if fault == "stale_contract" else synthetic_frame_inputs
-        initial = package_module.run_group_grid_alignment_package(**inputs, cache_path=path)
+        initial = package_module.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=path)
         if fault == "corrupt":
             path.write_bytes(b"{truncated")
         elif fault == "mismatched_sources":
@@ -286,7 +286,7 @@ def test_strict_raw_replay_rejects_miss_before_any_work(synthetic_frame_inputs, 
         monkeypatch.setattr(package_module, name, _forbidden_work, raising=False)
     monkeypatch.setattr(package_module.kernel, "calculate_group_grid_alignment", _forbidden_work)
     with pytest.raises(ValueError, match="raw cache hit"):
-        package_module.run_group_grid_alignment_package(
+        package_module.run_group_grid_alignment_package_from_retained_facts(
             **synthetic_frame_inputs, cache_path=None if fault == "no_path" else path,
             output_processor=replace(_processor(), function=_forbidden_work), require_raw_cache_hit=True)
     assert (path.read_bytes() if path.exists() else None) == saved_bytes
@@ -299,7 +299,7 @@ def test_processing_receives_current_publication_status(
     """The package must forward its current lifecycle decision instead of hardcoding fresh."""
     path = tmp_path / "raw.json"
     if has_processed_cache:
-        existing = package_module.run_group_grid_alignment_package(
+        existing = package_module.run_group_grid_alignment_package_from_retained_facts(
             **synthetic_frame_inputs, cache_path=path, output_processor=_processor())
         processed_path = _processed_path(path, existing)
         processed_bytes = processed_path.read_bytes()
@@ -313,7 +313,7 @@ def test_processing_receives_current_publication_status(
         return status
 
     monkeypatch.setattr(package_module, "evaluate_evidence_package_freshness", current_stale)
-    result = package_module.run_group_grid_alignment_package(
+    result = package_module.run_group_grid_alignment_package_from_retained_facts(
         **synthetic_frame_inputs, cache_path=path,
         output_processor=replace(_processor(), function=_forbidden_work))
     assert result["cache_status"]["freshness"] == ("fresh" if has_processed_cache else "unavailable")
@@ -332,5 +332,5 @@ def test_strict_raw_replay_also_applies_without_processing(synthetic_frame_input
     monkeypatch.setattr(package_module, "_output_records", _forbidden_work)
     monkeypatch.setattr(package_module, "save_raw_output", _forbidden_work)
     with pytest.raises(ValueError, match="raw cache hit"):
-        package_module.run_group_grid_alignment_package(
+        package_module.run_group_grid_alignment_package_from_retained_facts(
             **synthetic_frame_inputs, cache_path=tmp_path / "absent.json", require_raw_cache_hit=True)

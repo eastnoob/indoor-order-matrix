@@ -87,6 +87,7 @@ class GroupDistanceInput(_FrozenRecord):
     dependency_fingerprints: Any
     free_space_samples: Any = None
     clearance_policy: Any = None
+    publication_scope: Any = None
 
 
 @dataclass(frozen=True)
@@ -271,11 +272,15 @@ def group_distance_input_fingerprints(bundle: GroupDistanceInput) -> dict[str, s
     query["index_convention"] = (bundle.grid.row_axis, bundle.grid.column_axis, bundle.grid.cell_rule)
     if bundle.clearance_policy is not None:
         query["clearance_policy"] = bundle.clearance_policy
-    return {name: fingerprint_evidence_dependency(value) for name, value in {
+    dependencies = {
         "source": bundle.source_identity, "analysis_plane": bundle.analysis_plane,
         "domain": bundle.domain, "occupancy": occupancy, "groups": groups,
         "query": query, "grid": bundle.grid,
-    }.items()}
+    }
+    if bundle.publication_scope is not None:
+        # Current publication consent is separate from exact native sample facts.
+        dependencies["publication_scope"] = bundle.publication_scope
+    return {name: fingerprint_evidence_dependency(value) for name, value in dependencies.items()}
 
 
 def _clearance_thresholds(policy: Any) -> tuple[float, float, float] | None:

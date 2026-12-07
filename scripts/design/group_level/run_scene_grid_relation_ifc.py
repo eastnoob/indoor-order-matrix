@@ -18,7 +18,7 @@ from features.field_core import (
     _json_value, serialize_evidence_package_output, serialize_evidence_processed_output,
 )
 from features.group_distance import _shape
-from features.scene_grid_relation_evidence_package import run_scene_grid_relation_package
+from features.scene_grid_relation_evidence_package import run_scene_grid_relation_package_from_retained_facts
 from scripts.design.group_level import run_group_grid_alignment_ifc as frame
 
 
@@ -470,9 +470,9 @@ def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cach
         raise ValueError("copied accepted raw receipt differs")
     # The existing strict entry rebuilds current sources/contract from authenticated
     # inputs before reuse; a mismatch cannot cold-compute Grid or run B/D processing.
-    first_grid = frame.run_group_grid_alignment_package(**inputs, cache_path=cache,
+    first_grid = frame.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=cache,
         require_raw_cache_hit=True, output_processor=None)
-    repeat_grid = frame.run_group_grid_alignment_package(**inputs, cache_path=cache,
+    repeat_grid = frame.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=cache,
         require_raw_cache_hit=True, output_processor=None)
     if (not first_grid["cache_hit"] or not repeat_grid["cache_hit"]
             or first_grid["raw_output"] != repeat_grid["raw_output"]
@@ -502,8 +502,8 @@ def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cach
         scene_args["output_processor"] = processor
     if scene_source is not None:
         scene_args["require_raw_cache_hit"] = True
-    first = run_scene_grid_relation_package(**scene_args)
-    repeat = run_scene_grid_relation_package(**scene_args)
+    first = run_scene_grid_relation_package_from_retained_facts(**scene_args)
+    repeat = run_scene_grid_relation_package_from_retained_facts(**scene_args)
     if (first["cache_hit"] != (scene_source is not None) or not repeat["cache_hit"]
             or first["raw_output"] != repeat["raw_output"]):
         raise AssertionError("scene raw replay publication or required cache hits differ")
@@ -551,7 +551,8 @@ def run(directory: Path, *, process_position: bool = False, reuse_scene_raw_cach
     if process_position:
         for name, value in (("scene_first", first), ("scene_repeat", repeat)):
             lifecycle[name]["processed_cache_hit"] = value["processed_cache_hit"]
-    manifest = {"source": source_after, "source_before_after_equal": True,
+    manifest = {"model_currentness": "historical",
+        "source": source_after, "source_before_after_equal": True,
         "group_members": relation["source_scope"]["group_members"], "groups": count,
         "finite_axes": len(relation["grid_reference"]["axes"]), "cells": len(relation["grid_reference"]["cells"]),
         "pair_count": len(relation["pairs"]), "pair_status_counts": dict(Counter(pair["status"] for pair in relation["pairs"])),

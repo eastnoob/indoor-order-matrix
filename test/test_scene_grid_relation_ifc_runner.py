@@ -26,7 +26,7 @@ from .test_group_grid_alignment_runner_contract import retained_runner
 from .test_scene_grid_relation import _group, _run
 from ..features.field_core import serialize_evidence_package_output as serialize_fixture_output
 from ..features.group_distance import GroupProjection
-from ..features.scene_grid_relation_evidence_package import run_scene_grid_relation_package
+from ..features.scene_grid_relation_evidence_package import run_scene_grid_relation_package_from_retained_facts
 
 
 @pytest.fixture
@@ -41,7 +41,7 @@ def published_scene(synthetic_frame_inputs):
             "holes": tuple(tuple(interior.coords) for interior in part.interiors)} for part in parts), (identity + ":member",)))
     groups.append(GroupProjection("d:missing", None, ("d:member",), status="not_available", explanation="fixture missing Body"))
     relation, grid, _ = _run(synthetic_frame_inputs, tuple(groups))
-    raw = run_scene_grid_relation_package(grid, scene_id="visual-test", current_grid_sources=grid["raw_output"].source_envelopes,
+    raw = run_scene_grid_relation_package_from_retained_facts(grid, scene_id="visual-test", current_grid_sources=grid["raw_output"].source_envelopes,
         current_grid_contract=grid["contract"], package_planes=synthetic_frame_inputs["package_planes"])["raw_output"]
     assert runner._relation(raw) == relation
     return raw
@@ -122,7 +122,7 @@ def accepted_replay(retained_runner, monkeypatch, tmp_path):
     inputs = runner.frame.load_frame_inputs()
     accepted = tmp_path / "accepted"
     accepted.mkdir()
-    result = runner.frame.run_group_grid_alignment_package(**inputs, cache_path=accepted / "frame_raw_cache.json")
+    result = runner.frame.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=accepted / "frame_raw_cache.json")
     runner.frame._write_json(accepted / "package_raw.json", serialize_evidence_package_output(result["raw_output"]))
     (accepted / "package_processed.json").write_text("{}", encoding="utf-8")
     for suffix in ("png", "svg"):
@@ -251,7 +251,7 @@ def position_scene(synthetic_frame_inputs):
     disconnected = replace(_group("b:disconnected", 5, 1), components=(
         *_group("first", 5, 1).components, *_group("second", 7, 1).components))
     _, grid, _ = _run(inputs, (ring, disconnected))
-    raw = run_scene_grid_relation_package(grid, scene_id="position-visual-test",
+    raw = run_scene_grid_relation_package_from_retained_facts(grid, scene_id="position-visual-test",
         current_grid_sources=grid["raw_output"].source_envelopes, current_grid_contract=grid["contract"],
         package_planes=inputs["package_planes"])["raw_output"]
     # Exercise the runner's import namespace through the real publication boundary.
@@ -346,7 +346,7 @@ def test_invalid_nonempty_body_nulls_render_export_and_keep_valid_body(synthetic
     invalid = replace(_group("a:invalid", 1, 1), components=({
         "exterior": ((1, 1), (3, 3), (1, 3), (3, 1)), "holes": ()},))
     _, grid, _ = _run(inputs, (invalid, _group("b:valid", 5, 1)))
-    scene = run_scene_grid_relation_package(grid, scene_id="invalid-body-rendering",
+    scene = run_scene_grid_relation_package_from_retained_facts(grid, scene_id="invalid-body-rendering",
         current_grid_sources=grid["raw_output"].source_envelopes, current_grid_contract=grid["contract"],
         package_planes=inputs["package_planes"])
     raw = deserialize_evidence_package_output(serialize_fixture_output(scene["raw_output"]))
@@ -393,14 +393,14 @@ def accepted_position_replay(accepted_replay, monkeypatch):
     provenance["world_transform"] = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
     inputs = {**inputs, "grid": replace(inputs["grid"], provenance=provenance)}
     monkeypatch.setattr(runner.frame, "load_frame_inputs", lambda: inputs)
-    grid = runner.frame.run_group_grid_alignment_package(**inputs, cache_path=accepted / "frame_raw_cache.json")
+    grid = runner.frame.run_group_grid_alignment_package_from_retained_facts(**inputs, cache_path=accepted / "frame_raw_cache.json")
     runner.frame._write_json(accepted / "package_raw.json", serialize_evidence_package_output(grid["raw_output"]))
     hashes = {name: runner.frame._hash(accepted / name) for name in runner.ACCEPTED_HASHES}
     runner.frame._write_json(accepted / "manifest.json", {"source": runner.frame.source_identity(runner.frame.IFC),
         "artifacts": {name: {"sha256": digest} for name, digest in hashes.items()}})
     monkeypatch.setattr(runner, "ACCEPTED_HASHES", hashes)
     path = accepted / "scene_raw_cache.json"
-    scene = scene_package.run_scene_grid_relation_package(grid, scene_id="designated-ifc-furniture-layout",
+    scene = scene_package.run_scene_grid_relation_package_from_retained_facts(grid, scene_id="designated-ifc-furniture-layout",
         current_grid_sources=grid["raw_output"].source_envelopes, current_grid_contract=grid["contract"],
         package_planes=inputs["package_planes"], cache_path=path)
     return inputs, accepted, path, scene
@@ -413,7 +413,7 @@ def test_strict_scene_replay_processes_once_then_reuses_exact_publications(accep
     _, accepted, source, scene = accepted_position_replay
     raw_bytes = source.read_bytes()
     solves = _fake_fit(monkeypatch)
-    original_run, original_save = runner.run_scene_grid_relation_package, scene_package.save_processed_output
+    original_run, original_save = runner.run_scene_grid_relation_package_from_retained_facts, scene_package.save_processed_output
     saves = []
 
     def save_once(*args, **kwargs):
@@ -430,7 +430,7 @@ def test_strict_scene_replay_processes_once_then_reuses_exact_publications(accep
         return result
 
     monkeypatch.setattr(scene_package, "save_processed_output", save_once)
-    monkeypatch.setattr(runner, "run_scene_grid_relation_package", scene_call)
+    monkeypatch.setattr(runner, "run_scene_grid_relation_package_from_retained_facts", scene_call)
     monkeypatch.setattr(scene_package.kernel, "calculate_scene_grid_relation", _forbidden)
     monkeypatch.setattr(scene_package, "save_raw_output", _forbidden)
     monkeypatch.setattr(scene_package.EvidencePackage, "evaluate", _forbidden)

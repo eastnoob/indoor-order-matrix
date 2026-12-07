@@ -49,7 +49,7 @@ def test_trend_package_suppresses_member_channels(monkeypatch):
             ],
         },
     )
-    envelopes = module.build_group_trend_alignment_envelopes(
+    envelopes = module.build_group_trend_alignment_envelopes_from_retained_facts(
         scene,
         query=query,
         input_fingerprint="input",
@@ -109,7 +109,7 @@ def test_geometry_package_marks_member_pairs_as_audit_only(monkeypatch):
             ],
         },
     )
-    envelope = module.build_group_geometry_relation_envelopes(
+    envelope = module.build_group_geometry_relation_envelopes_from_retained_facts(
         scene,
         query=query,
         input_fingerprint="input",
