@@ -1,0 +1,116 @@
+{
+  "schema": "group-local-trend-run07-evidence-backup/1",
+  "date": "2026-12-05",
+  "source_commit": "42555821ea9a75179b72493d7f44c054f6117e0a",
+  "run": "outputs/design/group_local_trend_ifc/real-model-20261204/live-run-07",
+  "copies": [
+    {
+      "name": "task-10-run07-input-pins.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-input-pins.json",
+      "bytes": 525,
+      "sha256": "41fa53e4b94742692b364caec4e5218f0bacbe09a1448501acdbc85e56d4df20"
+    },
+    {
+      "name": "task-10-run07-runtime-freeze.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-runtime-freeze.json",
+      "bytes": 39374,
+      "sha256": "197beb09765b2529392ca1caa5e3c840aeafdb7585e18cfeb3803c8fc8971c2b"
+    },
+    {
+      "name": "task-10-height-fix-accepted.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-fix-accepted.json",
+      "bytes": 1758,
+      "sha256": "00f35fe580ce7abb057371c3827e1f1c8d410235655baf4a9c1b72b946b237e4"
+    },
+    {
+      "name": "task-10-run07-native-execution.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-execution.json",
+      "bytes": 4622,
+      "sha256": "4d075317d8cb0c39c051cc7c1df91e20b36025a04b38ccf2cad3b1f53066d612"
+    },
+    {
+      "name": "task-10-run07-native-r2.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-r2.json",
+      "bytes": 114495,
+      "sha256": "7f585a0e8600d28ab649854c1a26f6ec915d56c03b4b935ee16e2e5eee714b0b"
+    },
+    {
+      "name": "task-10-run07-saved-cold.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-saved-cold.json",
+      "bytes": 510621,
+      "sha256": "51f9d18b97a9febd9277d95a8214fb0ae030f0f27723657f01056b5f135252dd"
+    },
+    {
+      "name": "task-10-run07-wall-integral-cold-r3.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-integral-cold-r3.json",
+      "bytes": 208209,
+      "sha256": "42341fd8f568ab41d7b88e60fc32868ab7992a32601c85dad3dce206f92394db"
+    },
+    {
+      "name": "task-10-run07-wall-budget-observer.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-budget-observer.json",
+      "bytes": 126783,
+      "sha256": "b3e22a198bc4bae12a61483ac78f5ba86e37bb03735a2326e6c1774b4333be56"
+    },
+    {
+      "name": "task-10-run07-sequential-validation-summary.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-sequential-validation-summary.json",
+      "bytes": 10856,
+      "sha256": "2b9b050a8ae70e884a54ca89944b689dfa23818f32f562ab89208dd51667b5f6"
+    },
+    {
+      "name": "task-10-run07-render-execution.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render-execution.json",
+      "bytes": 4150,
+      "sha256": "c8a2c1723217d91aff24e307715ea9ed4ba5297c8949a97e29c4f64da8e9a287"
+    },
+    {
+      "name": "task-10-run07-final-review-index.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-final-review-index.json",
+      "bytes": 4316,
+      "sha256": "660576113a7f2044b834c09c59f3daf2ff4f7fd4f3f06e3f0330f9d5930f576d"
+    },
+    {
+      "name": "task-10-run07-visual-bindings-actual.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-visual-bindings-actual.json",
+      "bytes": 25288,
+      "sha256": "1d6ae57be0658a1f457c460b44c192e56a9bb5862991b453f1aff27930f09980"
+    },
+    {
+      "name": "task-10-run07-final-size.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-final-size.json",
+      "bytes": 273178,
+      "sha256": "8cfadc537064eb708c528f34d33f746cc1d7be9aa7e4ee22ed5b68f298702948"
+    },
+    {
+      "name": "task-10-run07-final-independent-closure.md",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-final-independent-closure.md",
+      "bytes": 3112,
+      "sha256": "82f82d2008f265da5a9d5db6d163509e27517b59e2bcfe347200562dc2e44d4b"
+    },
+    {
+      "name": "task-10-run07-bounded-png-review.md",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-bounded-png-review.md",
+      "bytes": 2096,
+      "sha256": "580247342ad71c2c43992f415ae33814c85e998f6b6f7089caf65f5edbc56305"
+    },
+    {
+      "name": "task-10-run07-memory-timing-summary.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-memory-timing-summary.json",
+      "bytes": 7280,
+      "sha256": "d0caaa251790179f2f5b40c17813bfc47c2cf1cab43daf3500d5f4ea7f8bb4ac"
+    },
+    {
+      "name": "task-10-run07-prelaunch-continuity.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-prelaunch-continuity.json",
+      "bytes": 2446,
+      "sha256": "e48f1921296e797ea0fe9860647eaf087046f833ea5cac171de6b93867931c36"
+    },
+    {
+      "name": "task-10-run07-postrun-continuity.json",
+      "original_path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-postrun-continuity.json",
+      "bytes": 3966,
+      "sha256": "bfbcbf4790a002aa736bcae63d0883782bb1bb1a8baae8eb3c8a5661c76feb09"
+    }
+  ]
+}

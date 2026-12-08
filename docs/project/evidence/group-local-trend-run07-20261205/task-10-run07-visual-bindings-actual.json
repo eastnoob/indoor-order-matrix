@@ -1,0 +1,465 @@
+{
+  "artifact_identities": {
+    "detail": {
+      "index.html": {
+        "bytes": 21055059,
+        "sha256": "b1d5608185dec2276df357a79b67e8d87c9ee9812530344f34d21785be8e9502"
+      },
+      "mode_A.svg": {
+        "bytes": 1383768,
+        "sha256": "45cee73c50da911d7769ad0729982de62adaab1b297630bfa78774d2f844102e"
+      },
+      "mode_B.svg": {
+        "bytes": 1383768,
+        "sha256": "cb7b6d02ff08acd359b7b35db285edf5754b1f9b714b6806f6f26191d41144c7"
+      }
+    },
+    "summary": {
+      "combined_AB.png": {
+        "bytes": 719374,
+        "sha256": "3c924122d298d086b7ea50ab4312c27291eaa4859cc13bdea34b08b6a068cead"
+      },
+      "combined_AB.svg": {
+        "bytes": 2860766,
+        "sha256": "d351240be651f0fd211e83cd1020471f6f7343c40d0653cbc0151af3e37b875c"
+      },
+      "core_AB.png": {
+        "bytes": 738303,
+        "sha256": "69a354528b7ca0e9590e11bc1dc29771675c7b4bf3e50fcb915250369b7a62e9"
+      },
+      "core_AB.svg": {
+        "bytes": 2732476,
+        "sha256": "a739c07b1cb522121380e25ff2abb2c73a7482a723056430f4fed29db8d5ddd7"
+      },
+      "group_AB.png": {
+        "bytes": 721261,
+        "sha256": "26748a1d323bae3d69f54c8166821e61f278d3d93a3c3c85b8a8f6e1cf191126"
+      },
+      "group_AB.svg": {
+        "bytes": 2830811,
+        "sha256": "5cc3f9d1cf927202d7640e61a05aff1a26251a3971264446c7bb020326b90039"
+      },
+      "index.html": {
+        "bytes": 1034,
+        "sha256": "f3bd3178764af20c57a38c0fbb30a4c216f0ed73e8ca3f34ba8c71c0738136c6"
+      },
+      "summary.json": {
+        "bytes": 9873043,
+        "sha256": "912738cfc51dcd4dddcd93621f25a7f82cd2b4d01fcb7cab9a80129af3205cb2"
+      },
+      "wall_AB.png": {
+        "bytes": 710661,
+        "sha256": "63db99811132e2e92fc1631957c20b7f7d798d91142636852058095ef6566a94"
+      },
+      "wall_AB.svg": {
+        "bytes": 2687445,
+        "sha256": "3619b0c7710a3adabaf583085457dca49a9673ed398fb3cde8436d05138cfadd"
+      }
+    }
+  },
+  "confirmation_file": {
+    "bytes": 7749630,
+    "sha256": "1ec3dfd2a1bac0e56b4d23d145eb3ce902a7bf8aa172ca3ca07cf4c4b0810036"
+  },
+  "detail_static_navigation": {
+    "full_debug_payloads_present": false,
+    "indexed_receipts": 3563,
+    "matched_original_wall_audits": 11,
+    "matched_scalar_rows": 304,
+    "relation_plans": 2146,
+    "standalone_original_member_rosters": true
+  },
+  "domain_id": "selected:d312156dc3ab7ed94d194d9dbd93821c3a88e222e0300ca7d96d94fc0c1330ae",
+  "height_and_runtime_continuity": {
+    "acceptance": {
+      "bytes": 1758,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-fix-accepted.json",
+      "sha256": "00f35fe580ce7abb057371c3827e1f1c8d410235655baf4a9c1b72b946b237e4"
+    },
+    "accepted_commit": "42555821ea9a75179b72493d7f44c054f6117e0a",
+    "candidate": {
+      "bytes": 2679,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-scalar-candidate.json",
+      "sha256": "b8be39ec00fff1abad37108821dae1e27c55223e46e5b29734e56139c33e0900"
+    },
+    "changed": [
+      "adapters/ifc_local_trend_geometry.py"
+    ],
+    "files": 198,
+    "run06_baseline": {
+      "bytes": 37679,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-runtime-freeze.json",
+      "sha256": "ddfd749935b9d42597db1684c05ba98238c41d1adfc487115c325256affec3f5"
+    },
+    "run06_helper_continuity": {
+      "bytes": 3503,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-postrun-continuity.json",
+      "sha256": "24c9b92d574d45bdea134ad2aeb76cdd79ffe85b4602b1390e2ac9cb5784be76"
+    },
+    "verdict": {
+      "bytes": 1053,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-scalar-independent-verdict.json",
+      "sha256": "b6a1f826a4c9511e64287f542e40919fc2d462dcceb8b5392d7341e464829066"
+    }
+  },
+  "helper_sha256": "1e6ddcec288ab800171836bfedc20d42da74d5536d19bd0bb7937dc361c8d421",
+  "index": {
+    "bytes": 4316,
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-final-review-index.json",
+    "sha256": "660576113a7f2044b834c09c59f3daf2ff4f7fd4f3f06e3f0330f9d5930f576d"
+  },
+  "input_pins": {
+    "detail": {
+      "bytes": 958,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\details\\manifest.json",
+      "sha256": "871e52a584febd5d53834e93475e61add3a8eba45e2b353e8baf70795b77b8e4"
+    },
+    "execution": {
+      "bytes": 4622,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-execution.json",
+      "sha256": "4d075317d8cb0c39c051cc7c1df91e20b36025a04b38ccf2cad3b1f53066d612"
+    },
+    "height_acceptance": {
+      "bytes": 1758,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-fix-accepted.json",
+      "sha256": "00f35fe580ce7abb057371c3827e1f1c8d410235655baf4a9c1b72b946b237e4"
+    },
+    "native": {
+      "bytes": 114495,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-native-r2.json",
+      "sha256": "7f585a0e8600d28ab649854c1a26f6ec915d56c03b4b935ee16e2e5eee714b0b"
+    },
+    "pins": {
+      "bytes": 525,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-input-pins.json",
+      "sha256": "41fa53e4b94742692b364caec4e5218f0bacbe09a1448501acdbc85e56d4df20"
+    },
+    "postrun": {
+      "bytes": 3966,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-postrun-continuity.json",
+      "sha256": "bfbcbf4790a002aa736bcae63d0883782bb1bb1a8baae8eb3c8a5661c76feb09"
+    },
+    "prelaunch": {
+      "bytes": 2446,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-prelaunch-continuity.json",
+      "sha256": "e48f1921296e797ea0fe9860647eaf087046f833ea5cac171de6b93867931c36"
+    },
+    "render_execution": {
+      "bytes": 4150,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render-execution.json",
+      "sha256": "c8a2c1723217d91aff24e307715ea9ed4ba5297c8949a97e29c4f64da8e9a287"
+    },
+    "runtime": {
+      "bytes": 39374,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-runtime-freeze.json",
+      "sha256": "197beb09765b2529392ca1caa5e3c840aeafdb7585e18cfeb3803c8fc8971c2b"
+    },
+    "saved": {
+      "bytes": 510621,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-saved-cold.json",
+      "sha256": "51f9d18b97a9febd9277d95a8214fb0ae030f0f27723657f01056b5f135252dd"
+    },
+    "summary": {
+      "bytes": 1942,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07\\summary\\manifest.json",
+      "sha256": "8b6452985bdd31edbbc302d8bbb9952db8adc92dbf08da4c58d1397b0735a106"
+    },
+    "wall": {
+      "bytes": 208209,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-integral-cold-r3.json",
+      "sha256": "42341fd8f568ab41d7b88e60fc32868ab7992a32601c85dad3dce206f92394db"
+    },
+    "wall_observer": {
+      "bytes": 126783,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-budget-observer.json",
+      "sha256": "b3e22a198bc4bae12a61483ac78f5ba86e37bb03735a2326e6c1774b4333be56"
+    }
+  },
+  "limits": [
+    "Per-node audit receipts do not export exact node values. Checks use bound summary row identity, scalar receipt, value bounds, scene means and independently audited exact scene values.",
+    "This check does not load the object pool, reopen IFC, inspect PNG appearance or exercise a browser."
+  ],
+  "native_r2_provenance": {
+    "control_receipt": {
+      "bytes": 1230,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-native-audit-r2-controls.json",
+      "sha256": "04cf7daa33fc67f5c36ef523cf5943ada41063f2962f9dbd8b8307dd4140894b"
+    },
+    "control_script": {
+      "bytes": 8180,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-native-audit-r2-controls.py",
+      "sha256": "103a0d01e4ddb1d30bb37253f52b9577ee52694fea966120d75be98b05e64e9c"
+    },
+    "exact_diff": {
+      "bytes": 1786,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-native-audit-r2.diff",
+      "sha256": "d57b2207f3b6a19b8798f15581406e845337a17c5413682607b979a42950d12a"
+    },
+    "original": {
+      "bytes": 26586,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-native-audit.py",
+      "sha256": "6a33a86c62515c5554c6031cf2ce2d1fcf2494a5dfd69de70f21e77a9acd8aab"
+    },
+    "revised": {
+      "bytes": 27086,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-native-audit-r2.py",
+      "sha256": "b15810f0a48204cece7c7152e7363879bfb3c63fe95bc96230838240b41ddd74"
+    }
+  },
+  "original_groups": 37,
+  "original_members": 95,
+  "output_identity": "3dfb2e21c7378148471c2763066ff9c1de09bb593169c08262bcb746dd7787c8",
+  "plane": {
+    "basis": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "identity": "bonsai-camera:ifc:1oUUkZzHHCbvP02vHvZTnp",
+    "name": "B4 structural datum",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "revision": 1
+  },
+  "render_execution_provenance": {
+    "controls": {
+      "bytes": 2810,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render-controls.json",
+      "sha256": "f8886d9c83c86402d9f77a2dc2e8bf74c40734b6a78e425a5aff05189cf02ffe"
+    },
+    "execution": {
+      "bytes": 4150,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render-execution.json",
+      "sha256": "c8a2c1723217d91aff24e307715ea9ed4ba5297c8949a97e29c4f64da8e9a287"
+    },
+    "launcher": {
+      "bytes": 9820,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render.py",
+      "sha256": "372a8252e90f1c9f14ed5be50e9fa96dcb12adbba1d941eb7f194c21416558d1"
+    },
+    "logs": {
+      "details": {
+        "bytes": 959,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render-details.log",
+        "sha256": "386b91c22683e4af31a8f8a67a0a5314ef684c9a4e46f445b3a2df168a6a6c86"
+      },
+      "summary": {
+        "bytes": 1943,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-render-summary.log",
+        "sha256": "4755ec69d9eda90bba0afe8bb336e4ae9f08af11e1f365804b15351cca431d87"
+      }
+    }
+  },
+  "repaired_target_wall": {
+    "control_receipt": {
+      "bytes": 1981,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-observer-controls.json",
+      "sha256": "ccd1bed19e0ad2c8ae2c1c5d5febf81288a0eddb87ad9d70f6c02279a8c67991"
+    },
+    "group_rows": 37,
+    "related_height_m": 4.5,
+    "smallest_positive_decimal_budget_lower_bound": "2.17726740039150353300546179661746421610495813742059468840435",
+    "source": {
+      "bytes": 10217,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-wall-audit-return-observer.py",
+      "sha256": "40b923046dc7ce83637f1deebf0c504c30ab13fcec2789acb62bea362fee148c"
+    },
+    "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW"
+  },
+  "run": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07",
+  "run06_visual_history": {
+    "renderer_launcher": {
+      "bytes": 5793,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-render.py",
+      "sha256": "35958e6e53c5661847bc271d54c2940ab1f8952a1da2b3829fe0e3c824ee495a"
+    },
+    "verifier": {
+      "bytes": 41721,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-visual-review-r3.py",
+      "sha256": "1cbb23c4a61a404c1c38487cc98410edf4058525f2b93cb70d28e0b189a6ddbf"
+    },
+    "visual_inspection": {
+      "bytes": 2130,
+      "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-bounded-visual-review.md",
+      "sha256": "7d368f2f6bfd15321ee342ff9817a7b9849b5d83c853b24fe51637b17d2bec2c"
+    }
+  },
+  "saved_manifest_sha256": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60",
+  "schema": "task10-run07-rendered-visual-bindings/1",
+  "scope_fingerprint": "52d26be19db4be7063cb7ddbea170cd49d15036713e0606cde4203a5b69e6cf8",
+  "score_essentials": {
+    "combined_A": {
+      "groups_with_value": 37,
+      "status": "partial",
+      "value": 0.7160497986297278
+    },
+    "combined_B": {
+      "groups_with_value": 37,
+      "status": "partial",
+      "value": 0.5312542869619893
+    },
+    "core_A": {
+      "groups_with_value": 37,
+      "status": "partial",
+      "value": 0.6850371709846569
+    },
+    "core_B": {
+      "groups_with_value": 37,
+      "status": "partial",
+      "value": 0.518766464378134
+    },
+    "group_A": {
+      "groups_with_value": 37,
+      "status": "partial",
+      "value": 0.7182235536412847
+    },
+    "group_B": {
+      "groups_with_value": 37,
+      "status": "partial",
+      "value": 0.5352140385636294
+    },
+    "wall_A": {
+      "groups_with_value": 37,
+      "status": "partial",
+      "value": 0.6747709715391865
+    },
+    "wall_B": {
+      "groups_with_value": 37,
+      "status": "partial",
+      "value": 0.46375519142927296
+    }
+  },
+  "source": {
+    "bytes": 408618044,
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\outputs\\full-rhino-ifc-2026-09-23\\live-rhino-10500-furniture-groups.ifc",
+    "project_global_id": "2uGd6yom9GZe5$z7LfbGW0",
+    "schema": "IFC4",
+    "sha256": "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077"
+  },
+  "status": "pass",
+  "wall_coverage": {
+    "admitted": 8,
+    "admitted_rows": 296,
+    "estimated": 8,
+    "height_complete": 1,
+    "original": 11,
+    "rows_with_budget": 37,
+    "rows_with_complete_integral_support": 111,
+    "support_complete": 3
+  },
+  "wall_r3_provenance": {
+    "r2_history": {
+      "auditor": {
+        "control_receipt": {
+          "bytes": 1452,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-wall-integral-audit-r2-controls.json",
+          "sha256": "fdfc7a6ceef6475e36205ca2204709659546157aa8c5200faac39864854fcced"
+        },
+        "control_script": {
+          "bytes": 9635,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-wall-integral-audit-r2-controls.py",
+          "sha256": "ced18b1ca9122f5a1a913f1fa03895a5cde74484b1681bc06e538e249e781930"
+        },
+        "exact_diff": {
+          "bytes": 1155,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-wall-integral-audit-r2.diff",
+          "sha256": "2bfd379f4b2ca41342c15bb687df96b88bd48f7e79c171c978b9c6b6a5afe878"
+        },
+        "independent_review": {
+          "bytes": 2892,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-wall-integral-audit-r2-independent-review.md",
+          "sha256": "30cbe3dcb2ab462026f4627c075d35e7089565e9572d46f7dd6ecf4f6d8ec6e5"
+        },
+        "original": {
+          "bytes": 47015,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-wall-integral-audit.py",
+          "sha256": "451af684312ede5c933a1abd931f127af38d3799ec12daca74b453d4504ffa5d"
+        },
+        "original_failure": {
+          "bytes": 2770,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-wall-integral-cold-failure.md",
+          "sha256": "62a88a1fed8e1ce6569edf9d8bb1ac32e708700a8ef9d9a892465aa32b334d2f"
+        },
+        "revised": {
+          "bytes": 47293,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-wall-integral-audit-r2.py",
+          "sha256": "c1a55987267f6db7111c0017a0fe941d25eeb1570bffc224654c8e04f7c5e944"
+        }
+      },
+      "observer_source_review": {
+        "control_receipt": {
+          "bytes": 1154,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-audit-return-observer-r2-controls.json",
+          "sha256": "6b33d98c614ce56ac88686589cbf2179b719ac998ad17f317f5bc676cd546130"
+        },
+        "control_script": {
+          "bytes": 12811,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-audit-return-observer-r2-controls.py",
+          "sha256": "45783b95341dae6b95b8abb4227d61a72b114ed1606367743ed8f840f7a2cad8"
+        },
+        "exact_diff": {
+          "bytes": 11275,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-audit-return-observer-r2.diff",
+          "sha256": "0462e5d057da928ea8bdeeea536a6a3490c760ff5ac1e33b6dbd90b11d132ca1"
+        },
+        "independent_review": {
+          "bytes": 1840,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-audit-return-observer-r2-independent-review.md",
+          "sha256": "f2dfa20b41d09a9afe147972d18691dd4d8179806e187097bee9727cdba0b248"
+        },
+        "original": {
+          "bytes": 7212,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-audit-return-observer.py",
+          "sha256": "9760bd6f1c2f9b82aa439211d8eb9754cadc5475a6b399d842c227d6bb8edc3f"
+        },
+        "revised": {
+          "bytes": 10209,
+          "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-audit-return-observer-r2.py",
+          "sha256": "bde7fdf6940163be114f81efa16ef73d46400301b7e12b9d67d60847d4e34011"
+        }
+      }
+    },
+    "revision": {
+      "control_receipt": {
+        "bytes": 6505,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-integral-audit-r3-controls.json",
+        "sha256": "cf34b274fdb3c1d237adabc45e392db9813ee296ec65ad9f34bb3839016dcb03"
+      },
+      "control_script": {
+        "bytes": 8713,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-integral-audit-r3-controls.py",
+        "sha256": "5aaa4c93fa2f3bc2864e77079bc3a39da75c01b209683a4a22b11baa826b5fdb"
+      },
+      "exact_diff": {
+        "bytes": 13487,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-integral-audit-r3.diff",
+        "sha256": "4ff0883cff6687f4881cc501141928d54203332e691b9712425438692c9e265b"
+      },
+      "original": {
+        "bytes": 47293,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-wall-integral-audit-r2.py",
+        "sha256": "c1a55987267f6db7111c0017a0fe941d25eeb1570bffc224654c8e04f7c5e944"
+      },
+      "revised": {
+        "bytes": 48466,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-wall-integral-audit-r3.py",
+        "sha256": "fc0e7543597d2dbc5485de0a176c7a13fea574738946dca5182c07eb4fca1aaf"
+      }
+    }
+  }
+}

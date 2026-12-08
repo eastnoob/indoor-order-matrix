@@ -1,0 +1,1058 @@
+{
+  "schema": "task-10-run07-runtime-freeze/1",
+  "recorded_utc": "2026-12-05T02:34:13.487500+00:00",
+  "timezone": "Europe/Berlin",
+  "workspace": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203",
+  "accepted_storage_commit": "5ee45277cfb1eafa09092aec6196a33eb9072e1d",
+  "accepted_storage_receipt": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-storage-accepted.json",
+    "bytes": 7901,
+    "sha256": "55b42ed3fbf2950791287ff5a4b01913c90dae4ad1147ee5f1787accb72b680f"
+  },
+  "storage_candidate": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-storage-candidate-r2.json",
+    "bytes": 4446,
+    "sha256": "680da5e1ac642692bc8b6d8ad42f0a089187b95d5d95723f876cad44ee7298ce"
+  },
+  "accepted_pca_parent": "e6b8032bce1dd7c3605382a53ad208584c29b098",
+  "accepted_height_commit": "42555821ea9a75179b72493d7f44c054f6117e0a",
+  "accepted_height_receipt": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-fix-accepted.json",
+    "bytes": 1758,
+    "sha256": "00f35fe580ce7abb057371c3827e1f1c8d410235655baf4a9c1b72b946b237e4"
+  },
+  "height_candidate": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-scalar-candidate.json",
+    "bytes": 2679,
+    "sha256": "b8be39ec00fff1abad37108821dae1e27c55223e46e5b29734e56139c33e0900"
+  },
+  "height_candidate_files": [
+    {
+      "path": "adapters/ifc_local_trend_geometry.py",
+      "bytes": 64295,
+      "sha256": "bab8f7273b7c69ff7900b64dfa498d81bcdb70094f16389a03665fcbe834347f"
+    },
+    {
+      "path": "test/test_group_local_trend_wall_geometry.py",
+      "bytes": 43700,
+      "sha256": "f19f530a839141d56a7aac8db1c00d4c7d2004bbca6d20188a363c5af2dee1f2"
+    }
+  ],
+  "run06_baseline": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run06-runtime-freeze.json",
+    "bytes": 37679,
+    "sha256": "ddfd749935b9d42597db1684c05ba98238c41d1adfc487115c325256affec3f5"
+  },
+  "source": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\outputs\\full-rhino-ifc-2026-09-23\\live-rhino-10500-furniture-groups.ifc",
+    "bytes": 408618044,
+    "sha256": "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077"
+  },
+  "intended_domain": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer_group_distance\\outputs\\design\\group_distance_ifc\\domain_correction_inspection\\confirmed_domain_manifest.json",
+    "bytes": 6174,
+    "sha256": "21d6bc7b3164a12d51c03790febabca672b6855ebbea9f00f87224dba8d12055"
+  },
+  "blender": "D:\\Blender\\BlenderPortableLTS5.2\\App\\Blender64\\blender.exe",
+  "pixi_manifest": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\pixi.toml",
+  "output": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07",
+  "output_absent_before_launch": true,
+  "free_bytes": 11497431040,
+  "runtime_files_verified": 198,
+  "unchanged_run06_runtime_files": 197,
+  "changed_run06_runtime_files": [
+    "adapters/ifc_local_trend_geometry.py"
+  ],
+  "files": [
+    {
+      "path": "adapters/__init__.py",
+      "bytes": 445,
+      "sha256": "284985fd6487ad61556a3f2dbdfd09c96f69b2f0ec65d191f8a99a9016b8fc26"
+    },
+    {
+      "path": "adapters/blender_analysis_capture.py",
+      "bytes": 34020,
+      "sha256": "6703c638aafc383ab3e431d1893622dbd3918f78effac086d90376c3ba5fe009"
+    },
+    {
+      "path": "adapters/blender_analysis_result_wire.py",
+      "bytes": 29044,
+      "sha256": "93dfb9adc8b398df916d2411d412b406d3631aeda07bb1e0197bacdfae65b33b"
+    },
+    {
+      "path": "adapters/blender_analysis_session.py",
+      "bytes": 81666,
+      "sha256": "df63b43d7d11ec33c828d57eaee4760f6a8fd4c29ba59161b4299faffff04946"
+    },
+    {
+      "path": "adapters/blender_geometry.py",
+      "bytes": 17535,
+      "sha256": "640f691e1c42329a3690586755e28191bcc11a79321fd98d65d596727a5406bb"
+    },
+    {
+      "path": "adapters/blender_preview.py",
+      "bytes": 22106,
+      "sha256": "01cc3d17f2713a40d6afd27fd142e24d3da1dbef763b9809f80c61c515b45838"
+    },
+    {
+      "path": "adapters/bonsai_analysis_plane.py",
+      "bytes": 40621,
+      "sha256": "546c7dce6028025ba48710c1a1652752886fae06154c7d5c16823cf19e90fe95"
+    },
+    {
+      "path": "adapters/bonsai_confirmed_scope_owner.py",
+      "bytes": 19948,
+      "sha256": "e60b5f497fe0e51e820f64e9991f00a007eb01e39282480549881e403b5fb362"
+    },
+    {
+      "path": "adapters/bonsai_live.py",
+      "bytes": 37949,
+      "sha256": "acb3fb009b0f83fcec0635b8cbb3ef8d30a587d0c74682a0cdcb03494b73c289"
+    },
+    {
+      "path": "adapters/bonsai_space_authoring.py",
+      "bytes": 29433,
+      "sha256": "fe96cbd533731ba228a6d906827bbc25d99c0c587b318581c44b474311f2a711"
+    },
+    {
+      "path": "adapters/free_space_distance.py",
+      "bytes": 16156,
+      "sha256": "a18421b6db16c83484dee59f88fe7633348c737bc6f573156bb7b9b85bca5732"
+    },
+    {
+      "path": "adapters/free_space_evidence_package.py",
+      "bytes": 45848,
+      "sha256": "aca49a8c0242a29c5cf2fc54376dfcfdcd887514612837ebabd3447ee44fe6d0"
+    },
+    {
+      "path": "adapters/ifc_analysis_geometry.py",
+      "bytes": 12081,
+      "sha256": "d364ccb9f73ffab75b0eabb6fca18c974da4e9126408a4c09880bd461e3ff5d7"
+    },
+    {
+      "path": "adapters/ifc_bonsai.py",
+      "bytes": 82855,
+      "sha256": "d140e94bdf5bca7391c7d345ed65ceb42aa2cd0f6485840f884f7725ec21fdba"
+    },
+    {
+      "path": "adapters/ifc_local_trend_geometry.py",
+      "bytes": 64295,
+      "sha256": "bab8f7273b7c69ff7900b64dfa498d81bcdb70094f16389a03665fcbe834347f"
+    },
+    {
+      "path": "adapters/ifc_wall_direction.py",
+      "bytes": 6588,
+      "sha256": "f762668550c3049f509e19c2bd9338b149ac635db2ad792ef08da14bd0bc3be0"
+    },
+    {
+      "path": "adapters/rhino_visualarq_grid.py",
+      "bytes": 4615,
+      "sha256": "fdc8b6e0bdec3fd0ab98c990fa7bee5aed51d6ed5fc3e2dc2b10e11f0864134a"
+    },
+    {
+      "path": "adapters/rhino_visualarq_source.py",
+      "bytes": 8933,
+      "sha256": "91f2bdb9f1cdb9712c1a68e5c5d3f143f33cb7fa0201ea7d9079a930a6f0e3c4"
+    },
+    {
+      "path": "adapters/svg_scene.py",
+      "bytes": 63922,
+      "sha256": "d56851c08457801d19fd7c139a81a3b68c61cba501d8d7281f5dd87bde3cc0fb"
+    },
+    {
+      "path": "docs/project/evidence/wall-direction-3d-fallback-20261204.md",
+      "bytes": 4546,
+      "sha256": "cce4b64c03d8dc2845db94160e051cc8ae60a016c2e5b0583d47d908e48f9224"
+    },
+    {
+      "path": "features/__init__.py",
+      "bytes": 1908,
+      "sha256": "17f8ca637da7e963be162ad52dd3e82e0514657afc24b4849017cc9b550d7ec8"
+    },
+    {
+      "path": "features/_analysis_domain_handoff.py",
+      "bytes": 31667,
+      "sha256": "e816a6367eaf512b8db4b003b1faa61ea035b5311aba42a7fd389e9373e69c10"
+    },
+    {
+      "path": "features/_authored_group_inventory.py",
+      "bytes": 4108,
+      "sha256": "61d45a6160b49ab5393662f1cd475ff765019f22f9799baa1a0c99afaa68a97e"
+    },
+    {
+      "path": "features/_semantic_enclosure.py",
+      "bytes": 31489,
+      "sha256": "4e7e8c4dd1af5e01b38d13f46636278238472111ceae2a6e17e0d43463f08fd0"
+    },
+    {
+      "path": "features/affordance/__init__.py",
+      "bytes": 1499,
+      "sha256": "468ab08030719f8a56c3d8b0c907c51dd086c4175b57d61bd4dfeaf909329660"
+    },
+    {
+      "path": "features/affordance/continuous_conflict.py",
+      "bytes": 19695,
+      "sha256": "17770fe7ba79f55afe9f1d2bf23742f9cc300a5d98beb40f7da2bb2c7df2f424"
+    },
+    {
+      "path": "features/affordance/evaluator.py",
+      "bytes": 28449,
+      "sha256": "4587e3a412e18f8197be444e94bb98e01246d238fe1b678d7adba39272a19b6e"
+    },
+    {
+      "path": "features/affordance/geometry.py",
+      "bytes": 2763,
+      "sha256": "e198c75480a624d103b51c780cce5a52f2ad979dbfe94442fb231e3aadc64a07"
+    },
+    {
+      "path": "features/affordance/grid_backend.py",
+      "bytes": 19579,
+      "sha256": "6db30db0359a57a2989dbc718b8f77585577c8691d6b4df3b339b5e103dc4547"
+    },
+    {
+      "path": "features/affordance/models.py",
+      "bytes": 9572,
+      "sha256": "91907cea15ee0d414f6d3f8a5feabf833e58815a4541ad8deab18793cde9094e"
+    },
+    {
+      "path": "features/affordance/profiles.py",
+      "bytes": 3081,
+      "sha256": "23e1ad0a30f6dfd80dfdbb7ff15e4b7dc1651d9e7c4b949e69adfff673766434"
+    },
+    {
+      "path": "features/affordance/visualization.py",
+      "bytes": 18202,
+      "sha256": "2f0e5f8f35709fe2a7644aa2eae8fd658f6eb3de5fd676f0edbb5588f0c20f50"
+    },
+    {
+      "path": "features/analysis_requests.py",
+      "bytes": 45892,
+      "sha256": "e675f90525eb5a29b911ab42ca74f9c43e4e081293f4947419cb6cf762bb5244"
+    },
+    {
+      "path": "features/analysis_substitute_discovery.py",
+      "bytes": 21819,
+      "sha256": "a7b5faae4b99fe687df716235d1996bd499631a55eff51b6bf3be1cc47fb368f"
+    },
+    {
+      "path": "features/analyzer.py",
+      "bytes": 38700,
+      "sha256": "dc5c3d11794fd89d65bcfb826b6eac52e073d8aaf77f00f825bf10603586b93f"
+    },
+    {
+      "path": "features/boundary_evidence.py",
+      "bytes": 27079,
+      "sha256": "cc7d161b90b8d1a2b51515861f62aeb221b1076c65ffa69f9783fc6642a46e3f"
+    },
+    {
+      "path": "features/cache_paths.py",
+      "bytes": 9163,
+      "sha256": "e0f9744f0d9c6ef94d7350400f6a14bf19b0a779eb369d5750e617feb275394e"
+    },
+    {
+      "path": "features/cache_store.py",
+      "bytes": 63907,
+      "sha256": "91122aed1b40422dfa443ba1f4a5d40502d512976f3029880e85390fadd63b75"
+    },
+    {
+      "path": "features/canonical_layout_contract.py",
+      "bytes": 29718,
+      "sha256": "164fdeb8d367b824a3a06b8f590490f0ab440aec64b009266ecc94d2d0f44b59"
+    },
+    {
+      "path": "features/canonical_layout_geometry.py",
+      "bytes": 7266,
+      "sha256": "c374d4386bd21cf09a79b8037db9d0129b85972a35846fbcdf17ac3b5f10656a"
+    },
+    {
+      "path": "features/column_grid.py",
+      "bytes": 27457,
+      "sha256": "c91ff70cbb79161f9f48c781178f0b2df55bc8b5ae8a0012838bb44967515430"
+    },
+    {
+      "path": "features/confirmed_analysis_scope.py",
+      "bytes": 19317,
+      "sha256": "47dd8758ab19d0d4beab0e9b5bf9c95a859efbcbb3c4b26c4ba50fba139e7165"
+    },
+    {
+      "path": "features/current_scope_entry.py",
+      "bytes": 15274,
+      "sha256": "ce1091064d3ab112c5961b3b50fb43729b38c806d109ba570c9b30c70f3eeb7f"
+    },
+    {
+      "path": "features/discrete_space_field.py",
+      "bytes": 14529,
+      "sha256": "73dc07868b583097c5774a530b050b615505bda8c9f98ce2bf44855d2441ecbd"
+    },
+    {
+      "path": "features/entities.py",
+      "bytes": 12127,
+      "sha256": "fd5e79f5c835692af8e817e7ebc7369e55696a501d8360cdde0aecb0764c44da"
+    },
+    {
+      "path": "features/evidence_package_parameters.py",
+      "bytes": 25866,
+      "sha256": "f12c178dc2165c4023464c64d086a4626d9f11e4cd047b47d0d664cb8265a5dc"
+    },
+    {
+      "path": "features/evidence_package_storage.py",
+      "bytes": 18962,
+      "sha256": "6044c5589c40d994c7bc21106ca67971ceadd94206670ca792c3d4e22d7e7687"
+    },
+    {
+      "path": "features/field_core.py",
+      "bytes": 99163,
+      "sha256": "46da4ca29d6b9f4e9ec97d179a8713853436ab396b9c56bc7ad5067030b2e61b"
+    },
+    {
+      "path": "features/free_space_evidence_package.py",
+      "bytes": 22814,
+      "sha256": "fbf01ddb4f29b3982192ca03ab400ee650dfd9b420dbe42c8d47a2d5c257694b"
+    },
+    {
+      "path": "features/free_space_field.py",
+      "bytes": 22633,
+      "sha256": "30b7d973307e57efb4ff673c50326dffef5f67894727c254a5c82793f4e602f2"
+    },
+    {
+      "path": "features/furniture_frame.py",
+      "bytes": 5706,
+      "sha256": "1ccb5276bb644e481ee410cbcbd89b83bd8134387470be46c2ec0f35b2e07f36"
+    },
+    {
+      "path": "features/geometry_substitutes.py",
+      "bytes": 6239,
+      "sha256": "f699f490dd0dda8f181c5e6715d8d52645066ec150a44b5126ce9ab655a20a67"
+    },
+    {
+      "path": "features/geometry_views.py",
+      "bytes": 37444,
+      "sha256": "fea415088859dbde966a5180f9712e8e096febb7ddd2876a90a9fdf1888e3cc5"
+    },
+    {
+      "path": "features/grid_position_atlas.py",
+      "bytes": 25528,
+      "sha256": "04d6593edd9e1c1c8519b5697916ee0f7dd76c63b313510ea9d1bc578e610df3"
+    },
+    {
+      "path": "features/grid_position_peer_recurrence.py",
+      "bytes": 10992,
+      "sha256": "c08bc05627b776090f68ae286fad9a085a6b33454c98dafa4661fb4df495afd9"
+    },
+    {
+      "path": "features/grid_position_recurrence.py",
+      "bytes": 26515,
+      "sha256": "be4381411b97643d239d53f124ae0dd4bf70d85b9c096a19d0295cf39b6868e1"
+    },
+    {
+      "path": "features/grid_position_rooted_gaussian.py",
+      "bytes": 8763,
+      "sha256": "81657e1a699532eba26205c6989899ff5b0e16f4f1d6c346e31c05b332c5a8ee"
+    },
+    {
+      "path": "features/group_axis_output_ports.py",
+      "bytes": 18819,
+      "sha256": "c6a63a6db5105253a2821d9620e926aac0ae6f0f3802ddd2cfcb2face9dc637d"
+    },
+    {
+      "path": "features/group_axis_potential_field.py",
+      "bytes": 77883,
+      "sha256": "f622d88d9e7dc3718053846fe3c69d1a466f321b7d45fdf0ac1b062a3bd70dca"
+    },
+    {
+      "path": "features/group_distance.py",
+      "bytes": 93942,
+      "sha256": "16e57d2a6f86f316881355014dcc0798b44720c68b1fa6cef40c551affb74918"
+    },
+    {
+      "path": "features/group_distance_evidence_package.py",
+      "bytes": 85728,
+      "sha256": "a1422fd5ab70931a4204d0d200a5b23f1bd65e1bed50e5ee15ad9e88738ce53c"
+    },
+    {
+      "path": "features/group_distance_output_ports.py",
+      "bytes": 28289,
+      "sha256": "d67f7a07b3443d756b53c295fb6b6dcf8408a284826d4cd643a7f0dbd46de692"
+    },
+    {
+      "path": "features/group_distance_repair.py",
+      "bytes": 63444,
+      "sha256": "ef137d6bdd39eba8f83c40d72f1bb4d42515ea5ce6543e951056c56df61fecff"
+    },
+    {
+      "path": "features/group_field_hierarchy.py",
+      "bytes": 30036,
+      "sha256": "4406ba7e2400fd54bda67bd5aae9adb931c909723b640aada1e290b773a38390"
+    },
+    {
+      "path": "features/group_form_scale.py",
+      "bytes": 39249,
+      "sha256": "678cb339e5abdc9363fa5413b07f84081c0cf337d89c6424edc669dbe242ca2a"
+    },
+    {
+      "path": "features/group_form_scale_evidence_package.py",
+      "bytes": 61474,
+      "sha256": "17b265c26cdc591a0b113ba6bd9fa0908f9a30cf607ed8f2a53c54ee6ec60f8d"
+    },
+    {
+      "path": "features/group_form_scale_scene_input.py",
+      "bytes": 10674,
+      "sha256": "a2f0dfc429726092ab497aaa056702773966719891bdc6eceaf81eb083b09633"
+    },
+    {
+      "path": "features/group_form_scale_v4.py",
+      "bytes": 30293,
+      "sha256": "b7a66c776dd3b52aa2326e33fff20c83ba9cd163f40cb463d69370aca18c2a0a"
+    },
+    {
+      "path": "features/group_form_scale_v5.py",
+      "bytes": 28017,
+      "sha256": "65c451b54797824b27aa97f188802ca48ba95041b297679a6a468902e5efc921"
+    },
+    {
+      "path": "features/group_form_scale_v6.py",
+      "bytes": 2887,
+      "sha256": "9be427d8cb420c69e95daae284fb1c88f1f7b0d62fe6261958414c8ec38f8007"
+    },
+    {
+      "path": "features/group_form_scale_v7.py",
+      "bytes": 17227,
+      "sha256": "11b99133e8147238ebc5c18ed7d2274cd53615f2f9e3325d4e33c576ed6f7919"
+    },
+    {
+      "path": "features/group_geometry_relation_field.py",
+      "bytes": 10379,
+      "sha256": "20b4b67466f694dbc4bb90b73724f43976d7b50989249d12ec1d005b13feb286"
+    },
+    {
+      "path": "features/group_grid_alignment.py",
+      "bytes": 37551,
+      "sha256": "9fb7c57b924942b7e55b0c672b15272b4b28da161b6b3c95f80b207334513bfc"
+    },
+    {
+      "path": "features/group_grid_alignment_evidence_package.py",
+      "bytes": 22511,
+      "sha256": "90b8fc5d24f401d913cfd875044a637921802f0857d90770ee3f22f75773682f"
+    },
+    {
+      "path": "features/group_grid_alignment_processing.py",
+      "bytes": 22582,
+      "sha256": "d4fb4eb5f7a7d2549bb1879722e3344fa7a5d68d587f64fef4faa94b8ceab1f8"
+    },
+    {
+      "path": "features/group_local_trend_adaptation.py",
+      "bytes": 46784,
+      "sha256": "addbbf933ce229a2eab83422db46fa12f626316e89df25843b69ab746e56de4c"
+    },
+    {
+      "path": "features/group_local_trend_evidence_package.py",
+      "bytes": 20902,
+      "sha256": "2cd14ae1fd474515161cbc14a36beef57a0c46b5a0bace8223bc38993e208d26"
+    },
+    {
+      "path": "features/group_local_trend_inputs.py",
+      "bytes": 18217,
+      "sha256": "939949b0c75e865a76ef83a8397e77a3fcdbed6a5e2a2a045d5886dceb950f80"
+    },
+    {
+      "path": "features/group_local_trend_numerics.py",
+      "bytes": 11368,
+      "sha256": "e3f96ef50c3b42643be9a797a83684a64ac3276c51a2bff80c959a3b49dc446e"
+    },
+    {
+      "path": "features/group_local_trend_publication.py",
+      "bytes": 17564,
+      "sha256": "3a82d2f8af87ed1e352c0a7976a773ab1db4b1166f76969f183f51d05e023b04"
+    },
+    {
+      "path": "features/group_local_trend_storage.py",
+      "bytes": 20285,
+      "sha256": "c2e9fc5d2c4731add9a51a0f366eb15ab72fb86e31a10e11fb5ad95355927571"
+    },
+    {
+      "path": "features/group_local_trend_wall_geometry.py",
+      "bytes": 25190,
+      "sha256": "12fefb74a5e2e8026a2167155b1869d05ed3de25f471e16fa9d111ad6896bbe7"
+    },
+    {
+      "path": "features/group_local_trend_wall_numerics.py",
+      "bytes": 19217,
+      "sha256": "cf54183af3f222eed1f93c598854b81390d85c7abb92c393c1ac1b9520b5a721"
+    },
+    {
+      "path": "features/group_self_description.py",
+      "bytes": 44810,
+      "sha256": "e4cf798bd9849be1a986b36b6d97a565a08d46e023a055e27d4364e0ddf22073"
+    },
+    {
+      "path": "features/group_trend_alignment_field.py",
+      "bytes": 7699,
+      "sha256": "84511c96d48ec1d0d6509807535a75459afbccc52d745bd55ca9e7a4ef127293"
+    },
+    {
+      "path": "features/layout.py",
+      "bytes": 4194,
+      "sha256": "3fce9e57c5fe9127b70c72569f61b7c7ea230228f4beea48e4f05c03f5b3f077"
+    },
+    {
+      "path": "features/mass_patch_collection.py",
+      "bytes": 8324,
+      "sha256": "a55aca86eb56ac372a3a51534437ca357e2e94a4baaaf4e692a2eecf9ffebb0e"
+    },
+    {
+      "path": "features/mass_patch_cuboid_cover.py",
+      "bytes": 31356,
+      "sha256": "4ca054874d2e7ecceb405c8e09e3625c9d64aee2701b3789b85a50dc1b28c8fd"
+    },
+    {
+      "path": "features/mass_patch_generation.py",
+      "bytes": 56352,
+      "sha256": "b22ff4043169a99574a490b6f679851c20cefe7417e6b8f4cfd7a215ed285fa8"
+    },
+    {
+      "path": "features/math_utils.py",
+      "bytes": 1572,
+      "sha256": "18061f2091f483088371b2cda1a7cdd4979fa0e84ab69ff58b7f5aeb49c860d8"
+    },
+    {
+      "path": "features/neutral_scene_views.py",
+      "bytes": 60664,
+      "sha256": "95bb2e898340f39c30cad601fb5f33ba8a574eb71f869fa9440dc7237149a005"
+    },
+    {
+      "path": "features/output_port_cache.py",
+      "bytes": 36127,
+      "sha256": "bbd1b59f5e02ce655c15a0691e5f2b3af47502b51b0f5d0f2b69d57b15a3c7d4"
+    },
+    {
+      "path": "features/package_analysis_context.py",
+      "bytes": 6747,
+      "sha256": "7d71244ebb65890e44f8e9ced9e5d6fb61f195f7cc58be2482c46e106f4e8b47"
+    },
+    {
+      "path": "features/position_grammar.py",
+      "bytes": 22887,
+      "sha256": "84f9d650318b0e2e59ada5612f33b878f39f8f3f80627de0ffcd35597e9657d9"
+    },
+    {
+      "path": "features/rhino_block_mapping.py",
+      "bytes": 8932,
+      "sha256": "05cd926129ed061cc5804bd606ad15a2cc4625f13d272644503ecbfb9d01ae46"
+    },
+    {
+      "path": "features/room_analysis_model.py",
+      "bytes": 13848,
+      "sha256": "77daf662f9ad1edcd1170e4fc815edf2970e8cb1f99d7f53f21f29c304ebb77f"
+    },
+    {
+      "path": "features/scene_contract.py",
+      "bytes": 43189,
+      "sha256": "0e9ebe2512d3d8aa1af4dabb39258bb4e8bedf1bc4b4e01b9e60df6db8d33600"
+    },
+    {
+      "path": "features/scene_evaluator.py",
+      "bytes": 458995,
+      "sha256": "3cfa8a60b59c80198d3df4d69c0ffa5a7f4fa93595b83d28d6f6d8dc49445697"
+    },
+    {
+      "path": "features/scene_grid_gaussian_position_processing.py",
+      "bytes": 10627,
+      "sha256": "f0f91eba13d8825e8733d544233c0b0d9c553a120ad27a3f36654f61386fbd33"
+    },
+    {
+      "path": "features/scene_grid_peer_position_processing.py",
+      "bytes": 21447,
+      "sha256": "e7b7836e95af4cecf05a73a22133c3d4d4bdf979201fd9a6fa8f91da8954b7af"
+    },
+    {
+      "path": "features/scene_grid_position_processing.py",
+      "bytes": 22973,
+      "sha256": "33208a6e79f6f897e536ba98116bb1d3c1c17936b583d01a62b84aa6494d2f40"
+    },
+    {
+      "path": "features/scene_grid_relation.py",
+      "bytes": 7571,
+      "sha256": "22d40baac129006e1942fe6508fbd07a63ca595bd8541e1457ad00c063848647"
+    },
+    {
+      "path": "features/scene_grid_relation_evidence_package.py",
+      "bytes": 24725,
+      "sha256": "1dc0ae24ffc85aa0edd583391a21b879ff6c5c47c2ec232784cf2c219bd1d3c8"
+    },
+    {
+      "path": "features/scene_inference.py",
+      "bytes": 92683,
+      "sha256": "2c38590454194b11a4a7d01d1f53965aa861927e2bee3ab6ff059161988e31ec"
+    },
+    {
+      "path": "features/scene_loader.py",
+      "bytes": 24283,
+      "sha256": "265d79188fd0f03f4e37d19df3f13b8c8df8f6fd64e98a9322403fc77dc17b76"
+    },
+    {
+      "path": "features/schema.py",
+      "bytes": 4282,
+      "sha256": "48dda00849dfc1fa4236e95acf4948a73dd484a35184f62020b0348504f38c3d"
+    },
+    {
+      "path": "features/section_views.py",
+      "bytes": 22370,
+      "sha256": "05596cf673ad1b2cf9e2223a1f74c44353d3e9010cc94457bef0e4fe2a31f306"
+    },
+    {
+      "path": "features/space_field_adapter.py",
+      "bytes": 6412,
+      "sha256": "f46e81e7e03b05f62f7d91612ab4377439695f4eb35c79580d6c9ad6231924be"
+    },
+    {
+      "path": "features/space_field_visualization.py",
+      "bytes": 7510,
+      "sha256": "a381981eae29426539d3debc1dd191bcf090b660fa9f79c65e8c8b63aacc7e2c"
+    },
+    {
+      "path": "features/substitute_contract.py",
+      "bytes": 5095,
+      "sha256": "bec0fbddc9b4e00a8f89fec9231e761c49152d4d09630980484f1c934c3b6689"
+    },
+    {
+      "path": "features/svg_affordance_baker.py",
+      "bytes": 1751,
+      "sha256": "36d36860e94f325622794cdd3275b809103e93a703dfb87fa9f8d126811bc84c"
+    },
+    {
+      "path": "scripts/design/group_level/capture_group_local_trend_real_model.py",
+      "bytes": 16809,
+      "sha256": "af81b85607b2b4488d695a02ab21cf9fe53463d98a008678e715097ee94b9cf0"
+    },
+    {
+      "path": "scripts/design/group_level/d6_b1_experiment.py",
+      "bytes": 35069,
+      "sha256": "2bd25395160cc9bacc55b231bb404089d5e01f85ddcf4f1c40b0a31bafdf96bb"
+    },
+    {
+      "path": "scripts/design/group_level/d6_b1_r2_gate.py",
+      "bytes": 17085,
+      "sha256": "80ba2f0df7758010b10883967205ff42b74110092db18ad1e6d1bc281d50f369"
+    },
+    {
+      "path": "scripts/design/group_level/form_scale_display_semantics.py",
+      "bytes": 9922,
+      "sha256": "86e5d5ab5174f76ab98fe25f21eb1b81dd42016e4c25e2fc730e1d506249a0d7"
+    },
+    {
+      "path": "scripts/design/group_level/form_scale_plan_geometry.py",
+      "bytes": 15706,
+      "sha256": "6d97e5d41cae6be79440519c03073409a32426d536a06fea8fd8279e47c00e0d"
+    },
+    {
+      "path": "scripts/design/group_level/group_local_trend_body_proof.py",
+      "bytes": 8516,
+      "sha256": "cf117948909a5900c9036e8aefc92d4e88b8e7c9e39ab2e8052c3dd03a49d30f"
+    },
+    {
+      "path": "scripts/design/group_level/group_local_trend_real_worker.py",
+      "bytes": 14094,
+      "sha256": "5aaf38ef0e53186da8efd4503dcfd39c696dfbe252d1fbad9f4ec62c1b1923fd"
+    },
+    {
+      "path": "scripts/design/group_level/group_local_trend_saved.py",
+      "bytes": 38709,
+      "sha256": "e0d13ad458ad8e3442e4baca4b39108cfef5ce49e467d012e6459368a7da4c73"
+    },
+    {
+      "path": "scripts/design/group_level/plot_group_form_scale_plan.py",
+      "bytes": 37682,
+      "sha256": "a28b8773ee450ebb147e954a92c5974db666e6a4f09a917f1689a285ac08ffb2"
+    },
+    {
+      "path": "scripts/design/group_level/plot_group_form_scale_results.py",
+      "bytes": 34207,
+      "sha256": "9189831b93ac4c312f40c2c9500df5961e35983a681c9e4ef81b9d25b5f322e9"
+    },
+    {
+      "path": "scripts/design/group_level/probe_grid_position_rooted_reference.py",
+      "bytes": 24474,
+      "sha256": "fd1d2e4a6d53ae11e67e3296608a3c064fa834c758f020867c97af508892bb63"
+    },
+    {
+      "path": "scripts/design/group_level/probe_grid_rooted_gaussian.py",
+      "bytes": 10440,
+      "sha256": "85f2fa053ad5a7e3c7bbfd3335037992ee728a7135832b0bc80c9de7752c9334"
+    },
+    {
+      "path": "scripts/design/group_level/probe_group_form_scale_sampling.py",
+      "bytes": 13558,
+      "sha256": "0e95ec58d43a99254548d464ec838eb1950294db5014fcd295e1db3af9ae17f6"
+    },
+    {
+      "path": "scripts/design/group_level/probe_group_form_scale_shape_stability.py",
+      "bytes": 12632,
+      "sha256": "ce9f8bfc73811033a6a121322b4bc0e551172fe6b83cec58024d6a6878c2fea2"
+    },
+    {
+      "path": "scripts/design/group_level/probe_group_form_scale_surface_moments.py",
+      "bytes": 18575,
+      "sha256": "24fa37d3277fa7cd4d1113767f0bead5c864663552ae8fe2836d60b0a61d6821"
+    },
+    {
+      "path": "scripts/design/group_level/render_group_axis_potential_preview.py",
+      "bytes": 47386,
+      "sha256": "e3f893c257095684496f473f2243438cb0995595695c20c3c0dff19a8a9c2114"
+    },
+    {
+      "path": "scripts/design/group_level/render_group_distance_blender.py",
+      "bytes": 50697,
+      "sha256": "dd3c4fdef88522c538c280336469cea0416e43213010fb74f0a40500b38957ff"
+    },
+    {
+      "path": "scripts/design/group_level/render_group_distance_preview.py",
+      "bytes": 26533,
+      "sha256": "3e863929207b4c70ab8715c5e489692c2c7cf5006d77f339e4840a5d1eb39bfd"
+    },
+    {
+      "path": "scripts/design/group_level/render_group_geometry_relation_field_ifc.py",
+      "bytes": 26435,
+      "sha256": "72b1d44293caba3b8040919d7b67212aa766947186b0758af8642d1251aae582"
+    },
+    {
+      "path": "scripts/design/group_level/render_group_level_blender.py",
+      "bytes": 7767,
+      "sha256": "b4e5a8a2610e582bbdb16b439e3c1b8a1eb4159254e6e6cb6b315e679fec8890"
+    },
+    {
+      "path": "scripts/design/group_level/render_group_local_trend_preview.py",
+      "bytes": 27105,
+      "sha256": "3e07c61db00dafed577dce22c9b13c519d21262f2f4ad3aaf1b2a21e7039810d"
+    },
+    {
+      "path": "scripts/design/group_level/render_group_local_trend_real_summary.py",
+      "bytes": 19469,
+      "sha256": "c435946b46e18f80aaee59f6b393e4435e5682bdf40f241c37012aaee658bf9c"
+    },
+    {
+      "path": "scripts/design/group_level/render_ifc_three_group_smoke.py",
+      "bytes": 15647,
+      "sha256": "3f57f7a8378255147c845717ca0289ab213044cfc50ac6dcdd6e1e776e3808d2"
+    },
+    {
+      "path": "scripts/design/group_level/render_seed_evidence_layers.py",
+      "bytes": 15023,
+      "sha256": "c622c3750fa883c57caa0204dffc4f5d7c12ef28bff5dcd8580b2714b4be16d2"
+    },
+    {
+      "path": "scripts/design/group_level/render_trend_direction_probe.py",
+      "bytes": 10514,
+      "sha256": "210db8c0491a21a303c1ef16f0730a1331603519f926d340a9a542bd2275632a"
+    },
+    {
+      "path": "scripts/design/group_level/render_trend_substitute_contract_parity.py",
+      "bytes": 10218,
+      "sha256": "2965f32aad4eef923ab67970f8b3c3c675f069a4adbd0ae048d9c731ccd4962e"
+    },
+    {
+      "path": "scripts/design/group_level/render_wall_direction_body_replay.py",
+      "bytes": 15073,
+      "sha256": "95e026bcf6cb7ede3fe75a4044a9a9ed691caf24931f88d85ab0f7c9d450f554"
+    },
+    {
+      "path": "scripts/design/group_level/replay_evidence_package_readback.py",
+      "bytes": 11619,
+      "sha256": "2fb99474663513d3476dfccc52e50f4f9f23b28db970fded1af4109fb9c74a47"
+    },
+    {
+      "path": "scripts/design/group_level/run_field_fixture_replay.py",
+      "bytes": 10545,
+      "sha256": "f95ddc6c1b0ee92d972738dbd2bb37edf63feb02d18d405cc7ded59c27cf14c8"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_attribution_field_slice.py",
+      "bytes": 9124,
+      "sha256": "e3fe40b632aaa9ff3073ac4a9966ea5b2f34a93494ba46bb483960086aa56e42"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_attribution_protocol_followup.py",
+      "bytes": 12741,
+      "sha256": "72a9ff21316601fc54b4d0079f602305f92c30e0b1ad56d85a43ac40cc099e36"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_axis_distance_modulation_ifc.py",
+      "bytes": 24564,
+      "sha256": "e89540dd5d4f0902e7c987bf1f47cff888ffa16cdce8318f4307f783a8eafbcf"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_axis_potential_ifc.py",
+      "bytes": 21132,
+      "sha256": "dadde2b93804cda40c09febf3858175451157a0803191da3164cc20472dca497"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_axis_potential_ifc_replay.py",
+      "bytes": 15601,
+      "sha256": "a9be755fe839d545aa3d66dcb2c825b0d376513affb1d796c315b0f6699bb590"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_axis_relation_ifc.py",
+      "bytes": 15727,
+      "sha256": "52a256e2e55dfcd08336a3aca11e45cbce730abbbe2ad892d221d5a304ffabfe"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_candidate_recipe_diagnostic.py",
+      "bytes": 12835,
+      "sha256": "02c7362079e07289c74af0f7206571c01667864c0b434121b2320224ba703d1d"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_distance_decay_ifc.py",
+      "bytes": 59499,
+      "sha256": "47402ec89d3c36c91e9c97056128252e5089848e5155eb68b76cbc6e1022a981"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_distance_evidence_package.py",
+      "bytes": 10063,
+      "sha256": "03a1d53d707e1870c9c2bc0cc4d999bf0536f4e04127c769db03cb3cd664a6a4"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_distance_free_space.py",
+      "bytes": 20465,
+      "sha256": "9e0bb5561b4901f9f6cb0c8397bc8ad46221603bb54de2c20a509f09f9fafdb7"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_distance_global_source.py",
+      "bytes": 3293,
+      "sha256": "b5b368d80f09a86b7ea88cc3daf626ca7d4aeab7d2e8ca65fb1690f57c61ddba"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_distance_ifc.py",
+      "bytes": 49575,
+      "sha256": "3270fee9ab607f54e626c7839b367bd0622d45db439f220c04a5a1760cc05c9a"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_distance_linear_comparison_ifc.py",
+      "bytes": 14608,
+      "sha256": "a20a7fa3017a3528f21fa0974747ff006c790790e37acac0ba815146e5b578bc"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_distance_processed_ifc.py",
+      "bytes": 19702,
+      "sha256": "3c16ef7a873360b58fd8f4074472e60f7d18cd69401af759ec865eb36e2dc7a3"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_distance_route_repair.py",
+      "bytes": 2484,
+      "sha256": "d2059fe1292cfdac8baf8a8b72e5e9d004f7b76f938f7e9e3a5d33582a2e7ba2"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_evidence_actual_recompute_ifc.py",
+      "bytes": 17767,
+      "sha256": "0d6fa6c146695a72ee0c0083814e5aeb32ca59ef9d362c7f4a714c743c23b0af"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_evidence_freshness_ifc_diagnostic.py",
+      "bytes": 18212,
+      "sha256": "622d1853183eb1476814871f8c323b7d892eab030899dea3e75f8b26c569324d"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_field_hierarchy_ifc.py",
+      "bytes": 23580,
+      "sha256": "d8766687481dad7b0cf8c7235e791756ac6274c047bdc481a31084da46c7095f"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_form_scale_ifc.py",
+      "bytes": 51110,
+      "sha256": "fdaa830aa14baf697b1bfcfd596550545c1071729093492caf743d54c7da25f2"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_grid_alignment_ifc.py",
+      "bytes": 35606,
+      "sha256": "9ed6d2fd128810a96aea62052b9c7b09c4ca19dce1b87f5ab679824d6934e0db"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_level_followup_probe.py",
+      "bytes": 45883,
+      "sha256": "e2a301608ab805aa10d5015675699c8bfc1c4e58372a19dba667a006f5149cf3"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_level_probe.py",
+      "bytes": 21602,
+      "sha256": "42d40d85d79e8f5a4a9c3397456f0076161bcb5b114fd2bd351fdcffbc876669"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_local_trend_ifc.py",
+      "bytes": 21120,
+      "sha256": "2ec39566205f35ffb269dc2567349ab9bb1f9f4e62488052b247b734a95cd352"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_local_trend_real_model.py",
+      "bytes": 2458,
+      "sha256": "29c2a3d4752fcc5d49b3014614968c7285482f7b45d438bbd5a157d03f8b6478"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_set_candidate_diagnostic.py",
+      "bytes": 13163,
+      "sha256": "e1868618a8abca7a3d53e3923d506610bb344b3d3fda3fd33c4f8ca821e95a2c"
+    },
+    {
+      "path": "scripts/design/group_level/run_group_trend_alignment_field_ifc.py",
+      "bytes": 20385,
+      "sha256": "20177a1721987a832f6460172bf5d3a3716d75174f82816245ef7d34a6120734"
+    },
+    {
+      "path": "scripts/design/group_level/run_ifc_three_group_smoke.py",
+      "bytes": 18463,
+      "sha256": "a189fa5854bf61212ed5730befafe1dbc791ae0d1028b054d55148a0c1ad061d"
+    },
+    {
+      "path": "scripts/design/group_level/run_inferred_group_candidate_field_h2.py",
+      "bytes": 45659,
+      "sha256": "056fb492776b5db45fd9a215cdaac69d21dc74679c5fa92e5823ea775d28fdf0"
+    },
+    {
+      "path": "scripts/design/group_level/run_inferred_group_candidate_field_probe.py",
+      "bytes": 54271,
+      "sha256": "84befb6539d6fbb44da04dc7d9b1e4e7515f30a7450c6babead55f1146030987"
+    },
+    {
+      "path": "scripts/design/group_level/run_inferred_group_experiment.py",
+      "bytes": 23993,
+      "sha256": "2c4bf0ec03c85be08835d17800ce92367cac5956c07728a7f15eeb2addfa1ec0"
+    },
+    {
+      "path": "scripts/design/group_level/run_scene_grid_relation_ifc.py",
+      "bytes": 43282,
+      "sha256": "8e89758b12a87183060a57fe687e7f290c29fec7937e672a838876b7b28a0f55"
+    },
+    {
+      "path": "scripts/design/group_level/run_seed_candidate_profile_experiment.py",
+      "bytes": 13922,
+      "sha256": "3e7e12a7de5481c34a165ed216f81078884d79af0c95aeec0320581d8082598b"
+    },
+    {
+      "path": "scripts/design/group_level/run_self_description_competition_probe.py",
+      "bytes": 9410,
+      "sha256": "fff2411bc0e4e953f0e6594095d360b2e3d3d3af1c6c340e4df7cdcb33334c47"
+    },
+    {
+      "path": "scripts/design/group_level/run_trend_direction_probe.py",
+      "bytes": 21719,
+      "sha256": "26dcaf3d7e27f12bbd86731aa66fb1de92bd69c39a8d553dba10e139143d5845"
+    },
+    {
+      "path": "scripts/design/group_level/stage_b_fixtures.py",
+      "bytes": 8126,
+      "sha256": "7ac98b11a0ef4b96c3b3acd13e66f32c37dd28d8e3364494ebf6a147e48da64f"
+    },
+    {
+      "path": "scripts/design/group_level/test_trend_substitute_registry.py",
+      "bytes": 4121,
+      "sha256": "8b3fb52c17b824711e853edd4a98a2e3f5d7f68d1c3c2f2d70e4b705159ac350"
+    },
+    {
+      "path": "scripts/design/group_level/trend_substitute_contract_parity_report.py",
+      "bytes": 7624,
+      "sha256": "dfde05bddbb86f79997ffb8e085585a0206e82cef560f22bc6c4bba6a710af64"
+    },
+    {
+      "path": "scripts/design/group_level/trend_substitute_registry.py",
+      "bytes": 2070,
+      "sha256": "2ed8253c2d5c086b1036bb02833e78f690a8bc9faa9ceaa88783ddf17d3927f1"
+    },
+    {
+      "path": "scripts/design/group_level/view_group_form_scale_plan.py",
+      "bytes": 49650,
+      "sha256": "ab20b9011e910c8ba0cc2c894341431141528c6177b1d02201df4dec3e00aaf9"
+    },
+    {
+      "path": "scripts/design/group_level/view_group_form_scale_results.py",
+      "bytes": 66172,
+      "sha256": "8bccb638b1d30d8b1d9dbfc79089ca7e6950d252bd1d2bc5f0213966064e9e99"
+    },
+    {
+      "path": "scripts/design/live_domain/blender_panel.py",
+      "bytes": 15111,
+      "sha256": "c70881156e294e1da450649ff469e9d1f881d643bb1a26bd92a949b8cb4e8ae1"
+    },
+    {
+      "path": "scripts/design/live_domain/capture_real_ifc_wall_domain_blender.py",
+      "bytes": 4652,
+      "sha256": "d587ed13cec0bc24db4ba65b6194c321201b22d5fe875d6f9d882b8a42f2e32d"
+    },
+    {
+      "path": "scripts/design/live_domain/check_live_capture.py",
+      "bytes": 5264,
+      "sha256": "006ca9eeee93d91d0c3c5a43214042f456d62adfef76467626db87c8847e3520"
+    },
+    {
+      "path": "scripts/design/live_domain/run_live_domain.py",
+      "bytes": 6384,
+      "sha256": "5f73818182b4607877ee11eed6f5ab5302439241fe02957c5092d2491900b292"
+    },
+    {
+      "path": "scripts/design/live_domain/run_real_ifc_wall_domain_camera.py",
+      "bytes": 15215,
+      "sha256": "442ef23074de765055dd02dea0b058ea2097020d981d8b0a468ac57fb2a1d789"
+    },
+    {
+      "path": "test/test_blender_analysis_session.py",
+      "bytes": 133940,
+      "sha256": "4adb843fa334d969d9e2a099578b0e2e6da9814540338f94c2aa220d432f832a"
+    },
+    {
+      "path": "test/test_geometry_projection_reuse.py",
+      "bytes": 20508,
+      "sha256": "2680ca2b62e6fa195bc7204c283f1272960225ba558faed2a2a0a3b474269217"
+    },
+    {
+      "path": "test/test_group_local_trend_body_proof.py",
+      "bytes": 5629,
+      "sha256": "8782253fd5cb0495f3ed5e3703a324a657ddfaa8072fe6e5e18994a32d408a14"
+    },
+    {
+      "path": "test/test_group_local_trend_compact_saved.py",
+      "bytes": 14134,
+      "sha256": "477e8071a3d9e75ed10d081fd5cf76c92fa0a5d51830762804c747c7f7c6fd55"
+    },
+    {
+      "path": "test/test_group_local_trend_compact_scope.py",
+      "bytes": 11274,
+      "sha256": "521c419bf0a98aea7e1c48d374c7bda65a106d155447a84876f283b7c506841e"
+    },
+    {
+      "path": "test/test_group_local_trend_evidence_package.py",
+      "bytes": 31700,
+      "sha256": "c434725a8c2a4931a699d900ac825a7f6ec09db5cad13e45378a148b64d4b39b"
+    },
+    {
+      "path": "test/test_group_local_trend_ifc_delivery.py",
+      "bytes": 48346,
+      "sha256": "418b1e8674f9aafc17b4c81ad400cdf65ec2b603bd8dd188665aec56e15127df"
+    },
+    {
+      "path": "test/test_group_local_trend_json_transport.py",
+      "bytes": 2941,
+      "sha256": "ed8f8954c2a6bf3aae40a412d9895ffb477e6d1ddc072788cf629b1ebe629185"
+    },
+    {
+      "path": "test/test_group_local_trend_real_summary.py",
+      "bytes": 5170,
+      "sha256": "c7053489dcec1d508ee2ef8a131346f7461b3f2e1529c7eb0215638e44ebdc38"
+    },
+    {
+      "path": "test/test_group_local_trend_saved_v2.py",
+      "bytes": 13559,
+      "sha256": "d536987c0e40dfc3032d58183ff4af3f1c0f43786a8242b46ddfc2b9254a4a27"
+    },
+    {
+      "path": "test/test_group_local_trend_saved_wall_carriers.py",
+      "bytes": 7101,
+      "sha256": "04e29aae933accfddf4d8e6a163de1965bbcb46f1c0bd35f99be54d29b2d3f27"
+    },
+    {
+      "path": "test/test_group_local_trend_storage.py",
+      "bytes": 13271,
+      "sha256": "10c0d984900b0324537f070eb3cac02f8e02f5980c9851062e934a19f3ec3781"
+    },
+    {
+      "path": "test/test_ifc_wall_surface_pca.py",
+      "bytes": 8054,
+      "sha256": "5bcdf1409fd2e24638fac8002a70d594d9c0fdc30bfe7ad20e35ecaefde769e1"
+    }
+  ]
+}

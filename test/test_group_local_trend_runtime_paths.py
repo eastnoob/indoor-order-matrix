@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
+from argparse import Namespace
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 
 import pytest
 
-from ..scripts.design.group_level import capture_group_local_trend_real_model as capture
-from ..scripts.design.group_level import run_group_local_trend_real_model as runner
+from scripts.design.group_level import capture_group_local_trend_real_model as capture
+from scripts.design.group_level import local_trend_intent_preflight as intent_preflight
+from scripts.design.group_level import run_group_local_trend_real_model as runner
 
 
 def _runtime_files(tmp_path: Path) -> tuple[Path, Path, Path, Path]:
@@ -24,8 +30,50 @@ def _runtime_files(tmp_path: Path) -> tuple[Path, Path, Path, Path]:
     manifest.write_text("[workspace]\n", encoding="utf-8")
     manifest.with_name("pixi.lock").write_text("lock\n", encoding="utf-8")
     intent = tmp_path / "intent.json"
-    intent.write_text("{}\n", encoding="utf-8")
+    _write_confirmed_intent(intent, source)
     return code_root, source, manifest, intent
+
+
+def _write_confirmed_intent(path: Path, source: Path, *, outline=None, plane=None,
+                            status="confirmed", selected_version="v1", result_version="v1",
+                            current_version="v1", candidate_identity="candidate-hash",
+                            binding_identity="candidate-hash", source_override=None,
+                            candidates=None):
+    """Write a compact, internally bound confirmed-domain manifest and result."""
+    source_bytes = source.read_bytes()
+    source_record = source_override or {
+        "path": str(source.resolve()), "bytes": len(source_bytes),
+        "sha256": hashlib.sha256(source_bytes).hexdigest(),
+    }
+    valid_outline = outline or {"type": "Polygon", "coordinates": [[[0, 0], [2, 0], [2, 1], [0, 1], [0, 0]]]}
+    valid_plane = plane or {
+        "name": "Test plane", "origin": [0, 0, 0],
+        "basis": [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "identity": "test-plane", "revision": 1,
+    }
+    candidate = {"id": "S1", "version_id": result_version, "identity": candidate_identity,
+                 "status": "confirmed", "outline": valid_outline}
+    result_candidates = candidates if candidates is not None else [candidate]
+    result = {
+        "status": "active", "attempt": {"status": "accepted"},
+        "selected_candidate_id": "S1",
+        "current": {"status": "active", "candidate_version_id": current_version},
+        "candidates": result_candidates,
+        "provenance": {"frame_id": "frame-1", "request_id": "request-1", "source_revision": "source-rev-1"},
+        "confirmation_binding": {"candidate_identity": candidate_identity, "frame_id": "frame-1",
+                                  "request_id": "request-1", "source_revision": "source-rev-1"},
+    }
+    path.with_name("confirmed_domain_result.json").write_text(
+        json.dumps(result, allow_nan=False), encoding="utf-8")
+    manifest = {
+        "schema": "confirmed-wall-domain/1", "status": status,
+        "source": source_record, "analysis_plane": valid_plane,
+        "selected_candidate_version_id": selected_version,
+        "confirmation_binding": {"candidate_identity": binding_identity, "frame_id": "frame-1",
+                                  "request_id": "request-1", "source_revision": "source-rev-1"},
+        "confirmed_domain": {"provenance": {"request_id": "request-1", "source_revision": "source-rev-1"}},
+    }
+    path.write_text(json.dumps(manifest, allow_nan=False), encoding="utf-8")
 
 
 def test_resolver_uses_explicit_resources_for_nested_workspace(tmp_path):
@@ -38,13 +86,125 @@ def test_resolver_uses_explicit_resources_for_nested_workspace(tmp_path):
     assert default_manifest == (code_root / runner.DEFAULT_MANIFEST_NAME).resolve()
 
 
-def test_capture_preflight_rejects_wrong_source_before_model_load(tmp_path):
+def test_capture_preflight_rejects_wrong_source_before_model_load(tmp_path, monkeypatch):
     """Direct capture validation rejects a relocated IFC before Bonsai can load it."""
     _, source, manifest, _ = _runtime_files(tmp_path)
+    missing_manifest = manifest.with_name("missing.toml")
+    monkeypatch.setattr(intent_preflight, "PINNED_PIXI_MANIFEST", missing_manifest.resolve())
     with pytest.raises(ValueError, match="pinned IFC path"):
         capture.source_fingerprint(source)
     with pytest.raises(ValueError, match="same-directory pixi.lock"):
-        capture._validate_manifest(manifest.with_name("missing.toml"))
+        capture._validate_manifest(missing_manifest)
+
+
+def test_preflight_accepts_a_confirmed_manifest_bound_to_the_exact_source(tmp_path):
+    """A valid manifest resolves only its selected, currently active result geometry."""
+    _, source, _, intent = _runtime_files(tmp_path)
+    expected = {"path": str(source.resolve()), "bytes": source.stat().st_size,
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+    payload, outline, result_sha = intent_preflight.read_intended_domain(intent, expected_source=expected)
+    assert payload["status"] == "confirmed"
+    assert outline["type"] == "Polygon"
+    assert len(result_sha) == 64
+
+
+@pytest.mark.parametrize("case", [
+    "invalid-json", "missing-result", "unconfirmed", "selected-version-missing",
+    "duplicate-version", "current-version-mismatch", "source-path-mismatch",
+    "source-hash-mismatch", "candidate-binding-mismatch", "invalid-outline",
+    "invalid-plane", "invalid-authority",
+])
+def test_preflight_rejects_invalid_intent_contracts(tmp_path, case):
+    """Malformed, stale, unbound, or geometrically invalid intent is rejected."""
+    _, source, _, intent = _runtime_files(tmp_path)
+    expected = {"path": str(source.resolve()), "bytes": source.stat().st_size,
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+    if case == "invalid-json":
+        intent.write_text("{not-json", encoding="utf-8")
+    elif case == "missing-result":
+        intent.with_name("confirmed_domain_result.json").unlink()
+    elif case == "unconfirmed":
+        _write_confirmed_intent(intent, source, status="draft")
+    elif case == "selected-version-missing":
+        _write_confirmed_intent(intent, source, selected_version="missing")
+    elif case == "duplicate-version":
+        _write_confirmed_intent(intent, source, candidates=[
+            {"id": "S1", "version_id": "v1", "identity": "candidate-hash", "outline":
+             {"type": "Polygon", "coordinates": [[[0, 0], [2, 0], [2, 1], [0, 1], [0, 0]]]}},
+            {"id": "S2", "version_id": "v1", "identity": "candidate-hash", "outline":
+             {"type": "Polygon", "coordinates": [[[0, 0], [3, 0], [3, 1], [0, 1], [0, 0]]]}}
+        ])
+    elif case == "current-version-mismatch":
+        _write_confirmed_intent(intent, source, current_version="stale")
+    elif case == "source-path-mismatch":
+        _write_confirmed_intent(intent, source, source_override=dict(expected, path=str(source.parent / "other.ifc")))
+    elif case == "source-hash-mismatch":
+        _write_confirmed_intent(intent, source, source_override=dict(expected, sha256="0" * 64))
+    elif case == "candidate-binding-mismatch":
+        _write_confirmed_intent(intent, source, binding_identity="wrong-identity")
+    elif case == "invalid-outline":
+        _write_confirmed_intent(intent, source, outline={
+            "type": "Polygon", "coordinates": [[[0, 0], [2, 2], [0, 2], [2, 0], [0, 0]]]
+        })
+    elif case == "invalid-plane":
+        _write_confirmed_intent(intent, source, plane={
+            "name": "Broken", "origin": [0, 0, 0],
+            "basis": [[1, 0, 0], [1, 0, 0], [0, 0, 1]], "identity": "bad", "revision": 1,
+        })
+    with pytest.raises((ValueError, OSError, json.JSONDecodeError)):
+        if case == "invalid-authority":
+            intent_preflight.require_authority(" \t ")
+        else:
+            intent_preflight.read_intended_domain(intent, expected_source=expected)
+
+
+@pytest.mark.parametrize("case", ["invalid-json", "source-hash-mismatch", "invalid-outline", "invalid-plane", "invalid-authority"])
+def test_runner_rejects_bad_intent_before_output_or_subprocess(tmp_path, monkeypatch, case):
+    """Intent failures happen before the output directory and native process exist."""
+    code_root, source, manifest, intent = _runtime_files(tmp_path)
+    expected = {"path": str(source.resolve()), "bytes": source.stat().st_size,
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+    if case == "invalid-json":
+        intent.write_text("nope", encoding="utf-8")
+    elif case == "source-hash-mismatch":
+        _write_confirmed_intent(intent, source, source_override=dict(expected, sha256="0" * 64))
+    elif case == "invalid-outline":
+        _write_confirmed_intent(intent, source, outline={
+            "type": "Polygon", "coordinates": [[[0, 0], [2, 2], [0, 2], [2, 0], [0, 0]]]
+        })
+    elif case == "invalid-plane":
+        _write_confirmed_intent(intent, source, plane={
+            "name": "Broken", "origin": [0, 0, 0],
+            "basis": [[1, 0, 0], [1, 0, 0], [0, 0, 1]], "identity": "bad", "revision": 1,
+        })
+    monkeypatch.setattr(runner, "ROOT", code_root)
+    monkeypatch.setattr(runner, "_validate_source_pin", lambda _: expected)
+    monkeypatch.setattr(intent_preflight, "PINNED_PIXI_MANIFEST", manifest.resolve())
+    monkeypatch.setattr(shutil, "which", lambda _: "pixi")
+    calls = []
+    monkeypatch.setattr(runner.subprocess, "run", lambda *args, **kwargs: calls.append(args))
+    output = tmp_path / "rejected-output"
+    authority = " \t " if case == "invalid-authority" else "operator-provided reason"
+    with pytest.raises((ValueError, OSError, json.JSONDecodeError)):
+        runner.run(output, intended_domain=intent, authority=authority,
+                   source_ifc=source, pixi_manifest=manifest)
+    assert not output.exists()
+    assert calls == []
+
+
+def test_capture_rejects_bad_intent_before_blender_import_or_ifc_open(tmp_path, monkeypatch):
+    """Direct native capture preflights intent before importing Blender or opening IFC."""
+    _, source, manifest, intent = _runtime_files(tmp_path)
+    intent.write_text("{broken", encoding="utf-8")
+    expected = {"path": str(source.resolve()), "bytes": source.stat().st_size,
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+    monkeypatch.setattr(capture, "_validate_manifest", lambda path: Path(path))
+    monkeypatch.setattr(capture, "_source_bytes_pin", lambda path: expected)
+    monkeypatch.setattr(capture, "_open_pinned_ifc", lambda *args: pytest.fail("IFC opened before intent preflight"))
+    args = Namespace(output=tmp_path / "existing-output", intended_domain=intent,
+                     authority="operator-provided reason", source_ifc=source, pixi_manifest=manifest)
+    with pytest.raises((ValueError, json.JSONDecodeError)):
+        capture.run(args)
 
 
 def test_runner_rejects_wrong_source_without_creating_output(tmp_path):
@@ -79,7 +239,8 @@ def test_runner_passes_explicit_paths_and_code_root_to_native_command(tmp_path, 
     binary = tmp_path / "blender.exe"
     binary.write_bytes(b"portable")
     monkeypatch.setattr(runner, "BINARY", binary)
-    monkeypatch.setattr(runner.shutil, "which", lambda _: "pixi")
+    monkeypatch.setattr(intent_preflight, "PINNED_PIXI_MANIFEST", manifest.resolve())
+    monkeypatch.setattr(shutil, "which", lambda _: "pixi")
     calls = []
 
     def fake_run(command, **kwargs):
@@ -98,3 +259,52 @@ def test_runner_passes_explicit_paths_and_code_root_to_native_command(tmp_path, 
     assert str(source) in command and str(manifest) in command
     assert kwargs["cwd"] == code_root
     assert "--source-ifc" in command and "--pixi-manifest" in command
+
+@pytest.mark.parametrize("validator", [runner._validate_manifest, capture._validate_manifest])
+def test_manifest_validation_rejects_an_unrelated_locked_project(tmp_path, monkeypatch, validator):
+    """A valid-looking foreign Pixi pair cannot change the authorized runtime."""
+    _, _, main_manifest, _ = _runtime_files(tmp_path)
+    foreign_manifest = tmp_path / "foreign" / "pixi.toml"
+    foreign_manifest.parent.mkdir()
+    foreign_manifest.write_text("[workspace]\n", encoding="utf-8")
+    foreign_manifest.with_name("pixi.lock").write_text("lock\n", encoding="utf-8")
+    monkeypatch.setattr(intent_preflight, "PINNED_PIXI_MANIFEST", main_manifest.resolve())
+    with pytest.raises(ValueError, match="authorized project Pixi manifest"):
+        validator(foreign_manifest)
+
+
+def test_manifest_validation_accepts_the_explicit_main_project_manifest(tmp_path, monkeypatch):
+    """Nested candidate code may use the explicitly selected main project's locked environment."""
+    _, _, main_manifest, _ = _runtime_files(tmp_path)
+    monkeypatch.setattr(intent_preflight, "PINNED_PIXI_MANIFEST", main_manifest.resolve())
+    assert runner._validate_manifest(main_manifest) == main_manifest.resolve()
+    assert capture._validate_manifest(main_manifest) == main_manifest.resolve()
+
+
+def test_direct_capture_script_bootstraps_its_code_root_before_local_imports():
+    """Blender's direct --python execution can import helpers from a nested code root."""
+    script = Path(capture.__file__).resolve()
+    code_root = script.parents[3]
+    bootstrap = """
+import importlib.util
+import sys
+from pathlib import Path
+script = Path(sys.argv[1]).resolve()
+root = Path(sys.argv[2]).resolve()
+sys.path[:] = [entry for entry in sys.path if Path(entry or '.').resolve() != root]
+sys.path.insert(0, str(script.parent))
+spec = importlib.util.spec_from_file_location('direct_capture_probe', script)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+assert module.ROOT == root
+assert str(root) in sys.path
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", bootstrap, str(script), str(code_root)],
+        cwd=code_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+

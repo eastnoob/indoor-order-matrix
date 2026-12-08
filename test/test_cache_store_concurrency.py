@@ -102,6 +102,7 @@ def _worker_real_runner(producer, root, ready, counter, results, version=1):
     if producer == "distance":
         from features import group_distance_evidence_package as owner
         from .test_group_distance import _missing_bundle
+        from .test_evidence_package_output import _package_context
         bundle = _missing_bundle()
         if version != 1:
             bundle = replace(bundle, clearance_policy={
@@ -119,7 +120,9 @@ def _worker_real_runner(producer, root, ready, counter, results, version=1):
         owner.evaluate_group_distance_package = wrapped
         run = owner.run_group_distance_package_from_retained_facts
         model = Path(root) / "layout.ifc"
-        options = {}
+        # Historical facts retain their original queries; give the runner the
+        # explicit plane context required independently of current-scope access.
+        options = {"analysis_context": _package_context()}
     elif producer == "free_space":
         workspace = ModuleType("concurrency_workspace")
         workspace.__path__ = [str(Path(__file__).resolve().parents[1])]

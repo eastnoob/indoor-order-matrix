@@ -1,0 +1,57 @@
+{
+  "schema": "task-10-run07-root-continuity/1",
+  "stage": "prelaunch",
+  "recorded_utc": "2026-12-05T02:34:23.797235+00:00",
+  "workspace": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203",
+  "run": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07",
+  "main_identity": "txxwzmtqtvossoupkmnrkpvmywvzpsty 698dc04686a8a825f045dad11857bae848a04bca",
+  "runtime_freeze": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-run07-runtime-freeze.json",
+    "bytes": 39374,
+    "sha256": "197beb09765b2529392ca1caa5e3c840aeafdb7585e18cfeb3803c8fc8971c2b"
+  },
+  "runtime_files_verified": 198,
+  "helpers": {
+    "task-10-native-audit.py": {
+      "bytes": 26586,
+      "sha256": "6a33a86c62515c5554c6031cf2ce2d1fcf2494a5dfd69de70f21e77a9acd8aab"
+    },
+    "task-10-saved-audit.py": {
+      "bytes": 5804,
+      "sha256": "97514d1f008b8eb41ddf7bd4ecb467a6a9f36dfab0cc245821386cc390fd6ed0"
+    },
+    "task-10-run06-wall-integral-audit.py": {
+      "bytes": 47015,
+      "sha256": "451af684312ede5c933a1abd931f127af38d3799ec12daca74b453d4504ffa5d"
+    },
+    "task-10-freeze-runtime.py": {
+      "bytes": 5818,
+      "sha256": "c693701a731c6cc5818918d79c8bc8fe75ad7355dba6ade7efecf917d4658001"
+    },
+    "task-10-accept-storage.py": {
+      "bytes": 11351,
+      "sha256": "249aea7aab6f52bd51f82131ec54c3418668977086170df0baab88fa48bc3089"
+    },
+    "task-10-root-continuity.py": {
+      "bytes": 7267,
+      "sha256": "bb0e5fc40157e670a485826b42289bf061dafe2b033253edb63da974d5eb628d"
+    },
+    "task-10-launch-native.py": {
+      "bytes": 6004,
+      "sha256": "f405090cf767d09ff8dd03912ee288ab627dd2c33010b7f780e09b62ae286ed4"
+    },
+    "task-10-run07-freeze-runtime.py": {
+      "bytes": 10282,
+      "sha256": "e803b103e0bada9a22ab6b621138c01a52ccf10f2fd33113e791bdf7f58b9c65"
+    },
+    "task-10-run07-root-continuity.py": {
+      "bytes": 7918,
+      "sha256": "45fb6c084802cfcb16010e2dbe2166bf083fe46de06984b1db9511d2c4cf0efb"
+    },
+    "task-10-run07-launch-native.py": {
+      "bytes": 6470,
+      "sha256": "0f710d9bd09dc6d3b425b98d5ee0b3078b1d781615af7931f03680370c050481"
+    }
+  },
+  "run_absent": true
+}

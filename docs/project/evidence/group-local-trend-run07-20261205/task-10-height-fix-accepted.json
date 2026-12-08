@@ -1,0 +1,35 @@
+{
+  "schema": "task10-height-fix-accepted/1",
+  "workspace": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203",
+  "base": "5ee45277cfb1eafa09092aec6196a33eb9072e1d",
+  "accepted_commit": "42555821ea9a75179b72493d7f44c054f6117e0a",
+  "SPEC": "PASS",
+  "QUALITY": "Approved",
+  "candidate_sha256": "b8be39ec00fff1abad37108821dae1e27c55223e46e5b29734e56139c33e0900",
+  "files": [
+    {
+      "path": "adapters/ifc_local_trend_geometry.py",
+      "bytes": 64295,
+      "sha256": "bab8f7273b7c69ff7900b64dfa498d81bcdb70094f16389a03665fcbe834347f",
+      "base_sha256": "695545650c4bb15cbf7ab882e372126b9df006a63e3fa3aaead1474a1c224770",
+      "snapshot": "task-10-height-scalar-candidate-snapshot/adapters/ifc_local_trend_geometry.py"
+    },
+    {
+      "path": "test/test_group_local_trend_wall_geometry.py",
+      "bytes": 43700,
+      "sha256": "f19f530a839141d56a7aac8db1c00d4c7d2004bbca6d20188a363c5af2dee1f2",
+      "base_sha256": "2659179c41e4db6d36004b41466de0106a9de5c6299294fbdbcf4a41aeae4d3b",
+      "snapshot": "task-10-height-scalar-candidate-snapshot/test/test_group_local_trend_wall_geometry.py"
+    }
+  ],
+  "verdict": {
+    "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\.superpowers\\sdd\\2026-12-02-group-local-trend-adaptation-implementation\\task-10-height-scalar-independent-verdict.json",
+    "sha256": "b6a1f826a4c9511e64287f542e40919fc2d462dcceb8b5392d7341e464829066"
+  },
+  "main_identity_unchanged": "txxwzmtqtvossoupkmnrkpvmywvzpsty 698dc04686a8a825f045dad11857bae848a04bca",
+  "fresh_native_validation": false,
+  "limits": [
+    "new model run still required",
+    "no main integration, push, merge or cleanup"
+  ]
+}

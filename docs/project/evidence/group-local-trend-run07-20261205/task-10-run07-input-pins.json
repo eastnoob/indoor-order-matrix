@@ -1,0 +1,10 @@
+{
+  "run": "af572251625c3dad48209d97a0d93834f5baeb7ebb12af54f9a73cc37f8fb718",
+  "host": "d8ce40a96e9838c1379adde4d0eabb4e9b4ffbbce8c19cf922d56f39c5a35a84",
+  "capture": "0bbc00f998e6686d8cb94312a33626045f51292d386fa769a93d00c256fbfc88",
+  "manifests": {
+    "cold": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60",
+    "warm": "c828bde02a20144ec6dd58fd2dea364b5e082408a5bdd2f6c53dcea88985c8c7",
+    "independent_no_cache": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60"
+  }
+}

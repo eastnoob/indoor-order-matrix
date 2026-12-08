@@ -24,6 +24,7 @@ from features.scene_contract import AnalysisPlane
 from features.geometry_views import _projection_reuse_context
 from features.group_local_trend_storage import LocalTrendObjectStore, POINTER_SCHEMA
 
+from .local_trend_intent_preflight import outline_from_payload, read_intended_domain
 from .group_local_trend_body_proof import direct_body, prove_body_geometry
 from .run_group_local_trend_ifc import (CurrentBonsaiIfcProvider, QualifiedIfcObservation,
     _PinnedMetricSource, _source_pin, run_current_ifc)
@@ -50,31 +51,12 @@ def host_guard(payload, secret):
 
 def intended_outline(payload):
     """Read spatial intent only; no historical session or confirmation is adopted."""
-    if "confirmed_domain" in payload and "outline" in payload["confirmed_domain"]:
-        return payload["confirmed_domain"]["outline"]
-    if payload.get("scope_polygon"):
-        return payload["scope_polygon"]
-    if "analysis_domain" in payload and payload["analysis_domain"] and "outline" in payload["analysis_domain"]:
-        return payload["analysis_domain"]["outline"]
-    if "outline" in payload:
-        return payload["outline"]
-    if "domain" in payload and payload["domain"]:
-        return payload["domain"]["outline"]
-    raise ValueError("intended domain has no explicit recorded outline")
+    return outline_from_payload(payload)
 
 
 def read_intended(path):
     """Resolve the historical outline as geometry evidence, without using its session."""
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    if payload.get("schema") == "confirmed-wall-domain/1" and "outline" not in payload["confirmed_domain"]:
-        result_path = path.with_name("confirmed_domain_result.json")
-        result = json.loads(result_path.read_text(encoding="utf-8"))
-        version = payload["selected_candidate_version_id"]
-        matches = [candidate for candidate in result["candidates"] if candidate["version_id"] == version]
-        if len(matches) != 1 or result["current"]["candidate_version_id"] != version:
-            raise ValueError("recorded intended manifest/result geometry is inconsistent")
-        return payload, matches[0]["outline"], hashlib.sha256(result_path.read_bytes()).hexdigest()
-    return payload, intended_outline(payload), None
+    return read_intended_domain(path)
 
 
 def match_intended_candidate(candidates, outline):

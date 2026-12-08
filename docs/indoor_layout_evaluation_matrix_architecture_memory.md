@@ -1,8 +1,377 @@
 # Indoor Layout Matrix Architecture Memory
 
+**2026-12-08 接收核验索引：**完整调用链、`current_owner`／retained 调用说明、G0–G4 技术范围、基线缓存限制与保留结果绝对地址见[本地接收记录](project/evidence/local-trend-owner-acceptance-20261208.md)。候选尚未提升主目录；G5、`.6e` 与用户正式验收保持开放。
+
+**2026-12-08 local reception candidate, verification in progress.** Frozen source `7e7466ab` provides the complete 96-path runtime/test closure. Explicit code-root/IFC/Pixi resources and shared pre-launch intent validation are candidate-only adaptations; 51 launcher/delivery checks pass. Current business entries require keyword `current_owner`; explicit `*_from_retained_facts` entries remain historical and cannot restore current confirmation. Main promotion and final independent review are pending. The [integration plan](superpowers/plans/2026-12-07-local-trend-owner-integration.md) records actual gates. Historical statuses below remain dated evidence; Stage 2 stays skipped, .6d deferred, .6f and Stage 3 unstarted, and Grid final position paused.
+
+**2026-12-07 wall corrections are part of the formal evidence-package algorithm.**
+The IFC adapter, current owner, package and numerical kernel consume the same
+direction/support/height facts; full wall facts and versioned policies bind cache
+identity. Three new cross-layer regressions cover no-Axis window/concave Body
+contribution, warm reuse and policy-only invalidation; 133 affected tests pass.
+This adds assurance rather than a production algorithm change. Main integration
+remains separate, and fixture-owner checks are not fresh native-host acceptance.
+See the [persistence record](project/evidence/local-trend-wall-package-persistence-20261207.md).
+
+**2026-12-07 Body contribution correction has passed code and retained-model checks.**
+The IFC adapter projects actual domain-related Body contact onto a single straight
+wall direction, including full-height boundary material, without global convexity
+or direct axis/material-overlap qualification. Related surface up span is measured
+in the original common XY frame, independently of support completeness. Successful
+Body fallback retains unavailable Axis as diagnostics; explicit geometry policy
+invalidates old inputs. Native curves/mixed directions and h/U/C/P remain unchanged.
+Native finite bounds use exact input-coordinate dot products before operation-level
+roundoff protection, avoiding rotated-axis false absence without accepting genuinely
+short native axes. Root passed 61 geometry checks and 158 affected tests; independent
+135 tests and behavior probes passed, with SPEC PASS / QUALITY Approved. The retained
+Body replay preserves 37 groups, 95 members and the original 8 admitted / 3 excluded
+walls. All eight admitted walls have complete support measurements and 4.5 m height; all 296
+group-wall relations have positive budgets and denominators. Combined A/B become
+0.6492832534959965 / 0.5184297540321795; 1491 independent arithmetic checks passed.
+No fresh native capture or domain confirmation occurred and run07 is unchanged.
+See the [follow-up plan](superpowers/plans/2026-12-07-wall-body-contribution-followup.md)
+and [replay receipt](<D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/local-trend-adaptation-jj-20261203/outputs/design/group_local_trend_ifc/body-support-20261207/replay-receipt.json>).
+
+**2026-12-05 follow-up: run07 does not establish complete wall influence.**
+The user's marked plan exposed two adapter limitations: boundary-window Body
+material above/below the B4 cut is not mapped to support, and exact global
+convexity gates discard valid offset contacts and nonconvex closed-wall height.
+Both marked walls have directions but no numerical wall budget. The displayed
+A score measures weighted parallelism over all group pairs, not overall layout
+quality or a continuous spatial potential. See the bounded [plan diagnosis](project/evidence/group-local-trend-run07-20261205/plan-diagnosis.md).
+The user explicitly authorized a remote backup followed by old-output deletion;
+this supersedes the historical physical-output retention instructions below.
+Run07 and focused acceptance receipts were backed up at JJ `aec079fd8062` on
+GitHub before cleanup. The immutable run07 is not rewritten by this follow-up.
+Cleanup completed for ten superseded directories (4,369 files / 6,215,875,080
+logical bytes). All 2,127 retained run07 per-file hashes and both external source
+pins matched afterward; the exact receipt is in the follow-up evidence directory.
+
+**Run07 final closeout: storage and height fix accepted; corrected run07 delivered:**
+Storage JJ `5ee45277cfb1eafa09092aec6196a33eb9072e1d` and the two-file height fix
+JJ `42555821ea9a75179b72493d7f44c054f6117e0a` retain the strict kernel/formulas.
+Proved heights become finite nonnegative builtin floats after proof selection;
+`height_scalar_policy=proved_finite_builtin_float/1` invalidates legacy bad caches.
+Storage's 340-test and height's 134-test affected suites overlap and are reported
+separately. Run07 completed the fresh native cold/warm/independent-no-cache calls
+and host postcheck in 5163.566617 seconds, with cache false/true/false and identical
+nonstatus documents. Its 198 runtime files retain one accepted adapter delta and
+197 unchanged files, the original source/domain and the authorized portable Blender.
+Independent audits passed 2006 scene checks per phase, 8444 saved arithmetic plus
+502 geometry checks, and wall r3's 9694 checks / 296 rows / 431262 panels / 8 PCA
+checks. All 11 walls have direction (3 strict, 8 full-3D PCA); 8 are admitted,
+3 excluded, 3 have complete support and 1 complete height. The eligible 4.5 m wall
+now supplies positive budgets in 37 distinct groups; only 37/296 wall rows are
+budgeted, and all 37 groups and the scene readings remain partial. Wall A/B are
+0.6747709715391865 / 0.46375519142927296; combined A/B are
+0.7160497986297278 / 0.5312542869619893.
+The full immutable run07 delivery is 121,237,287 bytes / 2,127 files, a
+96.76933556196433% reduction from run05's 3,752,704,415 bytes (about 3.75 GB to
+121.24 MB). Summary and default lean details completed sequentially; root and an
+independent reviewer inspected all four scored PNGs, and actual static bindings
+passed. Worker lifetime peak working set is 14,492,573,696 bytes; Blender's is
+13,242,945,536 bytes. The maximum observed tree sum is 18,440,589,312 bytes under
+30-second sampling, not a true lifetime maximum; individual lifetime peaks are
+not summed. Memory remains unresolved. Independent final report/metadata closure
+passed within its recorded scope; the exact receipt is pinned in the run07 closing
+evidence. Browser/perceptual acceptance, main integration, push and cleanup remain
+outside this delivery. Preserve the run06 defect-bearing history.
+
+**Run06 closing discovery; numerical completeness not accepted:** The complete
+compact delivery measures120,587,149 bytes/2,127files,96.78666% below historical
+run05. All three actual native calls and host postcheck completed; saved arithmetic,
+wall integral and PCA checks passed within their recorded scopes. A separately
+pinned successful-return observer nevertheless exposed a real producer defect:
+the complete-support/height wall has proved4.5m height retained as numpy.float64,
+which the kernel's strict builtin numeric check rejects as height:invalid.
+The existing auditor recomputes budgets only when published and cannot establish
+absence correctness. Preserve run06 and all pass/failure receipts; do not claim
+full wall-budget correctness. Normalize proved finite height at the adapter
+boundary, add real-path RED/GREEN and independent false-absence controls, then
+use a separate corrected run. Do not relax kernel/current-authority gates or
+promote retained geometry replay to a fresh native transaction. Measured native
+peak14,442,868,736bytes remains an unresolved memory limit.
+
+**Task10 storage code and retained acceptance, 2026-12-04 Europe/Berlin:**
+Frozen r2's 11 product paths passed independent SPEC PASS / QUALITY Approved,
+79 scoped checks/four probes and root's 340 affected tests. The fixed strict
+reader preserves the full run05 semantics, complete capture and all four actual
+current-renderer PNGs. Saved `/2`, package-specific cache and capture share
+2,098 immutable objects /58,690,297 bytes; derived long tables are not stored
+again, and default detail HTML is lean (20,953,993 vs128,959,457 bytes).
+Actual converted package is105,676,749 bytes vs3,752,704,415 historical bytes;
+120,144,883 full-run equivalent is an estimate with uncopied native metadata.
+The interrupted warm process remains interrupted; separate recovered evidence
+joins the completed strict-cold proof to complete physical descriptors, without
+claiming a fresh kernel call. Final retained receipt SHA-256 is
+`fde35519d90928d46e704dd406ec91d895e560f440d7c347c0a02f618c6c6b35`.
+Full compact semantic verification peaked9.31GB RSS, compact rendering9.35GB;
+memory remains an open limitation. Root accepted exactly the 11 frozen paths in
+JJ `5ee45277cfb1eafa09092aec6196a33eb9072e1d` with committed-byte readback,
+froze 198 runtime files and source/intent, and launched sole native run06.
+Fresh confirmation, three actual calls and the host postcheck have completed in
+run06. Independent numerical auditing and new scored-plan acceptance remain in
+progress. Existing source/PCA/math/current-source guards and historical artifacts
+stay preserved.
+
+**3D wall-direction fallback, 2026-12-04 Europe/Berlin:** User authorized keeping
+strict prism direction and adding a fast full-Body alternative. The accepted
+adapter now falls back to analytic triangle-surface area-weighted 3D covariance,
+the smallest eigenvector as thickness normal and common-up cross normal as plan
+direction. Estimates retain their distinct kind, source, covariance/eigenvalues
+and qualification diagnostics; invalid/ambiguous meshes refuse explicitly.
+Support, related height and domain qualification stay independent. The summary
+no longer conflates absent direction, incomplete support and excluded walls.
+Actual retained-source replay yields 11/11 directions (3 strict + 8 estimated),
+including all 8 admitted walls; support complete 3/8, height complete 1/8. The
+actual 37-group plan/3D sheet is under
+`outputs/design/group_local_trend_ifc/real-model-20261204/wall-direction-3d-20261204/`.
+Root and independent reviewer inspected the PNG. Independent 125 tests and
+analytic/retained-source/SVG/3D probes passed, SPEC PASS / QUALITY Approved.
+JJ `e6b8032bce1dd7c3605382a53ad208584c29b098` accepts exactly 9 frozen paths;
+`task-9-accepted.json` records readback in the existing implementation directory.
+This is retained real geometry replay, not a new native/current capture. Old
+scores, run05, source IFC and main remain unchanged; no integration/push/cleanup.
+
+**Final actual-model delivery, 2026-12-04 Europe/Berlin (supersedes earlier
+dated stage status below):** `live-run-05` completed cold, warm and independent
+no-cache publications in 1733.234, 1701.5 and 1571.813 seconds. All three output,
+payload and scope identities agree exactly; cache hits are false/true/false.
+The portable-Blender host accepted its postcheck of 106 complete Bodies, native
+representations/items/coordinates/placements, original group membership, product
+inventory and camera. The source IFC was not written. Freshly revalidated intent
+is the authorized right hall and left passage, 207.24092382549588 m², no holes.
+The four official Chinese summary A/B plans now exist for group, wall, combined
+and equal-weight direction consistency. They consume the independently pinned
+run05 saved publication and retain 37 original groups, 95 group members and 11
+original walls. Root inspected all four official PNGs and displayed the combined
+plan inline to the user. The summary manifest SHA-256 is
+`7eb32840e5994e51b1e6dc741d3e0bba71448c3f1eb648134580fbd3fb91a704`.
+Detail SVGs and offline HTML are complete. The independent saved audit passed
+8,444 elementary and 502 geometry checks. Three-run/full-B4-plane, native
+postcheck, complete-capture identity and fresh-confirmation/historical-intent
+joins also passed. Final independent verdict is SPEC PASS / QUALITY Approved.
+JJ commit `2411016e545859ccbdaaeedf0bbea5faf9f6d7ff` accepts exactly nineteen
+frozen operational paths; root before/after audits preserve historical artifacts,
+source IFC and main identity. Actual plans, readings and their user explanation
+are in `outputs/design/group_local_trend_ifc/real-model-20261204/live-run-05/`.
+Combined/group A=0.7183677719170264 and B=0.5353956967843368; core
+A=0.7044862602657535 and B=0.5217400461455. All 37 groups have readings but
+remain partial; wall is unavailable because no positive common denominator
+exists. A endpoints are perpendicular=0/parallel=1; B endpoints are 45-degree
+oblique=0/parallel-or-perpendicular=1. These are directional metrics, not overall
+layout-quality scores. This is bounded standalone technical acceptance.
+Persistent production UI, browser interaction and perceptual/user acceptance
+remain open. Main integration and remote push were not performed, and no
+whole-suite green claim follows. Earlier dated failures remain historical.
+
+**Actual model continuation, 2026-12-04 04:13 Europe/Berlin:** run04 completed
+the numerical kernel and wrote its 480,813,126-byte cache, then failed saved-plan
+construction on the actual derived prismatic line carrier. The saved-only typed
+geometry normalization preserves raw/audit proof labels and rejects malformed or
+unknown carriers. The frozen nineteen-path runtime04 candidate passed independent
+SPEC PASS / QUALITY Approved, 97 affected checks and the actual eleven-wall replay.
+Root launched the sole fresh live-run-05 after the retained export released large
+objects. Its current domain, three-publication parity, native postcheck and actual
+saved views remain pending. Separately pinned actual run04 preview data carries
+false whole-run/native/current-authority flags and cannot replace those gates.
+The fresh domain check subsequently passed, and run05 cold computation and all
+seven saved roles completed at 04:48 Berlin, manifest pin
+`b28e5e024e8f2433dea9bb2256f369f4ca7126d5c8e68eaaa73ca58268010941`.
+Warm and independent rerun parity and host postcheck are still pending. The four
+explicitly retained run04 previews passed independent Body/score/label/color/metre
+aspect checks and were shown inline; all available scores stay partial, and the
+wall scene values remain unavailable.
+
+**Actual-model standalone host candidate, 2026-12-04 (run03 publication failed):**
+Run03 exited1 at approximately02:56 Berlin before any cold manifest or valid
+score. Full geometry fact preparation and current fact authentication returned;
+strict source-envelope JSON validation rejected a Python-only value. A replay of
+the same 11 captured walls, actual IFC placements and confirmed B4 sections finds
+wall #143854 observation.height_m as numpy.float64(4.5). Actual tuple placements
+disprove the initial matrix attribution. The package source boundary now performs
+the existing canonical JSON encode/decode before the unchanged strict reader;
+canonical bytes and fingerprints match. The exited process did not save its
+in-memory sources, so this is same-source production replay, not direct capture
+of its first offending source. All failed artifacts are preserved.
+Its approximately50minute prepublication preparation also establishes material
+repeated complete-projection cost. A separate candidate will assess explicit
+per-invocation exact-input-bound pure projection reuse in geometry_views, with
+default algorithm and all source/geometry/scope/Analysis guards unchanged.
+Cold/warm/no-cache contexts stay separate and retry diagnostics preserve current
+warning semantics. The cumulative 18-path candidate and snapshots are frozen;
+independent implementation review passes SPEC PASS / QUALITY Approved with291
+checks and preserved30historical artifacts/two strict saved pins. The sole fresh
+live-run-04 exited1 after the numerical kernel and cache write: saved _wall_plan
+did not recognize the proved prismatic line's provenance kind. The narrow repair
+normalizes the recognized geometry kind only in the plan, preserving raw/audit
+proof labels and typed validation. Test actual wall records through saved/views
+before another run. No cold manifest or host acceptance; actual delivery remains
+open and failed cache/logs are retained.
+Run02 passed native complete-Body capture and fresh intended-domain confirmation,
+but repeated full-scene per-group provenance implied at least 20.57 GB of saved
+geometry against 16.84 GB free. Root stopped only the owned worker and retained
+the failed run. The opt-in compact local-trend repair's exact 15 frozen paths
+passed independent 165 tests and SPEC PASS / QUALITY Approved. Root launched
+one fresh `live-run-03` at 02:01 Europe/Berlin on 2026-12-04; fresh intended-domain
+confirmation passes, but strict publication failed before scores. Host postcheck
+and scored-plan acceptance remain open. The authoritative scope source retains complete
+scenes and all currentness, geometry and numerical checks. Implementation review
+does not attest actual runtime or scores.
+The new design runner owns one synchronous portable-Blender/Bonsai transaction
+and a private Pixi worker. It installs complete direct-source Body triangles in
+the temporary scene, proves every original triangle and bounded binary32 world
+conversion, and rereads source/groups/camera/native placement/item/mesh facts
+before host acceptance. Fresh source and full plane geometry must match the
+already authorized corrected hall/passage intent; a new reducer confirmation
+uses the existing request-specific 10 mm² residual policy, not saved authority.
+Cold/warm/no-cache publications must agree. The new summary renderer consumes
+independently pinned saved values and complete Body plans. This is a standalone
+operational entry, not persistent production UI registration. Source IFC and
+accepted provider/kernel/reader rules remain unchanged. Actual runtime and visual
+acceptance are pending; see the Task 8 evidence/ledger for current receipts.
+
+**Task6 native output locally accepted, 2026-12-03:** JJ commit
+`1c9644edc022c95bcbe338dcb341f67dbca0b372` adds the pinned IFC
+runner and strict independently pinned saved reader. The initial Task 6
+delivery had 178 passing checks and 13 controlled artifacts. Its parsed native
+IFC probe exposed missing explicit world-transform provenance for exact
+world-metre Analysis meshes. Producer-only R1 passed independent SPEC/QUALITY,
+the unchanged native probe and 224 affected tests, with independent authored-face
+world-coordinate readback. The millimetre/nonidentity placement regression keeps
+all selected Analysis parts and the whole crossing original. The full
+4,351-test regression exited before the shared reader was edited; all69
+accepted path hashes matched immediately after exit. Its actual result is
+4,264 passed, 58 skipped, 19 failed and10 setup errors. Eight failing nodes
+reproduce historical/exact-parent outcomes;21 checks stop on missing inputs.
+The Task 7 delivery fix exposes saved A/B group-pair readings and original-wall
+contributions alongside the complete metre plan. Group, wall, combined and core
+nodes and scene coverage have independent saved views. The reader accepts
+enrolled `/1` and `/2` provenance with independent publication pins. Each new
+preview carries the saved provenance and actual renderer bytes separately.
+The final six-module run passed 157 tests, and controlled static inspection
+matched the original pin and all 13 historical artifacts. See the
+[implementation evidence](project/evidence/group-local-trend-adaptation-implementation.md#task-7-final-delivery-fix-and-bounded-evidence-2026-12-03)
+for the exact findings, final fix and scoped independent acceptance receipt.
+Production current provider/session registration, actual Body/wall/domain replay,
+browser interaction, actual visuals and perceptual acceptance remain open.
+The bounded exact Task4-parent controls reproduce all four designated
+cache migration/distance concurrency failures; detailed full-suite classification
+and the zero-test/exit5 OCTA smoke are retained in the implementation evidence.
+
+**Shared current-scope gate locally accepted, 2026-12-03:** Task5 commit
+`15c4646e6d607c42fd34a53ca1e380114d8a79f4` binds 56 independently reviewed paths.
+The initial five source/Space/Analysis/native/plane findings and subsequent owner
+interleavings were repaired without discarding their failing probes. Final R4
+SPEC PASS / QUALITY Pass: 233 tests plus reverse-order, R1 CAS and R2 admission
+probes passed. Stateless admission refusal advances observation epoch while
+preserving reducer/active/binding; stale captures cannot republish, and fresh
+valid capture recovers. Root reread every committed byte against tested snapshots
+before moving the task-local accepted bookmark. Production live wiring and real
+current IFC/domain/visual/perceptual acceptance remain open.
+
+**Shared current-scope gate map, 2026-12-03 (locally accepted):** actual
+Task5 bytes now include `features/current_scope_entry.py`, required-owner current
+entries and explicitly non-current retained routes for the earlier packages.
+`prepare_domain_revalidation_inputs` shares existing adapter derivation;
+`adapters/bonsai_confirmed_scope_owner.py` owns observation/session/final-scope
+preparation. Optional distance `publication_scope` binds publication separately
+from native source/query/sample identity, and Body projections preserve complete
+per-member parts. Actual capture, persistent UI-session and IFC providers remain
+application wiring gaps. Task 6 has a locally accepted native runner and pinned
+saved readback. Root alone writes versions. Earlier dated candidate notes below
+record their original checkpoints.
+
+**Local-adaptation publication locally accepted, 2026-12-03:** isolated JJ commit
+`1a77cfd214eb444aa67ba881e97fba2c3fc84575` adds package publication and its shared
+cold/warm validator. Current owner revalidation and fact comparison precede
+source/cache access; raw retains original pair/node/scene A/B, group/wall/combined/
+core, full numerical receipts and expected form/style/trend versus actual trend.
+Processed remains unconfigured. An independently reproduced scope-audit binding
+defect was repaired; final independent 43 tests and a public-API refusal/rebuild/
+zero-work warm probe pass, SPEC PASS / QUALITY Approved. Initial shared coverage
+is 162 plus the original child control's one pass through a documented same-source
+namespace bootstrap. Root reread exactly three committed byte streams against
+the tested snapshots and advanced only the task-local accepted bookmark. Task5
+now implements the real owner/prior-entry gate; Task6 current IFC/domain and visual
+acceptance remain pending. Main is not integrated; Stage2 remains skipped/unfinished.
+
+**Local-adaptation publication boundary in progress, 2026-12-03:** Tasks 1–3
+remain locally accepted; Task 4 is an unaccepted working candidate. Its required
+owner port first returns the independently revalidated final
+`ConfirmedAnalysisScope`, then prepares local-trend inputs bound to exactly that
+scope. Any admitted-only exact Analysis installation/replay stays inside the
+adapter owner before scope return; package features do not duplicate it or let
+the preparation bundle extend consent. The planned publication binds complete
+current facts and revalidates before every cache lookup. Ordinary unkeyed cache
+checksums do not attest arbitrarily rehashed scores. Prior-package retrofit and
+real current-domain/visual acceptance are still pending. Root alone writes local
+JJ checkpoints after freeze and independent acceptance; main is not integrated.
+
+**Local-adaptation numerical kernel locally accepted, 2026-12-03:** isolated
+own-JJ commit `ae027b4db7cb7e8c399c642a08d284bebc4d95b4` adds
+`group_local_trend_adaptation` and focused Decimal/wall numerical helpers.
+`calculate_local_trend_adaptation(scope, groups, walls, *, euclidean_pairs=None)`
+returns immutable pair/group-wall/node/scene A/B readings, scales, coverage and
+outward error receipts. `local_trend_adaptation_recipe()` binds its fixed numerical
+policy before cache access. One independently found known-zero aggregation defect
+was repaired; final focused 25 tests and the independent mathematical probe pass,
+SPEC PASS / QUALITY Approved. Initial wider candidate coverage is 231 passed and
+one historical skip with a documented read-only fixture locator adaptation.
+Arithmetic bounds are conditional on supplied geometry facts, not physical or
+perceptual validation. Package publication/current-entry retrofit and actual
+current-domain IFC/visual acceptance remain unfinished; main is not integrated.
+
+**Local-adaptation facts locally accepted, 2026-12-03:** isolated own-JJ commit
+`dcc7aad409c7d0852f656ef70ccf818719d363eb` adds complete original-group facts,
+immutable line/circle wall carriers and conservative physical support preparation.
+`group_local_trend_inputs` uses Body union centroid, authenticated overall axis,
+complete-member own-height mean and U/E/C. `ifc_local_trend_geometry` owns IFC
+identity/Analysis/axis/source mapping; the shared exact Analysis reader now lives
+in `adapters/ifc_analysis_geometry.py` and is reused by the existing Form + Scale
+runner. Known partial wall support is not a complete original-wall budget.
+Unproved curved correspondence or related physical height remains unavailable.
+Independent SPEC PASS / QUALITY Approved, 139 tests passed and one historical IFC
+smoke-fixture skip. Scoring/publication/entry retrofit and actual current-domain
+IFC/visual acceptance remain unfinished; this workline is not integrated into main.
+
+**Local-adaptation implementation workline, 2026-12-03 (partial):** the isolated
+workline has locally accepted `features/confirmed_analysis_scope.py`, commit
+`46994497a8aa3096e850e41df470df9c24653246`. It revalidates current domain consent,
+preserves observed-payload invalidation, and admits complete original groups by
+positive-area Body-footprint intersection before later source construction.
+Its receipt is a snapshot, not independent currentness authority; callers must
+derive current identities and retain success/error session state. Geometry,
+scoring, package publication and prior-entry retrofit remain unfinished.
+[Implementation evidence](project/evidence/group-local-trend-adaptation-implementation.md)
+records exact scope and limitations. The design-only entries below describe
+the prior design baseline; Stage 2 remains skipped/unfinished.
+
+The active task workline now uses its own non-colocated JJ repository at
+`.worktrees/local-trend-adaptation-jj-20261203`, preserving accepted Task 1 ancestry
+and original Git-fallback evidence. Main's default change was not snapshotted or
+rewritten. Geometry facts and the numerical kernel were subsequently accepted at
+`dcc7aad4` and `ae027b4d`. The task-local accepted bookmark stays
+on independently verified commits. The implementation evidence owns the exact
+recovery reason, transfer hashes and remaining verification gates.
+
+**Local-adaptation R55 original design baseline, 2026-12-02:** the
+[complete proposal](superpowers/specs/2026-12-02-group-local-trend-adaptation-design.md)
+supersedes conflicting R49–R54 algorithm candidates. It specifies original-group
+A/B node fields, fixed four-factor influence, one budget per original wall and
+length-measure distance integration. Current implementation and verification are
+recorded above.
+B4 subtracts structural mass from the domain; wall admission must therefore include
+true structural support along every boundary ring, including interior wall holes.
+Existing wall_source_refs can describe a whole connected supporting component,
+not just the selected contour's generating walls. Actual-source attribution and
+wall Axis/support registration still need qualified production evidence.
+Stage 2 remains skipped and unfinished. `.6d` remains deferred, with `.6f` and
+Stage 3 unstarted.
+
 **Confirmed-region execution requirement, 2026-12-02 (required, retrofit pending):**
-the user requires model-level package analysis to stay within the explicitly
-selected, currently valid analysis domain and asks to assess/progress a common
+the user requires model-level package analysis eligibility and query locations
+to stay within the explicitly selected, currently valid analysis domain and asks to assess/progress a common
 entry gate for prior packages. The remembered wall-enclosure feature is existing
 B4: a confirmed inferred candidate can become `AnalysisDomain` without creating
 an IFC entity; native `IfcSpace` creation/adoption is a separate supported route.
@@ -12,7 +381,9 @@ Form + Scale, Grid and standalone Euclidean entry points do not yet share this
 gate. Validate current source/plane/domain bindings before model-level computation
 and current-cache reuse/publication; do not fall back to whole-scene execution.
 Scope admission must preserve complete original groups and their measurements;
-the cross-boundary group rule has been asked and remains unanswered. Do not set
+R29 confirms that a group with positive-area crossing may be admitted while its
+complete contracted geometry is measured; R30 confirms that zero-area boundary
+contact is retained for audit only and excluded from numeric field inputs. Do not set
 `FieldQuery.domain_id` blindly: Form + Scale and Grid currently protect unclipped
 geometry/PCA queries. The gate belongs in model preparation/business entries,
 not `field_core`; enclosure generation/confirmation remains a prerequisite.
@@ -1166,6 +1537,11 @@ Any project work must use the software architecture map to decide what to write,
 Read `docs/room_analysis_model_development_standard.md` when adding a model layer or metric.
 Read `docs/room_analysis_model_interface.md` only when changing the exported `room_analysis_model` shape.
 Read `docs/superpowers/specs/2026-07-22-local-reference-field-research-note.md` before implementing local reference, boundary cue, surface cue, or subject-cue relation features.
+The historical July reference is absent in the inspected 2026-12-03 checkout.
+For the authorized `.6e` workline, use the available
+[R55 design](superpowers/specs/2026-12-02-group-local-trend-adaptation-design.md),
+its implementation plan and actual source/test inspection; record this missing
+historical prerequisite rather than manufacturing its content.
 Use `docs/indoor_layout_evaluation_matrix_task_status.md` as a history ledger only when auditing old decisions; do not load it by default for ordinary feature work.
 
 ## Layer Contract

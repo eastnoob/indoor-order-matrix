@@ -7,13 +7,18 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import uuid
 
-
 ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    # Blender's direct --python mode may expose the script directory, not its project root.
+    sys.path.insert(0, str(ROOT))
+
+from scripts.design.group_level.local_trend_intent_preflight import validate_pixi_manifest
+
+
 PINNED_SOURCE = Path(
     "D:/PROJECTS/understandOtherPackage/order_analyzer/outputs/full-rhino-ifc-2026-09-23/"
     "live-rhino-10500-furniture-groups.ifc"
@@ -26,16 +31,11 @@ SHA256 = "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077"
 
 def _validate_manifest(pixi_manifest):
     """Require a Pixi manifest and its same-directory lock before model load."""
-    pixi_manifest = Path(pixi_manifest).resolve()
-    if not pixi_manifest.is_file() or not pixi_manifest.with_name("pixi.lock").is_file():
-        raise ValueError("Pixi manifest and same-directory pixi.lock are required")
-    if shutil.which("pixi") is None:
-        raise ValueError("the installed Pixi executable is required")
-    return pixi_manifest
+    return validate_pixi_manifest(pixi_manifest)
 
 
-def source_fingerprint(source_ifc):
-    """Check the exact authorized source, schema and project before native loading."""
+def _source_bytes_pin(source_ifc):
+    """Check the exact source path and bytes without parsing or loading the IFC model."""
     source_ifc = Path(source_ifc).resolve()
     if source_ifc != PINNED_SOURCE:
         raise ValueError("local trend current run requires the pinned IFC path")
@@ -45,13 +45,24 @@ def source_fingerprint(source_ifc):
         checksum = hashlib.file_digest(stream, "sha256").hexdigest()
     if checksum != SHA256 or source_ifc.stat().st_size != PINNED_BYTES:
         raise ValueError("actual-model source pin changed")
+    return {"path": str(source_ifc), "bytes": PINNED_BYTES, "sha256": SHA256}
+
+
+def _open_pinned_ifc(source_ifc, source_bytes):
+    """Parse the already pinned IFC and verify its registered schema and project."""
     import ifcopenshell
-    model = ifcopenshell.open(str(source_ifc))
+    model = ifcopenshell.open(str(Path(source_ifc).resolve()))
     projects = tuple(model.by_type("IfcProject"))
     if model.schema != "IFC4" or len(projects) != 1 or projects[0].GlobalId != PINNED_PROJECT:
         raise ValueError("pinned IFC must contain its one registered IFC4 project")
-    return {"path": str(source_ifc), "bytes": PINNED_BYTES, "sha256": SHA256,
+    return {**source_bytes,
             "schema": "IFC4", "project_global_id": PINNED_PROJECT}
+
+
+def source_fingerprint(source_ifc):
+    """Check the exact authorized source, schema and project before native loading."""
+    source_bytes = _source_bytes_pin(source_ifc)
+    return _open_pinned_ifc(source_ifc, source_bytes)
 
 
 def write_json(path, value):
@@ -184,17 +195,27 @@ def check_native_inventory(model, captured, camera, binding):
 
 def run(args):
     """Keep the actual Blender main thread frozen through an authenticated owned run."""
+    # Resolve and validate human-provided intent before importing Blender or
+    # opening the IFC. The authority note is recorded text, not an identity token.
+    sys.path.insert(0, str(ROOT))
+    from scripts.design.group_level.local_trend_intent_preflight import (
+        read_intended_domain, require_authority)
+
+    authority = require_authority(args.authority)
+    source_ifc = Path(args.source_ifc).resolve()
+    pixi_manifest = _validate_manifest(args.pixi_manifest)
+    source_bytes = _source_bytes_pin(source_ifc)
+    read_intended_domain(args.intended_domain, expected_source=source_bytes)
+    if not Path(args.output).is_dir():
+        raise ValueError("the launcher must create a new output directory before capture")
+    source = _open_pinned_ifc(source_ifc, source_bytes)
     import bpy
     if Path(bpy.app.binary_path).resolve() != BINARY.resolve():
         raise ValueError("only the authorized portable Blender may own this run")
-    source_ifc = Path(args.source_ifc).resolve()
-    pixi_manifest = _validate_manifest(args.pixi_manifest)
-    source = source_fingerprint(source_ifc)
     bpy.ops.preferences.addon_enable(module="bonsai")
     import bonsai.tool as tool
     from bonsai.bim.ifc import IfcStore
 
-    sys.path.insert(0, str(ROOT))
     sys.path.insert(0, str(Path(__file__).parent))
     from adapters.blender_analysis_capture import begin_analysis_capture, capture_next_batch, finalize_capture
     from adapters.bonsai_analysis_plane import create_native_drawing, plane_from_camera, read_camera_binding
@@ -257,7 +278,7 @@ def run(args):
     command = ["pixi", "run", "--as-is", "--manifest-path", str(pixi_manifest),
                "python", "-m", "scripts.design.group_level.group_local_trend_real_worker",
                str(args.output), "--intended-domain", str(args.intended_domain),
-               "--authority", args.authority]
+               "--authority", authority]
     env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     # The token travels through a private inherited pipe. A retained transport
     # alone cannot claim this live headless host or instantiate the provider.

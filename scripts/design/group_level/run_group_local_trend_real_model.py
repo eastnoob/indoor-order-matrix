@@ -7,8 +7,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
+
+from .local_trend_intent_preflight import (
+    read_intended_domain, require_authority, validate_pixi_manifest)
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -58,13 +60,7 @@ def _validate_source_pin(source_ifc: Path) -> dict[str, object]:
 
 def _validate_manifest(manifest: Path) -> Path:
     """Require a Pixi manifest beside its lockfile before native launch."""
-    manifest = Path(manifest).resolve()
-    lock = manifest.with_name("pixi.lock")
-    if not manifest.is_file() or not lock.is_file():
-        raise ValueError("Pixi manifest and same-directory pixi.lock are required")
-    if shutil.which("pixi") is None:
-        raise ValueError("the installed Pixi executable is required")
-    return manifest
+    return validate_pixi_manifest(manifest)
 
 
 def _build_capture_command(*, script: Path, output: Path, intended_domain: Path,
@@ -78,14 +74,18 @@ def _build_capture_command(*, script: Path, output: Path, intended_domain: Path,
 def run(output, *, intended_domain, authority, source_ifc=None, pixi_manifest=None):
     """Launch one headless live host after all resources pass preflight validation."""
     output, intended_domain = Path(output).resolve(), Path(intended_domain).resolve()
+    authority = require_authority(authority)
     source_ifc, pixi_manifest = resolve_runtime_paths(
         ROOT, source_ifc=source_ifc, pixi_manifest=pixi_manifest)
-    if not authority.strip() or not intended_domain.is_file():
-        raise ValueError("explicit prior human spatial authority and intended-domain file required")
     if output.exists():
         raise FileExistsError(output)
-    _validate_source_pin(source_ifc)
+    source_pin = _validate_source_pin(source_ifc)
     pixi_manifest = _validate_manifest(pixi_manifest)
+    if not intended_domain.is_file():
+        raise ValueError("an explicit intended-domain file is required")
+    # This source-bound geometric validation must precede both output creation
+    # and the native process; the worker repeats it on the same input bytes.
+    read_intended_domain(intended_domain, expected_source=source_pin)
     if not BINARY.is_file():
         raise ValueError(f"authorized portable Blender is unavailable: {BINARY}")
     output.mkdir(parents=True)

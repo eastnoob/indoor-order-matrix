@@ -1,0 +1,118 @@
+# Local trend local reception, 2026-12-08
+
+The receiving candidate contains the complete frozen source closure `7e7466ab`
+(content checkpoint `fbfb175c`), based on main's recorded `698dc046` history.
+Main's actual pre-reception working-copy record is `85dae85e`, parent `9e4e5d36`.
+This record currently describes the reviewed candidate; main promotion and final
+independent SPEC/QUALITY review are pending. Final local identities and the
+post-promotion checks belong to the external acceptance receipt linked below.
+
+The [execution plan](../../superpowers/plans/2026-12-07-local-trend-owner-integration.md)
+and [external ledger](<D:/PROJECTS/understandOtherPackage/order_analyzer/.superpowers/sdd/local-trend-owner-integration-20261207/ledger.md>)
+record authorization, exact commands and decisions. The
+[product manifest](local-trend-owner-product-manifest-20261208.json) binds all
+98 runtime/test paths. Relative to the 96-path frozen delivery, changes are
+limited to three launcher/capture/worker adaptations, one distance concurrency
+test harness, and the new shared intent preflight and runtime-path tests.
+No production metric, policy default, dependency or legacy-cache allowlist was
+changed by these receiving adaptations.
+
+## Runtime contract and callers
+
+Current model-level entries for trend, geometry relations, axis potential,
+distance, Form + Scale, Grid and SceneGrid require the keyword `current_owner`.
+The owner implements `revalidate_current_scope()` and returns the immutable
+`ConfirmedAnalysisScope` obtained from the current source/plane/request/domain
+binding. Use `BonsaiConfirmedScopeOwner` at the native adapter boundary; a saved
+manifest, authority note or retained scene cannot manufacture current authority.
+Revalidation precedes source construction, cache reads and publication. It also
+runs for warm hits; an observed invalidation/ABA remains invalid until a new
+explicit confirmation. Positive-area crossing admits the complete original
+group and all its members. Boundary-only contact is audit-only.
+
+Historical callers explicitly select `*_from_retained_facts` entries and retain
+the historical label. Those functions preserve the saved numerical contract;
+they do not validate or restore a live confirmation. The dedicated saved
+reader authenticates the independent manifest pin, full content-addressed
+object pool, raw receipt and source joins before deriving its views.
+
+The native launcher accepts explicit `source_ifc` and `pixi_manifest` paths.
+The source remains the exact authorized main IFC path, content and IFC4 project
+identity; a byte-identical file elsewhere is not a native capture source.
+The Pixi manifest remains the authorized main manifest with its adjacent lock.
+Nested code roots pass these resources explicitly. Source, locked environment,
+authority note and recorded domain/plane intent are checked before Blender
+launch or output creation. Capture bootstraps its own code root before imports
+and repeats preflight before model loading. Only the specified portable Blender
+binary is eligible. This reception did not launch it.
+
+## Verification and limits
+
+| Check | Actual evidence |
+| --- | --- |
+| Frozen source closure | Independent 174 passed; all 96 paths and four overlay pins checked; SPEC PASS / QUALITY Approved |
+| Launcher paths and delivery | 51 passed, exit 0 |
+| Initial 48 affected modules | 1359 passed, 23 failed, 14 skipped; failures explicitly retained and classified |
+| Distance concurrency after explicit plane-context harness repair | 11 passed, exit 0; production validation unchanged |
+| Adjacent packages/context/core/output | 575 passed, 10 failed, 6 skipped initially; 8 failures were absent retained input; 2 legacy-profile failures also reproduce on exact baseline `698dc046` |
+| Axis retained-input rerun | 20 passed after copying the byte-identical existing input |
+| Freshness, readback, processing and migration preflight | 218 passed, exit 0 |
+| Retained Body adapter/kernel recomputation | Candidate imports asserted under selected code root; exact pairs, group-wall rows, nodes, scene, states and bounds equal Dec 7 result |
+| Fixture-dependent lifecycle and real-IFC geometry | Rerun in progress; result required before promotion |
+| Strict historical run07 read | In progress; result required before promotion |
+
+Four remaining legacy-cache failures (two migration nodes and two implementation
+profile nodes) reproduce on the unchanged baseline. They are existing
+compatibility limitations, not a green whole-project result. The receiving
+change preserves strict cache admission and the original fixture pins.
+The two baseline distance concurrency failures were corrected in the test
+harness by providing the already-required explicit analysis plane context.
+Candidate-only existing test inputs total 449,141,895 bytes, each hash checked;
+no native results were generated to satisfy tests.
+
+The current retained probe covers 37 original groups, 95 original members,
+11 original walls (8 admitted, 3 excluded), admitted wall height 4.5 m and
+296/296 positive-budget, positive-denominator group-wall relations. Combined
+A is `0.6492832534959965`; combined B is `0.5184297540321795`.
+This is current-code computation from retained complete Body facts. Historical
+run07's cold/warm/no-cache phases used the earlier wall policy; their native
+evidence does not establish a fresh native run of the latest algorithm.
+
+## Retained artifacts
+
+All original artifacts remain at
+`D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/local-trend-adaptation-jj-20261203`.
+The [artifact manifest](local-trend-owner-artifacts-20261208.json) records exact
+absolute paths, sizes and SHA-256 values for the complete run07 tree (including
+its parent `objects` pool) and the Dec 7 Body result and combined-plan figures.
+Backtick `outputs/...` paths in imported historical notes resolve against that
+retained source root unless the note explicitly names main. The four imported
+Markdown artifact links that were absent in main have been resolved directly
+to their retained locations. No source output was promoted into main's tree.
+
+- [Run07](<D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/local-trend-adaptation-jj-20261203/outputs/design/group_local_trend_ifc/real-model-20261204/live-run-07>) has `/2` cold pin `ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60`, the same no-cache pin, and warm pin `c828bde02a20144ec6dd58fd2dea364b5e082408a5bdd2f6c53dcea88985c8c7`. These are historical pins and are not rewritten for launcher changes.
+- [Latest Body result and figures](<D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/local-trend-adaptation-jj-20261203/outputs/design/group_local_trend_ifc/body-support-20261207>) retain their original adapter/kernel provenance and independent delivery review.
+- [Candidate retained-code probe](<D:/PROJECTS/understandOtherPackage/order_analyzer/.superpowers/sdd/local-trend-owner-integration-20261207/retained-probe-candidate-20261208-r5/receipt.json>) records the asserted candidate import paths and all numerical comparisons.
+
+## Reception and rollback
+
+The 33 pre-existing main dirty files are backed up with exact hashes under
+`D:/PROJECTS/understandOtherPackage/_local-trend-protection/main-before-integration-20261208`.
+Recheck all hashes before promotion. Shared documentation is merged by meaning:
+retain main's December 1/2 research and user-decision history, replace obsolete
+current design-only claims with dated implementation status, and keep historical
+claims explicitly dated. Source's older contradictory Stage 2 priority text is
+not adopted. Source and main history are both preserved through local JJ import.
+
+Rollback uses the exact receiving path manifest and pre-reception bytes in a new
+corrective change. Restore a path only if its current hash still equals the
+accepted hash; later edits require a reverse hunk merge. Preserve unrelated
+dirty work, source history and all artifacts. Do not use global reset or
+workspace-wide `jj op undo`.
+
+G0–G4 can close only for their tested code/contract scope. G5 remains open for
+the full designated-source, current confirmation, native cold/warm, cross-package
+and visual/user acceptance. Stage 2 remains skipped and unfinished; `.6d`
+remains deferred, `.6f` and Stage 3 remain unstarted, and Grid final position
+remains paused. `.6e` remains open for fresh native acceptance, production UI,
+memory cost, perception calibration and the user's formal acceptance.

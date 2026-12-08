@@ -1,0 +1,4874 @@
+{
+  "all_nonstatus_logical_documents_equal": true,
+  "audit_implementation_sha256": "b15810f0a48204cece7c7152e7363879bfb3c63fe95bc96230838240b41ddd74",
+  "capture": {
+    "analysis_plane": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "identity": "bonsai-camera:ifc:1oUUkZzHHCbvP02vHvZTnp",
+      "name": "Analysis plane",
+      "origin": [
+        0.0,
+        0.0,
+        4.599999904632568
+      ],
+      "revision": 1
+    },
+    "body_count": 106,
+    "canonical_source_identity": "blender:2uGd6yom9GZe5$z7LfbGW0:7c3b6343133dfd69dcc523b20dc796ef44b81e22aeb20339491a588441d7ab54",
+    "capture_pointer_sha256": "0bbc00f998e6686d8cb94312a33626045f51292d386fa769a93d00c256fbfc88",
+    "fullfacts_fingerprint": "7c3b6343133dfd69dcc523b20dc796ef44b81e22aeb20339491a588441d7ab54",
+    "group_members": {
+      "ifc-group:0$9EwHOwDKmu25$icFA5wm": [
+        "ifc-object:3BK9K_jn5KqxOkE02_Vs5X",
+        "ifc-object:3hQEaFtvjG092HW56vRYCV",
+        "ifc-object:3zuGuBRlbTjvz0TmSAvDUi"
+      ],
+      "ifc-group:02Kyw_DsPG5BC3j07wct$4": [
+        "ifc-object:1acyT4JwbKp9$NF3I5PN6A",
+        "ifc-object:1pkzGj36LQOgB7c8Dmn6hq"
+      ],
+      "ifc-group:0AG_FU1oHHxh9s_mH9GMgP": [
+        "ifc-object:0UGldJHiXIFAJg6rXLNAXO",
+        "ifc-object:0bj7QoNlvPYenpROcS$gQT"
+      ],
+      "ifc-group:0Enn$e9D5PUQM64yHn2C$H": [
+        "ifc-object:0OtBTLalPN5xR$kgObsuKu",
+        "ifc-object:0v4tAqy5vOnR_lFTtn1niR",
+        "ifc-object:2wJPT_$mjPEhQldP5Rzps$"
+      ],
+      "ifc-group:0IwgYPcYzJ7wT5dJZp4gKB": [
+        "ifc-object:0sGrFCo8fJyRLRrwkZoP1m",
+        "ifc-object:3HjxKnVVvS2gwgFZM7$KdF",
+        "ifc-object:3zEcrhhKHU$9J6UM0$fRc4"
+      ],
+      "ifc-group:0WEjP61oTMbOLVcpUvUD7i": [
+        "ifc-object:1SZ8yv4xDRwfVuusM7epye",
+        "ifc-object:3fYa_cAN5MVBAsypyjeMYb"
+      ],
+      "ifc-group:0aILbvu1bPLRmZCsqZRcR3": [
+        "ifc-object:0UlTGt3TbSiuTXBxZf5n8H",
+        "ifc-object:1sxoRbuxjV6vOigI$H7Hlt",
+        "ifc-object:38PyIyxn1RYR2H6MtLU8yv"
+      ],
+      "ifc-group:0hRrRMtynPNPzP6yh$HYbs": [
+        "ifc-object:2FT_OfJ0DLpOVNnzp7Wxdc",
+        "ifc-object:3Nh5wkoinSAehUnOw8WYuz"
+      ],
+      "ifc-group:0js6ZvVxLNh92QynYPqk1L": [
+        "ifc-object:0C09ilcPzGzQddV5tSoGTe",
+        "ifc-object:1QnbH1ap9IRxg1iMjPF5jP",
+        "ifc-object:3EZVIY0rHG9hUTVbU9m5p9"
+      ],
+      "ifc-group:0os72JnbDR9RmSEUWx5kk3": [
+        "ifc-object:2x76hWAyjPVR8ktWUvY5Ic",
+        "ifc-object:3a9QNsFHnTKh5EAe3MaWgB"
+      ],
+      "ifc-group:15Q2Qfhb1VL920J$1Xxxu3": [
+        "ifc-object:0C71pYJEjR6uFe$Gtj4KqQ",
+        "ifc-object:1f8n1aIdrJiOtsuuCw1fmL"
+      ],
+      "ifc-group:17dp4zlbfGSf0_Im39MOdN": [
+        "ifc-object:0suY4CFofVdxauLppJYcEB",
+        "ifc-object:3AsH4N94XQ2RlPD0wz8Oyg"
+      ],
+      "ifc-group:1JDpWPo1rSNPBBqhx62JNf": [
+        "ifc-object:0CYapkFfzSiBbufQ0pFCW1",
+        "ifc-object:2a9vD75hnQNhZjHwYwjuNC",
+        "ifc-object:2ajHUNgJrSA9z9eB_Yl05u"
+      ],
+      "ifc-group:1MjgmtdBrGMeDxpe0HfC5h": [
+        "ifc-object:1Ei1aAtjXJ4wSRK3SzV66k",
+        "ifc-object:2KruQC6eXJNB3znXQyVuft",
+        "ifc-object:3YUvBLEXjNLOEpVcIbl_Og"
+      ],
+      "ifc-group:1NlcVLoeXPOeA7YFm0NjMG": [
+        "ifc-object:1JmExZ5qzGz981L3qQpr7s",
+        "ifc-object:2IHdRQdlvVluDtVUbg$M06",
+        "ifc-object:3pYulGeffMSR0FE235T3mE"
+      ],
+      "ifc-group:1Pv1Y1lgHKaOCYyr8zu1b5": [
+        "ifc-object:1kY3OmQILNWRFVRSRMV30A",
+        "ifc-object:29y0$9H$nMTO_F5bRS7myq"
+      ],
+      "ifc-group:1Qmjjyr5TLQvsed607jQQz": [
+        "ifc-object:2HcnMGLc9HZwzC9uuwcuZ1",
+        "ifc-object:3tTo0KYpzRb9zMQ$y4QDNj",
+        "ifc-object:3zJX1OU5LJxRICy7IzIKrw"
+      ],
+      "ifc-group:1Ym1ST8jHM8gdkQAlxgZZ5": [
+        "ifc-object:03pEn3VH9UthFB0JBqjlkf",
+        "ifc-object:3btdR9w2bJUeucV2zVbuPX"
+      ],
+      "ifc-group:1e5Vxu5lPKG9o2H5LeIr7N": [
+        "ifc-object:0J5xCz6PvII8QrVjV8Z5xh",
+        "ifc-object:1mlsAeHW9LnQZGfoK5beQQ",
+        "ifc-object:1r2lpneYzKCfc$7l5ElUZU"
+      ],
+      "ifc-group:1h3RZClnrIWBrXj7hUcWKo": [
+        "ifc-object:0JQKlhiqbOyuNCNGaqq4KD",
+        "ifc-object:0rCUZykZjVrByMQ$HOrNsC"
+      ],
+      "ifc-group:1pqCYj4xrJTBBuRt3ezUcp": [
+        "ifc-object:0cT6kCDHfGQwrJnh63_zE7",
+        "ifc-object:32aMTzhynQRhf2MWKolXhr"
+      ],
+      "ifc-group:253MCEPizVVhXJgdbnIPAD": [
+        "ifc-object:0BXHJVRL5TIRQn9HF0etuo",
+        "ifc-object:2krIQoyv1QHvlqIZslSP_1"
+      ],
+      "ifc-group:29vajDGprJ$h3$jUGpDYdd": [
+        "ifc-object:0cFL1P7SrGdfqty84OoCge",
+        "ifc-object:1NdJAemYPKxhV4KXQH88SC",
+        "ifc-object:270qz_$3zMwu7U_yzCcLm5"
+      ],
+      "ifc-group:2P1H6hEZrUeB6W8D2HFMbG": [
+        "ifc-object:0Jm61$l5XPzginaKk8y_yg",
+        "ifc-object:1noIoCRdjODxs$Kkpg7hBI",
+        "ifc-object:2CubOrBpnRtOlT7_f8REA_"
+      ],
+      "ifc-group:2VbkxSde9QTOXlxMyoDTd0": [
+        "ifc-object:0dlyU0Wi9KQOUCy30J1_qb",
+        "ifc-object:1YE2$l3t1UDeXkwnWIRC9L",
+        "ifc-object:2YMsaN$EHOm88Shm0RJkH9"
+      ],
+      "ifc-group:2YUldlHfjSawY3CBPVi5_Q": [
+        "ifc-object:0eZcepNNfKVe9K5P3BVFaN",
+        "ifc-object:0hxiF_V_vVNfzUx6Ppt$OP",
+        "ifc-object:3x4LWF8N5QNQdknvrsp3Yx"
+      ],
+      "ifc-group:2ckUJw96bRRf32T_zhzxFQ": [
+        "ifc-object:0OfYNtsOfIBReyndAcR4yS",
+        "ifc-object:1su7RzLV9VBB$f8xQft$8j"
+      ],
+      "ifc-group:2dFiVqFU5JKBjRvzhpl9Sj": [
+        "ifc-object:0iZbLZw5bR5B0X2skozOE7",
+        "ifc-object:17dVB53l9GEhndne4PtzOg",
+        "ifc-object:1MjFom_HLLrv5USwaDWR8j"
+      ],
+      "ifc-group:2hMNdvWdXSfPYrIo8oN6p2": [
+        "ifc-object:0aisqCnXDKDBtwJ23mJ6Hz",
+        "ifc-object:27Qs2UEJ1Hyxazd6ipw8CL",
+        "ifc-object:3fIRVIX6HQxhyvqqo09qCd"
+      ],
+      "ifc-group:2keaLJysnJJf5kkWh75nSt": [
+        "ifc-object:13NP1B3XTPuQeppJG6cLM3",
+        "ifc-object:1n4m681oLVPh5I13geJgVC",
+        "ifc-object:21AX1RVk9PqOdkUqNXI7vW"
+      ],
+      "ifc-group:31mS1kn4jGy8tfi62PTPP$": [
+        "ifc-object:0L1NsJG_rPMeJo50bjsdse",
+        "ifc-object:2Jm2V6vG9VQvjRKwWv9DDN",
+        "ifc-object:2av7TYbHXRJhvNhIe7JDq8"
+      ],
+      "ifc-group:3JuMycUIrHxgC8LEsNW9DT": [
+        "ifc-object:2KLPHL6LDMY8kHU4cAEajx",
+        "ifc-object:2qB73uBzXOC9uDzITH20Rz",
+        "ifc-object:3jNXlgYl9GbwNE4loqs0XI"
+      ],
+      "ifc-group:3oKhgzCizPDAXIgAVx0Tes": [
+        "ifc-object:20EKJOkyrVofv1dDKkL70G",
+        "ifc-object:33$EJehWvQugoeEOOjooWV"
+      ],
+      "ifc-group:3rpMmDkvnJQ9sOnpwriTiP": [
+        "ifc-object:040qKSrejRqe3CnOmybzIr",
+        "ifc-object:0O1iMGYBXVoOvkJ6pUSYDn",
+        "ifc-object:1uNdr8ETbHswpDvfccAaK$"
+      ],
+      "ifc-group:3sMQ0Yl6zK4RKrIDv8JG6i": [
+        "ifc-object:1B0e72QpvKvfVostErIIie",
+        "ifc-object:1vaC9K_DLLAhbfla8mgFdY"
+      ],
+      "ifc-group:3vg93$6i5T0fPZYtdJUD36": [
+        "ifc-object:0bkfmDa_5IA88N6jgwJpNY",
+        "ifc-object:1ALRBcOVPStQBAXKQfJZFY",
+        "ifc-object:2AyrVgdknIqu3DVMKJEtE7"
+      ],
+      "ifc-group:3xGGPvwHLKieA3uVhpQjIN": [
+        "ifc-object:2pVkGKhdPScOsSou3DkwsO",
+        "ifc-object:3U_94HVKbHcuK5ruFGHR1N"
+      ]
+    },
+    "normalized_histograms": 354,
+    "selected_body": {
+      "ifc-object:03pEn3VH9UthFB0JBqjlkf": {
+        "mesh_digest": "29462b81e1ab487390c0a18d423eb71c6d2381cb791a601ecf86cd72bd4ad8e8",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.9881796875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:398503"
+            ],
+            "representation": "ifc-step:398504"
+          }
+        ]
+      },
+      "ifc-object:040qKSrejRqe3CnOmybzIr": {
+        "mesh_digest": "b38d040e8967e6d2d62f91f5304c92edc630e278628366e3f6c7a6536507c1b9",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            22.42919921875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            5.51850439453125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.000697216272354126
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1074091"
+            ],
+            "representation": "ifc-step:1074092"
+          }
+        ]
+      },
+      "ifc-object:0BXHJVRL5TIRQn9HF0etuo": {
+        "mesh_digest": "b21086d067ef602c7abaad09506a76e9cc17b1ddf75b302b4bd1682f5b2a1f05",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            11.7666220703125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:527998"
+            ],
+            "representation": "ifc-step:527999"
+          }
+        ]
+      },
+      "ifc-object:0C09ilcPzGzQddV5tSoGTe": {
+        "mesh_digest": "03d17351cbaef979aa681f3bc4d6ed3a9087e33888591b7ca587102ff07e105f",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            14.1374501953125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.16248681640625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1793233"
+            ],
+            "representation": "ifc-step:1793234"
+          }
+        ]
+      },
+      "ifc-object:0C71pYJEjR6uFe$Gtj4KqQ": {
+        "mesh_digest": "8fa9b7bf2e1af182fd8d1bf8face140f2803b62f550c3f9fa73f8f3529e958b8",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            10.75
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.7981982421875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1546789"
+            ],
+            "representation": "ifc-step:1546790"
+          }
+        ]
+      },
+      "ifc-object:0CYapkFfzSiBbufQ0pFCW1": {
+        "mesh_digest": "41bbf634b0e124ddcc8d5a9dd941943da75b2f225feb9b9198ba19f079d21433",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.3009130859375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            7.1504619140625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1368265"
+            ],
+            "representation": "ifc-step:1368266"
+          }
+        ]
+      },
+      "ifc-object:0J5xCz6PvII8QrVjV8Z5xh": {
+        "mesh_digest": "7da0a2977cf38d8f1f3859e9f98bb2d8840113d702d7df4959a495066293cf43",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            17.913076171875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            5.1244052734375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364841043949127
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:638325"
+            ],
+            "representation": "ifc-step:638326"
+          }
+        ]
+      },
+      "ifc-object:0JQKlhiqbOyuNCNGaqq4KD": {
+        "mesh_digest": "105a7c8b9a4b9eeca9a646c50fce18922a8b2ed5664106fd8471119278563835",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            11.621770507812498
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.3927001953125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1518121"
+            ],
+            "representation": "ifc-step:1518122"
+          }
+        ]
+      },
+      "ifc-object:0Jm61$l5XPzginaKk8y_yg": {
+        "mesh_digest": "452dac0c80a9fb761aad4c4aa196a31c959b390b64aab6e1581ba582a3e2eae3",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.684921875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.09724169921875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.000697216272354126
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:194079"
+            ],
+            "representation": "ifc-step:194080"
+          }
+        ]
+      },
+      "ifc-object:0L1NsJG_rPMeJo50bjsdse": {
+        "mesh_digest": "cfa78cee5243dfa38b7249f9122d01f5c218bb2574c479f2014c9c454640c68a",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            15.777939453125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.95240234375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1616179"
+            ],
+            "representation": "ifc-step:1616180"
+          }
+        ]
+      },
+      "ifc-object:0O1iMGYBXVoOvkJ6pUSYDn": {
+        "mesh_digest": "e249bc7dc6b3e21b3f227546d3667b05ea5e617834f4fb3a936ce51a53bf0a6f",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            22.976685546875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            5.32623828125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0022448320388793945
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1048192"
+            ],
+            "representation": "ifc-step:1048193"
+          }
+        ]
+      },
+      "ifc-object:0OfYNtsOfIBReyndAcR4yS": {
+        "mesh_digest": "312cf5dc623c7e7d2058be97b58af562e79bad47a85ad8e460ea52b478885c68",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            10.75
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            9.5481982421875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1520890"
+            ],
+            "representation": "ifc-step:1520891"
+          }
+        ]
+      },
+      "ifc-object:0OtBTLalPN5xR$kgObsuKu": {
+        "mesh_digest": "fb4d56c7cce009f0900d15629f49e38b3c0e1cbe1de0cfeca52466dc46f2bbce",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.753078125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            3.4446416015625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0001652720421552658
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:932435"
+            ],
+            "representation": "ifc-step:932436"
+          }
+        ]
+      },
+      "ifc-object:0UGldJHiXIFAJg6rXLNAXO": {
+        "mesh_digest": "37d81f5fadcffade4596759f06869dfd9f42e378c294032320e838a75b140a86",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.7381796875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:372604"
+            ],
+            "representation": "ifc-step:372605"
+          }
+        ]
+      },
+      "ifc-object:0UlTGt3TbSiuTXBxZf5n8H": {
+        "mesh_digest": "1648ba90f7753987c2fc0829b4769602624f8b9b90be15e8c5c89429a47ba32c",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            24.1395390625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            6.2737490234375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1097221"
+            ],
+            "representation": "ifc-step:1097222"
+          }
+        ]
+      },
+      "ifc-object:0aisqCnXDKDBtwJ23mJ6Hz": {
+        "mesh_digest": "7e7530b873141b8e4d87c749298c12c179ebd6e96f41e34b397f18cf4c3bdadb",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            12.711419921875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.944333984375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1463554"
+            ],
+            "representation": "ifc-step:1463555"
+          }
+        ]
+      },
+      "ifc-object:0bj7QoNlvPYenpROcS$gQT": {
+        "mesh_digest": "ad626d6e44e3b2b434e6cd73a9a288a3264fcf45c8ea069a32a074cdac1fe1b1",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.64327734375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:349474"
+            ],
+            "representation": "ifc-step:349475"
+          }
+        ]
+      },
+      "ifc-object:0bkfmDa_5IA88N6jgwJpNY": {
+        "mesh_digest": "7808c1df75bb7bbd9ffaffdd077a748d731118f495879fae6b81caf5cea4aa7d",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.367693359375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            7.30091357421875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1244308"
+            ],
+            "representation": "ifc-step:1244309"
+          }
+        ]
+      },
+      "ifc-object:0cFL1P7SrGdfqty84OoCge": {
+        "mesh_digest": "5d1a79308be83a664c23bb6e3344f4652b81eebc8cc06ed4ee688b16777b8fc7",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.34762890625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.44779296875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:294907"
+            ],
+            "representation": "ifc-step:294908"
+          }
+        ]
+      },
+      "ifc-object:0cT6kCDHfGQwrJnh63_zE7": {
+        "mesh_digest": "a519f369d91a2817a9a9ab50404ec2b521c11d79d7f7fffdfd02c7252d6b40d3",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            10.9217197265625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:530767"
+            ],
+            "representation": "ifc-step:530768"
+          }
+        ]
+      },
+      "ifc-object:0dlyU0Wi9KQOUCy30J1_qb": {
+        "mesh_digest": "88a1dec10419193648f98ed2d2df32412ad1df214151ba4f8091dc801488f592",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            14.578033203125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.0732685546875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1749635"
+            ],
+            "representation": "ifc-step:1749636"
+          }
+        ]
+      },
+      "ifc-object:0eZcepNNfKVe9K5P3BVFaN": {
+        "mesh_digest": "1e6297ec51527b9b3df6270f46b7f61d8db663209bfe16961b6b698195ccf312",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.401630859375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            7.96693603515625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.000697216272354126
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1221178"
+            ],
+            "representation": "ifc-step:1221179"
+          }
+        ]
+      },
+      "ifc-object:0hxiF_V_vVNfzUx6Ppt$OP": {
+        "mesh_digest": "8b24f06e9391945a4a8c5cc0021811fb9401b3d10ea44aede4f49be1a6a8ffcc",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.9491171875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            7.774669921875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0022448320388793945
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1195279"
+            ],
+            "representation": "ifc-step:1195280"
+          }
+        ]
+      },
+      "ifc-object:0iZbLZw5bR5B0X2skozOE7": {
+        "mesh_digest": "83d86ac05288273fef2fa6755d073c557f7cda5c29f711f362cb7df1609e809d",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            18.62947265625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.3132275390625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:848008"
+            ],
+            "representation": "ifc-step:848009"
+          }
+        ]
+      },
+      "ifc-object:0rCUZykZjVrByMQ$HOrNsC": {
+        "mesh_digest": "510d8774f84989468998cdddb46fa1f0822e88c8ed21a584433631aba714f8ef",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            10.75
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.2981982421875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1494991"
+            ],
+            "representation": "ifc-step:1494992"
+          }
+        ]
+      },
+      "ifc-object:0sGrFCo8fJyRLRrwkZoP1m": {
+        "mesh_digest": "b7f43d078db4327ceade0decfb21d64974ebd2897829423f37efc8e7b9af80cc",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.3593642578125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            11.4261591796875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1665208"
+            ],
+            "representation": "ifc-step:1665209"
+          }
+        ]
+      },
+      "ifc-object:0suY4CFofVdxauLppJYcEB": {
+        "mesh_digest": "cf47c1cc9560296c5cfd191aa3a9d56c223b89ebe662374ad442a1dc1406257a",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            15.881697265625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -1.1641532182693482e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:222748"
+            ],
+            "representation": "ifc-step:222749"
+          }
+        ]
+      },
+      "ifc-object:0v4tAqy5vOnR_lFTtn1niR": {
+        "mesh_digest": "99c89ff57de8fe87fa0f286d65bee7e32b58fbb8467782f731f1f11999c37e6f",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.006015625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.387705078125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0001652720421552658
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:973264"
+            ],
+            "representation": "ifc-step:973265"
+          }
+        ]
+      },
+      "ifc-object:13NP1B3XTPuQeppJG6cLM3": {
+        "mesh_digest": "466de786a80f5775bc57bca0749c1b19713ae6f0f9c1146dd876945c4186684d",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.88233984375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            7.62421728515625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1319236"
+            ],
+            "representation": "ifc-step:1319237"
+          }
+        ]
+      },
+      "ifc-object:152X2TIs5Pjh3ub4CncpOk": {
+        "mesh_digest": "2b1efa94ac1b93f9e9441a92031c07ede8940946a258e29d285fd0f2b590c9bc",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            7.96128369140625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.75
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:141458"
+            ],
+            "representation": "ifc-step:141459"
+          }
+        ]
+      },
+      "ifc-object:17dVB53l9GEhndne4PtzOg": {
+        "mesh_digest": "23d84cd0fce3cf65e863f81a532fe4f60b98dd1be365fcbb0ab87cb9b6261983",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            17.88241015625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            9.256291015625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:888837"
+            ],
+            "representation": "ifc-step:888838"
+          }
+        ]
+      },
+      "ifc-object:1ALRBcOVPStQBAXKQfJZFY": {
+        "mesh_digest": "78cae82cc67a06c6b1a8995644d717794104d0f781a6104cc030777e9165ecf2",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.71926953125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.12957958984375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1267438"
+            ],
+            "representation": "ifc-step:1267439"
+          }
+        ]
+      },
+      "ifc-object:1B0e72QpvKvfVostErIIie": {
+        "mesh_digest": "87ddd728e83d020c0fdc2122f645b9f404fd13d97e8b3b394ab40f54d6409efe",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            13.9217197265625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -1.1641532182693482e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:453070"
+            ],
+            "representation": "ifc-step:453071"
+          }
+        ]
+      },
+      "ifc-object:1Ei1aAtjXJ4wSRK3SzV66k": {
+        "mesh_digest": "7671f476fc74ce28b12391aaac7574c100dd9eb5fa296ae7a2212b1b78ffceae",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            17.3316484375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.65065087890625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.000697216272354126
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:722752"
+            ],
+            "representation": "ifc-step:722753"
+          }
+        ]
+      },
+      "ifc-object:1FldTx1tXKGxPGrR3LKCkW": {
+        "mesh_digest": "75ef4822e7df8c131f651aa05686ee540319ff684f2fa6bb14b1994e5a097e4f",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            9.85
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.6
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:141603"
+            ],
+            "representation": "ifc-step:141604"
+          }
+        ]
+      },
+      "ifc-object:1JmExZ5qzGz981L3qQpr7s": {
+        "mesh_digest": "ecea3a13f7f4386f8d77993ecd0a1e1b24eca0423f76b2d00dfefa5977280ed2",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            19.045263671875002
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.20380078125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:804410"
+            ],
+            "representation": "ifc-step:804411"
+          }
+        ]
+      },
+      "ifc-object:1MjFom_HLLrv5USwaDWR8j": {
+        "mesh_digest": "0e0cd1ecc0a27385b755e10572f5fedfbc7faf62ef5c8d7bb13107ab5d156b8d",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            18.04519140625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.5717265625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:891606"
+            ],
+            "representation": "ifc-step:891607"
+          }
+        ]
+      },
+      "ifc-object:1NdJAemYPKxhV4KXQH88SC": {
+        "mesh_digest": "550a9a5bf95e42e2bcd8d0cff433714ff5c8d5fc99fa586f74560550dd5d3bce",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.895115234375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.25552734375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:269008"
+            ],
+            "representation": "ifc-step:269009"
+          }
+        ]
+      },
+      "ifc-object:1QnbH1ap9IRxg1iMjPF5jP": {
+        "mesh_digest": "8b6126141e8804b4e2a62583edea244be685bcbdcf5df8202f990d062fedca21",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            13.3903876953125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            9.1055498046875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1834062"
+            ],
+            "representation": "ifc-step:1834063"
+          }
+        ]
+      },
+      "ifc-object:1SZ8yv4xDRwfVuusM7epye": {
+        "mesh_digest": "9758a11c14106f327250dfd977f7035e54d05c6889a4dbdd09243f008bfdbf9e",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            10.75
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            11.0481982421875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1469092"
+            ],
+            "representation": "ifc-step:1469093"
+          }
+        ]
+      },
+      "ifc-object:1YE2$l3t1UDeXkwnWIRC9L": {
+        "mesh_digest": "2b350b6063a0469d2ac18e00788f43387a7ae1e1b3d2482c32fd4de95d4d0ba9",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            15.3250947265625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            9.130205078125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1708806"
+            ],
+            "representation": "ifc-step:1708807"
+          }
+        ]
+      },
+      "ifc-object:1acyT4JwbKp9$NF3I5PN6A": {
+        "mesh_digest": "5514c2de4da564001ae83c2927c63a2ad1aa43dc019719ee9fe35bf00e74c34c",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            18.9837734375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:424402"
+            ],
+            "representation": "ifc-step:424403"
+          }
+        ]
+      },
+      "ifc-object:1f8n1aIdrJiOtsuuCw1fmL": {
+        "mesh_digest": "f1d5015eb84b1e77c2616d90912ef7c975028ee70880195191216a17fc0cdddd",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            11.621770507812498
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.8927001953125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1569919"
+            ],
+            "representation": "ifc-step:1569920"
+          }
+        ]
+      },
+      "ifc-object:1kY3OmQILNWRFVRSRMV30A": {
+        "mesh_digest": "d7f74fe7bceb1a76b973bd0f80c5685b241737c513b286fb825a75546598d864",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            13.1717197265625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -1.1641532182693482e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:478969"
+            ],
+            "representation": "ifc-step:478970"
+          }
+        ]
+      },
+      "ifc-object:1mlsAeHW9LnQZGfoK5beQQ": {
+        "mesh_digest": "86a4147bd127f2bf4476bc40d15b5f6f7dd7f244d19c0d87289a43430047f4ef",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            17.750294921875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            5.80896923828125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:635556"
+            ],
+            "representation": "ifc-step:635557"
+          }
+        ]
+      },
+      "ifc-object:1n2AgCHXPJkuxzSWZVG3Hw": {
+        "mesh_digest": "bddd748e234e93d2bdf9950f38daab3f38be3e1a6a4eece7c88fa1b26c78f10a",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            5.15
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.6
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -7.888609052210118e-32
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:141974"
+            ],
+            "representation": "ifc-step:141975"
+          }
+        ]
+      },
+      "ifc-object:1n4m681oLVPh5I13geJgVC": {
+        "mesh_digest": "b3c5336f1c3300e2a67e45b8593813e9306b67bee105bc00fc264002d1a37f80",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.78140234375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.2606171875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1316467"
+            ],
+            "representation": "ifc-step:1316468"
+          }
+        ]
+      },
+      "ifc-object:1noIoCRdjODxs$Kkpg7hBI": {
+        "mesh_digest": "e205169b07fb41340061d7c1b0ce3fc1dc2f5c5d1b62d0d657741dec5d10bf0a",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.583986328125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.7336416015625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0022448320388793945
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:191310"
+            ],
+            "representation": "ifc-step:191311"
+          }
+        ]
+      },
+      "ifc-object:1pkzGj36LQOgB7c8Dmn6hq": {
+        "mesh_digest": "6d97804b70cb9b98f2fc3eab26048cf6f1e518d52592af6aadc7003ab5d33938",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            18.88887109375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -1.1641532182693482e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:401272"
+            ],
+            "representation": "ifc-step:401273"
+          }
+        ]
+      },
+      "ifc-object:1r2lpneYzKCfc$7l5ElUZU": {
+        "mesh_digest": "f4498b272a703762b66f1af36b34eabc258c89cc6375a5eece91299ffe0726c1",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            18.497357421875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.86590625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:594726"
+            ],
+            "representation": "ifc-step:594727"
+          }
+        ]
+      },
+      "ifc-object:1su7RzLV9VBB$f8xQft$8j": {
+        "mesh_digest": "8f10ddd2c3a68e7274ea9ebb8ef10d379158ba4b804685d522d7338fef16ee83",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            11.621770507812498
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            9.6427001953125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1544020"
+            ],
+            "representation": "ifc-step:1544021"
+          }
+        ]
+      },
+      "ifc-object:1sxoRbuxjV6vOigI$H7Hlt": {
+        "mesh_digest": "53a7a298cbf48b13c34bb65d5fa9834892a243fd27db14f03a8b147c5c310908",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            23.491117187499995
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            7.102415527343751
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1120351"
+            ],
+            "representation": "ifc-step:1120352"
+          }
+        ]
+      },
+      "ifc-object:1uNdr8ETbHswpDvfccAaK$": {
+        "mesh_digest": "59a0656e58f3760a029136d8f22beb444dba375a8e9d35d04d22071d2db5a6dc",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            22.328263671875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            6.15490478515625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0022448320388793945
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1071322"
+            ],
+            "representation": "ifc-step:1071323"
+          }
+        ]
+      },
+      "ifc-object:1vaC9K_DLLAhbfla8mgFdY": {
+        "mesh_digest": "ea8530504f2c44ac14aeddd8d7ef9174658a1af4e990b044d32c217ca3cebcbc",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            14.0166220703125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:476200"
+            ],
+            "representation": "ifc-step:476201"
+          }
+        ]
+      },
+      "ifc-object:20EKJOkyrVofv1dDKkL70G": {
+        "mesh_digest": "5a6cc7e37ad3c5072be16eefae896dbc7166df6a69aad9520cd4d66b291c2e89",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            18.13887109375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -1.1641532182693482e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:427171"
+            ],
+            "representation": "ifc-step:427172"
+          }
+        ]
+      },
+      "ifc-object:21AX1RVk9PqOdkUqNXI7vW": {
+        "mesh_digest": "79c34e2efc7c97962fce98aa432341500813c5f8dc3c6f2497e4b53c5162a78f",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            17.429826171875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            7.431951171875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1293337"
+            ],
+            "representation": "ifc-step:1293338"
+          }
+        ]
+      },
+      "ifc-object:270qz_$3zMwu7U_yzCcLm5": {
+        "mesh_digest": "c037cbc99d9617cdcb5eb596c6874c12120e1d7576351dd22c5f7753679054f0",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.24669140625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            11.084193359375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:292138"
+            ],
+            "representation": "ifc-step:292139"
+          }
+        ]
+      },
+      "ifc-object:27Qs2UEJ1Hyxazd6ipw8CL": {
+        "mesh_digest": "6705d3e93edc2f1fc6859ec4027dda514dfe45f040f17211eabd276c5381ccc1",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            12.81235546875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.30793408203125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1466323"
+            ],
+            "representation": "ifc-step:1466324"
+          }
+        ]
+      },
+      "ifc-object:294Z8iLcPGnwvfQC8ShKsd": {
+        "mesh_digest": "f546fb620de6cb1faf1cca55e1983fa89d5a55b8c5e7e92be041e5730e8eb29e",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.6
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            2.1823227253081612e-14
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:145049"
+            ],
+            "representation": "ifc-step:145050"
+          }
+        ]
+      },
+      "ifc-object:299ZbZ1B9NTuGr8zQYE7I9": {
+        "mesh_digest": "4ffec84088164aa206610e7812521415dc167ca8bff14cb7d8a626dea9aa5655",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            5.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.6
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:142666"
+            ],
+            "representation": "ifc-step:142667"
+          }
+        ]
+      },
+      "ifc-object:29y0$9H$nMTO_F5bRS7myq": {
+        "mesh_digest": "fdf1768bc6eaf60561b56e1f0872ef18c04429ff40554a5b40b4090d583f5994",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            13.2666220703125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:502099"
+            ],
+            "representation": "ifc-step:502100"
+          }
+        ]
+      },
+      "ifc-object:2AyrVgdknIqu3DVMKJEtE7": {
+        "mesh_digest": "01a2e2c80faae14fc63dfb4f3779ab7becd4ee6eb0ea125ab891c76dc8c76c9c",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.820205078125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            7.49317919921875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1270207"
+            ],
+            "representation": "ifc-step:1270208"
+          }
+        ]
+      },
+      "ifc-object:2CubOrBpnRtOlT7_f8REA_": {
+        "mesh_digest": "2c9193b3b2ae967b8b1378fc322e1fc5535e04ffc563e194a7f89cb5a57f0914",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.232408203125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            3.9049755859375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0022448320388793945
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:168179"
+            ],
+            "representation": "ifc-step:168180"
+          }
+        ]
+      },
+      "ifc-object:2FT_OfJ0DLpOVNnzp7Wxdc": {
+        "mesh_digest": "d2a96d4451278c040f98452a05fdf4e5fb5feda9adfc9c78b7a8014fb44d19bd",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            23.14327734375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -1.1641532182693482e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:323575"
+            ],
+            "representation": "ifc-step:323576"
+          }
+        ]
+      },
+      "ifc-object:2HcnMGLc9HZwzC9uuwcuZ1": {
+        "mesh_digest": "f0cf788ac7636ac07fe64fc117dca196b2c411e3e023ff87dc291c9c2572c87b",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            13.292845703125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            5.4180888671875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1414525"
+            ],
+            "representation": "ifc-step:1414526"
+          }
+        ]
+      },
+      "ifc-object:2IHdRQdlvVluDtVUbg$M06": {
+        "mesh_digest": "c062bd3cfc9b43aef5d0eb0f4e17f2943d2b3f3a21edc1c3bd9b6ad120a3e77e",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            19.792326171875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            9.2607373046875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0005260041952133179
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:763581"
+            ],
+            "representation": "ifc-step:763582"
+          }
+        ]
+      },
+      "ifc-object:2Jm2V6vG9VQvjRKwWv9DDN": {
+        "mesh_digest": "a50dbe41ae223c246ad5411bcc21cad4b65dcca9b54f2a06fbd7ff160d6eb6bb",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            15.878875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.3160029296875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1618948"
+            ],
+            "representation": "ifc-step:1618949"
+          }
+        ]
+      },
+      "ifc-object:2KLPHL6LDMY8kHU4cAEajx": {
+        "mesh_digest": "ce20109229c7ce7282f95c23c23e3d9389926576315538b0b1ce8169679c22dc",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            22.530544921875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.2484228515625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1146250"
+            ],
+            "representation": "ifc-step:1146251"
+          }
+        ]
+      },
+      "ifc-object:2KruQC6eXJNB3znXQyVuft": {
+        "mesh_digest": "d762c2e281e0f2f158ed5d6cdeca8d9885fc0e71c79035e552ae067f8202ddf3",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            17.9159296875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.39215185546875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0001652720421552658
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:679154"
+            ],
+            "representation": "ifc-step:679155"
+          }
+        ]
+      },
+      "ifc-object:2MVTQC7T1HAhwuCGw2RM0J": {
+        "mesh_digest": "a698781305219e977f0201b9bbb180660c07c9f3efdaa3474ca131399285044d",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.6
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            12.3
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:143710"
+            ],
+            "representation": "ifc-step:143711"
+          }
+        ]
+      },
+      "ifc-object:2YMsaN$EHOm88Shm0RJkH9": {
+        "mesh_digest": "b55d694bc7d5d2630feb82729c2eb5d8ffa54204fe0a6e92657aa0f06a72ed97",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            14.740814453125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            9.3887041015625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1752404"
+            ],
+            "representation": "ifc-step:1752405"
+          }
+        ]
+      },
+      "ifc-object:2a9vD75hnQNhZjHwYwjuNC": {
+        "mesh_digest": "7feca92157676f42f6a5d0c428419deda3f2c1c501cd682ccec9ec8abdc2134a",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.8483984375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            6.95819580078125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1342366"
+            ],
+            "representation": "ifc-step:1342367"
+          }
+        ]
+      },
+      "ifc-object:2ajHUNgJrSA9z9eB_Yl05u": {
+        "mesh_digest": "020d1dfb07420d4c93c7a5ed35bc586936f1729f8b19ee5b234775063545d03e",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.1999765625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            7.7868623046875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1365496"
+            ],
+            "representation": "ifc-step:1365497"
+          }
+        ]
+      },
+      "ifc-object:2av7TYbHXRJhvNhIe7JDq8": {
+        "mesh_digest": "ead819c166ea902be36471a86b3707dfa13138a02ffbc8b4e084198f4f4a81c4",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.426361328125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.123736328125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1593049"
+            ],
+            "representation": "ifc-step:1593050"
+          }
+        ]
+      },
+      "ifc-object:2krIQoyv1QHvlqIZslSP_1": {
+        "mesh_digest": "0dcfabe820ea25b8950c4f587349c513963e14affc3364142f462d86fdb3de50",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            11.6717197265625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:504868"
+            ],
+            "representation": "ifc-step:504869"
+          }
+        ]
+      },
+      "ifc-object:2pVkGKhdPScOsSou3DkwsO": {
+        "mesh_digest": "ec17c79da73e96dacb72dfa0f988819e425a54e3ba161efa41d317564360816a",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            23.9881796875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:320806"
+            ],
+            "representation": "ifc-step:320807"
+          }
+        ]
+      },
+      "ifc-object:2qB73uBzXOC9uDzITH20Rz": {
+        "mesh_digest": "815896bcfb38b88e7fa29b8140cc3347321afaa1a60d4cbc485a0f1ffa3c40ce",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.98305859375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.4406884765625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1172149"
+            ],
+            "representation": "ifc-step:1172150"
+          }
+        ]
+      },
+      "ifc-object:2wJPT_$mjPEhQldP5Rzps$": {
+        "mesh_digest": "79a08e89a1cd7d460900d256924fe68d6fa02e5d0591e646239c613ce2021849",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.168796875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            3.703140869140625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.000697216272354126
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:976033"
+            ],
+            "representation": "ifc-step:976034"
+          }
+        ]
+      },
+      "ifc-object:2x76hWAyjPVR8ktWUvY5Ic": {
+        "mesh_digest": "2b9f80310b1cb0609e74d2fa6d172c8708b1620edf7b04b8f351ba55f3ba9b2b",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.726599609375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:219979"
+            ],
+            "representation": "ifc-step:219980"
+          }
+        ]
+      },
+      "ifc-object:2y0jvrcGTGLAbHHDu7RBOW": {
+        "mesh_digest": "2477758a9e9f9f9a70cd440ac45d64516172d5d795d98eca8dc6c359a9d6d4a2",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            25.3
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.6
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:143908"
+            ],
+            "representation": "ifc-step:143909"
+          }
+        ]
+      },
+      "ifc-object:32aMTzhynQRhf2MWKolXhr": {
+        "mesh_digest": "d7649eab2693a4b01bee96c5503c436a22a512a317ba5e128b08edf47c900856",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            11.0166220703125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:553897"
+            ],
+            "representation": "ifc-step:553898"
+          }
+        ]
+      },
+      "ifc-object:33$EJehWvQugoeEOOjooWV": {
+        "mesh_digest": "e9394a2b8e767a46964aa4abf1ed681a313a38de718f83e5e816bb8dcf5a2a81",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            18.2337734375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:450301"
+            ],
+            "representation": "ifc-step:450302"
+          }
+        ]
+      },
+      "ifc-object:360kFZ_HbNugudo1vFPt5i": {
+        "mesh_digest": "b5e5ad0c1fcbf7f76bc270c8364b87bc3282e8b8a05e1bd04fa09ea39445e91c",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            5.15
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            6.45
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:142199"
+            ],
+            "representation": "ifc-step:142200"
+          }
+        ]
+      },
+      "ifc-object:38PyIyxn1RYR2H6MtLU8yv": {
+        "mesh_digest": "4985e2f9f870dfd9ab981ce31160f0d704f88530c8e188f1cc91f3e73496c2a6",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            23.592052734375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            6.46601513671875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364841043949127
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1123120"
+            ],
+            "representation": "ifc-step:1123121"
+          }
+        ]
+      },
+      "ifc-object:3AsH4N94XQ2RlPD0wz8Oyg": {
+        "mesh_digest": "0af7e5702e5f385640aece56705632f66f91ebba279004423cb8076cc5690cf3",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            15.9765986328125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:245878"
+            ],
+            "representation": "ifc-step:245879"
+          }
+        ]
+      },
+      "ifc-object:3BK9K_jn5KqxOkE02_Vs5X": {
+        "mesh_digest": "758f347215c01b56e0b13e0e31bb42b766e6213f3041677186619d9325871e06",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.81383203125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.37873193359375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0022448320388793945
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:999163"
+            ],
+            "representation": "ifc-step:999164"
+          }
+        ]
+      },
+      "ifc-object:3EZVIY0rHG9hUTVbU9m5p9": {
+        "mesh_digest": "43c89792d88cd9214c0ab9f4b00be9871b131963e4194007cd893db3826b3207",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            13.5531689453125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.4209853515625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1836831"
+            ],
+            "representation": "ifc-step:1836832"
+          }
+        ]
+      },
+      "ifc-object:3HjxKnVVvS2gwgFZM7$KdF": {
+        "mesh_digest": "b92821b878e7668b8dec45b8ac36ee90b104df81e4c797986240e6960f10afca",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            17.007787109375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.5974931640625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1642078"
+            ],
+            "representation": "ifc-step:1642079"
+          }
+        ]
+      },
+      "ifc-object:3Nh5wkoinSAehUnOw8WYuz": {
+        "mesh_digest": "bd2d3a235fa2cbbfaa8c31d08eb16c2cab3f360325ae71d2ce4cdaf7f80fe4ea",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            23.2381796875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.9028022460937501
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:346705"
+            ],
+            "representation": "ifc-step:346706"
+          }
+        ]
+      },
+      "ifc-object:3P9yDf6TTKUeAy04YS8b3$": {
+        "mesh_digest": "309425038063ea9bcbde906a18113ed81a96ab8d788ad6211a1c599260e4cea6",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.6
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:142827"
+            ],
+            "representation": "ifc-step:142828"
+          }
+        ]
+      },
+      "ifc-object:3QAL1kxKLJZxF3Sj5PqTVo": {
+        "mesh_digest": "b51323865aa10207c0a461f58feb1e4ab99e8140deadfede44cf8c8499a96547",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            6.45858203125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.75
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:141297"
+            ],
+            "representation": "ifc-step:141298"
+          }
+        ]
+      },
+      "ifc-object:3R_rUQk_TQmBN0VHbYhNx6": {
+        "mesh_digest": "8f8ac08bd6a8e608dbed828ea91d84d0725c1609d96094985b928da9d633e06d",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.6
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            6.6
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:143831"
+            ],
+            "representation": "ifc-step:143832"
+          }
+        ]
+      },
+      "ifc-object:3U_94HVKbHcuK5ruFGHR1N": {
+        "mesh_digest": "c51f60db2c0d2aa198cb908a2c070315b36ad5b54d3f64233670c21d74466d07",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            23.89327734375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -1.1641532182693482e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:297676"
+            ],
+            "representation": "ifc-step:297677"
+          }
+        ]
+      },
+      "ifc-object:3YUvBLEXjNLOEpVcIbl_Og": {
+        "mesh_digest": "3fdb9d2e664e81c03ca70b3ce40bc1ea2acb775989b13efb4afe5a4c12f74db3",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            17.1688671875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            5.33521533203125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0001652720421552658
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:719983"
+            ],
+            "representation": "ifc-step:719984"
+          }
+        ]
+      },
+      "ifc-object:3a9QNsFHnTKh5EAe3MaWgB": {
+        "mesh_digest": "889fd6897e733c3322b90af032a3096e3560676cfab70fabc7d0492dd32f385a",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.631697265625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -1.1641532182693482e-11
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:196849"
+            ],
+            "representation": "ifc-step:196850"
+          }
+        ]
+      },
+      "ifc-object:3btdR9w2bJUeucV2zVbuPX": {
+        "mesh_digest": "6a80e7a859512c74b860d603aa1bc5a94d5171bf2349880191cf0458a739cc20",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            20.89327734375
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            1.0310316162109374
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:375373"
+            ],
+            "representation": "ifc-step:375374"
+          }
+        ]
+      },
+      "ifc-object:3fIRVIX6HQxhyvqqo09qCd": {
+        "mesh_digest": "17e6448532dfbe1567eebab592d275748d28b7c6494fd1c55b96495e333788f4",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            13.359841796875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.11566796875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1440424"
+            ],
+            "representation": "ifc-step:1440425"
+          }
+        ]
+      },
+      "ifc-object:3fYa_cAN5MVBAsypyjeMYb": {
+        "mesh_digest": "2461b6d8bc527035662133d53ea7da17298c782fe1a309ac79667af93e306681",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            11.621770507812498
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            11.1427001953125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.020646421432495118
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1492222"
+            ],
+            "representation": "ifc-step:1492223"
+          }
+        ]
+      },
+      "ifc-object:3hQEaFtvjG092HW56vRYCV": {
+        "mesh_digest": "0266af4c94b05d3269669a92a376166212b3e9a57e1ef5e5e436b460661c7eed",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.16541015625
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            5.2073984375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0022448320388793945
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1022293"
+            ],
+            "representation": "ifc-step:1022294"
+          }
+        ]
+      },
+      "ifc-object:3jNXlgYl9GbwNE4loqs0XI": {
+        "mesh_digest": "82308cf03c8af21415b015b7f695e76c58deb9f94c5191ef05ef155e63f50823",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.882123046875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            9.0770888671875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1169380"
+            ],
+            "representation": "ifc-step:1169381"
+          }
+        ]
+      },
+      "ifc-object:3pYulGeffMSR0FE235T3mE": {
+        "mesh_digest": "c6fd81ab71df60846214391afc9f2fec557fc2c639aba8fd597ec3f845370009",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            19.208044921875
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            9.519236328125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:807179"
+            ],
+            "representation": "ifc-step:807180"
+          }
+        ]
+      },
+      "ifc-object:3tTo0KYpzRb9zMQ$y4QDNj": {
+        "mesh_digest": "f8d1853da4e737175dd48430ff719e5675614ddab8791b67698b6c81447270a1",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            13.941267578125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.58942236328125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0026055641174316407
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1391395"
+            ],
+            "representation": "ifc-step:1391396"
+          }
+        ]
+      },
+      "ifc-object:3x4LWF8N5QNQdknvrsp3Yx": {
+        "mesh_digest": "a5d327ed6ec00704de04c231c532cd6f328b7fa6568a4585b04d8d3b28083828",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.3006953125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            8.6033359375
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -0.0022448320388793945
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1218409"
+            ],
+            "representation": "ifc-step:1218410"
+          }
+        ]
+      },
+      "ifc-object:3zEcrhhKHU$9J6UM0$fRc4": {
+        "mesh_digest": "c17c21c489f63ccc9be66635dfd9be605e7ba14b171ba946e2978303c0694d25",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.46030078125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            10.789759765625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1667977"
+            ],
+            "representation": "ifc-step:1667978"
+          }
+        ]
+      },
+      "ifc-object:3zJX1OU5LJxRICy7IzIKrw": {
+        "mesh_digest": "158ec2436dfe6c492f3eaa9f3168c19a5f00e532ef37c4d2f18d41c0ab23c0f5",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            13.39378125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.7816884765625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0003364840745925903
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1417294"
+            ],
+            "representation": "ifc-step:1417295"
+          }
+        ]
+      },
+      "ifc-object:3zuGuBRlbTjvz0TmSAvDUi": {
+        "mesh_digest": "63c3b41826027680621dbf3c58924fb96f0e14514f412dc4a4eefbf27f83a054",
+        "placement_world_m": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            21.266345703125
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            4.570998046875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.000697216272354126
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "representations": [
+          {
+            "items": [
+              "ifc-step:1025062"
+            ],
+            "representation": "ifc-step:1025063"
+          }
+        ]
+      }
+    },
+    "source_triangle_instances": 1693042,
+    "transaction_id": "067787f0532746f4989e62c78454e79b",
+    "wall_ids": [
+      "ifc-object:152X2TIs5Pjh3ub4CncpOk",
+      "ifc-object:1FldTx1tXKGxPGrR3LKCkW",
+      "ifc-object:1n2AgCHXPJkuxzSWZVG3Hw",
+      "ifc-object:294Z8iLcPGnwvfQC8ShKsd",
+      "ifc-object:299ZbZ1B9NTuGr8zQYE7I9",
+      "ifc-object:2MVTQC7T1HAhwuCGw2RM0J",
+      "ifc-object:2y0jvrcGTGLAbHHDu7RBOW",
+      "ifc-object:360kFZ_HbNugudo1vFPt5i",
+      "ifc-object:3P9yDf6TTKUeAy04YS8b3$",
+      "ifc-object:3QAL1kxKLJZxF3Sj5PqTVo",
+      "ifc-object:3R_rUQk_TQmBN0VHbYhNx6"
+    ]
+  },
+  "helper_pins": {
+    "capture": {
+      "path": "task-8-run05-capture-source-identity-r1.py",
+      "sha256": "61826ade4194632d7709549c02df1bed207c3c8684f1b94e867b9dad0e879372"
+    },
+    "frame": {
+      "path": "task-8-run05-domain-closure-r3-final.py",
+      "sha256": "b7699c3b8eb9316164a2c33400e07cf51d730ba0b2d1e45c60f5b61073b307af"
+    }
+  },
+  "input_pins": {
+    "capture": "0bbc00f998e6686d8cb94312a33626045f51292d386fa769a93d00c256fbfc88",
+    "host": "d8ce40a96e9838c1379adde4d0eabb4e9b4ffbbce8c19cf922d56f39c5a35a84",
+    "manifests": {
+      "cold": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60",
+      "independent_no_cache": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60",
+      "warm": "c828bde02a20144ec6dd58fd2dea364b5e082408a5bdd2f6c53dcea88985c8c7"
+    },
+    "run": "af572251625c3dad48209d97a0d93834f5baeb7ebb12af54f9a73cc37f8fb718"
+  },
+  "limits": [
+    "postcheck receipts and complete retained capture are verified; this audit does not reopen Blender",
+    "score essentials do not replace directed-bound, full aggregation or wall-integral numerical review",
+    "new scored summary and detail visuals still require independent rendered inspection"
+  ],
+  "native_launched_by_audit": false,
+  "phases": [
+    {
+      "admitted_height_complete": 1,
+      "admitted_support_complete": 3,
+      "cache_hit": false,
+      "domain": {
+        "area_m2": 207.24092382549588,
+        "candidate": "inferred:S3:c82cdbc9efaab501f2cc77f6096ecc209ad53b95d980a7dd36d0717ccedf315b",
+        "confirmation_action_id": "actual-model-revalidated-intent-d6bbd31686f811c0",
+        "frame_id": "f1c5a2b1dc7d56f9ada7efa88e10c6b7c281f6c830ff8db707e33dc33b62702c",
+        "holes": 0,
+        "request_id": "ecf3f683762ef8c4f28dfb6551b512d20ec0cf77bd8a9e03558092bd119748ed"
+      },
+      "group_count": 37,
+      "manifest_sha256": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60",
+      "nonstatus_descriptors": {
+        "contract.json": {
+          "logical_bytes": 54467,
+          "logical_sha256": "d26362b301ea0f3a56955dc22eabc5f944c47fd648f3cbf0e198c56f2ad61306",
+          "object_bytes": 54524,
+          "stored_bytes": 4177,
+          "stored_sha256": "6235a3db2f28095135a0c5935be55b001928c24b6eb224638b2501f906351beb"
+        },
+        "input_receipt.json": {
+          "logical_bytes": 5160740,
+          "logical_sha256": "7ca0f7e137aba5791aae86b55fd28a050f92d3ed0b745c0ed3dabbc4c44c522f",
+          "object_bytes": 1164798,
+          "stored_bytes": 235381,
+          "stored_sha256": "7bc2e1f14f0bbe6ba3d924366c37283bdab005e3b629f9702cad33ac07989a8b"
+        },
+        "raw_receipt.json": {
+          "logical_bytes": 483024696,
+          "logical_sha256": "5194f522faf524a3ebf098b6cfad175158a768d441e96bffe79370019ab27a91",
+          "object_bytes": 45466898,
+          "stored_bytes": 9170919,
+          "stored_sha256": "610c2e0a5af6dcb08a7b2c0227d52cf77d6f12f6d78d3c3e6ec76bc81c310795"
+        }
+      },
+      "output_identity": "3dfb2e21c7378148471c2763066ff9c1de09bb593169c08262bcb746dd7787c8",
+      "payload_fingerprint": "5bb0377a9976a804eb16f3007dbcefbf3d60714699e2aa6f34798292b5dbf89b",
+      "phase": "cold",
+      "plane": {
+        "basis": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "identity": "bonsai-camera:ifc:1oUUkZzHHCbvP02vHvZTnp",
+        "name": "B4 structural datum",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "revision": 1
+      },
+      "proved_body_count": 106,
+      "raw_descriptor": {
+        "logical_bytes": 483024696,
+        "logical_sha256": "5194f522faf524a3ebf098b6cfad175158a768d441e96bffe79370019ab27a91",
+        "object_bytes": 45466898,
+        "stored_bytes": 9170919,
+        "stored_sha256": "610c2e0a5af6dcb08a7b2c0227d52cf77d6f12f6d78d3c3e6ec76bc81c310795"
+      },
+      "scope_fingerprint": "52d26be19db4be7063cb7ddbea170cd49d15036713e0606cde4203a5b69e6cf8",
+      "score_essentials": {
+        "checks": 2006,
+        "integral_or_directed_bound_checks": false,
+        "scene": {
+          "combined_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.7160497986297278
+          },
+          "combined_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.5312542869619893
+          },
+          "core_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.6850371709846569
+          },
+          "core_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.518766464378134
+          },
+          "group_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.7182235536412847
+          },
+          "group_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.5352140385636294
+          },
+          "wall_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.6747709715391865
+          },
+          "wall_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.46375519142927296
+          }
+        }
+      },
+      "source": {
+        "bytes": 408618044,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\outputs\\full-rhino-ifc-2026-09-23\\live-rhino-10500-furniture-groups.ifc",
+        "project_global_id": "2uGd6yom9GZe5$z7LfbGW0",
+        "schema": "IFC4",
+        "sha256": "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077"
+      },
+      "wall_coverage": [
+        {
+          "direction_kinds": [
+            "derived_prismatic_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "excluded",
+          "support": "not_available",
+          "wall_id": "ifc-object:152X2TIs5Pjh3ub4CncpOk"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:1FldTx1tXKGxPGrR3LKCkW"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:1n2AgCHXPJkuxzSWZVG3Hw"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:294Z8iLcPGnwvfQC8ShKsd"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:299ZbZ1B9NTuGr8zQYE7I9"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "computed",
+          "wall_id": "ifc-object:2MVTQC7T1HAhwuCGw2RM0J"
+        },
+        {
+          "direction_kinds": [
+            "derived_prismatic_wall_longitudinal_axis"
+          ],
+          "height": "computed",
+          "scope": "admitted",
+          "support": "computed",
+          "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "computed",
+          "wall_id": "ifc-object:360kFZ_HbNugudo1vFPt5i"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "excluded",
+          "support": "not_available",
+          "wall_id": "ifc-object:3P9yDf6TTKUeAy04YS8b3$"
+        },
+        {
+          "direction_kinds": [
+            "derived_prismatic_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "excluded",
+          "support": "not_available",
+          "wall_id": "ifc-object:3QAL1kxKLJZxF3Sj5PqTVo"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "not_available",
+          "wall_id": "ifc-object:3R_rUQk_TQmBN0VHbYhNx6"
+        }
+      ]
+    },
+    {
+      "admitted_height_complete": 1,
+      "admitted_support_complete": 3,
+      "cache_hit": true,
+      "domain": {
+        "area_m2": 207.24092382549588,
+        "candidate": "inferred:S3:c82cdbc9efaab501f2cc77f6096ecc209ad53b95d980a7dd36d0717ccedf315b",
+        "confirmation_action_id": "actual-model-revalidated-intent-d6bbd31686f811c0",
+        "frame_id": "f1c5a2b1dc7d56f9ada7efa88e10c6b7c281f6c830ff8db707e33dc33b62702c",
+        "holes": 0,
+        "request_id": "ecf3f683762ef8c4f28dfb6551b512d20ec0cf77bd8a9e03558092bd119748ed"
+      },
+      "group_count": 37,
+      "manifest_sha256": "c828bde02a20144ec6dd58fd2dea364b5e082408a5bdd2f6c53dcea88985c8c7",
+      "nonstatus_descriptors": {
+        "contract.json": {
+          "logical_bytes": 54467,
+          "logical_sha256": "d26362b301ea0f3a56955dc22eabc5f944c47fd648f3cbf0e198c56f2ad61306",
+          "object_bytes": 54524,
+          "stored_bytes": 4177,
+          "stored_sha256": "6235a3db2f28095135a0c5935be55b001928c24b6eb224638b2501f906351beb"
+        },
+        "input_receipt.json": {
+          "logical_bytes": 5160740,
+          "logical_sha256": "7ca0f7e137aba5791aae86b55fd28a050f92d3ed0b745c0ed3dabbc4c44c522f",
+          "object_bytes": 1164798,
+          "stored_bytes": 235381,
+          "stored_sha256": "7bc2e1f14f0bbe6ba3d924366c37283bdab005e3b629f9702cad33ac07989a8b"
+        },
+        "raw_receipt.json": {
+          "logical_bytes": 483024696,
+          "logical_sha256": "5194f522faf524a3ebf098b6cfad175158a768d441e96bffe79370019ab27a91",
+          "object_bytes": 45466898,
+          "stored_bytes": 9170919,
+          "stored_sha256": "610c2e0a5af6dcb08a7b2c0227d52cf77d6f12f6d78d3c3e6ec76bc81c310795"
+        }
+      },
+      "output_identity": "3dfb2e21c7378148471c2763066ff9c1de09bb593169c08262bcb746dd7787c8",
+      "payload_fingerprint": "5bb0377a9976a804eb16f3007dbcefbf3d60714699e2aa6f34798292b5dbf89b",
+      "phase": "warm",
+      "plane": {
+        "basis": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "identity": "bonsai-camera:ifc:1oUUkZzHHCbvP02vHvZTnp",
+        "name": "B4 structural datum",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "revision": 1
+      },
+      "proved_body_count": 106,
+      "raw_descriptor": {
+        "logical_bytes": 483024696,
+        "logical_sha256": "5194f522faf524a3ebf098b6cfad175158a768d441e96bffe79370019ab27a91",
+        "object_bytes": 45466898,
+        "stored_bytes": 9170919,
+        "stored_sha256": "610c2e0a5af6dcb08a7b2c0227d52cf77d6f12f6d78d3c3e6ec76bc81c310795"
+      },
+      "scope_fingerprint": "52d26be19db4be7063cb7ddbea170cd49d15036713e0606cde4203a5b69e6cf8",
+      "score_essentials": {
+        "checks": 2006,
+        "integral_or_directed_bound_checks": false,
+        "scene": {
+          "combined_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.7160497986297278
+          },
+          "combined_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.5312542869619893
+          },
+          "core_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.6850371709846569
+          },
+          "core_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.518766464378134
+          },
+          "group_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.7182235536412847
+          },
+          "group_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.5352140385636294
+          },
+          "wall_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.6747709715391865
+          },
+          "wall_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.46375519142927296
+          }
+        }
+      },
+      "source": {
+        "bytes": 408618044,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\outputs\\full-rhino-ifc-2026-09-23\\live-rhino-10500-furniture-groups.ifc",
+        "project_global_id": "2uGd6yom9GZe5$z7LfbGW0",
+        "schema": "IFC4",
+        "sha256": "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077"
+      },
+      "wall_coverage": [
+        {
+          "direction_kinds": [
+            "derived_prismatic_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "excluded",
+          "support": "not_available",
+          "wall_id": "ifc-object:152X2TIs5Pjh3ub4CncpOk"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:1FldTx1tXKGxPGrR3LKCkW"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:1n2AgCHXPJkuxzSWZVG3Hw"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:294Z8iLcPGnwvfQC8ShKsd"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:299ZbZ1B9NTuGr8zQYE7I9"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "computed",
+          "wall_id": "ifc-object:2MVTQC7T1HAhwuCGw2RM0J"
+        },
+        {
+          "direction_kinds": [
+            "derived_prismatic_wall_longitudinal_axis"
+          ],
+          "height": "computed",
+          "scope": "admitted",
+          "support": "computed",
+          "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "computed",
+          "wall_id": "ifc-object:360kFZ_HbNugudo1vFPt5i"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "excluded",
+          "support": "not_available",
+          "wall_id": "ifc-object:3P9yDf6TTKUeAy04YS8b3$"
+        },
+        {
+          "direction_kinds": [
+            "derived_prismatic_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "excluded",
+          "support": "not_available",
+          "wall_id": "ifc-object:3QAL1kxKLJZxF3Sj5PqTVo"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "not_available",
+          "wall_id": "ifc-object:3R_rUQk_TQmBN0VHbYhNx6"
+        }
+      ]
+    },
+    {
+      "admitted_height_complete": 1,
+      "admitted_support_complete": 3,
+      "cache_hit": false,
+      "domain": {
+        "area_m2": 207.24092382549588,
+        "candidate": "inferred:S3:c82cdbc9efaab501f2cc77f6096ecc209ad53b95d980a7dd36d0717ccedf315b",
+        "confirmation_action_id": "actual-model-revalidated-intent-d6bbd31686f811c0",
+        "frame_id": "f1c5a2b1dc7d56f9ada7efa88e10c6b7c281f6c830ff8db707e33dc33b62702c",
+        "holes": 0,
+        "request_id": "ecf3f683762ef8c4f28dfb6551b512d20ec0cf77bd8a9e03558092bd119748ed"
+      },
+      "group_count": 37,
+      "manifest_sha256": "ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60",
+      "nonstatus_descriptors": {
+        "contract.json": {
+          "logical_bytes": 54467,
+          "logical_sha256": "d26362b301ea0f3a56955dc22eabc5f944c47fd648f3cbf0e198c56f2ad61306",
+          "object_bytes": 54524,
+          "stored_bytes": 4177,
+          "stored_sha256": "6235a3db2f28095135a0c5935be55b001928c24b6eb224638b2501f906351beb"
+        },
+        "input_receipt.json": {
+          "logical_bytes": 5160740,
+          "logical_sha256": "7ca0f7e137aba5791aae86b55fd28a050f92d3ed0b745c0ed3dabbc4c44c522f",
+          "object_bytes": 1164798,
+          "stored_bytes": 235381,
+          "stored_sha256": "7bc2e1f14f0bbe6ba3d924366c37283bdab005e3b629f9702cad33ac07989a8b"
+        },
+        "raw_receipt.json": {
+          "logical_bytes": 483024696,
+          "logical_sha256": "5194f522faf524a3ebf098b6cfad175158a768d441e96bffe79370019ab27a91",
+          "object_bytes": 45466898,
+          "stored_bytes": 9170919,
+          "stored_sha256": "610c2e0a5af6dcb08a7b2c0227d52cf77d6f12f6d78d3c3e6ec76bc81c310795"
+        }
+      },
+      "output_identity": "3dfb2e21c7378148471c2763066ff9c1de09bb593169c08262bcb746dd7787c8",
+      "payload_fingerprint": "5bb0377a9976a804eb16f3007dbcefbf3d60714699e2aa6f34798292b5dbf89b",
+      "phase": "independent_no_cache",
+      "plane": {
+        "basis": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "identity": "bonsai-camera:ifc:1oUUkZzHHCbvP02vHvZTnp",
+        "name": "B4 structural datum",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "revision": 1
+      },
+      "proved_body_count": 106,
+      "raw_descriptor": {
+        "logical_bytes": 483024696,
+        "logical_sha256": "5194f522faf524a3ebf098b6cfad175158a768d441e96bffe79370019ab27a91",
+        "object_bytes": 45466898,
+        "stored_bytes": 9170919,
+        "stored_sha256": "610c2e0a5af6dcb08a7b2c0227d52cf77d6f12f6d78d3c3e6ec76bc81c310795"
+      },
+      "scope_fingerprint": "52d26be19db4be7063cb7ddbea170cd49d15036713e0606cde4203a5b69e6cf8",
+      "score_essentials": {
+        "checks": 2006,
+        "integral_or_directed_bound_checks": false,
+        "scene": {
+          "combined_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.7160497986297278
+          },
+          "combined_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.5312542869619893
+          },
+          "core_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.6850371709846569
+          },
+          "core_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.518766464378134
+          },
+          "group_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.7182235536412847
+          },
+          "group_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.5352140385636294
+          },
+          "wall_A": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.6747709715391865
+          },
+          "wall_B": {
+            "groups_with_value": 37,
+            "status": "partial",
+            "value": 0.46375519142927296
+          }
+        }
+      },
+      "source": {
+        "bytes": 408618044,
+        "path": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\outputs\\full-rhino-ifc-2026-09-23\\live-rhino-10500-furniture-groups.ifc",
+        "project_global_id": "2uGd6yom9GZe5$z7LfbGW0",
+        "schema": "IFC4",
+        "sha256": "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077"
+      },
+      "wall_coverage": [
+        {
+          "direction_kinds": [
+            "derived_prismatic_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "excluded",
+          "support": "not_available",
+          "wall_id": "ifc-object:152X2TIs5Pjh3ub4CncpOk"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:1FldTx1tXKGxPGrR3LKCkW"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:1n2AgCHXPJkuxzSWZVG3Hw"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:294Z8iLcPGnwvfQC8ShKsd"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "partial",
+          "wall_id": "ifc-object:299ZbZ1B9NTuGr8zQYE7I9"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "computed",
+          "wall_id": "ifc-object:2MVTQC7T1HAhwuCGw2RM0J"
+        },
+        {
+          "direction_kinds": [
+            "derived_prismatic_wall_longitudinal_axis"
+          ],
+          "height": "computed",
+          "scope": "admitted",
+          "support": "computed",
+          "wall_id": "ifc-object:2y0jvrcGTGLAbHHDu7RBOW"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "computed",
+          "wall_id": "ifc-object:360kFZ_HbNugudo1vFPt5i"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "excluded",
+          "support": "not_available",
+          "wall_id": "ifc-object:3P9yDf6TTKUeAy04YS8b3$"
+        },
+        {
+          "direction_kinds": [
+            "derived_prismatic_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "excluded",
+          "support": "not_available",
+          "wall_id": "ifc-object:3QAL1kxKLJZxF3Sj5PqTVo"
+        },
+        {
+          "direction_kinds": [
+            "estimated_surface_pca_wall_longitudinal_axis"
+          ],
+          "height": "not_available",
+          "scope": "admitted",
+          "support": "not_available",
+          "wall_id": "ifc-object:3R_rUQk_TQmBN0VHbYhNx6"
+        }
+      ]
+    }
+  ],
+  "run": "D:\\PROJECTS\\understandOtherPackage\\order_analyzer\\.worktrees\\local-trend-adaptation-jj-20261203\\outputs\\design\\group_local_trend_ifc\\real-model-20261204\\live-run-07",
+  "schema": "task10-compact-native-audit/1",
+  "sequential_large_reads": true,
+  "source_or_publication_written": false,
+  "status": "pass"
+}
