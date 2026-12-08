@@ -101,6 +101,15 @@
 
 **Interfaces:** 消费候选、冻结来源哈希及外部保留结果地址；产生按范围分开的通过/失败清单、导入来源和结果绑定收据。
 
+**2026-12-08 候选验证结果：**48 模块实际运行 1359 passed / 23 failed / 14 skipped；
+19 项缺失输入在保持原 fixture 的精确副本补齐后，相关 lifecycle／真实 IFC 几何 27 项通过。
+邻接输入回归 20 项、freshness／readback／processing／migration-preflight 218 项通过；
+距离并发在补上原合同必需 plane context 后 11 项通过。两项 migration 与两项 legacy-profile
+在精确基线 `698dc046` 复现，按接收记录逐项延期，不称全库通过。历史 run07 全部 2127 文件
+原 pin／长度一致，严格 `/2` cold 与 `/1` 兼容通过；候选保留 Body 重算逐字段相同。
+最终修复检查点 `aa503295` 修正洞中岛、原生代码 provenance 和 SVG 角度单位，相关 56 项通过。
+独立修复复验及真实主目录检查仍由 Task 5 门负责，完整日志位于外部 ledger。
+
 - [ ] 先 collection/preflight：用现有 Pixi manifest，确认候选代码从候选目录导入，OCTA 从既有 vendored 目录导入。对全部 47 个变更测试模块记录收集节点及输入需求，不为隔离目录添加隐蔽 namespace 别名。test/test_group_geometry_relation_field.py 会读取约 400 MB 真实 IFC；预检候选路径及输入，不把缺输入当通过，不修改旧 fixture 换取绿测。
 - [ ] 执行确认域、owner/current_scope、完整原组、缓存前拒绝、ABA/并发、无 Axis 窗洞/凹墙正预算、暖缓存零核调用及 policy-only 失效控制。
 - [ ] 执行 .6e 的数值核、PCA、支撑/高度、发布/存储、saved /1 与 /2、JSON、原墙 carrier、renderer 及新增路径回归。运行其余变更模块的受影响行为；需真实 IFC 或原生宿主的节点单列，不能悄悄省略或当作通过。

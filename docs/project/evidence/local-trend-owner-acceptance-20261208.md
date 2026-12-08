@@ -12,8 +12,9 @@ and [external ledger](<D:/PROJECTS/understandOtherPackage/order_analyzer/.superp
 record authorization, exact commands and decisions. The
 [product manifest](local-trend-owner-product-manifest-20261208.json) binds all
 98 runtime/test paths. Relative to the 96-path frozen delivery, changes are
-limited to three launcher/capture/worker adaptations, one distance concurrency
-test harness, and the new shared intent preflight and runtime-path tests.
+limited to three launcher/capture/worker adaptations, one diagnostic SVG degree
+label correction, one distance concurrency test harness, and the new shared
+intent preflight and runtime-path tests.
 No production metric, policy default, dependency or legacy-cache allowlist was
 changed by these receiving adaptations.
 
@@ -46,29 +47,52 @@ launch or output creation. Capture bootstraps its own code root before imports
 and repeats preflight before model loading. Only the specified portable Blender
 binary is eligible. This reception did not launch it.
 
+New native worker and host receipts retain `code_provenance`: the selected code
+root, project source sizes/SHA-256 values and actual loaded-module file paths
+and hashes. Sources are frozen before computation, including lazy imports, and
+checked again before receipt publication. Mixed project imports or edited
+sources reject publication. The host additionally pins the worker receipt.
+Existing historical receipts remain unchanged and do not acquire these claims.
+MultiPolygon admission checks polygon material after holes, so a disconnected
+island inside another component's hole is admitted in either component order.
+
 ## Verification and limits
 
 | Check | Actual evidence |
 | --- | --- |
 | Frozen source closure | Independent 174 passed; all 96 paths and four overlay pins checked; SPEC PASS / QUALITY Approved |
-| Launcher paths and delivery | 51 passed, exit 0 |
+| Launcher paths and delivery after final repairs | 56 passed, exit 0; original four regression failures and separate SVG-label RED are retained |
 | Initial 48 affected modules | 1359 passed, 23 failed, 14 skipped; failures explicitly retained and classified |
 | Distance concurrency after explicit plane-context harness repair | 11 passed, exit 0; production validation unchanged |
 | Adjacent packages/context/core/output | 575 passed, 10 failed, 6 skipped initially; 8 failures were absent retained input; 2 legacy-profile failures also reproduce on exact baseline `698dc046` |
 | Axis retained-input rerun | 20 passed after copying the byte-identical existing input |
 | Freshness, readback, processing and migration preflight | 218 passed, exit 0 |
 | Retained Body adapter/kernel recomputation | Candidate imports asserted under selected code root; exact pairs, group-wall rows, nodes, scene, states and bounds equal Dec 7 result |
-| Fixture-dependent lifecycle and real-IFC geometry | Rerun in progress; result required before promotion |
-| Strict historical run07 read | In progress; result required before promotion |
+| Fixture-dependent lifecycle and real-IFC geometry | 27 passed, exit 0, 1847.25 seconds |
+| Strict historical run07 read | `/2` cold PASS with original manifest pin and parent object pool, 614.297 seconds; `/1` compatibility PASS; neither restores current authority |
 
 Four remaining legacy-cache failures (two migration nodes and two implementation
 profile nodes) reproduce on the unchanged baseline. They are existing
 compatibility limitations, not a green whole-project result. The receiving
 change preserves strict cache admission and the original fixture pins.
+The executor defers these exact baseline failures within this bounded reception:
+`test_cache_migration.py::test_migrated_legacy_runner_reuse_survives_process_restart[auth_free_space]`,
+`test_cache_migration.py::test_migrated_legacy_runner_reuse_survives_process_restart[blender_wire]`,
+`test_analysis_requests.py::test_legacy_profile_pins_real_current_implementation_bytes`,
+and `test_analysis_requests.py::test_legacy_profile_admits_reviewed_files_only_on_recorded_numerical_stack`.
 The two baseline distance concurrency failures were corrected in the test
 harness by providing the already-required explicit analysis plane context.
 Candidate-only existing test inputs total 449,141,895 bytes, each hash checked;
 no native results were generated to satisfy tests.
+
+The original independent report binds `b07597b9`: SPEC WITH FIXES / QUALITY WITH
+FIXES, with two Important findings and one Minor finding. All three are addressed
+in code checkpoint `aa503295`; focused independent re-verification must close
+them before promotion. The original report and RED logs remain in the external
+ledger. Fresh native latest-algorithm acceptance/memory behavior, production UI,
+calibration, user acceptance and excluded-stage resumption remain explicitly
+outside this local reception. Actual-main behavior requires the post-promotion
+checks below and cannot be inferred from the candidate.
 
 The current retained probe covers 37 original groups, 95 original members,
 11 original walls (8 admitted, 3 excluded), admitted wall height 4.5 m and
