@@ -24,7 +24,9 @@ from features.scene_contract import AnalysisPlane
 from features.geometry_views import _projection_reuse_context
 from features.group_local_trend_storage import LocalTrendObjectStore, POINTER_SCHEMA
 
-from .local_trend_intent_preflight import outline_from_payload, read_intended_domain
+from .local_trend_intent_preflight import (
+    checked_runtime_code_provenance, outline_from_payload, read_intended_domain,
+    runtime_code_provenance)
 from .group_local_trend_body_proof import direct_body, prove_body_geometry
 from .run_group_local_trend_ifc import (CurrentBonsaiIfcProvider, QualifiedIfcObservation,
     _PinnedMetricSource, _source_pin, run_current_ifc)
@@ -34,6 +36,12 @@ def write_json(path, value):
     """Persist strict plain receipts without hiding unsupported transport values."""
     Path(path).write_text(json.dumps(plain(value), ensure_ascii=False, sort_keys=True,
                                     separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
+
+
+def write_run_receipt(directory, value, before):
+    """Bind the worker result to unchanged sources and its actual loaded modules."""
+    provenance = checked_runtime_code_provenance(before)
+    write_json(Path(directory) / "run_receipt.json", {**value, "code_provenance": provenance})
 
 
 def host_guard(payload, secret):
@@ -116,6 +124,7 @@ def _read_host_capture(directory):
 
 def run(args, *, secret):
     """Prepare a fresh current domain and publish cold/warm actual-model results."""
+    code_before = runtime_code_provenance(Path(__file__).resolve().parents[3])
     payload = _read_host_capture(args.output)
     host_guard(payload, secret)
     intended_bytes = args.intended_domain.read_bytes()
@@ -212,7 +221,7 @@ def run(args, *, secret):
             or len({row["payload_fingerprint"] for row in summaries}) != 1
             or len({row["scope_fingerprint"] for row in summaries}) != 1):
         raise ValueError("cold/warm/no-cache actual publication content differs")
-    write_json(args.output / "run_receipt.json", {
+    write_run_receipt(args.output, {
         "schema": "actual-local-trend-run/1", "status": "awaiting_host_postcheck",
         "source": payload["source"], "runs": summaries, "domain_candidate": candidate["version_id"],
         "domain_area_m2": shape(candidate["outline"]).area, "domain_parameters": parameters,
@@ -222,7 +231,7 @@ def run(args, *, secret):
         "intended_plane_comparison": plane_comparison,
         "historical_session_adopted": False, "fresh_confirmation_action": action,
         "body_policy": payload["body_policy"], "body_count": len(payload["selected_body"]),
-        "transaction_id": payload["transaction_id"]})
+        "transaction_id": payload["transaction_id"]}, code_before)
 
 
 def main():

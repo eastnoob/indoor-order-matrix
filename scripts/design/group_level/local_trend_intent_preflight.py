@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import sys
 from typing import Any
 
 if __package__ and __package__.startswith("scripts."):
@@ -18,6 +19,50 @@ else:
 PINNED_PIXI_MANIFEST = Path(
     "D:/PROJECTS/understandOtherPackage/order_analyzer/pixi.toml"
 ).resolve()
+
+
+def runtime_code_provenance(code_root: Path) -> dict[str, Any]:
+    """Freeze project sources and identify the project modules actually loaded here."""
+    root = Path(code_root).resolve()
+    directories = ("adapters", "features", "blender_addon", "scripts")
+    sources = set(root.glob("*.py"))
+    for directory in directories:
+        sources.update((root / directory).rglob("*.py"))
+    # Freeze lazy-imported sources too: importing a module later must not hide
+    # an edit made after the native transaction started.
+    files = {}
+    for path in sorted(sources):
+        resolved = path.resolve()
+        if not resolved.is_relative_to(root):
+            raise ValueError(f"project source outside selected code root: {path}")
+        data = resolved.read_bytes()
+        files[resolved.relative_to(root).as_posix()] = {
+            "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+    root_modules = {path.stem for path in root.glob("*.py")}
+    modules = {}
+    for name, module in tuple(sys.modules.items()):
+        filename = getattr(module, "__file__", None)
+        if not filename:
+            continue
+        path = Path(filename).resolve()
+        local_name = name.removeprefix(root.name + ".")
+        project_named = (local_name.split(".", 1)[0] in (*directories, *root_modules)
+                         or local_name.startswith("group_local_trend_"))
+        if project_named and not path.is_relative_to(root):
+            raise ValueError(f"loaded project module outside selected code root: {name}: {path}")
+        if path.is_relative_to(root):
+            relative = path.relative_to(root).as_posix()
+            if relative in files:
+                modules[name] = {"file": str(path), **files[relative]}
+    return {"code_root": str(root), "files": files, "modules": modules}
+
+
+def checked_runtime_code_provenance(before: dict[str, Any]) -> dict[str, Any]:
+    """Reject changed source bytes before retaining the final loaded-module identities."""
+    after = runtime_code_provenance(Path(before["code_root"]))
+    if after["files"] != before["files"]:
+        raise ValueError("runtime code changed during native execution")
+    return after
 
 
 def validate_pixi_manifest(path: Path) -> Path:
@@ -211,8 +256,12 @@ def validate_outline(value: object) -> dict[str, Any]:
             for previous in polygons[:index]:
                 if any(_rings_intersect(first, second) for first in polygon for second in previous):
                     raise ValueError("MultiPolygon components overlap or touch")
-                if (_point_in_ring(polygon[0][0], previous[0])
-                        or _point_in_ring(previous[0][0], polygon[0])):
+                # With disjoint boundaries, containment overlaps material only
+                # outside all holes. A separate island inside a hole is valid.
+                if ((_point_in_ring(polygon[0][0], previous[0])
+                     and not any(_point_in_ring(polygon[0][0], hole) for hole in previous[1:]))
+                        or (_point_in_ring(previous[0][0], polygon[0])
+                            and not any(_point_in_ring(previous[0][0], hole) for hole in polygon[1:]))):
                     raise ValueError("MultiPolygon components overlap")
     else:
         raise ValueError("intended outline must be a GeoJSON Polygon or MultiPolygon")

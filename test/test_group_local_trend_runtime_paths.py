@@ -10,12 +10,15 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
 from scripts.design.group_level import capture_group_local_trend_real_model as capture
 from scripts.design.group_level import local_trend_intent_preflight as intent_preflight
 from scripts.design.group_level import run_group_local_trend_real_model as runner
+from scripts.design.group_level import group_local_trend_real_worker as worker
+from scripts.design.group_level import run_group_trend_alignment_field_ifc as trend_renderer
 
 
 def _runtime_files(tmp_path: Path) -> tuple[Path, Path, Path, Path]:
@@ -307,4 +310,64 @@ assert str(root) in sys.path
         check=False,
     )
     assert completed.returncode == 0, completed.stderr
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_preflight_accepts_a_disconnected_island_inside_another_components_hole(reverse):
+    """A hole contains no polygon material and may enclose a disconnected component."""
+    donut = [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]],
+             [[2, 2], [8, 2], [8, 8], [2, 8], [2, 2]]]
+    island = [[[3, 3], [4, 3], [4, 4], [3, 4], [3, 3]]]
+    outline = {"type": "MultiPolygon", "coordinates": [island, donut] if reverse else [donut, island]}
+    assert intent_preflight.validate_outline(outline) == outline
+
+
+def test_native_code_provenance_binds_loaded_modules_and_rejects_foreign_imports(monkeypatch):
+    """A native receipt identifies actual code and refuses a mixed source/candidate process."""
+    root = Path(runner.__file__).resolve().parents[3]
+    receipt = intent_preflight.runtime_code_provenance(root)
+    relative = Path(worker.__file__).resolve().relative_to(root).as_posix()
+    assert receipt["code_root"] == str(root)
+    assert receipt["files"][relative]["sha256"] == hashlib.sha256(Path(worker.__file__).read_bytes()).hexdigest()
+    module = receipt["modules"][worker.__name__]
+    assert module["file"] == str(Path(worker.__file__).resolve())
+    assert module["sha256"] == receipt["files"][relative]["sha256"]
+    monkeypatch.setitem(sys.modules, "features.foreign_probe", SimpleNamespace(__file__="D:/foreign/features/probe.py"))
+    with pytest.raises(ValueError, match="outside selected code root"):
+        intent_preflight.runtime_code_provenance(root)
+
+
+def test_worker_receipt_binds_executed_code_and_refuses_midrun_source_changes(tmp_path, monkeypatch):
+    """New native receipts retain source identities only while their executing code stays frozen."""
+    root = Path(worker.__file__).resolve().parents[3]
+    before = intent_preflight.runtime_code_provenance(root)
+    worker.write_run_receipt(tmp_path, {"source": {"sha256": "source-pin"}}, before)
+    receipt_path = tmp_path / "run_receipt.json"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    assert receipt["source"]["sha256"] == "source-pin"
+    assert receipt["code_provenance"]["code_root"] == str(root)
+    assert receipt["code_provenance"]["files"] == before["files"]
+    original = Path.read_bytes
+    changed_path = Path(worker.__file__).resolve()
+
+    def changed(path):
+        """Simulate a source edit after native execution began without touching real files."""
+        data = original(path)
+        return data + b"\n# changed while computing\n" if path.resolve() == changed_path else data
+
+    monkeypatch.setattr(Path, "read_bytes", changed)
+    rejected = tmp_path / "rejected"
+    rejected.mkdir()
+    with pytest.raises(ValueError, match="runtime code changed"):
+        worker.write_run_receipt(rejected, {"source": {}}, before)
+    assert not (rejected / "run_receipt.json").exists()
+
+
+def test_trend_svg_labels_the_direction_in_degrees():
+    """Rendered angle labels retain the degree unit instead of an encoding artifact."""
+    rendered = trend_renderer._svg(
+        {"target_id": "group:1", "member_geometry": []},
+        {"angle": 45.0, "center": [0.0, 0.0]}, "overall", {}, {})
+    assert "angle=45.0000\u00b0" in rendered
+    assert "\u63b3" not in rendered
 

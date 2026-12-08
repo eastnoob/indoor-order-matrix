@@ -266,6 +266,7 @@ def _svg(group: Mapping[str, Any], descriptor: Mapping[str, Any], channel: str, 
     width, height, margin, footer = 1200, 850, 50, 180
     scale = min((width - 2 * margin) / (xmax - xmin), (height - footer - 2 * margin) / (ymax - ymin))
     def project(point: tuple[float, float]) -> tuple[float, float]:
+        """Map metre coordinates into the diagnostic SVG's display frame."""
         return margin + (point[0] - xmin) * scale, height - footer - margin - (point[1] - ymin) * scale
     markup = []
     for index, member in enumerate(group.get("member_geometry", ())):
@@ -287,7 +288,7 @@ def _svg(group: Mapping[str, Any], descriptor: Mapping[str, Any], channel: str, 
         first = project((float(center[0]) - length * math.cos(radians), float(center[1]) - length * math.sin(radians)))
         second = project((float(center[0]) + length * math.cos(radians), float(center[1]) + length * math.sin(radians)))
         markup.append(f'<line x1="{first[0]:.2f}" y1="{first[1]:.2f}" x2="{second[0]:.2f}" y2="{second[1]:.2f}" stroke="#c1121f" stroke-width="4"><title>{channel} angle {angle}</title></line>')
-        direction = f"angle={float(angle):.4f}掳"
+        direction = f"angle={float(angle):.4f}\N{DEGREE SIGN}"
     else:
         direction = str(descriptor.get("direction_status", "undefined"))
     details = [

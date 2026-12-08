@@ -16,7 +16,8 @@ if str(ROOT) not in sys.path:
     # Blender's direct --python mode may expose the script directory, not its project root.
     sys.path.insert(0, str(ROOT))
 
-from scripts.design.group_level.local_trend_intent_preflight import validate_pixi_manifest
+from scripts.design.group_level.local_trend_intent_preflight import (
+    checked_runtime_code_provenance, runtime_code_provenance, validate_pixi_manifest)
 
 
 PINNED_SOURCE = Path(
@@ -195,6 +196,7 @@ def check_native_inventory(model, captured, camera, binding):
 
 def run(args):
     """Keep the actual Blender main thread frozen through an authenticated owned run."""
+    code_before = runtime_code_provenance(ROOT)
     # Resolve and validate human-provided intent before importing Blender or
     # opening the IFC. The authority note is recorded text, not an identity token.
     sys.path.insert(0, str(ROOT))
@@ -302,12 +304,16 @@ def run(args):
         raise ValueError("actual host Body facts changed while worker computed")
     if hashlib.sha256(transport.read_bytes()).hexdigest() != transport_sha256:
         raise ValueError("actual host capture pointer changed before final acceptance")
+    # The host and child each bind their own imports; the child receipt is also
+    # pinned below so the accepted native transaction retains both identities.
+    code_provenance = checked_runtime_code_provenance(code_before)
     write_json(args.output / "host_acceptance.json", {
         "schema": "actual-local-trend-live-host-acceptance/1", "status": "accepted",
         "source": source, "transaction_id": transaction_id, "host_pid": os.getpid(),
         "native_binary": str(BINARY), "body_count": len(proofs),
         "transport_sha256": transport_sha256,
         "worker_receipt_sha256": hashlib.sha256((args.output / "run_receipt.json").read_bytes()).hexdigest(),
+        "code_provenance": code_provenance,
         "native_group_membership_product_inventory_camera_rechecked": True,
         "native_body_items_coordinates_placements_rechecked": True,
         "main_thread_guard": "synchronous headless main thread; no event-loop yield during owned child",
