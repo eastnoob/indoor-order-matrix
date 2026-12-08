@@ -342,3 +342,23 @@ R24用户问组高取平均还是最高；助手倾向原成员高度的算术�
 本轮证据：[准备正文](../../../outputs/research/local-adaptation-zotero-20261201/confirmed-domain-scope-r28-20261202-prepared-note.json)、
 [单次目标预检](../../../outputs/research/local-adaptation-zotero-20261201/confirmed-domain-scope-r28-20261202-readiness.json)及
 [未完成回执](../../../outputs/research/local-adaptation-zotero-20261201/confirmed-domain-scope-r28-20261202-receipt.json)。
+
+## 2026-12-02待归档R29：正面积跨界原家具组纳入并保留完整几何
+
+用户明确“部分在域内就计算完整组”。按当前域关系语义，正面积相交但未完全覆盖
+的原家具组（`crossing`）纳入当前scope，仍以原家具组为最小单位，保留完整成员、
+完整几何及原有PCA／质心／尺寸等包合同；不裁成region内片段，也不因跨界重建新组。
+
+源码当前区分`inside`、`crossing`、`boundary_contact`和`disjoint`。现有occupancy
+路径对零面积`boundary_contact`保留参与审计，但`field_input=False`，这不自动构成
+所有证据包的通用准入规则。**boundary_contact是否也要计算完整组仍待用户回答**；
+当前助手建议沿用已有语义，仅保留审计、不进入数值计算，该建议不是用户决定。
+
+R29正文保留统一确认域门对正面积跨界组的影响、无显式点查询包的G0定位事实、
+缺失几何状态及不添加质心／半径／最近K／新阈值的边界。G0真实源关系审计、
+G1–G5接入和缓存发布仍未完成；`.6e`评分合同、实现与验收未完成，阶段2继续
+跳过未完成，`.6d`／`.6f`／Grid最终位置／阶段3不恢复。本轮只准备本地归档正文，
+未连接Zotero、未调用`saveItems`，未运行范围改造测试，未读写源IFC，也未重算缓存。
+
+证据：[待归档正文](../../../outputs/research/local-adaptation-zotero-20261201/positive-area-crossing-r29-20261202-prepared-note.json)及
+[未完成回执](../../../outputs/research/local-adaptation-zotero-20261201/positive-area-crossing-r29-20261202-receipt.json)。
