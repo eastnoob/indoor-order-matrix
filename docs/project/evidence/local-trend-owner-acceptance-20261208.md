@@ -1,11 +1,15 @@
 # Local trend local reception, 2026-12-08
 
-The receiving candidate contains the complete frozen source closure `7e7466ab`
+Main now contains the complete frozen source closure `7e7466ab`
 (content checkpoint `fbfb175c`), based on main's recorded `698dc046` history.
 Main's actual pre-reception working-copy record is `85dae85e`, parent `9e4e5d36`.
-This record currently describes the reviewed candidate; main promotion and final
-independent SPEC/QUALITY review are pending. Final local identities and the
-post-promotion checks belong to the external acceptance receipt linked below.
+Reception tree `62d47da9` preserves source and owner ancestry, including the
+owner's newer height-research archive. Main first received it at `97c20115`;
+all 140 receiving paths and 98 product files match the frozen tree after
+checkout normalization. Main's 339 affected contract checks pass, and its new
+retained Body probe matches every compared Dec7 value, status and bound.
+Final local identities and post-reception review belong to the
+[external acceptance receipt](<D:/PROJECTS/understandOtherPackage/order_analyzer/.superpowers/sdd/local-trend-owner-integration-20261207/final-receipt.json>).
 
 The [execution plan](../../superpowers/plans/2026-12-07-local-trend-owner-integration.md)
 and [external ledger](<D:/PROJECTS/understandOtherPackage/order_analyzer/.superpowers/sdd/local-trend-owner-integration-20261207/ledger.md>)
@@ -70,6 +74,9 @@ island inside another component's hole is admitted in either component order.
 | Retained Body adapter/kernel recomputation | Candidate imports asserted under selected code root; exact pairs, group-wall rows, nodes, scene, states and bounds equal Dec 7 result |
 | Fixture-dependent lifecycle and real-IFC geometry | 27 passed, exit 0, 1847.25 seconds |
 | Strict historical run07 read | `/2` cold PASS with original manifest pin and parent object pool, 614.297 seconds; `/1` compatibility PASS; neither restores current authority |
+| Independent final-fix review | SPEC PASS / QUALITY APPROVED; 56 passed plus 2 actual worker-run controlled-boundary cases, all 98 product hashes unchanged |
+| Actual-main regression | 339 passed, exit 0, 23.97 seconds; path/import, confirmed scope/owner, projection reuse, concurrency, wall/package, package context/output, field core and top-level authored-Space CLI |
+| Actual-main retained Body probe | PASS; main adapter/kernel paths asserted, complete comparison has zero mismatches |
 
 Four remaining legacy-cache failures (two migration nodes and two implementation
 profile nodes) reproduce on the unchanged baseline. They are existing
@@ -87,12 +94,15 @@ no native results were generated to satisfy tests.
 
 The original independent report binds `b07597b9`: SPEC WITH FIXES / QUALITY WITH
 FIXES, with two Important findings and one Minor finding. All three are addressed
-in code checkpoint `aa503295`; focused independent re-verification must close
-them before promotion. The original report and RED logs remain in the external
+in code checkpoint `aa503295`; focused independent re-verification closed all
+three with SPEC PASS / QUALITY APPROVED. Its separate actual `worker.run` tests
+exercise the cold/warm/no-cache orchestration and code-change rejection before
+receipt publication. The original report and RED logs remain in the external
 ledger. Fresh native latest-algorithm acceptance/memory behavior, production UI,
 calibration, user acceptance and excluded-stage resumption remain explicitly
-outside this local reception. Actual-main behavior requires the post-promotion
-checks below and cannot be inferred from the candidate.
+outside this local reception. Actual-main behavior is supported by the separate
+339-test run and retained probe, with final independent inspection recorded
+in the external receipt.
 
 The current retained probe covers 37 original groups, 95 original members,
 11 original walls (8 admitted, 3 excluded), admitted wall height 4.5 m and
@@ -117,16 +127,23 @@ to their retained locations. No source output was promoted into main's tree.
 - [Run07](<D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/local-trend-adaptation-jj-20261203/outputs/design/group_local_trend_ifc/real-model-20261204/live-run-07>) has `/2` cold pin `ef342fca81e0a1973d5b661ebb0c7680c1bbfc24d70591a833e6c3b8d3b38b60`, the same no-cache pin, and warm pin `c828bde02a20144ec6dd58fd2dea364b5e082408a5bdd2f6c53dcea88985c8c7`. These are historical pins and are not rewritten for launcher changes.
 - [Latest Body result and figures](<D:/PROJECTS/understandOtherPackage/order_analyzer/.worktrees/local-trend-adaptation-jj-20261203/outputs/design/group_local_trend_ifc/body-support-20261207>) retain their original adapter/kernel provenance and independent delivery review.
 - [Candidate retained-code probe](<D:/PROJECTS/understandOtherPackage/order_analyzer/.superpowers/sdd/local-trend-owner-integration-20261207/retained-probe-candidate-20261208-r5/receipt.json>) records the asserted candidate import paths and all numerical comparisons.
+- [Main retained-code probe](<D:/PROJECTS/understandOtherPackage/order_analyzer/.superpowers/sdd/local-trend-owner-integration-20261207/retained-probe-main-20261208/receipt.json>) independently selects main code and retains every comparison without writing the historical source.
 
 ## Reception and rollback
 
 The 33 pre-existing main dirty files are backed up with exact hashes under
 `D:/PROJECTS/understandOtherPackage/_local-trend-protection/main-before-integration-20261208`.
-Recheck all hashes before promotion. Shared documentation is merged by meaning:
+All 33 hashes and the broader 555-entry protection roster were rechecked before
+reception. Afterwards 25 unrelated dirty files remain byte-identical; eight
+documents are intentionally merged under the reviewed receiving roster. Shared documentation is merged by meaning:
 retain main's December 1/2 research and user-decision history, replace obsolete
 current design-only claims with dated implementation status, and keep historical
 claims explicitly dated. Source's older contradictory Stage 2 priority text is
 not adopted. Source and main history are both preserved through local JJ import.
+The incoming tree adds 79 files, modifies 61 and removes none; it introduces no
+`outputs/**` tree delta. Local object storage was measured separately before and
+after import; these disk totals are not a claim about transfer size. Original
+source workspaces, output files and the external backup remain intact.
 
 Rollback uses the exact receiving path manifest and pre-reception bytes in a new
 corrective change. Restore a path only if its current hash still equals the

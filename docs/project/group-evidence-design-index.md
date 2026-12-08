@@ -1,6 +1,6 @@
 # Group Evidence Design Index
 
-**2026-12-08 接收核验索引：**完整调用链、`current_owner`／retained 调用说明、G0–G4 技术范围、基线缓存限制与保留结果绝对地址见[本地接收记录](evidence/local-trend-owner-acceptance-20261208.md)。候选尚未提升主目录；G5、`.6e` 与用户正式验收保持开放。
+**2026-12-08 接收核验索引：**完整调用链、`current_owner`／retained 调用说明、G0–G4 技术范围、基线缓存限制与保留结果绝对地址见[本地接收记录](evidence/local-trend-owner-acceptance-20261208.md)。主目录已本地接收，339 项合同回归及主目录保留 Body 重算通过；G5、`.6e` 与用户正式验收保持开放。
 
 **当前本地适配实施范围，2026-12-03：**阶段 2 继续跳过、未完成；用户后续
 单独授权 `.6e` 按 [R55](../superpowers/specs/2026-12-02-group-local-trend-adaptation-design.md)
