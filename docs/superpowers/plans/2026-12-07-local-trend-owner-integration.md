@@ -110,15 +110,15 @@
 最终修复检查点 `aa503295` 修正洞中岛、原生代码 provenance 和 SVG 角度单位，相关 56 项通过。
 独立修复复验及真实主目录检查仍由 Task 5 门负责，完整日志位于外部 ledger。
 
-- [ ] 先 collection/preflight：用现有 Pixi manifest，确认候选代码从候选目录导入，OCTA 从既有 vendored 目录导入。对全部 47 个变更测试模块记录收集节点及输入需求，不为隔离目录添加隐蔽 namespace 别名。test/test_group_geometry_relation_field.py 会读取约 400 MB 真实 IFC；预检候选路径及输入，不把缺输入当通过，不修改旧 fixture 换取绿测。
-- [ ] 执行确认域、owner/current_scope、完整原组、缓存前拒绝、ABA/并发、无 Axis 窗洞/凹墙正预算、暖缓存零核调用及 policy-only 失效控制。
-- [ ] 执行 .6e 的数值核、PCA、支撑/高度、发布/存储、saved /1 与 /2、JSON、原墙 carrier、renderer 及新增路径回归。运行其余变更模块的受影响行为；需真实 IFC 或原生宿主的节点单列，不能悄悄省略或当作通过。
-- [ ] 回归邻接轴势/距离、Form + Scale（原已接受基础、v4/v5/v6/v7、v7 身份/缓存及 display semantics）、Grid/SceneGrid、package output/freshness/context、Blender session 和 cache migration/concurrency；含 test/test_package_analysis_context.py、test/test_field_core.py、test/test_analysis_requests.py。执行前固化去重的明确文件清单。原有 Grid 位置代码的合同回归不表示恢复其设计或验收。
-- [ ] 对历史 run07 及 Dec7 结果建立独立 manifest pin，原位只读回；核对 result/PNG/adapter/kernel 身份及 saved /1 兼容、/2 严格 CAS。/2 storage_root=self|parent，不能只复制 cold/warm 子目录而遗漏父 objects 池。旧 pin 不因 launcher 字节变化而改写；历史结果读回不恢复当前 authority 或升级其算法版本。
-- [ ] 新建保留几何接收 probe，显式指定 code-root，断言 adapter/kernel 等 __file__ 位于候选或主目录；从只读 retained 完整 Body、确认域几何和原组事实调用正式 adapter/kernel，输出到新的接收目录。旧 outputs/.../body-support-20261207/replay_wall_bodies.py 会从自身目录确定 source 并 sys.path.insert(0, W)，且固定写原目录，禁止把它当作主仓证明或用它覆盖旧证据。该 probe 不伪造当前 owner/确认；正式包链另由上面的跨层回归验证。
-- [ ] 当前代码重算逐项比较 Dec7 结果：37 原组、95 原成员、11 原墙、8 入域/3 域外身份、8 墙相关高度 4.5 m、296 关系正预算/分母，以及所有逐组 A/B、各流状态和界限；不能仅比较全场两个标量。相同 geometry/frame/读数可复用已验图，若重绘则新目录并检查标签、色阶及洞口。
-- [ ] 不自动重做原生 cold/warm/no-cache。历史 run07 原生三阶段采用旧策略，只有 1/8 墙进入完整加权；Dec7 最新墙算法证据是 retained 重算。两者不能拼成最新算法 fresh native 已通过。后续原生验收另获相应运行授权，采用新 source/launcher freeze、新目录和 host 后检查，保留原 198 文件 run07 freeze。
-- [ ] 历史全库 4264 passed / 58 skipped / 19 failed / 10 setup errors 是旧证据，不是本轮主仓全绿。Dec5 legacy-profile 两项、B3 缺 fixture、顺序相关 board 等失败尚未完成基线复现；候选若遇到，须在 698dc046 隔离基线实际对照后分类。新增失败必须定位，缺输入单列，不扩 allowlist 或重建旧输出强行绿测。
+- [x] 先 collection/preflight：用现有 Pixi manifest，确认候选代码从候选目录导入，OCTA 从既有 vendored 目录导入。对全部 47 个变更测试模块记录收集节点及输入需求，不为隔离目录添加隐蔽 namespace 别名。test/test_group_geometry_relation_field.py 会读取约 400 MB 真实 IFC；预检候选路径及输入，不把缺输入当通过，不修改旧 fixture 换取绿测。
+- [x] 执行确认域、owner/current_scope、完整原组、缓存前拒绝、ABA/并发、无 Axis 窗洞/凹墙正预算、暖缓存零核调用及 policy-only 失效控制。
+- [x] 执行 .6e 的数值核、PCA、支撑/高度、发布/存储、saved /1 与 /2、JSON、原墙 carrier、renderer 及新增路径回归。运行其余变更模块的受影响行为；需真实 IFC 或原生宿主的节点单列，不能悄悄省略或当作通过。
+- [x] 回归邻接轴势/距离、Form + Scale（原已接受基础、v4/v5/v6/v7、v7 身份/缓存及 display semantics）、Grid/SceneGrid、package output/freshness/context、Blender session 和 cache migration/concurrency；含 test/test_package_analysis_context.py、test/test_field_core.py、test/test_analysis_requests.py。执行前固化去重的明确文件清单。原有 Grid 位置代码的合同回归不表示恢复其设计或验收。
+- [x] 对历史 run07 及 Dec7 结果建立独立 manifest pin，原位只读回；核对 result/PNG/adapter/kernel 身份及 saved /1 兼容、/2 严格 CAS。/2 storage_root=self|parent，不能只复制 cold/warm 子目录而遗漏父 objects 池。旧 pin 不因 launcher 字节变化而改写；历史结果读回不恢复当前 authority 或升级其算法版本。
+- [x] 新建保留几何接收 probe，显式指定 code-root，断言 adapter/kernel 等 __file__ 位于候选或主目录；从只读 retained 完整 Body、确认域几何和原组事实调用正式 adapter/kernel，输出到新的接收目录。旧 outputs/.../body-support-20261207/replay_wall_bodies.py 会从自身目录确定 source 并 sys.path.insert(0, W)，且固定写原目录，禁止把它当作主仓证明或用它覆盖旧证据。该 probe 不伪造当前 owner/确认；正式包链另由上面的跨层回归验证。
+- [x] 当前代码重算逐项比较 Dec7 结果：37 原组、95 原成员、11 原墙、8 入域/3 域外身份、8 墙相关高度 4.5 m、296 关系正预算/分母，以及所有逐组 A/B、各流状态和界限；不能仅比较全场两个标量。相同 geometry/frame/读数可复用已验图，若重绘则新目录并检查标签、色阶及洞口。
+- [x] 不自动重做原生 cold/warm/no-cache。历史 run07 原生三阶段采用旧策略，只有 1/8 墙进入完整加权；Dec7 最新墙算法证据是 retained 重算。两者不能拼成最新算法 fresh native 已通过。后续原生验收另获相应运行授权，采用新 source/launcher freeze、新目录和 host 后检查，保留原 198 文件 run07 freeze。
+- [x] 历史全库 4264 passed / 58 skipped / 19 failed / 10 setup errors 是旧证据，不是本轮主仓全绿。Dec5 legacy-profile 两项、B3 缺 fixture、顺序相关 board 等失败尚未完成基线复现；候选若遇到，须在 698dc046 隔离基线实际对照后分类。新增失败必须定位，缺输入单列，不扩 allowlist 或重建旧输出强行绿测。
 
 ## Task 5: 主目录提升、状态维护与回退
 
@@ -126,14 +126,18 @@
 
 **Interfaces:** 消费已通过的独立候选和 Task 4 收据；产生主目录身份、精确受验文件 manifest 及有限的本地接收结论。
 
-- [ ] 主目录提升前再比较保护清单；若出现新并发修改，先重做受影响合并。只落已审核增量，避免覆盖当前无关工作。
-- [ ] 在真实主目录重跑导入/路径与原 namespace 敏感测试、关键 scope/package/cache 控制，并用主目录代码执行 Task 4 保留几何接收 probe，输出到另一新目录。其余已验证且字节不变的检查复用，新增差异再针对性重验。
-- [ ] 独立 SPEC/QUALITY 通过后保存本地 accepted 身份及干净后继。收据同时记录 source 闭合提交、候选、主目录前后身份、实际字节、launcher 适配增量与回退路径。
-- [ ] checklist 分开记录设计已交付、实现/保留模型技术验证、主目录代码接入。G0–G4 逐个依据本轮代码及相应测试裁定；G5 不能因 .6e 单一样本或 fixture 通过而整体勾完。
-- [ ] .6e 的平面图/完成门保留独立技术图面、owner 接收与用户正式验收的区别；整项不能据此次代码集成自动关闭。Stage 2/.6d/.6f/Stage 3 维持 Global Constraints。
-- [ ] 回退按接收 hunks/manifest 作反向补丁或新纠正 change，保留其他 dirty 工作、后来编辑及全部 source 产物；不用整仓 reset、递归删除或历史改写。jj op undo/restore 仅在无并发且已确认作用范围时使用，不能全局回滚多 workspace 的共享 oplog。
+- [x] 主目录提升前再比较保护清单；若出现新并发修改，先重做受影响合并。只落已审核增量，避免覆盖当前无关工作。
+- [x] 在真实主目录重跑导入/路径与原 namespace 敏感测试、关键 scope/package/cache 控制，并用主目录代码执行 Task 4 保留几何接收 probe，输出到另一新目录。其余已验证且字节不变的检查复用，新增差异再针对性重验。
+- [x] 独立 SPEC/QUALITY 通过后保存本地 accepted 身份及干净后继。收据同时记录 source 闭合提交、候选、主目录前后身份、实际字节、launcher 适配增量与回退路径。
+- [x] checklist 分开记录设计已交付、实现/保留模型技术验证、主目录代码接入。G0–G4 逐个依据本轮代码及相应测试裁定；G5 不能因 .6e 单一样本或 fixture 通过而整体勾完。
+- [x] .6e 的平面图/完成门保留独立技术图面、owner 接收与用户正式验收的区别；整项不能据此次代码集成自动关闭。Stage 2/.6d/.6f/Stage 3 维持 Global Constraints。
+- [x] 回退按接收 hunks/manifest 作反向补丁或新纠正 change，保留其他 dirty 工作、后来编辑及全部 source 产物；不用整仓 reset、递归删除或历史改写。jj op undo/restore 仅在无并发且已确认作用范围时使用，不能全局回滚多 workspace 的共享 oplog。
 
 ## 规划验收说明
 
 此方案的第一个执行门是 source 四路径与证据闭合。规划完成时五项执行任务均未开始；后续以执行 chat 的实际日志、checkpoint、测试和接收收据更新状态。2026-12-07 的新指令已授权本计划内主目录本地集成；不扩展为远端推送、发布或新原生运行授权。
 
+
+## 2026-12-08 最终本地接收
+
+source 闭合 `7e7466ab`；修复代码 `aa503295`；文档候选 `f31671bb`；接收树 `62d47da9`（保留 `85dae85e` owner 与 source 祖先），主目录首次接收 `97c20115`。最终 accepted/checkpoint 身份见外部 `final-receipt.json`，避免自引用。独立最终修复 SPEC PASS／QUALITY APPROVED，56 项及实际 worker 2 项通过。主目录 339 项通过；独立 code-root 保留 Body probe 的 37 组／95 成员／11 墙／296 关系及全量值、状态和界限一致。140 接收路径（79 新增、61 修改、0 删除）与 98 产品路径一致；25 无关 dirty 文件原样，8 文档按审查合并。接收前 555 保护项及 2148 历史产物哈希全部核验。四项明确基线缓存限制延期处理，不称全库通过。未启动新 Blender、未推远端、未删除 source／outputs；G5、`.6e` 整体与用户正式验收仍开放。阶段 2 跳过、`.6d` 暂缓、`.6f`／阶段 3 不启动、Grid 最终位置暂停。

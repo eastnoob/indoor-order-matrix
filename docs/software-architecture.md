@@ -1,8 +1,8 @@
 # 软件架构
 
-**2026-12-08 接收核验索引：**完整调用链、`current_owner`／retained 调用说明、G0–G4 技术范围、基线缓存限制与保留结果绝对地址见[本地接收记录](project/evidence/local-trend-owner-acceptance-20261208.md)。候选尚未提升主目录；G5、`.6e` 与用户正式验收保持开放。
+**2026-12-08 接收核验索引：**完整调用链、`current_owner`／retained 调用说明、G0–G4 技术范围、基线缓存限制与保留结果绝对地址见[本地接收记录](project/evidence/local-trend-owner-acceptance-20261208.md)。主目录已本地接收，339 项合同回归及主目录保留 Body 重算通过；G5、`.6e` 与用户正式验收保持开放。
 
-**2026-12-08 主目录接收候选（验证中）。**已恢复冻结 source `7e7466ab` 的完整 96 路径，保留本页下方的按日实施记录。当前候选另含显式代码/IFC/Pixi 路径和前置意图校验；launcher 两模块 51 项通过。当前入口依赖 keyword `current_owner`，历史回放使用显式 `*_from_retained_facts`；历史结果不提供当前确认。候选尚未提升主目录，回归分类、历史保存层核验和最终独立审查见[接收计划](superpowers/plans/2026-12-07-local-trend-owner-integration.md)。原 Stage 2／.6d／.6f／Stage 3 与 Grid 位置边界不变。
+**2026-12-08 主目录已本地接收（有限代码范围）。**接收树 `62d47da9` 保留 source `7e7466ab` 及 owner 历史，全部 98 产品路径与冻结清单一致。修复 `aa503295` 的独立 SPEC/QUALITY 通过；路径／交付 56 项、实际 worker 受控边界 2 项通过。主目录的路径、范围门、并发、包合同等 339 项通过，保留完整 Body 重算逐字段一致。新增 intent preflight 接受洞中独立岛；host/worker 新收据绑定实际模块文件／SHA256，并在源码运行中变化时拒绝发布。当前入口要求 keyword `current_owner`，历史 `*_from_retained_facts` 不提供当前确认。四项基线缓存限制、原产物 pin、回退和最终身份见[接收记录](project/evidence/local-trend-owner-acceptance-20261208.md)。G5、最新算法 fresh native、用户正式验收及 `.6e` 整体保持开放；Stage 2／.6d／.6f／Stage 3 与 Grid 位置边界不变。
 
 **2026-12-07 墙体修正的正式包持久性核验。**墙向推导、域相关 Body 支撑和高度
 均在 IFC adapter → current owner → 证据包 → 数值核的正式路径中；完整墙事实及
