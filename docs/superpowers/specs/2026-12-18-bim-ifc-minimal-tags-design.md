@@ -32,9 +32,9 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 | 同一[窗][window]或[门][door]有框和玻璃 | `IfcMaterialConstituentSet` 内的 `IfcMaterialConstituent.Name` 与 `IfcShapeAspect.Name` 对应。`Glazing` 对应玻璃，`Lining` 和 `Framing` 对应框。整窗单一材料适用于框，不能据此放行整窗 |
 | 墙里开窗 | `IfcRelVoidsElement` 连接墙和 `IfcOpeningElement`，`IfcRelFillsElement` 连接洞口与门窗。墙体已经开洞就直接使用，不能重复扣洞 |
 
-**如何排除花窗。** 在分析侧保留一份默认空的排除清单。按已有 IFC 材料、类型或具体构件的玻璃部件选中妨碍直视的花窗、磨砂或压花玻璃。命中清单就挡，其他玻璃继续。若同一扇窗仅下半片磨砂，只选下半片。花格有真实几何时按格条和空隙求交。没有区分上下片的模型也不能凭空局部排除。
+**花窗按实际构造处理。** 花格有几何时，格条挡，空隙通。仅有颜色且能看清对面的玻璃照常放行。确认妨碍直视的磨砂或压花玻璃，按已有 IFC 材料、类型或具体玻璃部件加入分析侧排除清单，清单默认空。同一扇窗仅下半片磨砂时，只排除下半片。局部排除需要模型能区分上下片。
 
-核对 IFC4 [门窗玻璃][glazing]和[材料光学][optical]属性集，未找到直接标明花窗、磨砂或压花的标准开关。`GlassColor` 表示色调，`IsCoated` 表示镀膜，透射率描述透光量。三者都不能判断能否看清对面。首版不读透射率作判据，不设阈值，不写新标签。未列出的特殊玻璃会按普通玻璃处理。
+**透射率无需填报。** IFC4 的 [`Pset_DoorWindowGlazingType.VisibleLightTransmittance`][glazing] 和 [`Pset_MaterialOptical.VisibleTransmittance`][optical] 描述法向入射时的透光比例。这两个属性集未提供雾度或磨砂开关。室外观景窗的 20% 要求不能直接用于室内互视，见[视域研究笔记 §29](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-glass-threshold)。首版不按透射率、色调或镀膜自动阻断，未列出的特殊玻璃会按普通玻璃处理。
 
 **边界沿用已有约定。** 分析轮廓和虚拟补线不挡，线段可出域再入域。可选的 [`Pset_WallCommon.IsExternal`][wall] 为真时按项目约定排除墙体自身，为假时正常求交。缺失时仅凭可靠边界来源确认外墙。排除不改变占据、观察域或独立门窗。
 
