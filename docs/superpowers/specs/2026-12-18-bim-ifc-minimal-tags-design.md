@@ -4,7 +4,7 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 
 **一件事实只维护一次。** 先用 IFC 对象和关系表达身份与归属，用实际几何判断空间关系。只有这些信息回答不了问题时，才补有依据的属性。同型共性写在类型上，实例只写例外。视域新增 **0 个 OM 标签**，计算结果留在分析侧。
 
-已有模型先保留原样。若只为视域补资料，先找出会影响结果的未决交点，再按下表和第 2 节补对应的构造或属性。同一型号的窗无需逐扇填写，视线碰不到的窗也无需为本次分析补材料。
+**视域只需要分清玻璃和实体。** 普通玻璃默认可直视，只有妨碍直视的玻璃需要排除。无需填透射率，也无需为视域绘制可供区域。
 
 ## 1. 建模时最少要给什么
 
@@ -14,7 +14,7 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 | 属于哪个型号，是否为桌椅 | `IfcFurniture` 经 `IfcRelDefinesByType` 关联 `IfcFurnitureType`。同型号共享类型，已知类别在类型的 `PredefinedType` 选 `TABLE`、`DESK`、`CHAIR` 等 | 只知道型号也能分族。展示名不用于补分类，实例无须重填类型已给出的类别 |
 | 哪几件属于同一个摆放组 | `IfcGroup` 和 `IfcRelAssignsToGroup`。由 `RelatingGroup` 查组，合并各条关系的 `RelatedObjects` | 现有入口要求组的 `ObjectType='furniture_group'`。只标组一次，成员按身份去重。保留多组归属，不按相邻、同名或同型猜组 |
 | 楼层、房间、轴网在哪里 | 用 `IfcRelContainedInSpatialStructure` 查构件所属的 `IfcBuildingStorey` 或 `IfcSpace`。轴网用 `IfcGrid`、`IfcGridAxis` | 分析范围可沿用已确认的选墙围合。无需补画一个房间或给轮廓线贴遮挡标记 |
-| 墙中哪里有窗，哪部分能透光 | 见下节的洞口、部件和材料关系 | 按需提供可选外墙属性、确有依据的透射率。无须逐墙填写是否挡视线 |
+| 视线穿过哪里 | 真实洞口、玻璃部件或其材料，见第 2 节 | 外墙属性可选。普通玻璃不需额外标注 |
 | 哪块地面供使用家具 | `IfcRelReferencedInSpatialStructure` 的 `RelatingStructure` 指向有几何的 `IfcSpatialZone`，`RelatedElements` 引用所服务的 `IfcFurniture` | 仅在提供可供区时沿用 `PredefinedType=USERDEFINED`、`ObjectType='OM_AFFORDANCE_ZONE'` 和 `OM_Affordance.Purpose`。前两者共同辨认区域类别，最后一项说明具体用途 |
 | 地面哪里有铺装或表面处理 | 铺装用 `IfcCovering` 的 `FLOORING`，局部涂层可用 `IfcSurfaceFeature` 的 `TREATMENT` | [当前表面入口](../../../adapters/ifc_bonsai.py#L1049)对 `IfcSurfaceFeature` 只认 `USERDEFINED` 配已有 `OM_` 值，如 `OM_COLOR_FIELD`。原生涂层仍待接入，勿为兼容重复建面 |
 
@@ -22,25 +22,21 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 
 <a id="ifc-visibility"></a>
 
-## 2. 带窗墙和玻璃隔断怎样建
+## 2. 玻璃默认放行，例外才遮挡
 
-**先确定射线命中什么。** 从眼点到目标按距离检查真实构件面，只判断目标前的遮挡。
+从眼点到目标按顺序检查真实 `Body` 交点。穿过空洞、越过矮墙或连续穿过两片普通玻璃，视线都能继续。命中窗框、实墙或家具实体则阻断。门窗混在一个网格里且无法分清框和玻璃时，受影响的视线保留未知。
 
-- **整片均质玻璃隔断**可直接用 `IfcRelAssociatesMaterial` 关联 `IfcMaterial`。已有独立板和框时分别取各自的 `Body` 与材料。若外幕墙 [`IfcCurtainWall`][curtain] 通过 `IfcRelAggregates` 分解，只取组成件的几何，保留所属幕墙的身份，避免重复求交或漏掉外墙排除规则。
-- **墙中有窗或门**时，`IfcWall` 经 `IfcRelVoidsElement` 关联 `IfcOpeningElement`，再经 `IfcRelFillsElement` 关联 `IfcWindow` 或 `IfcDoor`。洞口 `Body` 按开洞关系扣一次，`Reference` 不用于扣洞。已有净墙几何直接使用。仅有壁龛或贴在墙上的窗时，射线仍会命中墙。
-- **同一门窗内有多种材料**时，经 `IfcRelAssociatesMaterial` 查 `IfcMaterialConstituentSet`，用同构件内的 `IfcShapeAspect.Name` 匹配 `IfcMaterialConstituent.Name`，再取其 `Material`。按 [IFC4 窗][window]和[门][door]的约定，`Lining` 表示衬框，`Framing` 表示框架，`Glazing` 表示玻璃。框架与衬框同材时可省略 `Framing` 材料项。整扇门窗仅关联一种 `IfcMaterial` 时，它适用于衬框和框架，不能转给玻璃。
+| 建模情况 | 足够用的 IFC 信息 |
+|---|---|
+| 独立玻璃板或均质隔断 | `IfcRelAssociatesMaterial` 关联的 [`IfcMaterial`][material]。`Category` 或 `Name` 已明确是玻璃即可。二者是模型文本，无须改名或双填。分解的[幕墙][curtain]按实际板和框求交 |
+| 同一[窗][window]或[门][door]有框和玻璃 | `IfcMaterialConstituentSet` 内的 `IfcMaterialConstituent.Name` 与 `IfcShapeAspect.Name` 对应。`Glazing` 对应玻璃，`Lining` 和 `Framing` 对应框。整窗单一材料适用于框，不能据此放行整窗 |
+| 墙里开窗 | `IfcRelVoidsElement` 连接墙和 `IfcOpeningElement`，`IfcRelFillsElement` 连接洞口与门窗。墙体已经开洞就直接使用，不能重复扣洞 |
 
-**按需读取三项标准属性。** 外墙属性可选。两项透射率按数据的实际适用范围选用，无须双填。
+**如何排除花窗。** 在分析侧保留一份默认空的排除清单。按已有 IFC 材料、类型或具体构件的玻璃部件选中妨碍直视的花窗、磨砂或压花玻璃。命中清单就挡，其他玻璃继续。若同一扇窗仅下半片磨砂，只选下半片。花格有真实几何时按格条和空隙求交。没有区分上下片的模型也不能凭空局部排除。
 
-| 属性 | 给谁填写 | 项目读取规则 |
-|---|---|---|
-| [`Pset_WallCommon.IsExternal`][wall] | 墙或墙类型 | `TRUE` 按项目提案排除该墙自身，`FALSE` 正常求交。缺失时只接受能确认外墙身份的边界来源，否则保留待判。排除不改变占据、边界或独立门窗 |
-| [`Pset_DoorWindowGlazingType.VisibleLightTransmittance`][glazing] | 门窗或其类型的玻璃系统 | `IfcNormalisedRatioMeasure`，0–1。只用于能够定位的玻璃部分。整套玻璃有对应数据时优先用该值，不延伸至框架 |
-| [`Pset_MaterialOptical.VisibleTransmittance`][optical] | 通过 `IfcMaterialProperties` 写在实际材料上 | `IfcPositiveRatioMeasure` 要求正值，作为透射份额还须不超过 1。单层数据只说明该层，不能外推至整个复合构件 |
+核对 IFC4 [门窗玻璃][glazing]和[材料光学][optical]属性集，未找到直接标明花窗、磨砂或压花的标准开关。`GlassColor` 表示色调，`IsCoated` 表示镀膜，透射率描述透光量。三者都不能判断能否看清对面。首版不读透射率作判据，不设阈值，不写新标签。未列出的特殊玻璃会按普通玻璃处理。
 
-**两个自由格隔着凹口。** 分析轮廓和虚拟补线不遮挡，线段可出域再入域，域外不增加站位或目标。越过矮墙或穿过空洞时无需属性。若先后穿过两片内部玻璃，每片都需独立判断。有效的零透射率阻断，正值暂按可继续追踪处理，不累乘进场值。两片均通过且沿线覆盖完整、无其他障碍，才按此近似判互视。外墙排除是项目约定，可能忽略实际挡视线的墙。
-
-**证据不足时保留未知。** 两个透射率都衡量法向入射的透光比例，磨砂玻璃也可能有正值。材质名、显示透明度和门窗开启方式无法证明直视。普通墙、家具或框架缺光学证据时同样保留未知。若目标前另有确定阻挡，整条线仍可判挡。
+**边界沿用已有约定。** 分析轮廓和虚拟补线不挡，线段可出域再入域。可选的 [`Pset_WallCommon.IsExternal`][wall] 为真时按项目约定排除墙体自身，为假时正常求交。缺失时仅凭可靠边界来源确认外墙。排除不改变占据、观察域或独立门窗。
 
 ## 3. 一桌两椅怎样建
 
@@ -48,7 +44,9 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 
 如果椅子后方需要拉椅空间，就画一块有高度范围的可供区，引用该椅并说明用途。若确由两件家具共用，同一块区域可引用两件。普通 `Clearance` 还可能供维修或通风，不能自动视为人的使用区。缺几何、用途或有效家具引用时记录缺项，不按家具名称补画。
 
-可供区的影响只在自由空间层计算一次。当前发布布尔值，未来重叠自由格衰减后仍为正，实际占用始终为 0，未知保留。视域只读最终格值，不读取可供区或再扣权重。地面眼点与家具组共享同一自由空间观察域和面积分母。一个站位能看见该组任何占正立体角的部分，就对该组计一次。组值显示在成员投影上，不累计可见表面积。
+**Isovist 默认与可供区无关。** 只取基础自由空间，全部自由格按实际面积计入，拉椅区也一样。占用格为 0，未知保留。仅预留上游权重接口，除非用户明确要求，否则不启用。即便模型已有可供区或上游另有衰减值，也不自动使用。
+
+地面眼点与家具组共享同一观察域和面积分母。一个站位能看见该组任何占正立体角的部分，就对该组计一次。组值显示在成员投影上，不累计可见表面积。
 
 ## 4. 已有 OM 怎样取舍
 
@@ -68,7 +66,7 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 1. **先核身份和范围。** 每项事实保留来源对象、类型或部件、原值和单位。对可继承的同一属性，实例明确值优先，缺项再查类型。无效覆盖、同级矛盾、部件对应不唯一时保留原因，不以名称或 OM 副本填空。来源标识、IFC `Tag` 和 `GlobalId` 只通过明确映射连接。
 2. **再查现有入口。** [通用适配器](../../../adapters/ifc_bonsai.py#L52)只接收 `OM_Layout.Role` 这一项布局属性，组关系、表面和可供区另有专门逻辑。[现场采集](../../../adapters/blender_analysis_capture.py#L588)保留更完整的属性集。当前尚缺面到材料的可靠映射。先核对同一对象在两个入口的结果，再决定哪些自动导出项能退役。
 3. **用指定 IFC4 回查。** 只读核对[项目源清单](../../project/evidence/group-attribution-ifc-source-manifest.json)对应的 `live-rhino-10500-furniture-groups.ifc`（SHA-256 前缀 `1c97e93d5c6f`）。`OM_Layout` 覆盖 354 个产品、37 个组，37 组成员数都能从关系复算。95 件组成员均有 `Body` 和 `Analysis`，其 `OM_AnalysisRepresentation.OM_SourceGlobalId` 全部等于 `Tag`，均与 IFC `GlobalId` 不同。三个族对应三个不同的类型，但类型都叫 `ChairType`，`PredefinedType` 都是 `NOTDEFINED`，37 件桌族的 `FunctionalRole` 也写成了 `chair`。可按类型身份分族，类别留待核实。文件未提供外墙标记、开洞关系、材料关联或可供区。
-4. **后续验收。** 在副本去掉冗余组属性后，组身份、成员和件数应相同。保留关系但去掉项目组标记应只识别为一般组。穿过同一窗的玻璃与框架须分别归因。只改可供区时站位贡献可变，三维交点应相同。观察总量已知且为正时，未决视线仍留在分母里。下界只计确定可见，上界再计未决。优先补能缩小这个区间的材料或部件信息。
+4. **后续验收。** 去掉冗余组属性后，组身份、成员和件数应相同。去掉项目组标记后应只识别为一般组。没有透射率的玻璃也能看穿，加入排除清单后只挡命中的那一片。只改可供区域时，默认站位、交点、分母与两个分量应完全相同。观察总量已知且为正时，未决视线仍留在分母里。
 
 **维护规则。** 提议增加任何字段前，先指出缺它会导致哪个具体问题答错、哪条原生路径不能表达、哪个入口实际使用。能由原生关系、几何或上游唯一恢复的值，不另设标签。
 
@@ -91,5 +89,6 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 [window]: https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcsharedbldgelements/lexical/ifcwindow.htm
 [door]: https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcsharedbldgelements/lexical/ifcdoor.htm
 [part]: https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcmaterialresource/lexical/ifcmaterialconstituent.htm
+[material]: https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcmaterialresource/lexical/ifcmaterial.htm
 [glazing]: https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcsharedbldgelements/pset/pset_doorwindowglazingtype.htm
 [optical]: https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcmaterialresource/pset/pset_materialoptical.htm
