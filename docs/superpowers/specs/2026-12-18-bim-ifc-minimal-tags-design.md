@@ -4,13 +4,13 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 
 **一件事实只维护一次。** 先用 IFC 对象和关系表达身份与归属，用实际几何判断空间关系。只有这些信息回答不了问题时，才补有依据的属性。同型共性写在类型上，实例只写例外。视域新增 **0 个 OM 标签**，计算结果留在分析侧。
 
-**视域只需要分清玻璃和实体。** 普通玻璃默认可直视，只有妨碍直视的玻璃需要排除。无需填透射率，也无需为视域绘制可供区域。
+**[Isovist 的常规情况免填，例外才说明](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** 已知是玻璃就默认放行，门按模型姿态计算，自由格直接作为站位。建模者只补充现有信息无法表达、又会改变判断的例外。若连命中的是窗框还是玻璃都无法确认，相关判断保留未知。
 
 ## 1. 建模时最少要给什么
 
 | 要回答的问题 | IFC 原生表达 | 还需人工说明什么 |
 |---|---|---|
-| 是哪一个物件，形状如何 | 具体产品类、`GlobalId`、放置、单位及 `IfcShapeRepresentation.RepresentationIdentifier='Body'`。按模型来源和 `GlobalId` 定位 | 一个物件保留一个实例。由合格的几何求高度、轮廓、占据和交点，缺面时保留不确定性 |
+| 是哪一个物件，形状如何 | 具体产品类、`GlobalId`、放置、单位和 `IfcShapeRepresentation`。按模型来源和 `GlobalId` 定位 | 一个物件保留一个实例。视域中家具组目标与遮挡共用成员的 `Analysis`，墙和门窗等用 `Body` |
 | 属于哪个型号，是否为桌椅 | `IfcFurniture` 经 `IfcRelDefinesByType` 关联 `IfcFurnitureType`。同型号共享类型，已知类别在类型的 `PredefinedType` 选 `TABLE`、`DESK`、`CHAIR` 等 | 只知道型号也能分族。展示名不用于补分类，实例无须重填类型已给出的类别 |
 | 哪几件属于同一个摆放组 | `IfcGroup` 和 `IfcRelAssignsToGroup`。由 `RelatingGroup` 查组，合并各条关系的 `RelatedObjects` | 现有入口要求组的 `ObjectType='furniture_group'`。只标组一次，成员按身份去重。保留多组归属，不按相邻、同名或同型猜组 |
 | 楼层、房间、轴网在哪里 | 用 `IfcRelContainedInSpatialStructure` 查构件所属的 `IfcBuildingStorey` 或 `IfcSpace`。轴网用 `IfcGrid`、`IfcGridAxis` | 分析范围可沿用已确认的选墙围合。无需补画一个房间或给轮廓线贴遮挡标记 |
@@ -24,7 +24,7 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 
 ## 2. 玻璃默认放行，例外才遮挡
 
-从眼点到目标按顺序检查真实 `Body` 交点。穿过空洞、越过矮墙或连续穿过两片普通玻璃，视线都能继续。命中窗框、实墙或家具实体则阻断。门窗混在一个网格里且无法分清框和玻璃时，受影响的视线保留未知。
+从眼点到目标按顺序检查三维交点。墙和门窗取 `Body`，家具组取成员的三维替身。穿过空洞、越过矮墙或连续穿过两片普通玻璃，视线都能继续。命中窗框、实墙或家具替身的不透明部分则阻断。门窗混在一个网格里且无法分清框和玻璃时，受影响的视线保留未知。
 
 | 建模情况 | 足够用的 IFC 信息 |
 |---|---|
@@ -34,7 +34,9 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 
 **花窗按实际构造处理。** 花格有几何时，格条挡，空隙通。仅有颜色且能看清对面的玻璃照常放行。确认妨碍直视的磨砂或压花玻璃，按已有 IFC 材料、类型或具体玻璃部件加入分析侧排除清单，清单默认空。同一扇窗仅下半片磨砂时，只排除下半片。局部排除需要模型能区分上下片。
 
-**透射率无需填报。** IFC4 的 [`Pset_DoorWindowGlazingType.VisibleLightTransmittance`][glazing] 和 [`Pset_MaterialOptical.VisibleTransmittance`][optical] 描述法向入射时的透光比例。这两个属性集未提供雾度或磨砂开关。室外观景窗的 20% 要求不能直接用于室内互视，见[视域研究笔记 §29](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-glass-threshold)。首版不按透射率、色调或镀膜自动阻断，未列出的特殊玻璃会按普通玻璃处理。
+**透射率无需填报。** IFC4 的 [`Pset_DoorWindowGlazingType.VisibleLightTransmittance`][glazing] 和 [`Pset_MaterialOptical.VisibleTransmittance`][optical] 描述法向入射时的透光比例。这两个属性集未提供雾度或磨砂开关。首版不按透射率、色调或镀膜自动阻断，未列出的特殊玻璃会按普通玻璃处理。
+
+**[同一扇花窗，两条视线](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-patterned-glass-case)。** 玻璃中心透射率 60% × 图案膜开孔率 25% = 15%，低于 ASHRAE 189.1-2023 §8.12(c) 的室外观景要求。射线穿过开孔仍可继续，碰到不透明图案才阻断。若已知有图案却无法定位开孔，相关命中保留未知。[标准原文和两项实验](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-glass-threshold)说明了这条规则的适用范围。
 
 **边界沿用已有约定。** 分析轮廓和虚拟补线不挡，线段可出域再入域。可选的 [`Pset_WallCommon.IsExternal`][wall] 为真时按项目约定排除墙体自身，为假时正常求交。缺失时仅凭可靠边界来源确认外墙。排除不改变占据、观察域或独立门窗。
 
@@ -46,7 +48,7 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 
 **Isovist 默认与可供区无关。** 只取基础自由空间，全部自由格按实际面积计入，拉椅区也一样。占用格为 0，未知保留。仅预留上游权重接口，除非用户明确要求，否则不启用。即便模型已有可供区或上游另有衰减值，也不自动使用。
 
-地面眼点与家具组共享同一观察域和面积分母。一个站位能看见该组任何占正立体角的部分，就对该组计一次。组值显示在成员投影上，不累计可见表面积。
+**[家具目标与遮挡共用三维替身](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes)。** 一桌两椅各用自己已有的 `Analysis`，不叠加原件 `Body`，不另包整组凸包。瞄准桌面时先看见同组椅背，只要椅背可见部分占正立体角，该组就计一次。组值显示在成员投影上，与地面眼点共用自由面积分母。[计算方法](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-computation)由分析侧负责，无需为目标另建几何或标签。
 
 ## 4. 已有 OM 怎样取舍
 
@@ -56,7 +58,7 @@ IFC4 ADD2 TC1 · 持续维护的设计稿。面向建模、导出和读取三端
 |---|---|---|
 | Rhino 的 `OM.Role`、`OM.IfcEntity`、`OM_TargetFamily` | 分别用于源端分组、[识别产品类和来源族](../../../test/bim/capture_rhino_mcp_source.py#L250) | 导出后直接查 IFC 组、产品和类型关系。旧采集器还参考名字和图层，不能视为已核实的 IFC 类别 |
 | `OM_Layout` | `TypeFamilyId` 仍供[形态与尺度入口](../../../scripts/design/group_level/run_group_form_scale_ifc.py#L113)与类型关系交叉核实。原始来源可查导出报告 `source_map` | 无须手抄 `DisplayName`、`GroupRole`、`MemberCount`。`FunctionalRole` 和 `AnalysisParticipation` 不决定透光、占据或遮挡 |
-| `OM_AnalysisRepresentation`、`OM_AnalysisProxy` | 前者说明同产品的 `Analysis` 替身，后者用于无法保留多表示的独立代理。由[导出器](../../../test/bim/export_rhino_source_ifc.py#L238)按需生成 | 同一替身只选一种路径。`OM_VisibilityPolicy=analysis_only` 只管表示用途。视线取实际产品 `Body`，不重复计入分析替身或其代理 |
+| `OM_AnalysisRepresentation`、`OM_AnalysisProxy` | 前者说明同产品的 `Analysis` 替身，后者用于无法保留多表示的独立代理。由[导出器](../../../test/bim/export_rhino_source_ifc.py#L238)按需生成 | 家具组遮挡按原成员绑定三维替身，每件只选一种路径。`OM_VisibilityPolicy=analysis_only` 只管表示用途，不表示透明 |
 | `OM_Affordance`、`OM_Surface` | 需要时取前述 `Purpose` 或表面事实 `Color`（兼容 `Colour`）、`Finish`、`Texture`、`Elevation`、`Slope` | 不要求两种颜色拼法并存。表面描述不代替物理光学数据 |
 | `OM_AnalysisPlane` | 仅由 [Bonsai 管理的图纸](../../../adapters/bonsai_analysis_plane.py#L444)记录归属、角色、版本和项目 | 不复制到构件上，不用图纸高度代替眼高 |
 | `OM_FunctionSubstitutes`、`OM_PhysicalOccupancy` | [分析场景内部](../../../features/analysis_substitute_discovery.py#L400)按用途绑定替身，核实其完整来源集合 | 不作为 IFC 填表项。占据或趋势用途的授权不转给视线 |

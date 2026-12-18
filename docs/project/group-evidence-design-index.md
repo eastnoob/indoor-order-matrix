@@ -1,5 +1,33 @@
 # Group Evidence Design Index
 
+[BIM 标注笔记](../superpowers/specs/2026-12-18-bim-ifc-minimal-tags-design.md)集中记录 IFC 原生字段、已有 OM 用途、一桌两椅与带窗墙的建模示例，以及指定模型核验结果。
+
+**[Isovist 通用原则 §30](isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** 两个分量按已确认的类别采用默认行为，例外只影响对应部分。缺少决定性证据时保留未知。适用于站位、边界、部件遮挡和家具组，尚未实施。
+
+**[家具几何 §31](isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes) 与 [计算决定 §32](isovist_3d_visibility_research_note_20261208.md#isovist-computation)。** 原组成员三维 `Analysis` 替身同时作为目标和遮挡物。[三维视域库复核 §33](isovist_3d_visibility_research_note_20261208.md#isovist-library-review) 记录 pysovist、t4gpd、Ladybug、Visilib 等的可用接口和局限。尚未实施。
+
+**视域遮挡设计。** 通过 [§28](isovist_3d_visibility_research_note_20261208.md#isovist-ifc-component-ray-tracing-20261217) 的有限三维线段识别交点。普通玻璃默认放行，分析侧清单排除妨碍直视的玻璃，不需要透射率。真实框架与实体按交点遮挡，无法区分框和玻璃时保留未知。现有网格缺少面与部件的绑定，Pixi 中 `trimesh` 的射线查询缺少 `rtree`，后端仍待验证。未实施。
+**2026-12-17 IFC 外墙属性与排除提案 §§26–27。**IFC4 有可选用的 `Pset_WallCommon.IsExternal`，指定 IFC 未导出，见[标准及模型核验 §26](isovist_3d_visibility_research_note_20261208.md#isovist-ifc-external-wall-property-20261217)。用户提出有明确外墙证据时不纳入 blocker 集合、缺属性时沿用边界证据；此规则会让射线忽略实体外墙，是项目约定，尚未实施，见[§27](isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)。
+
+**2026-12-17 `A`–`C` 端墙玻璃／高度。**[§24](isovist_3d_visibility_research_note_20261208.md#isovist-physical-wall-height-20261217) 补齐：清玻璃命中后沿线继续查询，实际低墙若不与该目标高度的三维线段相交则不挡。
+**2026-12-17 [边界及外墙 §§23、25、27](isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)。**合成轮廓和虚拟补线不挡视线；外墙的最新提案是有明确外部证据时从 blocker 集合排除，覆盖 §25 的物理墙面默认参与规则。该项目约定未实施，且可能忽略实际不透明外墙。
+
+**视域站位设计。** 按 [§21](isovist_3d_visibility_research_note_20261208.md#isovist-free-value-input-20261215) 仅使用基础自由空间，默认不受可供区影响。预留的上游权重接口仅在用户明确要求时启用。[§22](isovist_3d_visibility_research_note_20261208.md#isovist-ifc-occlusion-20261215) 记录指定模型的门窗与吧台探查。
+
+**2026-12-15 视域变量与站位规则已确认：**[直接视线联系覆盖率 §18](isovist_3d_visibility_research_note_20261208.md#isovist-unified-contact-field-20261215) 对空间眼点和家具组使用同一自由空间面积分母。家具组存在实际可见部分即形成联系，不累计表面积。按[用户决定 §20](isovist_3d_visibility_research_note_20261208.md#isovist-freespace-eligibility-20261215)，`freespace` 全部合法，不再筛选；占用格站位权重严格为 0，家具组仍可被看见。光学状态和数值验证见[§19](isovist_3d_visibility_research_note_20261208.md#isovist-accepted-definition-next-20261215)。未实施；下方同日记录保留为讨论历史。
+
+**2026-12-15 视域变量用途审查（覆盖下方两量候选）：**回读 `.6f` 原任务、本地适配 D10/R11 与融合语义后，建议本包描述各站位的视觉可达性：可见空间及实体可见关系，为后续视觉关系评价提供条件。撤回“可见体积＋可见表面积”作为默认两分量，也不再优先把体积指定为最终主变量；体积仍可读作视域大小，总表面积未确立本项目用途。保留合格站位与观察者×目标结构，区分观察侧和目标侧。视觉条件的下游消费与最终单值映射未确定，不自动改 `.6e` 或新增融合票。详见[笔记 §17](isovist_3d_visibility_research_note_20261208.md#isovist-purpose-review-20261215)。设计判断未获最终确认，未实施。
+
+以下同日 §14–16 条目保留探索历史；关于默认面积／体积量尺的推荐以 §17 修正为准。
+
+**2026-12-15 视域离散基底与两分量建议：**用户追问载体及两个分量；当前候选将主结果统一挂在合格楼地面观察单元，保存可见空间体积 V（m³）和可见真实表面面积 A_vis（m²），并保留表面对象/类别分解。观察格×目标表面关系可按原组回读，家具组投影显示选定站位的组可见面积或跨观察面积汇总；不承载虚构的组中心人眼 isovist。二维 `free=true` 不是站立/净空证明，两个量不直接相加。详见[笔记 §16](isovist_3d_visibility_research_note_20261208.md#isovist-support-components-20261215)。尚未确认量尺或实施。
+
+**2026-12-15 视域设计语义审查（修正上一候选建议）：**合法站位＋三维遮挡＋带身份最近命中符合几何主干；核心应明确为眼点的可见集合及其测量。用户所说“全部加总”可由可见表面片与眼点构成棱锥并累加体积，家具、地面和墙面共同限定可见域。优先建议标准可见体积作为基准标量场，同时保留几何与语义分解；“整体组织/一致性”是此前额外推断，本轮撤回其作为默认目标的建议。角占比加权属性仍是未确立的扩展，不称为标准 isovist 综合分。详见[笔记 §15](isovist_3d_visibility_research_note_20261208.md#isovist-semantic-review-20261215)。这是定义审查与候选修正，未实施、未验收。
+
+**2026-12-15 从所见整体构造视域场（用户目标已明确，数学设计为候选）：**最终输出须为空间场；本次将“站在一点看到的全部加总”理解为以观察位置组织可见整体，而不是只数可见家具组或只求空体积。推荐复用 isovist/网格求交，先保留带语义、距离、方向与来源的首个可信命中，再按已定义测度产生场值；完整封闭场景的全表面角占比直接求和恒为一，不能作为最终分数。立体角是几何权重，不是注意权重；原 `.6e` 分数可见加权仅是另一个待审议的映射。详见[研究笔记 §14](isovist_3d_visibility_research_note_20261208.md#visible-scene-field-design-20261215)。未增加手调权重、生产实现或新验收；不把候选结构记为用户已批准。
+
+**2026-12-09 视域目标澄清（目标语义由用户纠正，算法仍为候选）：**“人不能站在家具上”只限制观察点准入；家具组既被看见，也可遮挡其他目标。地面也可被看见，但作为独立实体表面通道与自由空间体积区分。候选设计保留有效地面观察位置与家具组的可见关系，允许按位置或按组读取；自由空间体积、地板表面、家具组表面分别统计，现有组/墙预算不改。带身份首命中射线、可见立体角、地面表面可见面积与组级汇总是待审议方案，未实现、未验收，也不启动 `.6f` 实施。详见[研究笔记 §13.1b](isovist_3d_visibility_research_note_20261208.md#131b-观察点被看见的家具与结果离散域2026-12-09-修正)及[§13.1c](isovist_3d_visibility_research_note_20261208.md#131c-地面作为可见表面而非自由空间体积)。
+
 **2026-12-08 接收核验索引：**完整调用链、`current_owner`／retained 调用说明、G0–G4 技术范围、基线缓存限制与保留结果绝对地址见[本地接收记录](evidence/local-trend-owner-acceptance-20261208.md)。主目录已本地接收，339 项合同回归及主目录保留 Body 重算通过；G5、`.6e` 与用户正式验收保持开放。
 
 **当前本地适配实施范围，2026-12-03：**阶段 2 继续跳过、未完成；用户后续

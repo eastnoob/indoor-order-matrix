@@ -473,10 +473,21 @@ continuation.
   - [ ] **设计契约审阅：**依据R55完整方案审阅输入 target/scope/query/plane、墙支撑与Axis、固定预算、双映射、距离测度、状态/覆盖/来源/依赖、核心raw publication与可选processed，以及与全局趋势/势的区分；缺证据不补方向，源unknown与合法输出not_available／partial分开。独立设计检查不等于SPEC／QUALITY或现实验收。
   - [ ] **实现与指定 IFC 验证：**只在设计契约通过后复用现有 package/output/freshness/cache 结构，实现包拥有的适配器和指定 IFC runner；核验真实源身份、局部参照、全部相关组、状态传播和来源链，不用合成局部趋势或旧缓存冒充当前结果。
   - [ ] **平面图与完成门：**为每个适配观察提供同一分析平面的可定位图层、manifest 和回放收据；完成门同时要求独立 SPEC/QUALITY、现实覆盖边界和用户/owner 审阅记录，未达到时整项保持未完成。
-- [ ] **阶段 2B.6f：视域遮挡包设计与完成任务（新增 2026-12-01）。**本包先作为独立的视线/遮挡证据候选保留，不把既有 visibility proxy 直接升级为完整 VGA、isovist 或感知校准。设计阶段先盘点 `features/geometry_views.py` 的 `occlusion_intersections`、`features/group_distance.py` 的 visibility intervals，以及现有 line-of-sight、`see_block`、visibility-graph handoff 和 radial isovist proxy 的实际输入与边界。
-  - [ ] **设计契约审阅：**明确视点/视域、遮挡几何、`see_block` 语义、分析平面/高度、可见与阻断状态、部分/未知传播、source refs 和 provenance；区分中心线/射线/图边代理与完整视域几何，不先定感知权重或透明度阈值。
-  - [ ] **实现与指定 IFC 验证：**仅复用经核验的几何与边界通道接入共享 package/output/freshness/cache 契约；指定 IFC runner 必须记录视点、平面、遮挡物、命中/交点证据、状态和完整来源，不创建模拟遮挡或把 proxy 写成最终可见性结论。
-  - [ ] **平面图与完成门：**交付可定位的遮挡/视线图、manifest、状态审计和回放收据；完成门要求独立 SPEC/QUALITY、现实覆盖说明及用户/owner 审阅，完整 VGA/isovist/感知校准缺失时明确保留未决。
+- [ ] <a id="isovist-package"></a> **阶段 2B.6f　交付 Isovist 视域遮挡证据包（新增 2026-12-01）。** 从证据包入口取得自由空间眼点和原家具组的[直接视线联系覆盖率 §18](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-unified-contact-field-20261215)。两个分量共用基础自由面积分母，能查回逐站位关系、命中来源和未决原因。
+
+  按[项目工作流](../../../skills/verified-agent-workflow/SKILL.md)执行。主聊天维护本清单，按任务提供接口、判据和对应章节。实施前核对需求覆盖。由独立验证者对同一候选实际复跑，记录证据、审查结论和 jj 版本。库实验只回答选型问题。
+
+  | 任务 | 需要查阅 | 验收依据 |
+  |---|---|---|
+  | [ ] 1　定义输入与输出 | [EvidencePackage](../../../features/field_core.py#L965)、[自由空间包](../../../features/free_space_evidence_package.py#L399)、[组距离入口](../../../features/group_distance_evidence_package.py#L1021) | 明确目标身份、范围、平面、眼高、原始关系、输出区间和来源。核对 `occlusion_intersections`、距离包可见区间、`see_block`、视线图与径向代理的边界，注明完整 VGA、视域体积与感知校准的限制 |
+  | [ ] 2　验证三维查询 | [§33 候选库](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review) | 验证 pysovist 成员命中、t4gpd 互视和 Visilib 点对面查询。独立核验实墙、拼接、细缝、擦边、端点与身份，记录误差和代价。pysovist 与 Open3D 共用引擎 |
+  | [ ] 3　建立遮挡场景 | [BIM 读取清单](../specs/2026-12-18-bim-ifc-minimal-tags-design.md#ifc-visibility)、[§27–31](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217) | 目标与遮挡按视域用途共用成员三维 `Analysis`，每件只入场一次。核验缝隙、缺失替身、外墙、出域再入、矮墙、扣洞一次、连续玻璃、局部例外及框玻璃未分。按 §29 验证花窗两条线，在交点判断处用英文注释引用 ASHRAE 189.1-2023 增补 t §8.12(c)，20% 仅用于观景窗评价 |
+  | [ ] 4　计算两个分量 | [§20–21 站位](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-freespace-eligibility-20261215)、[§32 数值判据](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-computation) | 核对边缘格分片、自视、条件布尔值和分母未知。确认同组前挡只计一次，采样漏检保留未决。分别加密站位与目标面检查收敛。只改可供区时两个分量和分母均不变 |
+  | [ ] 5　接入证据包并回读 | [共享存储](../../../features/evidence_package_storage.py)、[回读测试](../../../test/test_evidence_package_readback.py) | 从包入口计算、保存、读取两类目标。抽取一个自由格和一个原组，依据原始关系复算值或区间。核实相同输入复用、几何或玻璃规则改变时相关缓存失效、旧结果状态可辨 |
+  | [ ] 6　指定 IFC 整包验收 | [模型现状 §22](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-occlusion-20261215)、§32.4 | 用指定 IFC 和确认域复跑，核查真实来源、两个分量的分布、饱和与未决范围。交付可定位的平面图与视线、manifest、状态审计和回放收据。记录现实覆盖限制、独立 SPEC/QUALITY 结论和用户或 owner 审阅，缺项保持开放 |
+
+  首版 IFC 项见 [§28.2](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-inputs)。墙和门窗取 `Body`，外墙查可选的 `Pset_WallCommon.IsExternal` 或可靠边界来源，洞口查 `IfcRelVoidsElement` 与 `IfcRelFillsElement`，玻璃查 `IfcMaterial` 或材料组成与 `IfcShapeAspect` 的对应。采用已有 IFC 事实，普通玻璃免填透射率，例外清单默认空。
+
 - [ ] **BLOCKED — 资料和规则不足：**对指定 IFC 中可观测的三种对照读法做数值比较：全部当前证据同时使用；暂时移除用于提出候选的证据后再读归属；以及使用独立或留出的证据（若真实 IFC 中存在）。当前仍没有批准的唯一候选提议 recipe、归属读数映射或独立/留出归属证据，因此不能产生可辩护的数值比较；强度 `M` 保持未决。并行 geometry-only 候选诊断已完成，但它只比较提议形状，不构成 recipe 选择或归属读数。已完成可行性与来源重合审阅，证据见 [`group-attribution-readout-comparison-preflight-v1.md`](../../project/evidence/group-attribution-readout-comparison-preflight-v1.md) 和 [`group-candidate-recipe-diagnostic-v1.md`](../../project/evidence/group-candidate-recipe-diagnostic-v1.md)。不得使用合成预置读数估计膨胀效应。依赖此项的 recipe 决策、搜索成本和 profile 决策停止，直到规则或证据边界经用户审阅。
 - [ ] 仅用指定 IFC 选择未参与规则设计、来源可追且可遮蔽 authored-group 名称的真实场景进行盲审；审阅材料及记录都由该 IFC 的平面图呈现，并记录证据链是否可理解、异议、缺失和冲突。场景不合适或无法盲化时，记录原因并保持现实解释性未决，不换用或构造其他场景。
 - [ ] 形成基于指定 IFC 的 recipe 决策记录，附可定位全部相关读数的平面图；仅在审阅证据支持时固定 recipe 语义，否则保留并行 recipe 或未决，不选唯一候选。不得把构造 fixture 的成功写成现实有效性。
