@@ -19,11 +19,11 @@ from .field_core import (
 from .evidence_package_parameters import ParameterImpact, ParameterSchema, ParameterSnapshot, ParameterSpec
 
 PACKAGE_ID = "free-space"
-PACKAGE_SCHEMA = "free-space-evidence-package/v1"
-ALGORITHM_VERSION = "free-space-boolean-complement/1"
+PACKAGE_SCHEMA = "free-space-evidence-package/v2"
+ALGORITHM_VERSION = "free-space-boolean-complement/2"
 PRODUCER = "features.free_space_evidence_package"
 OUTPUT_FUNCTION_ID = "free_space"
-OUTPUT_FUNCTION_VERSION = "free-space-output/1"
+OUTPUT_FUNCTION_VERSION = "free-space-output/2"
 SOURCE_CHANNEL = "physical_occupancy"
 OUTPUT_CHANNEL = "free_space"
 
@@ -37,12 +37,18 @@ _STATUS = {
 }
 _CHANNELS = ({"channel": SOURCE_CHANNEL, "polarity": "descriptive", "units": "boolean"},
              {"channel": OUTPUT_CHANNEL, "polarity": "descriptive", "units": "boolean"})
-_RECIPE = {"formula": "free_space = not physical_occupancy for Boolean values; otherwise null",
-           "meaning": "Empty under the declared physical query; no walkability, clearance or connectivity claim"}
+_RECIPE = {
+    "formula": "free_space = not physical_occupancy for Boolean values; otherwise null",
+    "occupancy_modes": {
+        "cell_center": "classify physical occupancy at the lattice-cell center",
+        "free_component": "classify a cell occupied when any positive-area part intersects occupancy",
+    },
+    "meaning": "Empty under the declared physical query; no walkability, clearance or connectivity claim",
+}
 
 FREE_SPACE_PARAMETER_SCHEMA = ParameterSchema(
     PACKAGE_ID,
-    "free-space-parameters/1",
+    "free-space-parameters/2",
     (
         ParameterSpec("analysis_plane", dict, unit="request_context"),
         ParameterSpec("plane_publication_metadata", dict, unit="request_context",
@@ -55,6 +61,7 @@ FREE_SPACE_PARAMETER_SCHEMA = ParameterSchema(
         ParameterSpec("topology_tolerance_m", float, .001, unit="m", minimum=0.0),
         ParameterSpec("source_rules", dict, unit="request_context"),
         ParameterSpec("demand", dict, unit="request_context", nullable=True),
+        ParameterSpec("occupancy_mode", str, choices=("cell_center", "free_component")),
     ),
 )
 
@@ -80,6 +87,9 @@ def build_free_space_parameter_snapshot(
     publication = {key: plane[key] for key in ("name", "revision") if key in plane}
     if "spacing" not in sampling:
         raise ValueError("validated request sampling requires spacing")
+    occupancy_mode = request_values.get("occupancy_mode", "free_component")
+    if occupancy_mode not in {"cell_center", "free_component"}:
+        raise ValueError("occupancy_mode must be cell_center or free_component")
     values = {
         "analysis_plane": analysis_plane,
         "plane_publication_metadata": publication,
@@ -91,6 +101,8 @@ def build_free_space_parameter_snapshot(
         "topology_tolerance_m": request_values.get("topology_tolerance", .001),
         "source_rules": request_values["source_rules"],
         "demand": request_values.get("demand"),
+        # Historical requests without this field used the conservative any-area rule.
+        "occupancy_mode": occupancy_mode,
     }
     sources = dict(parameter_sources or {})
     resolved_sources = {name: sources.get(name, "request") for name in values}

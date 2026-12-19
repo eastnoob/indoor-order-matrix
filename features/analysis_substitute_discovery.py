@@ -269,7 +269,7 @@ def resolve_source_representation(
     # This small vocabulary describes existing operations, not executable rules.
     policies = {
         "input": {"analysis_geometry_substitute", "physical_occupancy_substitute", "physical_occupancy"},
-        "geometry_query": {"plan_projection", "whole_height_planar_mass_patch", "exact_world_plane_section"},
+        "geometry_query": {"plan_projection", "whole_height_planar_mass_patch", "exact_world_plane_section", "world_triangles"},
         "fallback": {"unresolved", "original_without_required_binding"},
         "coverage": {"single_source", "declared_exact_source_set"},
         "substitute_kind": {"MassPatch"},
@@ -357,12 +357,19 @@ def _geometry_rejection(scene, source, geometry_query, query=None):
             return "geometry_units_not_normalized"
         if not mesh.local_to_world_provenance or mesh.local_to_world_provenance.get("world_transform_applied") is False:
             return "geometry_frame_unqualified"
-        if geometry_query == "exact_world_plane_section":
+        if geometry_query in {"exact_world_plane_section", "world_triangles"}:
             if mesh.units != "m":
                 return "geometry_units_not_normalized"
-            if mesh.local_to_world_provenance.get("world_transform_applied") is not True:
+            frame = mesh.local_to_world_provenance
+            if geometry_query == "world_triangles":
+                if not mesh.triangle_indices:
+                    return "missing_geometry"
+                # Native transport uses explicit world-space and placement flags.
+                if frame.get("coordinate_space") == "world" and frame.get("transform_applied") is True:
+                    continue
+            if frame.get("world_transform_applied") is not True:
                 return "geometry_frame_unqualified"
-            # Empty XY projection cannot disqualify a legal above/below-plane result.
+            # A vertical triangle can block a 3D ray despite having zero plan area.
             continue
         try:
             projection = plan_projection(mass_patch_from_mesh(mesh), scene.context.analysis_plane)

@@ -2,6 +2,10 @@
 
 [BIM 标注笔记](../superpowers/specs/2026-12-18-bim-ifc-minimal-tags-design.md)集中记录 IFC 原生字段、已有 OM 用途、一桌两椅与带窗墙的建模示例，以及指定模型核验结果。
 
+**Isovist `.6f` 现行状态。** [独立证据包](../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#isovist-package)已完成技术验收，见 [run04 图件与 Owner 评审](evidence/isovist-ifc-20261215.md#isovist-owner-reception)。[默认格心模式与显式连通片后备](isovist_3d_visibility_research_note_20261208.md#isovist-evidence-reuse)使用不同的观察权重。阶段 2 仍跳过、未完成。
+
+**以下为设计历史。** 视域条目中的“未实施”等状态按当时记录阅读。
+
 **[Isovist 通用原则 §30](isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** 两个分量按已确认的类别采用默认行为，例外只影响对应部分。缺少决定性证据时保留未知。适用于站位、边界、部件遮挡和家具组，尚未实施。
 
 **[家具几何 §31](isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes) 与 [计算决定 §32](isovist_3d_visibility_research_note_20261208.md#isovist-computation)。** 原组成员三维 `Analysis` 替身同时作为目标和遮挡物。[三维视域库复核 §33](isovist_3d_visibility_research_note_20261208.md#isovist-library-review) 记录 pysovist、t4gpd、Ladybug、Visilib 等的可用接口和局限。尚未实施。

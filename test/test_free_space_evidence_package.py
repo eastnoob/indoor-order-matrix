@@ -205,6 +205,7 @@ def test_free_space_snapshot_captures_required_request_geometry():
     assert values["grid_spacing_m"] == request["sampling"]["spacing"]
     assert values["geometry_query"] == request["geometry_query"]
     assert values["height_band_datum"] == request.get("height_band_datum")
+    assert values["occupancy_mode"] == request.get("occupancy_mode", "free_component")
     incomplete = dict(request)
     incomplete.pop("plane")
     with pytest.raises((KeyError, TypeError, ValueError)):

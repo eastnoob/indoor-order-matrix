@@ -264,8 +264,8 @@ def group_distance_input_fingerprints(bundle: GroupDistanceInput) -> dict[str, s
                     "explanation": group.explanation} for group in sorted(bundle.groups, key=lambda item: item.group_id))
     query = {member.name: getattr(bundle.query, member.name) for member in fields(bundle.query)}
     query.update(query_context=bundle.query_context, origin_offset=bundle.origin_offset,
-                 algorithm_version=(bundle.query_context or {}).get("algorithm_version", "free-space-field/2"),
-                 schema_version=(bundle.query_context or {}).get("schema_version", "free-space-field/1"),
+                 algorithm_version=(bundle.query_context or {}).get("algorithm_version", "free-space-field/3"),
+                 schema_version=(bundle.query_context or {}).get("schema_version", "free-space-field/2"),
                  unresolved_source_ids=sorted(bundle.unresolved_source_ids),
                  unresolved_supports=bundle.unresolved_supports,
                  occupancy_source_ids=sorted({owner for record in bundle.physical_occupancy or () for owner in record.get("represented_source_ids", ())}))
@@ -518,8 +518,8 @@ def _graphs(bundle: GroupDistanceInput, domain: Any) -> tuple:
                            n_rows=grid.n_rows, n_cols=grid.n_cols, physical_occupancy=sorted(bundle.physical_occupancy, key=lambda item: item["id"]),
                            unresolved_source_ids=bundle.unresolved_source_ids, unresolved_supports=bundle.unresolved_supports,
                            query_context=bundle.query_context, frame=grid.frame, origin_offset=bundle.origin_offset,
-                           algorithm_version=bundle.query_context.get("algorithm_version", "free-space-field/2"),
-                           schema_version=bundle.query_context.get("schema_version", "free-space-field/1"))
+                           algorithm_version=bundle.query_context.get("algorithm_version", "free-space-field/3"),
+                           schema_version=bundle.query_context.get("schema_version", "free-space-field/2"))
     request = FieldQuery(query.domain_id, query.frame, query.plane, query.height_band, query.demand, query.tolerance, query.revision)
     samples, observed, optimistic, frontier = {}, nx.Graph(), nx.Graph(), nx.Graph()
     for row in range(grid.n_rows):

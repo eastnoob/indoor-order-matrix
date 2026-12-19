@@ -91,9 +91,28 @@ def _scene(*objects, origin=(0, 0), size=4, holes=()):
 
 def _request(scene, **changes):
     """Select this scene's exact domain and a simple plane-local cell lattice."""
-    return AnalysisRequest(**{"request_id": "test-run", "plane": scene.context.analysis_plane,
-                              "domain": scene.analysis_domain,
-                              "sampling": GridSampling((0, 0), 1, 4, 4), **changes})
+    values = {"request_id": "test-run", "plane": scene.context.analysis_plane,
+              "domain": scene.analysis_domain,
+              "sampling": GridSampling((0, 0), 1, 4, 4),
+              "occupancy_mode": "free_component"}
+    values.update(changes)
+    return AnalysisRequest(**values)
+
+
+def test_center_occupancy_mode_classifies_samples_and_changes_identity():
+    """A center-point request is distinct from the preserved positive-area fallback."""
+    corner = _object("corner", (0, 0, 0, 0.2, 0.2, 1))
+    scene = _scene(corner)
+    center_request = AnalysisRequest(
+        "center", scene.context.analysis_plane, scene.analysis_domain,
+        GridSampling((0, 0), 1, 4, 4), occupancy_mode="cell_center")
+    component_request = _request(scene, occupancy_mode="free_component")
+    center = execute_analysis_request(scene, center_request)
+    component = execute_analysis_request(scene, component_request)
+
+    assert center.field.evaluate((0, 0), center.query).value is False
+    assert component.field.evaluate((0, 0), component.query).value is True
+    assert semantic_cache_key(scene, center_request) != semantic_cache_key(scene, component_request)
 
 
 def _binding(owner):

@@ -59,6 +59,7 @@ def _field(records=(), **changes):
         "n_rows": 4, "n_cols": 4, "physical_occupancy": records,
         "unresolved_source_ids": (), "query_context": {"domain_id": "room-a", "frame": "world-xy"},
         "frame": "world-xy", "origin_offset": (0.0, 0.0),
+        "occupancy_mode": "free_component",
         "algorithm_version": "free-space-test/1", "schema_version": "free-space-test/1", **changes,
     })
 
@@ -103,6 +104,74 @@ def test_partial_domain_cell_uses_positive_intersection_and_hole_is_outside() ->
         origin_offset=(0.0, 0.0),
     )
     assert hole_field.evaluate((1, 1), _query()).status is FieldStatus.OUTSIDE
+
+
+def test_cell_center_occupancy_and_positive_area_fallback_are_distinct() -> None:
+    """A corner obstacle does not occupy a free center sample, while the fallback stays conservative."""
+    corner = _record(
+        "corner",
+        ((0.0, 0.0), (0.2, 0.0), (0.2, 0.2), (0.0, 0.2)),
+    )
+    center = _field([corner], occupancy_mode="cell_center").evaluate((0, 0), _query())
+    legacy = _field([corner], occupancy_mode="free_component").evaluate((0, 0), _query())
+
+    assert center.value is False
+    assert center.provenance["occupied_record_ids"] == ()
+    assert center.support["occupancy_sample"] == {"mode": "cell_center", "point": (0.5, 0.5)}
+    assert legacy.value is True
+    assert legacy.provenance["occupied_record_ids"] == ("corner",)
+
+
+def test_cell_center_occupancy_marks_object_covering_center_and_localizes_unknown_support() -> None:
+    """Only geometry at the center changes its point occupancy or makes that sample unknown."""
+    center_object = _record(
+        "center-object",
+        ((0.4, 0.4), (0.6, 0.4), (0.6, 0.6), (0.4, 0.6)),
+    )
+    occupied = _field([center_object], occupancy_mode="cell_center").evaluate((0, 0), _query())
+    unknown_corner = _field(
+        (),
+        unresolved_source_ids=("unresolved",),
+        unresolved_supports={"unresolved": {
+            "type": "Polygon",
+            "coordinates": (((0, 0), (0.2, 0), (0.2, 0.2), (0, 0.2), (0, 0)),),
+        }},
+        occupancy_mode="cell_center",
+    ).evaluate((0, 0), _query())
+    unknown_center = _field(
+        (),
+        unresolved_source_ids=("unresolved",),
+        unresolved_supports={"unresolved": {
+            "type": "Polygon",
+            "coordinates": (((0.4, 0.4), (0.6, 0.4), (0.6, 0.6), (0.4, 0.6), (0.4, 0.4)),),
+        }},
+        occupancy_mode="cell_center",
+    ).evaluate((0, 0), _query())
+
+    assert occupied.value is True
+    assert unknown_corner.value is False
+    assert unknown_center.value is None
+    assert unknown_center.status is FieldStatus.UNKNOWN
+
+
+def test_cell_center_outside_domain_is_outside_even_when_cell_has_domain_area() -> None:
+    """A clipped edge cell cannot create a center observer outside the confirmed domain."""
+    domain = {
+        "id": "room-a",
+        "frame": "world-xy",
+        "components": [{
+            "exterior": ((0.0, 0.0), (0.4, 0.0), (0.4, 1.0), (0.0, 1.0)),
+            "holes": (),
+        }],
+    }
+    field = _field(domain=domain, occupancy_mode="cell_center")
+
+    result = field.evaluate((0, 0), _query())
+
+    assert result.status is FieldStatus.OUTSIDE
+    assert result.value is None
+    assert result.support["domain_intersection_area"] == pytest.approx(0.4)
+    assert result.support["occupancy_sample"] == {"mode": "cell_center", "point": (0.5, 0.5)}
 
 
 def test_grid_and_domain_validation_distinguish_invalid_from_unavailable() -> None:

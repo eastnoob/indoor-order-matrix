@@ -6,10 +6,11 @@ from collections.abc import Iterable, Mapping
 from math import isfinite
 from typing import Any
 
-from shapely.geometry import Polygon, box, shape as geojson_shape
+from shapely.geometry import Point, Polygon, box, shape as geojson_shape
 
 from .field_core import Field, FieldQuery, FieldSample, FieldStatus, _MetadataOverlay, _freeze
 from .geometry_views import component_shape
+from .analysis_requests import cell_center
 
 
 def _finite(value: Any) -> bool:
@@ -128,10 +129,11 @@ def _support_geometry(value: Any):
 
 
 class FreeSpaceField(Field[tuple[int, int], bool]):
-    """Evaluate exact (row, column) cells in an explicit plan domain.
+    """Evaluate cell-center occupancy or the conservative free-component rule.
 
     Columns advance X and rows advance Y from ``origin``. Indices must satisfy
-    0 <= row < n_rows and 0 <= column < n_cols; geometry is clipped to the domain.
+    0 <= row < n_rows and 0 <= column < n_cols. The selected mode is part of
+    the published evidence and determines how geometry is compared with each cell.
     """
 
     def __init__(
@@ -148,8 +150,9 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
         query_context: Mapping[str, object],
         frame: str,
         origin_offset: tuple[float, float],
-        algorithm_version: str = "free-space-field/2",
-        schema_version: str = "free-space-field/1",
+        occupancy_mode: str = "free_component",
+        algorithm_version: str = "free-space-field/3",
+        schema_version: str = "free-space-field/2",
     ) -> None:
         """Freeze the explicit handoff and validate all lattice inputs."""
         object.__setattr__(self, "_sealed", False)
@@ -175,6 +178,8 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
             raise ValueError("origin_offset must contain finite values")
         if not isinstance(query_context, Mapping):
             raise ValueError("query_context must be a mapping")
+        if occupancy_mode not in {"cell_center", "free_component"}:
+            raise ValueError("occupancy_mode must be cell_center or free_component")
         if (
             query_context.get("frame") != frame
             or not isinstance(query_context.get("domain_id"), str)
@@ -192,6 +197,7 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
         self._n_rows = n_rows
         self._n_cols = n_cols
         self._frame = frame
+        self._occupancy_mode = occupancy_mode
         self.origin_offset = tuple(float(value) for value in origin_offset)
         self.query_context = _freeze(query_context)
         self._domain_id = query_context["domain_id"]
@@ -334,6 +340,7 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
             "origin_offset": tuple(float(value) for value in origin_offset),
             "input_query_context": self.query_context,
             "units": "boolean", "geometry_units": "m", "area_units": "m^2",
+            "occupancy_mode": occupancy_mode,
             "selected_records": tuple(selected_audit),
             "unknown_source_ids": self._unknown_owners,
             "unknown_supports": self.unresolved_supports,
@@ -388,6 +395,7 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
             self._origin[1] + (row + 1) * self._spacing,
         )
         eligible = cell.intersection(self._domain_shape) if self._domain_shape is not None else None
+        center = Point(*cell_center(self._origin, self._spacing, row, column))
         base["support"] = {
             "target": target,
             "cell_bounds": (
@@ -404,6 +412,18 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
             "plane": None,
             "height_band": None,
         }
+        if self._occupancy_mode == "cell_center":
+            base["support"]["occupancy_sample"] = {
+                "mode": "cell_center",
+                "point": (float(center.x), float(center.y)),
+            }
+            # Edge cells whose representative sample lies outside the confirmed
+            # domain do not create an observer just because a sliver intersects it.
+            if self._domain_shape is not None and not self._domain_shape.contains(center):
+                return self._sample(None, FieldStatus.OUTSIDE, query, base,
+                                    "cell center is outside the confirmed domain")
+        else:
+            base["support"]["occupancy_sample"] = {"mode": "free_component"}
         if self._occupancy_missing or eligible is None:
             return self._sample(None, FieldStatus.NOT_AVAILABLE, query, base, "domain or occupancy channel is unavailable")
         # Query tolerance is a length, not an area threshold: every positive sliver counts.
@@ -413,7 +433,9 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
         source_ids = set()
         conditional = self._accepted_present
         for shape, audit in self._occupancy_shapes:
-            if eligible.intersection(shape).area > 0.0:
+            occupied = (shape.covers(center) if self._occupancy_mode == "cell_center"
+                        else eligible.intersection(shape).area > 0.0)
+            if occupied:
                 positive_ids.append(audit["id"])
                 source_ids.update(audit["represented_source_ids"])
         base["occupied_record_ids"] = tuple(sorted(positive_ids))
@@ -426,7 +448,9 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
             return self._sample(True, status, query, base, explanation, source_ids)
         unknown_here = set(self._global_unknown_owners)
         for owner, support in self._local_unknown_supports:
-            if not eligible.intersection(support).is_empty:
+            unresolved = (support.covers(center) if self._occupancy_mode == "cell_center"
+                          else not eligible.intersection(support).is_empty)
+            if unresolved:
                 unknown_here.add(owner)
         if unknown_here:
             return self._sample(None, FieldStatus.UNKNOWN, query, base, "unresolved support prevents a known-empty result", unknown_here)

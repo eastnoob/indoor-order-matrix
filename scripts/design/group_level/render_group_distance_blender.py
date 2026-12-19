@@ -341,8 +341,8 @@ def _comparison_input(directory, manifest):
     query_record = {field.name: getattr(query, field.name) for field in fields(query)}
     context = bundle["query_context"]
     query_record.update(query_context=context, origin_offset=bundle["origin_offset"],
-        algorithm_version=context.get("algorithm_version", "free-space-field/2"),
-        schema_version=context.get("schema_version", "free-space-field/1"),
+        algorithm_version=context.get("algorithm_version", "free-space-field/3"),
+        schema_version=context.get("schema_version", "free-space-field/2"),
         unresolved_source_ids=sorted(bundle["unresolved_source_ids"]), unresolved_supports=bundle["unresolved_supports"],
         occupancy_source_ids=sorted({owner for record in bundle["physical_occupancy"] or ()
                                     for owner in record.get("represented_source_ids", ())}),

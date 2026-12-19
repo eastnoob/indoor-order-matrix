@@ -1,20 +1,34 @@
 # 软件架构
 
-建模、导出与读取的设计见 [BIM 标注笔记](superpowers/specs/2026-12-18-bim-ifc-minimal-tags-design.md)。通用适配器、现场采集与形态尺度入口读取的 OM 字段不同，面到材料的映射仍待实现。
+**.6f 计算复用。** `run_isovist_package` 每次重验 owner、域、会话与原生 IFC。`adapters/isovist_owner.py` 经 `free_space_isovist.py` 将核实楼板后的同一子场景与请求交给 `run_free_space_package`。模型旁缓存从当前输入独立推导原场景与规范场景的身份，按已认证发布的项目来源选择匹配项。接收原场景的平铺条目时保留原来源和单元地址。数值键相同不足以证明来源一致；两种路径均须核对当前请求、完整布尔投影与逐格样本。视域按当前场景、上游证据和配方独立复用，命中可跳过三角面查询准备。
 
-**[Isovist 通用原则 §30](project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** `.6f` 在分析侧按已确认的类别应用默认规则和局部例外。两个分量共享遮挡判断，保留影响结论的未知。IFC 适配器只提供源事实。尚未实施。
+**缓存位置和计时。** `run_isovist_ifc.py` 跨输出目录和加密算例共享模型旁缓存，显式 `--cache-dir` 直接复用自由空间平铺目录。无定位参数的 API 不持久化，`use_cache=False` 或 `--no-cache` 关闭两层读写。缓存位置、两层命中与分段耗时不参与证据身份，CLI 的 `manifest.json` 只记一次原生 owner 准备时间。每个算例记录当前域复核、自由空间、模型复核与场景构建、视域计算或重建与证据发布（`visibility_seconds`），以及保存、回读和出图（`publication_seconds`）的耗时，并分别报告两层命中。
 
-**[家具几何 §31](project/isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes)、[计算判据 §32](project/isovist_3d_visibility_research_note_20261208.md#isovist-computation) 与 [现成库 §33](project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review)。** `.6f` 用同一份成员三维 `Analysis` 替身做目标和遮挡，墙与门窗等取 `Body`。先核验现成的三维视域、点对点和点对面查询。分析包保留身份、玻璃规则和面积汇总。视域替身登记和后端验证尚未完成。
+建模、导出与读取的设计见 [BIM 标注笔记](superpowers/specs/2026-12-18-bim-ifc-minimal-tags-design.md)。通用适配器、现场采集与形态尺度入口读取的 OM 字段不同，视域适配器按几何项追踪面与材料的对应，无法定位的部件保留未知。
+
+**2B.6f 当前实施进度见[执行表](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#isovist-execution)。** `adapters/free_space_isovist.py` 将完整物理场景和确认域绑定到自由空间包，核对源、格网、平面和逐格布尔值。`features/isovist_inputs.py` 保留原组 ID，并按请求选择的 `observation_sampling_mode` 从与模式匹配的自由空间证据还原观察支持和世界眼点（默认 `cell_center`，`free_component` 仅作显式后备）；格网和眼高使用当前声明的右手正交分析平面，眼高沿该平面法向计算。缺地面证据则保留面积和原因。
+
+`adapters/ifc_isovist.py` 从完整 IFC 构建 `features/isovist_scene.py` 的世界米制部件和面来源。视域按登记的三维 Analysis 读取原组家具，其他物体读 Body。外墙排除、缺失几何、洞口和光学不确定性可回查。`features/isovist_visibility.py` 对任意已归一化的世界米制三角面场景执行有限线段查询，保留原面号、玻璃例外、未决原因和正面积目标见证。单件普通读取异常按稳定来源记录且不发布部分几何；仅在整个选定三角面表示、identity-WCS 上下文和放置均可验证且变换后坐标仍有限时生成保守世界包围盒，否则缺失仍可能令查询保持未知。目标适配和查询消费同一份场景。IFC 适配器不会从包围盒或对象数量推断场景完整性；调用方必须提供与自由空间一致的 scope、world-frame 和覆盖证明，否则包层保守拒绝或保留未知。
+
+`features/isovist_evidence_package.run_isovist_package` 每次先重验当前域。`adapters/isovist_owner.py` 核对原生模型和采集清单，`features/isovist_field.py` 对同一组观察点的代表面积积分，输出自由格和原组两类目标的区间。`features/isovist_cache.py` 绑定自由空间依赖、几何与配方，保存原始关系并验证回读。`scripts/design/group_level/run_isovist_ifc.py` 用于单层 IFC 复跑和出图。见[实测与复跑](project/evidence/isovist-ifc-20261215.md)。构造场景检查不代表任意来源格式或 IFC 表示都已覆盖；新来源必须先由适配器满足同一中立输入契约。
+
+**[Isovist 通用原则 §30](project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** `.6f` 在分析侧按已确认的类别应用默认规则和局部例外。两个分量共享遮挡判断，保留影响结论的未知。IFC 适配器只提供源事实。输入缺失的范围、拒绝条件及已验的表示见 §30.1。
+
+**[家具几何 §31](project/isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes)、[计算判据 §32](project/isovist_3d_visibility_research_note_20261208.md#isovist-computation) 与 [现成库 §33](project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review)。** `.6f` 用同一份成员三维 `Analysis` 替身做目标和遮挡，墙与门窗等取 `Body`。采用 trimesh 双精度求交和 Shapely 投影复核。小场景用平面索引，大场景用三维包围盒层次筛选。
 
 **端墙判例。** [§24](project/isovist_3d_visibility_research_note_20261208.md#isovist-physical-wall-height-20261217) 按三维高度求交。越过矮墙的水平视线和指向低目标的斜视线可有不同结果。
-**视域遮挡设计。** 通过 [§28](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-component-ray-tracing-20261217) 的有限三维线段识别交点。普通玻璃默认放行，分析侧清单排除妨碍直视的玻璃，不需要透射率。真实框架与实体按交点遮挡，无法区分框和玻璃时保留未知。现有网格缺少面与部件的绑定，Pixi 中 `trimesh` 的射线查询缺少 `rtree`，后端仍待验证。未实施。
-**2026-12-17 视域边界与外墙。**[§23、§25、§27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217) 区分 B2/B4 域轮廓、语义补线和真实墙体：域轮廓及虚拟补线不是 blocker；经 `IsExternal` 或现有边界来源确认并按项目规则排除的外墙不参与 blocker 查询；其它真实 Body 参与有限三维线段求交。允许路径出域再入域；缺少模型覆盖标为未知。`metric_scene` 对家具作准入过滤，不能单独保证沿线实体完整。未改生产入口。
+**视域遮挡设计。** 通过 [§28](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-component-ray-tracing-20261217) 的有限三维线段识别交点。普通玻璃默认放行，分析侧清单排除妨碍直视的玻璃，不需要透射率。真实框架与实体按交点遮挡，无法区分框和玻璃时保留未知。包内保留原面号和命中部件。
+**2026-12-17 视域边界与外墙。**[§23、§25、§27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217) 区分 B2/B4 域轮廓、语义补线和真实墙体：域轮廓及虚拟补线不是 blocker；经 `IsExternal` 或现有边界来源确认并按项目规则排除的外墙不参与 blocker 查询；其它真实 Body 参与有限三维线段求交。允许路径出域再入域；缺少模型覆盖标为未知。`metric_scene` 对家具作准入过滤，不能单独保证沿线实体完整。
 
-**视域站位设计。** 按 [§21](project/isovist_3d_visibility_research_note_20261208.md#isovist-free-value-input-20261215) 仅使用基础自由空间，默认不受可供区影响。预留的上游权重接口仅在用户明确要求时启用。[§22](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-occlusion-20261215) 记录指定模型的门窗与吧台探查。
+**视域站位设计。** 按 [§21](project/isovist_3d_visibility_research_note_20261208.md#isovist-free-value-input-20261215) 仅使用基础自由空间；观察支持模式由请求声明，默认为 `cell_center`，只用确认域内已知自由的格心，域外格心不换点。显式 `free_component` 在域内有正面积占用时排除整格，只对合格格子的域内连通片取内部点。两种模式共用 Free Space 生产器，分别绑定请求、发布和缓存身份。两者都核验 `domain_intersection_area`，以格或片的裁剪面积为样本代表权重，不等同于连续自由面积。默认不受可供区影响。预留的上游权重接口仅在用户明确要求时启用。[§22](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-occlusion-20261215) 记录指定模型的门窗与吧台探查。
 
-**2026-12-15 统一可见性场与观察域已确认（未实施）：**`.6f` 直接采用当前确认域内 `free_space=true` 的全部单元作为观察域 O，不再做人体净空、支撑或步行可达性筛选。[现有自由空间包](../features/free_space_evidence_package.py)仍输出布尔补集及未知；合法站位是 `.6f` 对该结果的使用规则。占用位置站位权重严格为 0，不影响该处家具作为目标的资格。站位定义见[§20](project/isovist_3d_visibility_research_note_20261208.md#isovist-freespace-eligibility-20261215)。[§18 覆盖率](project/isovist_3d_visibility_research_note_20261208.md#isovist-unified-contact-field-20261215) F(T)=∫K(x,T)dA/Area(O) 对空间眼点和原家具组使用同一观察面积分母；家具组存在正立体角的可见部分即记一次。保留可见关系和未知状态。光学／门状态与数值验证见[§19](project/isovist_3d_visibility_research_note_20261208.md#isovist-accepted-definition-next-20261215)。下方同日建议按探索历史阅读。
+**指定 IFC 复核。** 0.5 m 格距下，`run03` 的 `free_component` 有 394 个站位，`run04` 的 `cell_center` 有 576 个站位（代表权重 142.7009 m²）。后者通过 `--cache-dir` 跨输出目录复用两层证据，7 份产物逐字节相同。默认模型旁缓存另用夹具验证。见[实测](project/evidence/isovist-ifc-20261215.md#isovist-reuse-run04)与[接收复核](project/evidence/isovist-ifc-20261215.md#isovist-owner-reception)。
 
-**2026-12-15 视域变量用途审查（当前研究建议，未实施）：**`.6f` 原任务为独立视线／遮挡证据包；本轮建议将职责明确为各合格站位的视觉可达性，保留可见空间及实体可见关系，供后续视觉关系评价读取。撤回下方“体积＋表面积”的默认两分量与体积作为最终主变量的优先推荐；体积仍是可见范围大小的读数，表面积无已确立的顶层用途。观察者×目标结构可保留，未定义新的最终标量或消费者，不自动修改 `.6e`、公共导出或融合配方。详见[研究笔记 §17](project/isovist_3d_visibility_research_note_20261208.md#isovist-purpose-review-20261215)。下方同日条目按探索历史阅读。
+**2026-12-15 统一可见性场与观察域：**`.6f` 直接采用当前确认域内 `free_space=true` 的全部单元作为观察域 O，不再做人体净空、支撑或步行可达性筛选。[现有自由空间包](../features/free_space_evidence_package.py)仍输出布尔补集及未知；合法站位是 `.6f` 对该结果的使用规则。占用位置站位权重严格为 0，不影响该处家具作为目标的资格。站位定义见[§20](project/isovist_3d_visibility_research_note_20261208.md#isovist-freespace-eligibility-20261215)。[§18 覆盖率](project/isovist_3d_visibility_research_note_20261208.md#isovist-unified-contact-field-20261215) F(T)=∫K(x,T)dA/Area(O) 对空间眼点和原家具组使用同一观察面积分母；家具组存在正立体角的可见部分即记一次。已知资格下的未决视线给出区间；站位资格未知时不归一化。光学／门状态与数值验证见[§19](project/isovist_3d_visibility_research_note_20261208.md#isovist-accepted-definition-next-20261215)。
+
+**以下为早期探索，§14–17 的方案与实施状态按当时记录阅读。**
+
+**2026-12-15 视域变量用途审查（当时研究建议，未实施）：**`.6f` 原任务为独立视线／遮挡证据包；本轮建议将职责明确为各合格站位的视觉可达性，保留可见空间及实体可见关系，供后续视觉关系评价读取。撤回下方“体积＋表面积”的默认两分量与体积作为最终主变量的优先推荐；体积仍是可见范围大小的读数，表面积无已确立的顶层用途。观察者×目标结构可保留，未定义新的最终标量或消费者，不自动修改 `.6e`、公共导出或融合配方。详见[研究笔记 §17](project/isovist_3d_visibility_research_note_20261208.md#isovist-purpose-review-20261215)。下方同日条目按探索历史阅读。
 
 **2026-12-15 视域结果载体候选（未实施）：**主目标为合格楼地面观察单元，候选分量是该站位的可见空间体积与可见真实表面面积；对象分解通过观察单元×目标表面关系保存，再按既有组身份显示于家具组投影。空间占据、人体站位资格、可见表面与显示投影各自保留语义，未改变二维自由空间合同或公共导出。详见[研究笔记 §16](project/isovist_3d_visibility_research_note_20261208.md#isovist-support-components-20261215)。
 

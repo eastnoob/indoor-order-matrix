@@ -215,7 +215,7 @@ def build_input(s4_dir: Path, source: dict, spacing: float) -> tuple[GroupDistan
                           spacing, math.ceil((y1 - origin[1]) / spacing), math.ceil((x1 - origin[0]) / spacing))
     bundle = GroupDistanceInput(source, {**plane.to_dict(), "frame_id": frame, "units": "m"}, domain, grid, tuple(groups),
         occupancy, tuple(meta["physical_occupancy_unresolved_source_ids"]), {}, query,
-        {**asdict(query), "geometry_query": "whole_height_planar_mass_patch", "algorithm_version": "free-space-field/2", "schema_version": "free-space-field/1"}, offset, {})
+        {**asdict(query), "geometry_query": "whole_height_planar_mass_patch", "algorithm_version": "free-space-field/3", "schema_version": "free-space-field/2"}, offset, {})
     fingerprints = group_distance_input_fingerprints(bundle)
     bundle = replace(bundle, query_context={**dict(bundle.query_context), "analysis_plane_fingerprint": fingerprints["analysis_plane"]})
     bundle = replace(bundle, grid=replace(grid, domain_fingerprint=fingerprints["domain"], occupancy_fingerprint=fingerprints["occupancy"]))

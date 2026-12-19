@@ -8,12 +8,18 @@ current observation.  This module owns source/frame/request derivation.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from hashlib import sha256
 from threading import RLock
 from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
 from .blender_analysis_capture import CanonicalCaptureInput, digest, freeze, plain
-from .bonsai_live import StructuralContext, load_bonsai_capture
+from .bonsai_live import StructuralContext, SupportBinding, load_bonsai_capture
 from .blender_analysis_session import prepare_domain_revalidation_inputs
+
+if TYPE_CHECKING:
+    from ..features.analysis_requests import GridSampling
+    from ..features.isovist_scene import SceneCoverageDeclaration
 
 if "." in (__package__ or ""):
     from ..features.confirmed_analysis_scope import ConfirmedScopeError, prepare_confirmed_analysis_scope
@@ -72,6 +78,36 @@ class BonsaiScopeSession:
             return self._token()
 
 
+def ifc_model_digest(model):
+    """Pin the open IFC state, including unsaved geometry and optical assignments."""
+    return sha256(model.to_string().encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class IFCIsovistSource:
+    """Current native model and owner evidence observed alongside the Body capture.
+
+    The live provider records ``ifc_model_digest(model)`` as ``isovist_model_sha256``
+    in the capture identity. Coverage, support and a floor datum each require
+    separate evidence. Origin or product extents never imply these facts.
+    """
+
+    model: object
+    sampling: GridSampling
+    floor_offset_m: float | None = None
+    eye_height_m: float = 1.5
+    coverage: SceneCoverageDeclaration | None = None
+    wall_external: Mapping[str, bool] | None = None
+    support_binding: SupportBinding | None = None
+
+    def __post_init__(self):
+        """Detach boundary decisions from mutable application state."""
+        if self.wall_external is not None:
+            object.__setattr__(self, "wall_external", freeze(self.wall_external))
+        if self.support_binding is not None and not isinstance(self.support_binding, SupportBinding):
+            raise TypeError("isovist support requires a current SupportBinding")
+
+
 @dataclass(frozen=True)
 class BonsaiScopeObservation:
     """One coherent application capture and structural selection/configuration."""
@@ -82,6 +118,7 @@ class BonsaiScopeObservation:
     storey_ref: str | None = None
     space_binding: Mapping | None = None
     expected_capture_digest: str | None = None
+    isovist: IFCIsovistSource | None = None
 
 
 class BonsaiConfirmedScopeOwner:
@@ -221,6 +258,21 @@ class BonsaiConfirmedScopeOwner:
         if self.distance_source is None:
             raise ValueError("current confirmed free-space source is unavailable")
         return self.distance_source.prepare_current_distance_inputs(scope, observation)
+
+    def prepare_isovist_inputs(self, scope, *, observation_sampling_mode="cell_center",
+                               **free_space_options):
+        """Build occupancy and sight geometry under one current observation fence."""
+        _, _, observation = self._require_snapshot(scope)
+        if not isinstance(observation.isovist, IFCIsovistSource):
+            raise ValueError("current native isovist source is unavailable")
+        from .isovist_owner import assemble_isovist_inputs
+
+        result = assemble_isovist_inputs(
+            scope, observation, observation_sampling_mode=observation_sampling_mode, **free_space_options)
+        # Native extraction can outlive the active domain selection. Refuse its
+        # results if a newer observation or a UI event superseded this capture.
+        self._require_snapshot(scope)
+        return result
 
     def record_current_grid_publication(self, scope, result):
         """Retain exact current producer content outside the caller's result mapping."""

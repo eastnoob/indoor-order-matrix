@@ -1,5 +1,7 @@
 # 家具组归属证据场实施计划
 
+**[阶段 2B.6f](#isovist-package) 已完成独立证据包技术验收。** 见[指定 IFC 的 Owner 阅图与接收范围](../../project/evidence/isovist-ifc-20261215.md#isovist-owner-reception)。下文早期的 `.6f` 未启动或未勾选记录保留当时状态。阶段 2 仍跳过、未完成。
+
 **2026-12-08 有限本地接收完成：**完整 source 与确认域门已接入主目录；最终修复独立 SPEC/QUALITY 通过，主目录 339 项及保留 Body 重算通过。四项基线缓存限制延期，G0–G4 只涵盖受验代码／合同；G5、`.6e` 整包与用户正式验收保持开放。接收、回退和最终身份见[接收记录](../../project/evidence/local-trend-owner-acceptance-20261208.md)。下方按日期保留实施历史与原 Stage 2／.6d／.6f／Stage 3／Grid 位置边界。
 
 **2026-12-03 `.6e` 单独实施续记（部分）：**用户后续已授权按 R55 实施；
@@ -473,20 +475,69 @@ continuation.
   - [ ] **设计契约审阅：**依据R55完整方案审阅输入 target/scope/query/plane、墙支撑与Axis、固定预算、双映射、距离测度、状态/覆盖/来源/依赖、核心raw publication与可选processed，以及与全局趋势/势的区分；缺证据不补方向，源unknown与合法输出not_available／partial分开。独立设计检查不等于SPEC／QUALITY或现实验收。
   - [ ] **实现与指定 IFC 验证：**只在设计契约通过后复用现有 package/output/freshness/cache 结构，实现包拥有的适配器和指定 IFC runner；核验真实源身份、局部参照、全部相关组、状态传播和来源链，不用合成局部趋势或旧缓存冒充当前结果。
   - [ ] **平面图与完成门：**为每个适配观察提供同一分析平面的可定位图层、manifest 和回放收据；完成门同时要求独立 SPEC/QUALITY、现实覆盖边界和用户/owner 审阅记录，未达到时整项保持未完成。
-- [ ] <a id="isovist-package"></a> **阶段 2B.6f　交付 Isovist 视域遮挡证据包（新增 2026-12-01）。** 从证据包入口取得自由空间眼点和原家具组的[直接视线联系覆盖率 §18](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-unified-contact-field-20261215)。两个分量共用基础自由面积分母，能查回逐站位关系、命中来源和未决原因。
+- [x] <a id="isovist-package"></a> **阶段 2B.6f　交付 Isovist 视域遮挡证据包（新增 2026-12-01）。** 从证据包入口取得自由空间眼点和原家具组的[直接视线联系覆盖率 §18](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-unified-contact-field-20261215)。两个分量共用观察权重分母，能查回逐站位关系、命中来源和未决原因。[默认格心模式](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-evidence-reuse)按域内格面积赋予自由格心代表权重；显式选用连通片模式时按自由片面积加权。
 
   按[项目工作流](../../../skills/verified-agent-workflow/SKILL.md)执行。主聊天维护本清单，按任务提供接口、判据和对应章节。实施前核对需求覆盖。由独立验证者对同一候选实际复跑，记录证据、审查结论和 jj 版本。库实验只回答选型问题。
 
   | 任务 | 需要查阅 | 验收依据 |
   |---|---|---|
-  | [ ] 1　定义输入与输出 | [EvidencePackage](../../../features/field_core.py#L965)、[自由空间包](../../../features/free_space_evidence_package.py#L399)、[组距离入口](../../../features/group_distance_evidence_package.py#L1021) | 明确目标身份、范围、平面、眼高、原始关系、输出区间和来源。核对 `occlusion_intersections`、距离包可见区间、`see_block`、视线图与径向代理的边界，注明完整 VGA、视域体积与感知校准的限制 |
-  | [ ] 2　验证三维查询 | [§33 候选库](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review) | 验证 pysovist 成员命中、t4gpd 互视和 Visilib 点对面查询。独立核验实墙、拼接、细缝、擦边、端点与身份，记录误差和代价。pysovist 与 Open3D 共用引擎 |
-  | [ ] 3　建立遮挡场景 | [BIM 读取清单](../specs/2026-12-18-bim-ifc-minimal-tags-design.md#ifc-visibility)、[§27–31](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217) | 目标与遮挡按视域用途共用成员三维 `Analysis`，每件只入场一次。核验缝隙、缺失替身、外墙、出域再入、矮墙、扣洞一次、连续玻璃、局部例外及框玻璃未分。按 §29 验证花窗两条线，在交点判断处用英文注释引用 ASHRAE 189.1-2023 增补 t §8.12(c)，20% 仅用于观景窗评价 |
-  | [ ] 4　计算两个分量 | [§20–21 站位](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-freespace-eligibility-20261215)、[§32 数值判据](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-computation) | 核对边缘格分片、自视、条件布尔值和分母未知。确认同组前挡只计一次，采样漏检保留未决。分别加密站位与目标面检查收敛。只改可供区时两个分量和分母均不变 |
-  | [ ] 5　接入证据包并回读 | [共享存储](../../../features/evidence_package_storage.py)、[回读测试](../../../test/test_evidence_package_readback.py) | 从包入口计算、保存、读取两类目标。抽取一个自由格和一个原组，依据原始关系复算值或区间。核实相同输入复用、几何或玻璃规则改变时相关缓存失效、旧结果状态可辨 |
-  | [ ] 6　指定 IFC 整包验收 | [模型现状 §22](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-occlusion-20261215)、§32.4 | 用指定 IFC 和确认域复跑，核查真实来源、两个分量的分布、饱和与未决范围。交付可定位的平面图与视线、manifest、状态审计和回放收据。记录现实覆盖限制、独立 SPEC/QUALITY 结论和用户或 owner 审阅，缺项保持开放 |
+  | [x] 1　定义输入与输出 | [EvidencePackage](../../../features/field_core.py#L965)、[自由空间包](../../../features/free_space_evidence_package.py#L399)、[组距离入口](../../../features/group_distance_evidence_package.py#L1021) | 明确目标身份、范围、平面、眼高、原始关系、输出区间和来源。核对 `occlusion_intersections`、距离包可见区间、`see_block`、视线图与径向代理的边界，注明完整 VGA、视域体积与感知校准的限制 |
+  | [x] 2　验证三维查询 | [§33 候选库](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review) | 验证 pysovist 成员命中、t4gpd 互视和 Visilib 点对面查询。独立核验实墙、拼接、细缝、擦边、端点与身份，记录误差和代价。pysovist 与 Open3D 共用引擎 |
+  | [x] 3　建立遮挡场景 | [BIM 读取清单](../specs/2026-12-18-bim-ifc-minimal-tags-design.md#ifc-visibility)、[§27–31](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217) | 目标与遮挡按视域用途共用成员三维 `Analysis`，每件只入场一次。核验缝隙、缺失替身、外墙、出域再入、矮墙、扣洞一次、连续玻璃、局部例外及框玻璃未分。按 §29 验证花窗两条线，在交点判断处用英文注释引用 ASHRAE 189.1-2023 增补 t §8.12(c)，20% 仅用于观景窗评价。**适配和计算必须保持模型无关：不得写死当前 IFC 的 ID、坐标、楼层、数量或名称；缺失、冲突、未知和不支持的 IFC 表示必须走可审计的 `unknown`/`not_available`/失败原因路径。** 单产品普通异常须隔离到其稳定来源 ID，记录异常类型且不发布部分几何；单位、身份约定或稳定 ID 冲突等模型级契约错误须明确拒绝整次构建。仅对可从完整原生三角面集证明的有限世界 AABB 局部化缺失影响；表示 WCS 必须满足读取器支持的 identity-WCS 条件，变换后的坐标仍须有限；其他表示无 bounds 时按可能受影响的查询保守未知。 |
+  | [x] 4　计算两个分量 | [§20–21 站位](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-freespace-eligibility-20261215)、[§32 数值判据](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-computation) | 核对边缘格分片、自视、条件布尔值和分母未知。确认同组前挡只计一次，采样漏检保留未决；无观察站位时保留明确原因。分别加密站位与目标面检查收敛。只改可供区时两个分量和分母均不变 |
+  | [x] 4b　通用算法覆盖门 | 本节“通用算法门”及 [§30.1](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults) | 用不依赖指定 IFC 的中立场景改变源 ID、部件数量、刚体平移/旋转和几何细节；覆盖任意右手正交分析平面（含倾斜法向）、共同刚体变换下的结果不变、identity 与不支持的表示 WCS、有限坐标变换溢出、退化/缺失面、未知或冲突光学/开洞事实、空目标组、不同普通异常、无 bounds 与经证明 bounds 的缺失、零观察站位及缓存输入变化。逐项断言状态、原因、影响范围和几何不变式。未覆盖的 IFC 表示写成适配器范围，不以指定 IFC 运行代替本门 |
+  | [x] 5　接入证据包并回读 | [共享存储](../../../features/evidence_package_storage.py)、[回读测试](../../../test/test_evidence_package_readback.py) | 从包入口计算、保存、读取两类目标。抽取一个自由格和一个原组，依据原始关系复算值或区间。核实相同输入复用、几何或玻璃规则改变时相关缓存失效、旧结果状态可辨 |
+  | [x] 6　指定 IFC 整包验收 | [模型现状 §22](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-occlusion-20261215)、§32.4 | 用指定 IFC 和确认域复跑，核查真实来源、两个分量的分布、饱和与未决范围。交付可定位的平面图与视线、manifest、状态审计和回放收据。记录现实覆盖限制、独立 SPEC/QUALITY 结论和用户或 owner 审阅，缺项保持开放 |
 
   首版 IFC 项见 [§28.2](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-inputs)。墙和门窗取 `Body`，外墙查可选的 `Pset_WallCommon.IsExternal` 或可靠边界来源，洞口查 `IfcRelVoidsElement` 与 `IfcRelFillsElement`，玻璃查 `IfcMaterial` 或材料组成与 `IfcShapeAspect` 的对应。采用已有 IFC 事实，普通玻璃免填透射率，例外清单默认空。
+
+  <a id="isovist-execution"></a>
+
+  **.6f 复用已算证据（单项，需求与接口一致性评估）。** `isovist-6f` 位于 `D:/PROJECTS/understandOtherPackage/order_analyzer_isovist_6f`，起点和单一回退点 `4510d72e1c50d122db210342b4f1eb6ea049b356`。变更 `sznnstsuzpyxwzxxqqutukmlkonutwss`，实施前 `13f7bcf83edcc94868150bd36bdb5df317126329`。独立验收后由 `jj_steward` 统一记录候选与接收版本。
+
+  1. 先在 `test/test_isovist*.py` 计数实际占用计算和视域积分。独立预热自由空间后只算视域，两层均热时均不算，换目标预算只算视域，换格网、模式或楼板绑定必须核对新请求。失效模型、过期会话和不符的逐格证据不能命中。
+  2. `run_isovist_package` 经当前 owner 和 `adapters/free_space_isovist.py` 使用既有 `run_free_space_package`，核对同一支撑子场景、请求和来源。`features/isovist_cache.py` 按现有配方读写，命中时跳过三角面预处理。IFC 入口跨输出目录和加密算例共享模型旁缓存，显式 `--cache-dir` 使用平铺目录，`--no-cache` 禁用两层。命中与分段耗时只进运行收据。
+  3. 用 `pixi run python -B -m pytest -q -p no:cacheprovider test -k isovist` 对照冷、热和禁用结果、来源与指纹，核查 CLI 和独立包互用。visual omitted，调用计数、指纹和逐格校验可直接判定复用。
+
+  **.6f 复用核验。** [候选 02 独立审查](../../../../order_analyzer_isovist_6f/outputs/design/isovist_ifc/reuse-check/acceptance-02.md)为 SPEC PASS / QUALITY Approved，246 项相关测试与 5 项兼容配置检查通过，两项既有迁移失败保留。[同域 IFC 复跑](../../project/evidence/isovist-ifc-20261215.md#isovist-reuse-run04)两层均命中，占用计算、视域计算和三角面预处理均未调用，7 份产物与 run04 逐字节一致。
+
+  **执行与本地回退。** 进度只勾上表。每项按下列顺序交付，编号同时标识拟议的 jj 提交。任务 2 可先在临时 Pixi 环境预检。共用工作区内一次只接收一个增量。实施者先写可失败的行为判据，再补最小实现并更新 `docs/software-architecture.md`。下列新增文件和命令是计划接口，实际入口由对应提交固定。
+
+  | 顺序和拟提交标题 | 范围、交接及独立检查 | 前一可恢复点 |
+  |---|---|---|
+  | D1 `docs(isovist): define checks and recovery points` | 本表和研究笔记 §28.5。复核六项覆盖、链接、步骤和行尾。使用现有材料作一致性评估，未运行正式 Spec Kit 命令 | D0 |
+  | 1 `feat(isovist): bind free cells and original targets` | `features/isovist_inputs.py`、`adapters/free_space_isovist.py`。从当前确认域、已验证的自由空间包及同源格网还原支持片、眼点、条件与两类目标身份。查下方输入检查 | D1 |
+  | 2 `test(isovist): compare visibility queries on shared geometry` | `scripts/design/group_level/probe_isovist_backends.py` 与 §33 实测表。记录逐库版本、安装或编译结果、精度、耗时、内存、缺口与取舍。只有采用新依赖时才另提交 `pixi.toml` 和 `pixi.lock` 并复验锁定环境 | 1 |
+  | 3a `feat(isovist): bind Analysis and Body parts to sources` | `adapters/ifc_isovist.py`、`features/isovist_scene.py` 及现有替身用途登记。由原模型和原组成员生成场景，逐件查 source、表示、部件、面和变换。目标与挡面共用几何 | 2 或已验证的依赖提交 |
+  | 3b `feat(isovist): resolve finite sight lines and glass exceptions` | `features/isovist_visibility.py` 消费 3a 和 2 的查询，按交点还原 `visible / occluded / unknown`、来源与原因。复跑下方穿窗和越界反例 | 3a |
+| 4 `feat(isovist): derive both fields from sight relations` | `features/isovist_field.py` 消费 1、3b。先保存逐片互视与片对原组关系，再用相同面积分母算两种目标。独立手算与加密检验见下 | 3b |
+| 4b `test(isovist): verify model-agnostic status handling` | 扩展几何、身份、状态、原因与缓存失效的中立场景；不得从指定 IFC 抽取或硬编码夹具事实 | 4 |
+| 5a `feat(isovist): publish current package channels` | `adapters/bonsai_confirmed_scope_owner.py`、`features/isovist_evidence_package.py`。`run_isovist_package(*, scene_id, current_owner, …)` 先经 `revalidate_entry_owner`，再由 `prepare_isovist_inputs(scope)` 取同一快照，注册来源、依赖和通道 | 4b |
+| 5b `feat(isovist): validate cache and saved evidence` | 同一包入口复用 `features/evidence_package_storage.py`，回读复用 `scripts/design/group_level/replay_evidence_package_readback.py`。分别检验暖读、失效、篡改和独立复算；以通用模型输入变化证明缓存身份覆盖其真实依赖 | 5a |
+  | 6a `test(isovist): run and locate both fields on the pinned IFC` | `scripts/design/group_level/run_isovist_ifc.py`。固定源、核实域、走 5a/5b，输出两图、视线及收据到新运行目录 | 5b |
+  | 6b `docs(isovist): record whole-package evidence and limits` | 在 `docs/project/evidence/` 记录运行入口、结果摘要、文件位置和 SHA256。独立验收者复跑、检查图和现实覆盖。将仍未证实的部分保留在第 6 项 | 6a |
+
+  **逐项检查。** 测试文件均在 `test/`。在隔离工作区运行 `python -B -m pytest -q -p no:cacheprovider test/<对应文件>`，解释器用 Pixi 锁定环境。隔离目录缺少被忽略的环境时，只借用主目录 `.pixi/envs/default/python.exe` 及其进程 PATH，PYTHONPATH 只补 `OCTA_toolbox-master`。先核对实际项目模块路径。1–5 的数值、来源和缓存检查用直接断言，visual omitted。6 需要定位图，visual required。
+
+  **通用算法门（用户补充）：**指定 IFC 的真实运行只证明该模型的适配和运行收据。实现验收还必须覆盖模型无关的中立场景：不同部件数量、任意稳定源 ID、不同分析平面/放置、对整个场景与平面施加任意共同刚体变换、缺失或退化几何、未知或冲突材料/开洞、空目标组、无法定位缺失、无观察站位和缓存输入变化。测试不得依赖当前模型的产品号、楼层、坐标、数量或名称；算法只消费适配后的米制三角面、原生事实所支持的光学决策、组关系、当前自由空间和显式参数。无法满足通用查询契约的 IFC 表示应作为适配器未覆盖范围记录。未知不得填零、visible 或 occluded，且每个保守结果要带可回查原因。
+
+  1. `test_isovist_inputs.py` 与 `test_package_analysis_context.py`。从 `free_space` 的 `value / raw_status / cell_locator` 回到 `decode_cell`，核对来源、域绑定、格网、平面和单位。独立解析来源平面再比较显式上下文，防止覆盖错误。底层无平面时要求同源请求的平面证明。接受正确的扩展 `normal / units`，拒绝错法向、错楼层、错单位、错格和错源。裁剪面积须等于 `domain_intersection_area`，多片分别取严格内部代表点。已占格权重为零，未决资格单列，已知片定位失败仍保留面积。`conditional` 保留布尔值和条件。默认眼高为当地地面以上 1.5 m。两种目标分别用既有格地址和准入原组 ID，重叠投影仍可分别查询。
+  2. 用 `python -B scripts/design/group_level/probe_isovist_backends.py` 记录查询能力。对同一组坐标比对解析答案或独立双精度逐面参考。测试实墙、拼接、窄缝、擦边、两个端点、目标后方、同组前件、框玻璃交界和不确定部件。检验 `pysovist` 的成员 ID、`t4gpd` 的有限段及 `Visilib` 的点对面全挡判据。共享底层引擎的一致性只验证接线。未运行项写明障碍。仅采用能通过相应判据的能力，缺全挡证明时保留未决。`occlusion_intersections` 仅回答前向命中，距离包的转角净空、`see_block`、视线图和径向代理均不能给出这套逐面证据。范围不含完整 VGA、可见体积和感知校准。
+  3. `test_isovist_scene.py`、`test_analysis_substitute_discovery.py` 和 `test_isovist_visibility.py`。用完整源查沿途遮挡，用准入原组确定发布目标。对照一件多组、替身缺失、组内缝隙和同源 Body 重复。查虚拟边界、外墙本身排除且不连带窗框、凹域外再入及模型缺失。矮墙等高可越过、斜视可受阻。核验宿主扣洞一次、未开洞墙、两层普通玻璃、局部例外及 §29 花窗的开孔、图案和未定位三种结果。确定挡面可裁定此前存在未知命中的线段。端点、等深、擦边按源精度复核。覆盖身份可用但几何/属性读取失败时单产品隔离；模型级身份冲突仍拒绝。保留原坐标和部件身份，不写入新 IFC 标签。Unsupported representation stays explicit and never silently drops into a favorable visibility result.
+  4. `test_isovist_field.py`。两个面积为 1、3 m² 的片互挡时，各自仅自视，格读数应为 1/4、3/4。第一片见某组、第二片未决，则组区间为 [1/4, 1]，无单值。两片互见时都为 1。检查自视不发射、静态眼点仅算无序对、同组前件只计一次，正立体角可见、仅擦边或有限采样落空不能证全挡。单格多片按面积合并上下界。A 为零或资格未定时两类都不归一，并保留无站位原因。只改可供区时 A 和两个分量不变。固定面积分别将站位间距减半、加密目标面，记录未决面积、区间变化、耗时和峰值内存。
+  4b. 以不依赖指定 IFC 的中立 fixture 改变 source ID、部件数量和放置；注入缺面、退化面、未知/冲突材料与开洞状态、空目标组和无 eye points。断言相同几何在刚体坐标变换后关系不变，跨来源身份不串用，任何无法定位的缺失均不被证明为 visible/occluded，零站位不能发布可用标量。缓存改动只按实际输入依赖失效。
+  5. `test_isovist_evidence_package.py`、`test_isovist_readback.py` 与 `test_evidence_package_readback.py`。场景保留原始关系，格和组分别发布 `A / V / U`、上下界、可用单值和条件。量尺 0 表示没有联系面积，1 表示全部联系。三种输出直接追溯实际源。通过 `EvidencePackageDependency` 明确选择自由空间通道和完整依赖图。场景、模型、来源、平面、查询、配方、通道七类指纹覆盖原组、部件、几何、地面、眼高、例外、容差、采样、后端与版本。冷算、暖读、禁缓存结果一致。暖读仍重新确认，拒绝过期域。逐一改几何、玻璃规则和眼高应失效。篡改汇总或删关系须拒绝。缓存收据与 `serialize_evidence_package_output` 裸输出分存。用外部 SHA、当前合同与来源、精确选择、依赖图经 `consume_saved_evidence_package` 回读，独立从保存的关系重算一格一组。过期依赖不泄露读数，当前结果可为 partial。
+  6. 从默认目录只读打开 `D:/PROJECTS/understandOtherPackage/order_analyzer/outputs/full-rhino-ifc-2026-09-23/live-rhino-10500-furniture-groups.ifc`，运行产物写入隔离目录，SHA256 `1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`。检查原始 37 组和组内 95 件、准入差异、真实眼高及缺失的材质和洞口事实。以当前 owner 核实确认域，历史 run07 仅可复核历史。重开保存结果并核对两张同坐标平面图、实际视线、来源 ID、单位、图例、manifest 和收据。分别按地面面积和组数报告分布、确定为 1 的比例、未决宽度及加密差异。若墙窗例子不在模型中，注明仅有构造检验。技术审查与用户或 owner 审阅分别记录。
+
+  **实施记录。** 任务 3–5 及模型无关检查已通过，详见[原生运行和独立核验](../../project/evidence/isovist-ifc-20261215.md)。第 6 项经独立审查及 [Owner 对 run04 三图的复核](../../project/evidence/isovist-ifc-20261215.md#isovist-owner-reception)完成，勾选仅表示证据包技术验收，不含用户阅图或感知验证。下方拟提交顺序与实际版本分别记录。
+
+  **接收记录。** 任务 2 `955817196ace` 两个 Pixi 环境实测 11 例，独立复核 33 个命中及三个端点判例。见 [§33「有限线段与目标面实验」](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review)。D1 `84753a3d7485` 复核了 16 个链接。任务 1 `345bbf8476da` 独立复跑 66 项通过，另用真实包验证格网原点偏移，修正小岛漏算。SPEC PASS，QUALITY Approved。
+
+  **版本记录与恢复步骤。** 工作区 `isovist-6f` 位于 `D:/PROJECTS/understandOtherPackage/order_analyzer_isovist_6f`。从 `9856de2b89aff1699f51fd63eb19bc26fa2f8f38` 派生，D0 是 `mxtpxrkloxztrnqptyytutkuontqlorl / 8f2ea093ea1888a8e0d880dba02bea7699f4d420`。独立核验七份文件、四个既有模块 120 项通过，SPEC PASS、QUALITY Approved 仅覆盖设计存档。D1 起始 change 为 `xnvmltnyoovpukptomrwouoqzolusrxw`，初始空提交 `7492665d40e28560ed0aa17fa7d262880e64c0aa`。主聊天负责范围和接收，`jj_steward` 独占版本写入，实施者与验收者分开。
+
+  1. 每次开工先核对 `jj --ignore-working-copy log -r '@ | @-'` 和磁盘实际内容。版本员在停写后记录父版本、change、候选 commit、逐文件 SHA256 和 `jj --ignore-working-copy diff --stat -r @`。本工作区父文件行尾混用，写操作用命令级 `jj --config 'working-copy.eol-conversion="none"'`，沿用每个父文件原行尾。只读视图不能代替磁盘检查。
+  2. 独立验收者对冻结的字节重跑对应检查，留存 cwd、环境、命令、退出码、日志或图、SPEC 与 QUALITY 结论。变更后重验受影响项。版本员复核相同字节和路径后执行 `jj --config 'working-copy.eol-conversion="none"' commit -m '<表中标题>'`。核对新 `@-` 的树、父 ID 和新空 `@`，在下一次记录中写入接收的 change / commit。任务全部通过才勾上表，技术接收和用户审阅分开。
+  3. 失败先保留候选及运行目录，在该 change 修复。需撤回整步时版本员先固定失败现场的 change、commit 和文件哈希，再用 `jj --config 'working-copy.eol-conversion="none"' new <上表已验收父提交的实际 ID>` 开出空变更。核对父树，复跑父版本对应检查。失败线保留供比较。多工作区共享仓库，不用全仓操作回退，不改默认工作区、不移动书签、不推送或合并。
 
 - [ ] **BLOCKED — 资料和规则不足：**对指定 IFC 中可观测的三种对照读法做数值比较：全部当前证据同时使用；暂时移除用于提出候选的证据后再读归属；以及使用独立或留出的证据（若真实 IFC 中存在）。当前仍没有批准的唯一候选提议 recipe、归属读数映射或独立/留出归属证据，因此不能产生可辩护的数值比较；强度 `M` 保持未决。并行 geometry-only 候选诊断已完成，但它只比较提议形状，不构成 recipe 选择或归属读数。已完成可行性与来源重合审阅，证据见 [`group-attribution-readout-comparison-preflight-v1.md`](../../project/evidence/group-attribution-readout-comparison-preflight-v1.md) 和 [`group-candidate-recipe-diagnostic-v1.md`](../../project/evidence/group-candidate-recipe-diagnostic-v1.md)。不得使用合成预置读数估计膨胀效应。依赖此项的 recipe 决策、搜索成本和 profile 决策停止，直到规则或证据边界经用户审阅。
 - [ ] 仅用指定 IFC 选择未参与规则设计、来源可追且可遮蔽 authored-group 名称的真实场景进行盲审；审阅材料及记录都由该 IFC 的平面图呈现，并记录证据链是否可理解、异议、缺失和冲突。场景不合适或无法盲化时，记录原因并保持现实解释性未决，不换用或构造其他场景。
