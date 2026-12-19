@@ -2,6 +2,8 @@
 
 建模、导出与读取的设计见 [BIM 标注笔记](superpowers/specs/2026-12-18-bim-ifc-minimal-tags-design.md)。通用适配器、现场采集与形态尺度入口读取的 OM 字段不同，面到材料的映射仍待实现。
 
+**2B.6f 当前实施进度见[执行表](superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#isovist-execution)。** `adapters/free_space_isovist.py` 将完整物理场景和确认域绑定到自由空间包，核对源、格网、平面和逐格布尔值。`features/isovist_inputs.py` 保留原组 ID，并按域内连通片还原自由面积和世界眼点。首版接受水平分析面和显式平地偏移。缺地面证据则保留面积和原因。下列研究记录反映各自撰写时的状态。
+
 **[Isovist 通用原则 §30](project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** `.6f` 在分析侧按已确认的类别应用默认规则和局部例外。两个分量共享遮挡判断，保留影响结论的未知。IFC 适配器只提供源事实。尚未实施。
 
 **[家具几何 §31](project/isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes)、[计算判据 §32](project/isovist_3d_visibility_research_note_20261208.md#isovist-computation) 与 [现成库 §33](project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review)。** `.6f` 用同一份成员三维 `Analysis` 替身做目标和遮挡，墙与门窗等取 `Body`。先核验现成的三维视域、点对点和点对面查询。分析包保留身份、玻璃规则和面积汇总。视域替身登记和后端验证尚未完成。
