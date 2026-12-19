@@ -73,7 +73,7 @@ def _sheet(number, title, inputs, scene):
     page.text(.055, .892, title, color=INK, weight="bold", size=26)
     details = (f"Grid  {inputs.sampling.spacing:g} m      Eye height  {inputs.eye_height_m:g} m      "
                f"Known free area  {inputs.known_area_m2:,.2f} m²      "
-               f"Unresolved area  {inputs.unknown_area_m2:,.2f} m²")
+               f"Unknown eligibility  {inputs.unknown_area_m2:,.2f} m²")
     if inputs.conditions:
         details += "      Conditional free-space evidence"
     page.text(.056, .851, details, color=MUTED, size=11)
@@ -128,6 +128,10 @@ def _plan(page, rect, domain, bounds, inputs, values=None, bound=None):
 
 def _footprints(ax, groups, footprints, bound=None, labels=False):
     """Show full, admitted Body footprints as locators for the group readings."""
+    placed = []
+    if labels:
+        ax.apply_aspect()
+        points_per_pixel = 72 / ax.figure.dpi
     for item in groups:
         polygon = footprints[item["id"]]
         color = "none"
@@ -136,8 +140,17 @@ def _footprints(ax, groups, footprints, bound=None, labels=False):
         ax.add_patch(patch_from_polygon(polygon, facecolor=color, edgecolor=INK,
                                         linewidth=.65, zorder=4))
         if labels:
-            ax.text(*item["xy_m"], item["label"], size=7, weight="bold", ha="center", va="center",
-                    color=INK, zorder=5, bbox=dict(facecolor="white", alpha=.88, edgecolor="none", pad=1))
+            # Adjacent group centres may be closer than a label width. Stagger
+            # their text in page units and keep the measured locator unchanged.
+            x, y = ax.transData.transform(item["xy_m"]) * points_per_pixel
+            for dy in (0, 10, -10, 20, -20):
+                if all(abs(x-a) >= 17 or abs(y+dy-b) >= 10 for a, b in placed):
+                    break
+            placed.append((x, y+dy))
+            ax.annotate(item["label"], item["xy_m"], xytext=(0, dy), textcoords="offset points",
+                        size=6.5, weight="bold", ha="center", va="center", color=INK, zorder=5,
+                        arrowprops=dict(arrowstyle="-", color=INK, lw=.65) if dy else None,
+                        bbox=dict(facecolor="white", alpha=.88, edgecolor="none", pad=.6))
 
 
 def _interval_sheet(kind, inputs, scene, domain, bounds, groups, footprints, field):
@@ -173,14 +186,16 @@ def _sight_sheet(inputs, scene, domain, bounds, groups, footprints, rays):
     page.text(.708, .717, "Circle   origin      Square   target      ×   blocker", size=10, color=MUTED)
     for n, ray in enumerate(rays):
         start, end = np.array(ray["start_xy_m"]), np.array(ray["end_xy_m"])
-        color = RAY_COLORS[ray["status"]]
+        color = "#3455a5" if ray["group_id"] is not None else RAY_COLORS[ray["status"]]
         ax.plot(*zip(start, end), color=color, lw=2,
                 linestyle="--" if ray["status"] == "unknown" else "-", zorder=6)
         for point, marker in ((start, "o"), (end, "s")):
             ax.plot(*point, marker=marker, color=color, markeredgecolor=PAPER, ms=7, zorder=7)
         if ray["t"] is not None:
             ax.plot(*(start + ray["t"] * (end - start)), marker="x", color=INK, mew=2, ms=10, zorder=8)
-        ax.annotate(ray["label"], start + .24 * (end - start), xytext=(3, 4),
+        # Keep labels distinct when the longest rays share an observer.
+        fraction = (.19, .48, .34, .29)[n]
+        ax.annotate(ray["label"], start + fraction * (end - start), xytext=(3, 4),
                     textcoords="offset points", weight="bold", color=color, zorder=9,
                     bbox=dict(facecolor="white", edgecolor="none", alpha=.9, pad=1))
         y = .636 - .135 * n
