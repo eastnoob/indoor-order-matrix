@@ -1,4 +1,4 @@
-"""Finite 3D sight lines over the shared IFC part and furniture scene."""
+"""Finite 3D sight lines over shared target and blocker triangle geometry."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -25,7 +25,12 @@ class Visibility:
         if not 0 < tolerance_m < np.inf:
             raise ValueError('positive finite length tolerance required')
         self.scene, self.tol = scene, tolerance_m
-        self.optics = [_optics(part, set(glass_exceptions)) for part in scene.parts]
+        if isinstance(glass_exceptions, str):
+            raise ValueError("supply glass exception identities as a collection")
+        self.glass_exceptions = frozenset(glass_exceptions)
+        if any(not isinstance(key, str) or not key.strip() for key in self.glass_exceptions):
+            raise ValueError("glass exceptions require nonempty identities")
+        self.optics = [_optics(part, self.glass_exceptions) for part in scene.parts]
         counts = [len(part.triangles) for part in scene.parts]
         self.starts = np.cumsum([0, *counts])
         owners = np.repeat(np.arange(len(counts)), counts)
@@ -107,8 +112,23 @@ class Visibility:
         scale = 1 / np.maximum(np.abs(denom[crosses]), self.tol)
         points, valid, t = trimesh.intersections.planes_lines(
             self.faces[face,0], self.normals[face], origins[ray], delta[ray]*scale[:,None], return_distance=True)
-        for r, f in zip(ray[~valid],face[~valid]):
-            yield int(r), 0., int(f), 'coplanar'
+        for r, f in zip(ray[~valid], face[~valid]):
+            # Clip the full segment against the triangle's three edge half-planes.
+            # A planar index hit alone is not a coplanar triangle contact.
+            endpoints = np.stack((origins[r], ends[r]))
+            distances = trimesh.triangles.points_to_barycentric(
+                self.faces[[f, f]], endpoints, method='cross') * self.heights[f] + self.tol
+            entry, exit_at = 0., 1.
+            for a, b in distances.T:
+                if a < 0 and b < 0:
+                    break
+                if a < 0:
+                    entry = max(entry, a / (a - b))
+                elif b < 0:
+                    exit_at = min(exit_at, a / (a - b))
+            else:
+                if entry <= exit_at:
+                    yield int(r), float(entry), int(f), 'coplanar'
         ray, face, t = ray[valid], face[valid], t*scale[valid]
         if not len(ray):
             return
@@ -124,12 +144,13 @@ class Visibility:
             yield int(ray[k]), float(t[k]), int(face[k]), kind
 
     def _resolve(self, hits, start, end, target):
-        """Keep uncertain contacts unless a definite opaque hit settles this segment."""
-        issues = ['missing_geometry'] if self._missing_affects(start, end) else []
+        """Require both clear geometry and declared scene coverage to prove visibility."""
+        missing_sources = self._missing_sources_affect(start, end)
+        issues = ['missing_geometry'] if missing_sources else []
         passed, uncertain = [], []
         length = np.linalg.norm(end-start)
         if length <= self.tol:
-            return {'status':'unknown', 'reason':'coincident_endpoints'}
+            return {'status':'unknown', 'reason':'coincident_endpoints', 'reasons':['coincident_endpoints']}
         ordered = sorted(hits)
         for t, face, kind in ordered:
             if target == face and kind == 'endpoint' and t > .5:
@@ -156,26 +177,62 @@ class Visibility:
                 return {'status':'occluded','blocker':self._ref(face),'t':t,'passed':passed}
             issues.append('unknown_optics' if optics=='unknown' else kind)
             uncertain.append(self._ref(face))
+        coverage_issue = self._coverage_issue(start, end)
+        if coverage_issue is not None:
+            issues.append(coverage_issue)
         if issues:
-            return {'status':'unknown','reason':issues[0], 'unresolved':uncertain, 'passed':passed}
+            affected = list(dict.fromkeys(
+                [*missing_sources, *(item["source_id"] for item in uncertain)]
+            ))
+            coverage = getattr(self.scene, "coverage", None)
+            return {
+                'status':'unknown',
+                'reason':issues[0],
+                'reasons':list(dict.fromkeys(issues)),
+                'unresolved':uncertain,
+                'passed':passed,
+                'affecting_sources':affected,
+                'coverage_evidence_refs':[] if coverage is None else list(coverage.evidence_refs),
+            }
         return {'status':'visible','passed':passed}
 
-    def _missing_affects(self, start, end, *, target_ids=()):
-        """Limit missing geometry to a supplied bound; otherwise remain conservatively unknown."""
-        if not self.scene.missing:
-            return False
+    def _missing_sources_affect(self, start, end, *, volume=False):
+        """Intersect missing bounds with a segment or a conservative group query box."""
+        missing = getattr(self.scene, "missing", {})
+        if not missing:
+            return ()
         bounds = getattr(self.scene, 'missing_bounds', {})
-        if set(bounds) < set(self.scene.missing):
-            return True
-        lo = np.minimum(start, end) - self.tol
-        hi = np.maximum(start, end) + self.tol
+        affected = set(missing) - set(bounds)
+        delta = end - start
+        moving = delta != 0
         for key, bound in bounds.items():
-            if key not in self.scene.missing:
+            if key not in missing:
                 continue
-            blo, bhi = np.asarray(bound[0], dtype=float), np.asarray(bound[1], dtype=float)
-            if np.all(hi >= blo) and np.all(lo <= bhi):
-                return True
-        return False
+            lo, hi = np.asarray(bound[0]) - self.tol, np.asarray(bound[1]) + self.tol
+            if np.any(np.maximum(start, end) < lo) or np.any(np.minimum(start, end) > hi):
+                continue
+            # Parallel axes already passed the bounds test. For a finite ray the
+            # three slab intervals must share a single point within [0, 1].
+            if not volume and moving.any():
+                a = (lo - start)[moving] / delta[moving]
+                b = (hi - start)[moving] / delta[moving]
+                if max(0., np.minimum(a, b).max()) > min(1., np.maximum(a, b).min()):
+                    continue
+            affected.add(key)
+        return tuple(sorted(affected))
+
+    def _coverage_issue(self, start, end):
+        """Require the complete finite sight segment to lie in a declared query domain."""
+        coverage = getattr(self.scene, "coverage", None)
+        if coverage is None:
+            return "scene_coverage_unproven"
+        bounds = np.asarray(getattr(coverage, "bounds", ()), dtype=float)
+        if bounds.shape != (2, 3) or not np.isfinite(bounds).all() or np.any(bounds[0] > bounds[1]):
+            return "scene_coverage_invalid"
+        lo, hi = np.minimum(start, end), np.maximum(start, end)
+        if np.any(lo < bounds[0] - self.tol) or np.any(hi > bounds[1] + self.tol):
+            return "outside_scene_coverage"
+        return None
 
     def segments(self, origins, ends, *, targets=None):
         """Trace a batch, exempting just the selected target face at its own endpoint."""
@@ -190,31 +247,43 @@ class Visibility:
 
     def _cover(self, eye, ids, members, candidates):
         """Certify total occlusion only if nearer opaque triangles cover every target direction."""
-        # Project onto a plane normal to a separating coordinate axis. A strict
-        # gap in depth makes the shadow union sufficient without a depth guess.
-        lo, hi = self.lo[ids].min(axis=0)-eye, self.hi[ids].max(axis=0)-eye
-        gap = np.maximum(lo,-hi)
-        axis = int(gap.argmax())
-        if gap[axis] <= self.tol:
+        # Use a view-aligned projection plane so a common world rotation cannot
+        # remove a proof that was available in the original coordinate axes.
+        target_points = self.faces[ids].reshape(-1, 3)
+        direction = target_points.mean(axis=0) - eye
+        direction_length = np.linalg.norm(direction)
+        if direction_length <= self.tol:
             return None
-        sign = 1 if lo[axis]>0 else -1
+        direction /= direction_length
+        target_depths = (target_points - eye) @ direction
+        nearest_target_depth = target_depths.min()
+        if nearest_target_depth <= self.tol:
+            return None
+        reference = np.eye(3)[np.argmin(np.abs(direction))]
+        horizontal = np.cross(direction, reference)
+        horizontal /= np.linalg.norm(horizontal)
+        vertical = np.cross(direction, horizontal)
+
         def project(points):
-            """Map the selected positive half-space to a unit-depth image plane."""
-            d = points-eye
-            return np.delete(d,axis,axis=-1)/(sign*d[...,axis,None])
-        region = shapely.multipoints(project(self.faces[ids].reshape(-1,3))).convex_hull
+            """Map forward geometry onto a view-aligned unit-depth image plane."""
+            delta = points-eye
+            depth = delta @ direction
+            return np.stack((delta @ horizontal / depth, delta @ vertical / depth), axis=-1)
+
+        region = shapely.multipoints(project(target_points)).convex_hull
         if region.area <= 0:
             return None
         faces = np.array(sorted({f for f in candidates if self.scene.parts[self.owner[f]].source_id not in members}),dtype=int)
         if not len(faces):
             return None
-        depths = (self.faces[faces,:,axis]-eye[axis])*sign
-        faces = faces[(depths.min(axis=1)>self.tol) & (depths.max(axis=1)<gap[axis]-self.tol)]
+        depths = (self.faces[faces] - eye) @ direction
+        faces = faces[(depths.min(axis=1) > self.tol)
+                      & (depths.max(axis=1) < nearest_target_depth - self.tol)]
         if not len(faces):
             return None
         panels = shapely.polygons(project(self.faces[faces]))
         mask = shapely.union_all(panels[shapely.is_valid(panels)])
-        min_depth = np.min((self.faces[faces,:,axis]-eye[axis])*sign)
+        min_depth = np.min((self.faces[faces] - eye) @ direction)
         if mask.contains(region.buffer(self.tol/min_depth)):
             return {'status':'occluded','reason':'opaque_projection_cover_convex_hull',
                     'cover':[self._ref(f) for f in faces]}
@@ -233,14 +302,16 @@ class Visibility:
         if limit < 1:
             return ()
         out = list(base[:limit])
-        k = 1
+        # Refine on nested dyadic grids. Odd numerators avoid repeating any
+        # previous grid point, even with a large single-face sampling budget.
+        denominator = 8
         while len(out) < limit:
-            a = ((k * 2) % 7 + 1) / 10
-            b = ((k * 3) % 7 + 1) / 10
-            c = 1 - a - b
-            if c > 0:
-                out.append((a, b, c))
-            k += 1
+            for i in range(1, denominator - 1, 2):
+                for j in range(1, denominator - i):
+                    out.append((i / denominator, j / denominator, (denominator - i - j) / denominator))
+                    if len(out) == limit:
+                        return tuple(out)
+            denominator *= 2
         return tuple(out)
 
     def _target_samples(self, ordered_faces, budget):
@@ -261,12 +332,17 @@ class Visibility:
     def groups(self, eye_xyz, group_ids, *, samples_per_group=8):
         """Seek a strict interior witness, retaining ambiguity whenever coverage is unproven."""
         eye = np.asarray(eye_xyz,dtype=float)
-        result, blockers = {}, defaultdict(set)
+        result, blockers, unknown_samples = {}, defaultdict(set), defaultdict(list)
         selected = []
+        sample_counts = defaultdict(int)
+        absent = {}
         for g in group_ids:
             ids = self.targets[g]
+            absent[g] = {m: self.scene.missing.get(m, 'missing_target_geometry')
+                         for m in self.scene.groups[g] if not self.members[m] or m in self.scene.missing}
             if not len(ids):
-                result[g] = {'status': 'unknown', 'reason': 'missing_target_geometry'}
+                result[g] = {'status': 'unknown', 'reason': 'missing_target_geometry',
+                             'affecting_sources': sorted(absent[g]), 'missing_members': absent[g]}
                 continue
             # Prefer larger projected triangles. Ranking never changes the observer weight.
             directions = self.centers[ids]-eye
@@ -281,16 +357,52 @@ class Visibility:
             points = np.array([point for _, _, _, point in selected])
             lines = self.segments(np.broadcast_to(eye,(len(points),3)),points,targets=faces)
             for (g,f,bary,point),line in zip(selected,lines):
+                sample_index = sample_counts[g]
+                sample_counts[g] += 1
                 if line['status']=='visible' and g not in result:
                     result[g] = {**line,'witness':self._ref(f),'point':point.tolist(),
                                  'witness_point_world_m':point.tolist(),
                                  'witness_barycentric':list(bary)}
                 if line['status']=='occluded':
-                    # Proof candidates need the full source/part identity; part IDs may repeat across IFC sources.
+                    # Proof candidates need source and part identity; part IDs may repeat across sources.
                     blocker = line['blocker']
                     blockers[g].add((blocker['source_id'], blocker['part_id']))
+                if line['status']=='unknown':
+                    unknown_samples[g].append({
+                        'sample_index':sample_index,
+                        'target':self._ref(f),
+                        'point_world_m':point.tolist(),
+                        'barycentric':list(bary),
+                        'reasons':list(line.get('reasons', (line.get('reason', 'unresolved'),))),
+                        'affecting_sources':list(line.get('affecting_sources', ())),
+                        'unresolved':line.get('unresolved', []),
+                        'coverage_evidence_refs':line.get('coverage_evidence_refs', []),
+                    })
         for g in group_ids:
             if g in result:
+                if absent[g]:
+                    result[g]['missing_members'] = absent[g]
+                # A confirmed visible witness makes the group visible, but it
+                # does not erase other sampled rays that remain unresolved.
+                # Keep those diagnostics so downstream consumers can bound
+                # the evidence instead of mistaking a witness for full support.
+                if unknown_samples[g]:
+                    result[g]['unknown_samples'] = unknown_samples[g]
+                    result[g]['unknown_reasons'] = list(dict.fromkeys(
+                        reason
+                        for sample in unknown_samples[g]
+                        for reason in sample['reasons']
+                    ))
+                    result[g]['unknown_affecting_sources'] = list(dict.fromkeys(
+                        source_id
+                        for sample in unknown_samples[g]
+                        for source_id in sample['affecting_sources']
+                    ))
+                if blockers[g]:
+                    result[g]['sample_blockers'] = [
+                        {'source_id': source_id, 'part_id': part_id}
+                        for source_id, part_id in sorted(blockers[g])
+                    ]
                 continue
             members = self.scene.groups[g]
             complete = all(self.members[m] and m not in self.scene.missing for m in members)
@@ -304,9 +416,32 @@ class Visibility:
                 proof = self._cover(eye,self.targets[g],members,candidates)
             target_bbox = self.faces[self.targets[g]].reshape(-1, 3)
             target_lo, target_hi = target_bbox.min(axis=0), target_bbox.max(axis=0)
-            missing_target = self._missing_affects(
-                np.minimum(eye, target_lo), np.maximum(eye, target_hi))
-            result[g] = proof or {'status':'unknown','reason':('missing_geometry' if not complete or missing_target
-                                                              else 'no_positive_area_witness_or_cover'),
-                                  'sample_blockers':sorted(part_id for _, part_id in blockers[g])}
+            missing_target = self._missing_sources_affect(
+                np.minimum(eye, target_lo), np.maximum(eye, target_hi), volume=True)
+            if proof is not None:
+                result[g] = proof
+                continue
+            sources = tuple(sorted({
+                source_id
+                for sample in unknown_samples[g]
+                for source_id in sample['affecting_sources']
+            } | set(missing_target) | set(absent[g])))
+            reasons = list(dict.fromkeys(
+                [reason for sample in unknown_samples[g] for reason in sample['reasons']]
+                + (['missing_geometry'] if not complete or missing_target else [])
+            ))
+            if not reasons:
+                reasons.append('no_positive_area_witness_or_cover')
+            result[g] = {
+                'status':'unknown',
+                'reason':reasons[0],
+                'reasons':reasons,
+                'affecting_sources':list(sources),
+                'missing_members':absent[g],
+                'unknown_samples':unknown_samples[g],
+                'sample_blockers':[
+                    {'source_id':source_id,'part_id':part_id}
+                    for source_id,part_id in sorted(blockers[g])
+                ],
+            }
         return result

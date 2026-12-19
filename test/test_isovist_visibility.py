@@ -5,6 +5,16 @@ import numpy as np
 import pytest
 
 from ..features.isovist_visibility import Visibility
+from ..features.isovist_scene import SceneCoverageDeclaration
+
+
+def complete_coverage(bounds=((-100., -100., -10.), (100., 100., 100.))):
+    """Certify a test-authored exhaustive query domain without relying on a model adapter."""
+    return SceneCoverageDeclaration(
+        bounds=bounds,
+        completeness_basis="all synthetic test geometry is explicitly supplied",
+        evidence_refs=("test:synthetic-scene-inventory",),
+    )
 
 
 def panel(key, x=2., lo=-2., hi=2., *, optics='opaque', height=3., owner=None):
@@ -16,7 +26,12 @@ def panel(key, x=2., lo=-2., hi=2., *, optics='opaque', height=3., owner=None):
 
 def query(*parts, exceptions=(), missing=None, members=()):
     """Use analytic metre geometry independent of IFC parsing."""
-    scene = SimpleNamespace(parts=parts, groups={'g': members}, missing=missing or {})
+    scene = SimpleNamespace(
+        parts=parts,
+        groups={'g': members},
+        missing=missing or {},
+        coverage=complete_coverage(),
+    )
     return Visibility(scene, glass_exceptions=exceptions)
 
 
@@ -27,9 +42,73 @@ def test_located_unrelated_missing_geometry_does_not_pollute_sight():
         groups={},
         missing={'far': 'unlocated body'},
         missing_bounds={'far': ((10., 10., 0.), (11., 11., 3.))},
+        coverage=complete_coverage(),
     )
     result = Visibility(scene).segments([[0, 0, 1.5]], [[4, 0, 1.5]])[0]
     assert result['status'] == 'visible'
+
+
+def test_empty_hit_without_coverage_is_unknown():
+    """A clear miss cannot prove visibility when the scene inventory has no certified domain."""
+    scene = SimpleNamespace(parts=(), groups={}, missing={})
+    result = Visibility(scene).segments([[0, 0, 1.5]], [[4, 0, 1.5]])[0]
+    assert result['status'] == 'unknown'
+    assert result['reason'] == 'scene_coverage_unproven'
+
+
+def test_ray_outside_declared_coverage_is_unknown():
+    """Coverage certifies only the declared query domain."""
+    scene = SimpleNamespace(parts=(), groups={}, missing={}, coverage=complete_coverage(
+        bounds=((0., -1., 0.), (2., 1., 3.))
+    ))
+    result = Visibility(scene).segments([[0, 0, 1.5]], [[4, 0, 1.5]])[0]
+    assert result['status'] == 'unknown'
+    assert result['reason'] == 'outside_scene_coverage'
+
+
+def test_partial_missing_boundary_only_affects_crossing_ray_and_keeps_source_id():
+    """A localized extraction failure taints only ray corridors that intersect its bounds."""
+    scene = SimpleNamespace(
+        parts=(),
+        groups={},
+        missing={'source-with-failed-geometry': 'geometry extraction failed'},
+        missing_bounds={'source-with-failed-geometry': ((2., -.25, 0.), (2.5, .25, 3.))},
+        coverage=complete_coverage(),
+    )
+    outside, crossing = Visibility(scene).segments(
+        [[0., 1., 1.5], [0., 0., 1.5]],
+        [[4., 1., 1.5], [4., 0., 1.5]],
+    )
+    assert outside['status'] == 'visible'
+    assert crossing['status'] == 'unknown'
+    assert crossing['reason'] == 'missing_geometry'
+    assert crossing['affecting_sources'] == ['source-with-failed-geometry']
+
+
+def test_unknown_segment_retains_every_cause_and_affected_source():
+    """Unknown optics and unproven scene coverage remain separately auditable."""
+    uncertain = panel('uncertain-panel', optics='unknown', owner='source-optics')
+    scene = SimpleNamespace(
+        parts=(uncertain,),
+        groups={},
+        missing={'source-missing': 'geometry read failed'},
+        missing_bounds={'source-missing': ((10., 10., 0.), (11., 11., 3.))},
+        coverage=complete_coverage(bounds=((0., -2., 0.), (2., 2., 3.))),
+    )
+
+    result = Visibility(scene).segments([[0., 0., 1.5]], [[4., 0., 1.5]])[0]
+
+    assert result['status'] == 'unknown'
+    assert result['reasons'] == ['unknown_optics', 'outside_scene_coverage']
+    assert result['affecting_sources'] == ['source-optics']
+
+
+def test_confirmed_opaque_hit_proves_occlusion_even_without_complete_coverage():
+    """A known interior blocker is sufficient evidence even if other sources are unlisted."""
+    scene = SimpleNamespace(parts=(panel("known-blocker"),), groups={}, missing={"unknown": "failed read"})
+    result = Visibility(scene).segments([[0., 0., 1.5]], [[4., 0., 1.5]])[0]
+    assert result["status"] == "occluded"
+    assert result["blocker"]["source_id"] == "known-blocker"
 
 
 def test_unlocated_missing_geometry_remains_conservatively_unknown():
@@ -38,6 +117,30 @@ def test_unlocated_missing_geometry_remains_conservatively_unknown():
     result = Visibility(scene).segments([[0, 0, 1.5]], [[4, 0, 1.5]])[0]
     assert result['status'] == 'unknown'
     assert result['reason'] == 'missing_geometry'
+    assert result['affecting_sources'] == ['unknown-location']
+
+
+def test_mixed_missing_sources_use_actual_segment_intersection():
+    """A diagonal misses a corner box even though both bounding boxes intersect."""
+    scene = SimpleNamespace(parts=(), groups={}, coverage=complete_coverage(),
+                            missing={'any': 'no placement', 'hit': 'failed', 'miss': 'failed'},
+                            missing_bounds={'hit': ((1., 1., 0.), (2., 2., 2.)),
+                                            'miss': ((2., 0., 0.), (3., .1, 2.))})
+    result, = Visibility(scene).segments([[0., 0., 1.]], [[4., 4., 1.]])
+    assert result['affecting_sources'] == ['any', 'hit']
+
+
+def test_rotating_a_clear_coplanar_segment_preserves_visibility():
+    """A diagonal outside a triangular panel can still cross its bounding box."""
+    triangle = panel('flat')
+    vertices = np.array([[[0., 0., 0.], [2., 0., 0.], [0., 2., 0.]]])
+    for angle in (0., -np.pi / 4):
+        c, s = np.cos(angle), np.sin(angle)
+        matrix = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+        triangle.triangles = vertices @ matrix.T
+        points = np.array([[1.5, 1.5, 0.], [1.9, 1.5, 0.]]) @ matrix.T
+        line, = query(triangle).segments(points[:1], points[1:])
+        assert line['status'] == 'visible'
 
 
 @pytest.mark.parametrize('bounds', [
@@ -77,6 +180,27 @@ def test_finite_segments(parts,expected):
     assert [r['status'] for r in query(*parts).segments(eyes,eyes[::-1])] == [expected]*2
 
 
+def test_sight_status_is_invariant_to_rigid_world_transform():
+    """The geometry kernel depends on relative geometry, not one model's coordinates."""
+    angle = np.deg2rad(37.)
+    yaw = np.deg2rad(19.)
+    rotate_y = np.array([[np.cos(angle), 0., np.sin(angle)],
+                         [0., 1., 0.],
+                         [-np.sin(angle), 0., np.cos(angle)]])
+    rotate_z = np.array([[np.cos(yaw), -np.sin(yaw), 0.],
+                         [np.sin(yaw), np.cos(yaw), 0.],
+                         [0., 0., 1.]])
+    rotation = rotate_z @ rotate_y
+    translation = np.array([12., -8., 4.])
+    blocker = panel('arbitrary-part', owner='unseen-global-id')
+    blocker.triangles = blocker.triangles @ rotation.T + translation
+    eyes = np.array([[0., 0., 1.5], [4., 0., 1.5]])
+    moved = eyes @ rotation.T + translation
+    result = query(blocker).segments(moved[:1], moved[1:])
+    assert result[0]['status'] == 'occluded'
+    assert result[0]['blocker']['source_id'] == 'unseen-global-id'
+
+
 def test_hit_position_and_glass_exceptions():
     """Only a ray through the pattern hits it, regardless of average transmittance."""
     parts = (panel('feature',optics='glass'), panel('film',x=2.01,lo=0.))
@@ -104,7 +228,7 @@ def test_group_cover_keeps_same_part_ids_separate_by_source(monkeypatch):
     monkeypatch.setattr(vis, '_cover', capture)
     result = vis.groups([0, 0, 1.5], ['g'], samples_per_group=1)['g']
     assert captured == [[('source-a', 'wall'), ('source-a', 'wall')]]
-    assert result['sample_blockers'] == ['wall']
+    assert result['sample_blockers'] == [{'source_id': 'source-a', 'part_id': 'wall'}]
 
 
 def test_group_requires_area_and_whole_occlusion_proof():
@@ -119,6 +243,72 @@ def test_group_requires_area_and_whole_occlusion_proof():
     assert relation(panel('wall',hi=.99),panel('wall2',lo=.991))['status']=='unknown'
     assert relation(panel('wall',x=5))['status']=='visible'
     assert relation(missing={'lost':'absent Analysis'})['status']=='unknown'
+
+
+def test_unknown_group_samples_keep_target_cause_and_source_identity():
+    """A group-level unknown explains which sampled target rays lacked evidence."""
+    uncertain = panel('uncertain-panel', optics='unknown', owner='source-optics')
+    target = panel('rear', x=4.)
+    result = query(uncertain, target, members=('rear',)).groups(
+        [0., 0., 1.5], ['g'], samples_per_group=1
+    )['g']
+
+    assert result['status'] == 'unknown'
+    assert result['reasons'] == ['unknown_optics']
+    assert result['affecting_sources'] == ['source-optics']
+    sample, = result['unknown_samples']
+    assert sample['target']['source_id'] == 'rear'
+    assert sample['reasons'] == ['unknown_optics']
+    assert sample['affecting_sources'] == ['source-optics']
+    assert result['sample_blockers'] == []
+
+
+def test_visible_group_keeps_unresolved_sample_evidence():
+    """A visible witness must not erase unresolved samples from the same group."""
+    target = panel('rear', x=4.)
+    vis = query(target, members=('rear',))
+
+    def fake_segments(starts, ends, *, targets=None):
+        """Return one confirmed witness and one unresolved ray for the audit check."""
+        return [
+            {'status': 'visible'},
+            {
+                'status': 'unknown',
+                'reason': 'unknown_optics',
+                'reasons': ['unknown_optics'],
+                'affecting_sources': ['uncertain-source'],
+                'unresolved': [],
+            },
+        ]
+
+    vis.segments = fake_segments
+    result = vis.groups([0., 0., 1.5], ['g'], samples_per_group=2)['g']
+
+    assert result['status'] == 'visible'
+    assert result['unknown_reasons'] == ['unknown_optics']
+    assert result['unknown_affecting_sources'] == ['uncertain-source']
+    assert len(result['unknown_samples']) == 1
+
+
+def test_group_unknown_sample_indexes_are_local_to_each_target():
+    """Sample addresses remain stable when another target is added before a group."""
+    scene = SimpleNamespace(
+        parts=(
+            panel('uncertain-panel', lo=-2., hi=12., optics='unknown', owner='source-optics'),
+            panel('rear-a', x=4.),
+            panel('rear-b', x=5., lo=3., hi=5.),
+        ),
+        groups={'group-a': ('rear-a',), 'group-b': ('rear-b',)},
+        missing={},
+        coverage=complete_coverage(),
+    )
+
+    results = Visibility(scene).groups(
+        [0., 0., 1.5], ['group-a', 'group-b'], samples_per_group=1
+    )
+
+    assert results['group-a']['unknown_samples'][0]['sample_index'] == 0
+    assert results['group-b']['unknown_samples'][0]['sample_index'] == 0
 
 
 def test_empty_original_group_is_unknown_without_crashing():
@@ -143,7 +333,7 @@ def test_group_budget_refines_one_large_face():
 
 
 def test_degenerate_body_preserves_local_face_number_and_vertical_ray():
-    """The real model includes zero-area triangles before usable source faces."""
+    """A degenerate leading face does not renumber retained source-face references."""
     roof = panel('roof')
     roof.triangles = np.stack([np.zeros((3,3)), [[0,0,1],[2,0,1],[0,2,1]]])
     result = query(roof).segments([[.2,.2,0]],[[.2,.2,3]])[0]

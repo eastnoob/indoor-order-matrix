@@ -12,17 +12,45 @@ from .ifc_bonsai import (
 )
 
 if '.' in __package__:
-    from ..features.isovist_scene import IsovistScene, Part, direct_view_optics
+    from ..features.isovist_scene import IsovistScene, Part, SceneCoverageDeclaration
     from ..features.substitute_contract import load_substitute_registry, resolve_substitute_contract
 else:
-    from features.isovist_scene import IsovistScene, Part, direct_view_optics
+    from features.isovist_scene import IsovistScene, Part, SceneCoverageDeclaration
     from features.substitute_contract import load_substitute_registry, resolve_substitute_contract
+
+
+def _direct_view_optics(*, role, materials, aspect=None, conflict=None):
+    """Map bound IFC material facts to the scene's neutral optical categories."""
+    if conflict:
+        return 'unknown', conflict
+    if aspect in ('lining', 'framing'):
+        return 'opaque', 'frame'
+    if aspect == 'glazing':
+        return 'glass', 'glazing_constituent'
+    # A single whole-window association can describe the frame alone.
+    if role in ('window', 'curtain_wall'):
+        return 'unknown', 'unresolved_frame_and_glazing'
+    # Glass wool and glass fibre are not panes. Accept an explicit material
+    # class or name, never a substring of an unrelated product description.
+    glazing = {'glass', 'glazing', '玻璃', 'clear glass', '透明玻璃'}
+    glass = [any((value or '').strip().casefold() in glazing for value in (name, category))
+             for _, name, category in materials]
+    if any(glass):
+        if role == 'door' or not all(glass):
+            return 'unknown', 'unresolved_material_parts'
+        return 'glass', 'glass_material'
+    return 'opaque', 'physical_surface'
 
 
 def _representations(product, name):
     """Do not let the geometry kernel silently choose another representation."""
     return tuple(rep for rep in getattr(product.Representation, 'Representations', ())
                  if rep.RepresentationIdentifier == name)
+
+
+def _is_scene_product(product):
+    """Recognize IFC elements and proxies that may contribute sight geometry."""
+    return product.is_a('IfcElement') or product.is_a('IfcProxy')
 
 
 def _wall_status(product, boundary):
@@ -166,6 +194,43 @@ def _surface_items(product, representation, settings, scale, transform):
         }
 
 
+def _qualified_native_bounds(product, name, scale, source):
+    """Return a conservative world AABB only for fully readable native tessellations."""
+    try:
+        reps = _representations(product, name)
+        if len(reps) != 1 or not reps[0].Items:
+            return None
+        # Bounds are useful only when the selected representation's coordinate
+        # context is qualified by the same identity-WCS contract as its reader.
+        _identity_context(reps[0])
+        transform, error = _native_world_transform(product, scale, source)
+        if error is not None:
+            return None
+        matrix = np.asarray(transform, dtype=float)
+        if matrix.shape != (4, 4) or not np.isfinite(matrix).all():
+            return None
+        points = []
+        for item in reps[0].Items:
+            if not item.is_a('IfcPolygonalFaceSet') and not item.is_a('IfcTriangulatedFaceSet'):
+                return None
+            # Validate every face index before using any coordinates as a bound.
+            with np.errstate(over='ignore', invalid='ignore'):
+                triangles = _direct_faces(item, scale, matrix)
+                if triangles is None or not np.isfinite(triangles).all():
+                    return None
+                cross = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+                if not np.isfinite(cross).all() or not np.any(cross):
+                    return None
+                points.append(triangles.reshape(-1, 3))
+        world = np.concatenate(points)
+        if not np.isfinite(world).all():
+            return None
+        return tuple(map(float, world.min(axis=0))), tuple(map(float, world.max(axis=0)))
+    except Exception:
+        # Failed optional localization must leave the missing source unbounded.
+        return None
+
+
 def _parts(product, source, name, scale, settings, registry, wall, opening_conflict):
     """Tie one representation's local faces to their source placement and material evidence."""
     reps = _representations(product, name)
@@ -188,7 +253,7 @@ def _parts(product, source, name, scale, settings, registry, wall, opening_confl
             conflict = wall[1]
         if opening_conflict:
             conflict = 'unverified_opening_geometry'
-        optics, reason = direct_view_optics(role=role, materials=materials, aspect=aspect, conflict=conflict)
+        optics, reason = _direct_view_optics(role=role, materials=materials, aspect=aspect, conflict=conflict)
         yield Part(source, f'{source}/ifc-step:{item}', triangles, optics,
                    material_ids=tuple(m[0] for m in materials), type_id=type_id, representation=name,
                    reason=reason, provenance={
@@ -215,14 +280,28 @@ def _isovist_registry():
     raise ValueError('invalid_isovist_selection_policy')
 
 
-def build_isovist_scene(model, groups, *, wall_external=None):
+def build_isovist_scene(model, groups, *, wall_external=None, source_scope_identity=None,
+                        world_frame_identity=None, coverage=None):
     """Read full IFC geometry, limiting only publication to admitted original groups.
 
     ``groups`` maps original group IDs to member refs (bare GUID or ifc-object:GUID).
     ``wall_external`` accepts only prequalified boundary bindings keyed by wall ref.
+    Scope/frame identities and coverage are opaque caller-owned evidence; this adapter
+    does not infer scene completeness from IFC extents or object counts.
     """
     import ifcopenshell.geom as geom
 
+    identities = (source_scope_identity, world_frame_identity)
+    if any(value is not None for value in identities) and any(
+        not isinstance(value, str) or not value.strip() for value in identities
+    ):
+        raise ValueError('source-scope and world-frame identities must be supplied together')
+    if coverage is not None and not isinstance(coverage, SceneCoverageDeclaration):
+        raise TypeError('coverage must be a SceneCoverageDeclaration or None')
+    projects = model.by_type('IfcProject')
+    if len(projects) != 1 or len([unit for unit in getattr(projects[0].UnitsInContext, 'Units', ())
+                                  if getattr(unit, 'UnitType', None) == 'LENGTHUNIT']) != 1:
+        raise ValueError('isovist requires one project with exactly one declared IFC length unit')
     _, scale, declared, _ = _native_length_unit(model)
     if not declared:
         raise ValueError('isovist requires a declared IFC length unit')
@@ -249,33 +328,64 @@ def build_isovist_scene(model, groups, *, wall_external=None):
     # An unidentified host cannot be quarantined. Defer the void's own reads
     # until a host is known so a broken opening can be charged to that product.
     voids = defaultdict(list)
+    opening_hosts = defaultdict(list)
+    broken_voids = {}
     for void in model.by_type('IfcRelVoidsElement'):
-        voids[reference(void.RelatingBuildingElement)].append(void)
+        host = reference(void.RelatingBuildingElement)
+        voids[host].append(void)
+        try:
+            opening_hosts[reference(void.RelatedOpeningElement)].append(host)
+        except Exception as error:
+            broken_voids[host] = error
     settings = geom.settings()
     settings.set('use-world-coords', True)
     settings.set('disable-opening-subtractions', False)
     registry = _isovist_registry()
 
-    # Validate identity before any product can be skipped or marked missing.
-    products = {}
+    # Resolve stable identity before type inspection so a malformed product can
+    # be isolated without guessing which source its missing geometry belongs to.
+    products, classification_failures, identities = {}, {}, {}
     for product in model.by_type('IfcProduct'):
-        if not (product.is_a('IfcElement') or product.is_a('IfcProxy')):
-            continue
         source = reference(product)
-        if source in products:
+        if source in identities:
             raise ValueError(f'duplicate product GlobalId: {product.GlobalId}')
-        products[source] = product
+        identities[source] = product.GlobalId
+        try:
+            if _is_scene_product(product):
+                products[source] = product
+        except Exception as error:
+            # An unreadable type cannot prove that the product is irrelevant to
+            # sight. Keep it as a missing source with conservative bounds.
+            products[source] = product
+            classification_failures[source] = error
 
-    parts, excluded, missing, openings = [], {}, {}, {}
+    parts, excluded, missing, openings, missing_bounds = [], {}, {}, {}, {}
     seen = set()
     for source, product in products.items():
-        if product.is_a('IfcFeatureElementSubtraction') or product.is_a('IfcVirtualElement'):
+        guid = identities[source]
+        name = 'Analysis' if guid in members else 'Body'
+        if source in classification_failures:
+            error = classification_failures[source]
+            seen.add(guid)
+            missing[source] = f'product_read_failed:{type(error).__name__}:{error}'
+            bounds = _qualified_native_bounds(product, name, scale, source)
+            if bounds is not None:
+                missing_bounds[source] = bounds
             continue
-        guid = product.GlobalId
         try:
+            # Classification happens after stable identity is known, so a bad
+            # per-product type read can be isolated to this source.
+            if product.is_a('IfcFeatureElementSubtraction') or product.is_a('IfcVirtualElement'):
+                continue
+            if source in broken_voids:
+                raise broken_voids[source]
             unverified = False
             for void in voids.get(source, ()):
                 opening = void.RelatedOpeningElement
+                if len(opening_hosts[reference(opening)]) != 1 or len(opening.HasFillings) > 1:
+                    # A cut through the wrong host can create empty space that
+                    # no optical rule on the remaining faces will ever detect.
+                    raise ValueError('conflicting_opening_relationships:' + reference(opening))
                 fills = tuple(reference(rel.RelatedBuildingElement) for rel in opening.HasFillings)
                 openings[reference(opening)] = (source, fills)
                 if len(_representations(opening, 'Body')) != 1:
@@ -287,15 +397,21 @@ def build_isovist_scene(model, groups, *, wall_external=None):
             if wall and wall[0] is True:
                 excluded[source] = 'external_boundary_excluded:' + wall[1]
                 continue
-            name = 'Analysis' if guid in members else 'Body'
             # An aggregate without its own geometry is represented by the child elements.
             if name == 'Body' and product.Representation is None and product.IsDecomposedBy:
                 continue
             # Publish only complete products, even if a later item fails to decode.
             selected = tuple(_parts(product, source, name, scale, settings, registry, wall, unverified))
             parts.extend(selected)
-        except (ValueError, RuntimeError, TypeError, AttributeError, OverflowError, KeyError, IndexError) as error:
+        except Exception as error:
+            # IFC and geometry kernels may raise different exception classes for
+            # malformed products. Keep that failure at its stable source boundary;
+            # scene-wide identity and unit failures occur before this loop.
             missing[source] = f'product_read_failed:{type(error).__name__}:{error}'
+            bounds = _qualified_native_bounds(product, name, scale, source)
+            if bounds is not None:
+                missing_bounds[source] = bounds
     for guid in members - seen:
         missing.setdefault(aliases.get(guid, prefix + guid), 'missing_member_product')
-    return IsovistScene(tuple(parts), groups, missing, excluded, openings)
+    return IsovistScene(tuple(parts), groups, missing, excluded, openings, missing_bounds,
+                        source_scope_identity, world_frame_identity, coverage)
