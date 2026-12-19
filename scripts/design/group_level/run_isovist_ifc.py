@@ -29,6 +29,10 @@ class _InventoryOwner:
     def prepare_isovist_inputs(self, scope):
         """Restrict a model-only claim to the query hull after full source accounting."""
         inputs, scene, free = self.owner.prepare_isovist_inputs(scope)
+        return self._with_inventory_coverage(inputs, scene, free)
+
+    def _with_inventory_coverage(self, inputs, scene, free):
+        """Check the native inventory against all represented, excluded and missing products."""
         source = self.owner.capture_current().isovist
         represented = {p.source_id for p in scene.parts} | set(scene.missing) | set(scene.excluded)
         guids = {source_id.removeprefix("ifc-object:") for source_id in represented}

@@ -44,7 +44,7 @@ OUTPUT_FUNCTION_VERSION = "isovist-direct-sight-coverage/2"
 SOURCE_CHANNEL = "sight_relations"
 OUTPUT_CHANNEL = "direct_sight_coverage"
 SCHEMA_VERSION = "isovist-evidence-package/2"
-ALGORITHM_VERSION = "area-weighted-direct-sight-coverage/2"
+ALGORITHM_VERSION = "area-weighted-direct-sight-coverage/3"
 
 _SCALE = EvidenceOutputScale(
     meaning=("Area-weighted share of eligible free-space observer support with a confirmed direct sight relation to the target"),
@@ -697,7 +697,6 @@ def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
                         tolerance_m=1e-7, glass_exceptions=(), cache_dir=None, use_cache=True):
     """Revalidate the owner even on a cache hit, then publish both target kinds together."""
     from .current_scope_entry import revalidate_entry_owner
-    from .isovist_cache import run_cached_isovist
 
     if not isinstance(scene_id, str) or not scene_id.strip():
         raise ValueError("scene_id must be a nonempty display label")
@@ -708,6 +707,16 @@ def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
     if not callable(prepare):
         raise TypeError("current owner must implement prepare_isovist_inputs(scope)")
     inputs, scene, upstream = prepare(scope)
+    return _publish_prepared_isovist(scene_id, scope, inputs, scene, upstream,
+        samples_per_group=samples_per_group, tolerance_m=tolerance_m,
+        glass_exceptions=glass_exceptions, cache_dir=cache_dir if use_cache else None)
+
+
+def _publish_prepared_isovist(scene_id, scope, inputs, scene, upstream, *,
+                              samples_per_group, tolerance_m, glass_exceptions, cache_dir):
+    """Compute a prepared snapshot without acquiring or renewing its owner's confirmation."""
+    from .isovist_cache import run_cached_isovist
+
     # Only the authenticated scope and original group membership establish
     # identity. A user-facing scene label cannot certify a cached scope.
     groups = {group.id: tuple(group.member_refs) for group in scope.metric_scene.authored_groups}
@@ -719,7 +728,7 @@ def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
     visibility = Visibility(scene, glass_exceptions=glass_exceptions, tolerance_m=tolerance_m)
     result = run_cached_isovist(inputs, scene, visibility, free_space=upstream,
                                 samples_per_group=samples_per_group,
-                                cache_dir=cache_dir if use_cache else None)
+                                cache_dir=cache_dir)
     return CurrentIsovistRun(scene_id, scope, inputs, scene, result.raw_output,
                               result.contract, result.cache_hit)
 

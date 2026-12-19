@@ -7,6 +7,57 @@ import shapely
 import trimesh
 
 
+class _FaceBounds:
+    """Batch finite segment pruning against a hierarchy of padded world-space boxes."""
+
+    def __init__(self, lo, hi, tolerance):
+        """Pack nearby triangle boxes by spatial key without changing any vertex."""
+        centers = .5 * lo + .5 * hi
+        span = np.maximum(np.ptp(centers, axis=0), tolerance)
+        cells = ((centers - centers.min(axis=0)) / span * 1023).astype(np.uint32)
+        # Interleave the three coordinates for locality. Quantization affects
+        # only traversal order. Every parent encloses the full precision bounds.
+        keys = np.zeros(len(lo), dtype=np.uint32)
+        for bit in range(10):
+            for axis in range(3):
+                keys |= ((cells[:, axis] >> bit) & 1) << (3 * bit + axis)
+        self.order = np.argsort(keys, kind="stable")
+        left, right = lo[self.order] - tolerance, hi[self.order] + tolerance
+        self.levels = [(left, right)]
+        while len(left) > 1:
+            left = np.minimum.reduceat(left, np.arange(0, len(left), 4), axis=0)
+            right = np.maximum.reduceat(right, np.arange(0, len(right), 4), axis=0)
+            self.levels.append((left, right))
+
+    def query(self, origins, ends):
+        """Discard a box only when its three slab intervals have no common segment point."""
+        delta = ends - origins
+        ray, node = np.arange(len(origins)), np.zeros(len(origins), dtype=np.int64)
+        for lo, hi in reversed(self.levels[:-1]):
+            children = (4 * node[:, None] + np.arange(4)).ravel()
+            valid = children < len(lo)
+            node, ray = children[valid], np.repeat(ray, 4)[valid]
+            entry, exit_at = np.zeros(len(ray)), np.ones(len(ray))
+            for axis in range(3):
+                direction = delta[ray, axis]
+                a = lo[node, axis] - origins[ray, axis]
+                b = hi[node, axis] - origins[ray, axis]
+                parallel = direction == 0
+                # Parallel rays must lie inside this slab. Other axes still
+                # constrain the shared [0,1] parameter interval.
+                entry[parallel & ((a > 0) | (b < 0))] = np.inf
+                with np.errstate(over="ignore"):
+                    a = np.divide(a, direction, out=np.full_like(a, -np.inf), where=~parallel)
+                    b = np.divide(b, direction, out=np.full_like(b, np.inf), where=~parallel)
+                np.maximum(entry, np.minimum(a, b), out=entry)
+                np.minimum(exit_at, np.maximum(a, b), out=exit_at)
+            keep = entry <= exit_at
+            node, ray = node[keep], ray[keep]
+            if not len(ray):
+                break
+        return ray, self.order[node]
+
+
 def _optics(part, exceptions):
     """Resolve only exceptions that name this glass part, type or physical material."""
     # ASHRAE 189.1-2023 Addendum t §8.12(c) tests exterior views. A patterned
@@ -18,7 +69,7 @@ def _optics(part, exceptions):
 
 
 class Visibility:
-    """Use a planar index only for pruning, then test original 3D triangles in metres."""
+    """Prune by a planar index or a dense 3D hierarchy, then test the original metric triangles."""
 
     def __init__(self, scene, *, glass_exceptions=(), tolerance_m=1e-7):
         """Index each source triangle once, retaining local face indices for audit."""
@@ -68,9 +119,6 @@ class Visibility:
 
     def _hits(self, origins, ends):
         """Find candidate pairs and compute finite intersections with trimesh in float64."""
-        lines = shapely.linestrings(np.stack([origins[:,:2], ends[:,:2]], axis=1))
-        vertical = (origins[:,:2] == ends[:,:2]).all(axis=1)
-        lines[vertical] = shapely.points(origins[vertical,:2])
         if not len(self.faces) or not len(origins):
             return
         zmin, zmax = min(origins[:,2].min(),ends[:,2].min()), max(origins[:,2].max(),ends[:,2].max())
@@ -86,9 +134,18 @@ class Visibility:
                 zmin, zmax = min(zmin,self.band[0]), max(zmax,self.band[1])
             self.band = zmin,zmax
             self.active = np.flatnonzero((self.hi[:,2]>=zmin-self.tol)&(self.lo[:,2]<=zmax+self.tol))
-            self.index = shapely.STRtree(shapely.box(*(self.lo[self.active,:2]-self.tol).T,
-                                                  *(self.hi[self.active,:2]+self.tol).T))
-        ray, idx = self.index.query(lines, predicate='intersects')
+            if len(self.active) > 4096:
+                self.index = _FaceBounds(self.lo[self.active], self.hi[self.active], self.tol)
+            else:
+                self.index = shapely.STRtree(shapely.box(*(self.lo[self.active,:2]-self.tol).T,
+                                                       *(self.hi[self.active,:2]+self.tol).T))
+        if isinstance(self.index, _FaceBounds):
+            ray, idx = self.index.query(origins, ends)
+        else:
+            lines = shapely.linestrings(np.stack([origins[:,:2], ends[:,:2]], axis=1))
+            vertical = (origins[:,:2] == ends[:,:2]).all(axis=1)
+            lines[vertical] = shapely.points(origins[vertical,:2])
+            ray, idx = self.index.query(lines, predicate='intersects')
         face = self.active[idx]
         if not len(ray):
             return
@@ -281,12 +338,24 @@ class Visibility:
                       & (depths.max(axis=1) < nearest_target_depth - self.tol)]
         if not len(faces):
             return None
-        panels = shapely.polygons(project(self.faces[faces]))
-        mask = shapely.union_all(panels[shapely.is_valid(panels)])
         min_depth = np.min((self.faces[faces] - eye) @ direction)
-        if mask.contains(region.buffer(self.tol/min_depth)):
+        required = region.buffer(self.tol/min_depth)
+        projected = project(self.faces[faces])
+        lo, hi = projected.min(axis=1), projected.max(axis=1)
+        left, bottom, right, top = required.bounds
+        # Only triangles intersecting the required footprint can contribute.
+        # Reject impossible covers first to avoid unnecessary dense unions.
+        near = (hi[:, 0] >= left) & (lo[:, 0] <= right) & (hi[:, 1] >= bottom) & (lo[:, 1] <= top)
+        if (not near.any() or np.any(lo[near].min(axis=0) > [left, bottom])
+                or np.any(hi[near].max(axis=0) < [right, top])):
+            return None
+        faces = faces[near]
+        panels = shapely.polygons(projected[near])
+        valid = shapely.is_valid(panels)
+        mask = shapely.union_all(panels[valid])
+        if mask.contains(required):
             return {'status':'occluded','reason':'opaque_projection_cover_convex_hull',
-                    'cover':[self._ref(f) for f in faces]}
+                    'cover':[self._ref(f) for f in faces[valid]]}
         return None
 
     @staticmethod
@@ -407,13 +476,19 @@ class Visibility:
             members = self.scene.groups[g]
             complete = all(self.members[m] and m not in self.scene.missing for m in members)
             proof = None
+            proof_error = None
             if complete and blockers[g]:
                 # All faces of encountered parts may support a proof, including
                 # the other triangle of a panel hit away from its diagonal.
                 candidates = [f for i,p in enumerate(self.scene.parts)
                               if (p.source_id, p.part_id) in blockers[g] and self.optics[i] == "opaque"
                               for f in range(self.ranges[i],self.ranges[i+1])]
-                proof = self._cover(eye,self.targets[g],members,candidates)
+                try:
+                    proof = self._cover(eye,self.targets[g],members,candidates)
+                except shapely.errors.GEOSException as error:
+                    # A topology failure in this optional proof cannot erase
+                    # unrelated witnesses or turn sampled misses into certainty.
+                    proof_error = f'projection_cover_failed:{type(error).__name__}'
             target_bbox = self.faces[self.targets[g]].reshape(-1, 3)
             target_lo, target_hi = target_bbox.min(axis=0), target_bbox.max(axis=0)
             missing_target = self._missing_sources_affect(
@@ -429,6 +504,7 @@ class Visibility:
             reasons = list(dict.fromkeys(
                 [reason for sample in unknown_samples[g] for reason in sample['reasons']]
                 + (['missing_geometry'] if not complete or missing_target else [])
+                + ([proof_error] if proof_error else [])
             ))
             if not reasons:
                 reasons.append('no_positive_area_witness_or_cover')

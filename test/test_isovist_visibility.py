@@ -245,6 +245,46 @@ def test_group_requires_area_and_whole_occlusion_proof():
     assert relation(missing={'lost':'absent Analysis'})['status']=='unknown'
 
 
+def test_failure_to_union_projected_panels_affects_only_that_proof(monkeypatch):
+    """A kernel topology failure cannot prove full occlusion or abort other relations."""
+    import shapely
+
+    def fail_union(*args, **kwargs):
+        """Simulate a failed union on a dense projected panel."""
+        raise shapely.errors.GEOSException("TopologyException: Ring edge missing")
+
+    vis = query(panel('wall'), panel('rear', x=4), members=('rear',))
+    monkeypatch.setattr(shapely, 'union_all', fail_union)
+    failed = vis.groups([0, 0, 1.5], ['g'])['g']
+    assert failed['status'] == 'unknown'
+    assert 'projection_cover_failed:GEOSException' in failed['reasons']
+    assert failed['sample_blockers'][0]['source_id'] == 'wall'
+    assert vis.groups([3, 0, 1.5], ['g'])['g']['status'] == 'visible'
+
+
+def test_dense_world_bounds_match_exhaustive_finite_box_queries():
+    """Random translation, vertical, parallel and endpoint cases retain all box contacts."""
+    from features.isovist_visibility import _FaceBounds
+
+    rng = np.random.default_rng(576)
+    lo = rng.uniform(-8., 9., (4313, 3))
+    hi = lo + rng.uniform(0., 1., lo.shape)
+    lo[0], hi[0] = [0., 0., 0.], [1., 1., 0.]
+    starts = np.vstack([rng.uniform(-10., 10., (28, 3)), [0, 0, 1], [1, 1, -2], [1, 1, 0]])
+    ends = np.vstack([rng.uniform(-10., 10., (28, 3)), [0, 0, -1], [1, 1, 0], [1, 1, 0]])
+    rays, boxes = _FaceBounds(lo, hi, 1e-7).query(starts, ends)
+    for i, (start, end) in enumerate(zip(starts, ends)):
+        delta = end - start
+        moving = delta != 0
+        left = (lo[:, moving] - 1e-7 - start[moving]) / delta[moving]
+        right = (hi[:, moving] + 1e-7 - start[moving]) / delta[moving]
+        valid = np.all(np.maximum(start, end) >= lo - 1e-7, axis=1)
+        valid &= np.all(np.minimum(start, end) <= hi + 1e-7, axis=1)
+        if moving.any():
+            valid &= np.minimum(left, right).max(axis=1) <= np.maximum(left, right).min(axis=1)
+        np.testing.assert_array_equal(np.sort(boxes[rays == i]), np.flatnonzero(valid))
+
+
 def test_unknown_group_samples_keep_target_cause_and_source_identity():
     """A group-level unknown explains which sampled target rays lacked evidence."""
     uncertain = panel('uncertain-panel', optics='unknown', owner='source-optics')
