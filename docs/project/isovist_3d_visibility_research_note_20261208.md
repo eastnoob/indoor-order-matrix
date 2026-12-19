@@ -1287,7 +1287,7 @@ IFC 已能表达这种细分：`IfcMaterialConstituent` 表示对象中各自有
 - `features/neutral_scene_views.py::_source_optical_evidence` 只在对象级未分配材质引用全部给出相同透射率时返回单一值；这不能解析混合窗框和玻璃。
 - `features/geometry_views.py::occlusion_intersections` 目前对一个闭合网格做前向射线命中测试，返回“是否撞到”；它没有查询目标的有限线段边界、命中顺序、面身份或透射继续。因此不能直接拿来判墙窗后的视线。
 
-[§32](#isovist-computation) 选择 Open3D 提供批量求交，项目负责查询范围、命中身份及三态判断。现有 Pixi 环境含 IfcOpenShell 0.8.5 和 trimesh 5.1.0。曾对方盒执行 `mesh.ray.intersects_location()`，缺少可选 `rtree` 时抛出 `ModuleNotFoundError`。首版不同时引入两套求交依赖。`disable-opening-subtractions` 默认值已核为 `False`，正式运行仍应显式固定并核验窗洞 `Body`。
+[§32.3](#isovist-computation) 将 Open3D 列为批量求交候选。具体选择依据[§33 的同场实验](#isovist-library-review)，项目负责查询范围、命中身份及三态判断。现有 Pixi 环境含 IfcOpenShell 0.8.5 和 trimesh 5.1.0。曾对方盒执行 `mesh.ray.intersects_location()`，缺少可选 `rtree` 时抛出 `ModuleNotFoundError`。首版不同时引入两套求交依赖。`disable-opening-subtractions` 默认值已核为 `False`，正式运行仍应显式固定并核验窗洞 `Body`。
 
 ### 28.6 首轮验收情境与限制
 
