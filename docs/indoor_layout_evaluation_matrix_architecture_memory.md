@@ -2,14 +2,14 @@
 
 [BIM 标注笔记](superpowers/specs/2026-12-18-bim-ifc-minimal-tags-design.md)集中维护 IFC 原生表达和既有 OM 的使用范围。每项事实只维护一次。
 
-**[Isovist 通用原则 §30](project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** 先确认基本事实，常规情况免填，例外只改变对应部分。区分可省略的属性和影响结论的关键证据。默认规则留在分析侧，尚未实施。
+**[Isovist 通用原则 §30](project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** 先确认基本事实，常规情况免填，例外只改变对应部分。区分可省略的属性和影响结论的关键证据。规则已进入隔离 `.6f` 候选实现；核心算法面向任意可归一化来源，IFC 只是当前适配器和验证样例。缺失范围仅在身份、坐标系、放置和变换后坐标均可验证时局部化。隔离工作区已实现 `run_isovist_package`、同源缓存与回读。两类目标均保存已见和未决面积，分别核查通用算法与指定 IFC。见[实测与复跑](project/evidence/isovist-ifc-20261215.md)。
 
-**[家具几何 §31](project/isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes) 与 [首版决定 §32](project/isovist_3d_visibility_research_note_20261208.md#isovist-computation)。** 家具组作为目标与遮挡物共用成员三维 `Analysis` 替身。每件只入场一次。默认离地眼高 1.5 m，边缘自由格按域内面积计。[§33](project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review) 优先复核现成库。pysovist 网格查询使用 Open3D，两者不能互作独立验证。尚未实施。
+**[家具几何 §31](project/isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes) 与 [首版决定 §32](project/isovist_3d_visibility_research_note_20261208.md#isovist-computation)。** 家具组作为目标与遮挡物共用成员三维 `Analysis` 替身。每件只入场一次。默认离地眼高 1.5 m，边缘自由格按域内面积计。[§33](project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review) 优先复核现成库。pysovist 网格查询使用 Open3D，两者不能互作独立验证。当前采用 trimesh 双精度三角面查询，整组不可见需要严格在前的组外挡面覆盖证明。
 
-**2026-12-17 可选 IFC 外墙排除规则（用户提案，未实施）。**若 `IsExternal=TRUE` 或现有边界来源可靠地确认墙属于外部边界，则按本项目提案将其排除出 blocker 集合；属性不强制，缺失时只用边界来源绑定，不猜测。此规则可能让射线忽略真实不透明外墙，属于显式计算约定，不是 IFC 的透光语义。见[研究笔记 §27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)。
-**视域遮挡设计。** 通过 [§28](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-component-ray-tracing-20261217) 的有限三维线段识别交点。普通玻璃默认放行，分析侧清单排除妨碍直视的玻璃，不需要透射率。真实框架与实体按交点遮挡，无法区分框和玻璃时保留未知。现有网格缺少面与部件的绑定，Pixi 中 `trimesh` 的射线查询缺少 `rtree`，后端仍待验证。未实施。
+**2026-12-17 可选 IFC 外墙排除规则（隔离 `.6f` IFC 适配器已实现，已接入视域包）。**若 `IsExternal=TRUE` 或现有边界来源可靠地确认墙属于外部边界，则按本项目提案将其排除出 blocker 集合；属性不强制，缺失时只用边界来源绑定，不猜测。此规则可能让射线忽略真实不透明外墙，属于显式计算约定，不是 IFC 的透光语义。见[研究笔记 §27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)。
+**视域遮挡设计。** 通过 [§28](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-component-ray-tracing-20261217) 的有限三维线段识别交点。普通玻璃默认放行，分析侧清单排除妨碍直视的玻璃，不需要透射率。真实框架与实体按交点遮挡，无法区分框和玻璃时保留未知。真实模型中缺失的墙分类与未拆分的窗框玻璃仍可能使联系未决。
 **2026-12-17 `A`–`C` 端墙判例：**对未被外墙规则排除的 blocker，明确可直视的玻璃命中后继续查询；低墙按有限视线的实际高度交点判断。用户提出的外墙排除优先于这些物理命中规则，见[§24、§27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)。
-**2026-12-17 视域边界澄清。**[§23、§25、§27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)：分析域轮廓和虚拟补线不是 blocker；最新外墙排除规则是用户提案并覆盖 §25 的物理基线，允许路径出域再入域。输出须注明外墙排除约定，规则未实施。
+**2026-12-17 视域边界澄清。**[§23、§25、§27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)：分析域轮廓和虚拟补线不是 blocker；隔离 `.6f` IFC 适配器已实现用户提出的外墙排除选择，允许路径出域再入域。输出须注明外墙排除约定。指定 IFC 只验证该模型。主目录集成与用户审阅另计。
 
 **视域站位设计。** 按 [§21](project/isovist_3d_visibility_research_note_20261208.md#isovist-free-value-input-20261215) 仅使用基础自由空间，默认不受可供区影响。预留的上游权重接口仅在用户明确要求时启用。[§22](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-occlusion-20261215) 记录指定模型的门窗与吧台探查。
 
