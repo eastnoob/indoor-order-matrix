@@ -13,6 +13,7 @@ if "." in (__package__ or ""):
     from ..features.field_core import EvidencePackageOutput, FieldQuery
     from ..features.field_core import fingerprint_evidence_dependency
     from ..features.isovist_inputs import IsovistCell, build_isovist_inputs, cell_bounds
+    from ..features.analysis_requests import cell_center
     from ..features.package_analysis_context import resolve_package_analysis_context
 else:
     from features import analysis_requests as requests, free_space_evidence_package as package
@@ -20,6 +21,7 @@ else:
     from features.field_core import EvidencePackageOutput, FieldQuery
     from features.field_core import fingerprint_evidence_dependency
     from features.isovist_inputs import IsovistCell, build_isovist_inputs, cell_bounds
+    from features.analysis_requests import cell_center
     from features.package_analysis_context import resolve_package_analysis_context
 
 
@@ -96,6 +98,11 @@ def _samples(raw, source, document, scene, request, scope):
         locator = data["cell_locator"]
         row, column = divmod(index, request.sampling.n_cols)
         support, provenance = sample["support"], sample["provenance"]
+        bounds = cell_bounds(request.sampling, row, column)
+        occupancy_sample = {"mode": request.occupancy_mode}
+        if request.occupancy_mode == "cell_center":
+            occupancy_sample["point"] = cell_center(
+                request.sampling.origin, request.sampling.spacing, row, column)
         if (any(type(locator[name]) is not int for name in ("cell_index", "row", "column"))
                 or (locator["row"], locator["column"], locator["cell_index"]) != (row, column, index)
                 or data["physical_occupancy"] is not sample["value"]
@@ -107,7 +114,8 @@ def _samples(raw, source, document, scene, request, scope):
                 or provenance.get("plane") not in planes or provenance.get("frame") != query.frame):
             raise ValueError("free-space sample differs from the current source or plane")
         if (not support or support["target"] != (row, column)
-                or support["cell_bounds"] != cell_bounds(request.sampling, row, column)
+                or support["cell_bounds"] != bounds
+                or support.get("occupancy_sample") != occupancy_sample
                 or support["lattice"] != saved["sampling"] or support["frame"] != query.frame
                 or support["plane"] not in planes or support["height_band"] != query.height_band
                 or support["geometry_query"] != saved["geometry_query"]):
@@ -143,14 +151,16 @@ def isovist_inputs_from_free_space(scope, free_space, *, request, analysis_conte
     return _verified_inputs(scope, scene, free_space, request, analysis_context, floor_offset_m, eye_height_m)
 
 
-def current_isovist_free_space(scope, *, sampling, floor_offset_m, eye_height_m, support_binding=None):
-    """Run the existing physical occupancy producer on this exact confirmed capture."""
+def current_isovist_free_space(scope, *, sampling, floor_offset_m, eye_height_m,
+                               observation_sampling_mode="cell_center", support_binding=None):
+    """Run the shared occupancy producer with the selected observation support rule."""
     from .blender_analysis_session import _prepare_live_analysis
     from .free_space_evidence_package import run_free_space_package
 
     scene = free_space_scene(scope)
     request = requests.AnalysisRequest("isovist-free-space", scene.context.analysis_plane,
-                                       scope.analysis_domain, sampling)
+                                       scope.analysis_domain, sampling,
+                                       occupancy_mode=observation_sampling_mode)
     if support_binding is not None:
         # The live adapter verifies the selected floor against the unmodified
         # capture, then scopes out only that floor in the occupancy request.
@@ -177,4 +187,5 @@ def _verified_inputs(scope, scene, free_space, request, analysis_context, floor_
         sampling=request.sampling, domain=shape(scope.scope_polygon), plane=request.plane,
         group_ids=scope.admitted_group_ids, scope_fingerprint=scope.content_fingerprint,
         result_ref=source.provenance["result_ref"], floor_offset_m=floor_offset_m, eye_height_m=eye_height_m,
-        source_scope_identity=source_scope_identity, world_frame_identity=world_frame_identity)
+        source_scope_identity=source_scope_identity, world_frame_identity=world_frame_identity,
+        observation_sampling_mode=request.occupancy_mode)

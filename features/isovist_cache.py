@@ -44,7 +44,8 @@ def _contract(input_manifest, scene_manifest, recipe, upstream_summary, dependen
     addresses = {(ref.target_identity, ref.channel) for ref in dependency.channels}
     selected = tuple(item for item in dependency.source_output.outputs
                      if (item.target["identity"], item.channel) in addresses)
-    query = {key: input_manifest[key] for key in ("sampling", "floor_offset_m", "eye_height_m")}
+    query = {key: input_manifest[key] for key in (
+        "sampling", "floor_offset_m", "eye_height_m", "observation_sampling_mode")}
     actual = {
         "scene": {key: input_manifest.get(key) for key in (
             "scene_id", "scope_fingerprint", "source_scope_identity", "world_frame_identity", "group_ids")},
@@ -131,7 +132,8 @@ def _verify_reading(relations, item):
     """Compute one saved reading directly from observer areas and relation indices."""
     cells, pieces = relations["cells"], relations["pieces"]
     known = fsum(cell["area_m2"] for cell in cells if cell["value"] is True)
-    unknown = fsum(cell["area_m2"] for cell in cells if cell["value"] is None)
+    unknown = fsum(cell["area_m2"] for cell in cells
+                   if cell["value"] is None and cell["raw_status"] != "outside")
     denominator = None if unknown else known
     key = item.target["id"]
     if item.target["kind"] == "furniture_group":

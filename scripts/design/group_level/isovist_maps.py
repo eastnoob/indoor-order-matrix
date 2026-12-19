@@ -16,7 +16,7 @@ from shapely.plotting import patch_from_polygon
 
 
 INK, MUTED, PAPER = "#163041", "#506978", "#f9faf8"
-MASS, PENDING, BLANK = "#b6c4cb", "#e8a156", "#dfd7e8"
+MASS, PENDING, OUTSIDE, BLANK = "#b6c4cb", "#e8a156", "#d5dde1", "#dfd7e8"
 RAY_COLORS = {"visible": "#007764", "occluded": "#bb3c24", "unknown": "#955600"}
 COVERAGE = LinearSegmentedColormap.from_list(
     "coverage", ["#252958", "#2f5486", "#257d97", "#27a598", "#8bcc81", "#f5e779"])
@@ -71,8 +71,11 @@ def _sheet(number, title, inputs, scene):
     FigureCanvasAgg(page)
     page.text(.055, .946, f"0{number}    /    DIRECT SIGHT", color="#097267", weight="bold", size=11)
     page.text(.055, .892, title, color=INK, weight="bold", size=26)
+    area_label = ("Representative center-sample weight"
+                  if inputs.observation_sampling_mode == "cell_center"
+                  else "Confirmed free area")
     details = (f"Grid  {inputs.sampling.spacing:g} m      Eye height  {inputs.eye_height_m:g} m      "
-               f"Known free area  {inputs.known_area_m2:,.2f} m²      "
+               f"{area_label}  {inputs.known_area_m2:,.2f} m²      "
                f"Unknown eligibility  {inputs.unknown_area_m2:,.2f} m²")
     if inputs.conditions:
         details += "      Conditional free-space evidence"
@@ -101,7 +104,7 @@ def _plan(page, rect, domain, bounds, inputs, values=None, bound=None):
     image = np.zeros((grid.n_rows, grid.n_cols, 4))
     for cell in inputs.cells:
         if cell.value is None:
-            color = PENDING
+            color = OUTSIDE if cell.raw_status == "outside" else PENDING
         elif not cell.value:
             color = MASS if values is not None else "#dbe3e6"
         elif values is None:
@@ -237,6 +240,7 @@ def render_isovist_maps(output_dir, scope, inputs, scene, raw_output):
                    lower=field["groups"][key]["lower"], upper=field["groups"][key]["upper"])
               for i, key in enumerate(inputs.group_ids, 1)]
     cells = [dict(id=c.target_id, row=c.row, column=c.column, eligible=c.value,
+                  raw_status=c.raw_status,
                   lower=field["cells"].get(c.target_id, {}).get("lower"),
                   upper=field["cells"].get(c.target_id, {}).get("upper")) for c in inputs.cells]
     rays = _examples(raw["relations"], inputs.plane)

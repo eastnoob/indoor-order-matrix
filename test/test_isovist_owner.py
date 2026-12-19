@@ -79,6 +79,21 @@ def test_same_scope_full_model_and_exact_free_space(observed):
     assert inputs.group_ids == (admitted,)
     assert scene.groups == {admitted: (observation.capture.records[1]["id"],)}
     assert {part.source_id for part in scene.parts} == {row["id"] for row in observation.capture.records[1:]}
+    assert inputs.observation_sampling_mode == "cell_center"
+
+
+def test_free_component_mode_is_explicit_and_reuses_the_same_current_scope(observed):
+    """The fallback changes the Free Space rule and eye support under the same owner."""
+    owner, _ = observed
+    scope = revalidate_entry_owner(owner)
+    center, _, center_free = owner.prepare_isovist_inputs(scope)
+    fallback, _, fallback_free = owner.prepare_isovist_inputs(
+        scope, observation_sampling_mode="free_component")
+
+    assert center.observation_sampling_mode == "cell_center"
+    assert fallback.observation_sampling_mode == "free_component"
+    assert fallback.result_ref != center.result_ref
+    assert fallback_free != center_free
 
 
 def test_isovist_owner_requires_current_bound_model():
@@ -99,8 +114,12 @@ def test_public_entry_revalidates_and_replays_both_current_targets(observed, tmp
     cold = run_isovist_package(**options)
     warm = run_isovist_package(**options)
     disabled = run_isovist_package(**options, use_cache=False)
+    fallback = run_isovist_package(**options, observation_sampling_mode="free_component")
     assert not cold.cache_hit and warm.cache_hit and not disabled.cache_hit
     assert cold.raw_output == warm.raw_output == disabled.raw_output
+    assert not fallback.cache_hit
+    assert fallback.inputs.observation_sampling_mode == "free_component"
+    assert fallback.contract["package_identity"] != cold.contract["package_identity"]
     path = tmp_path / "raw.json"
     digest = save_isovist_output(path, cold)
     replay = read_saved_isovist(path, expected_sha256=digest, cached_contract=cold.contract,

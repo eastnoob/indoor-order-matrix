@@ -6,9 +6,10 @@ from math import fsum, isclose, isfinite
 
 from shapely import point_on_surface
 from shapely.errors import GEOSException
-from shapely.geometry import Polygon, box
+from shapely.geometry import Point, Polygon, box
+from shapely.geometry.base import BaseGeometry
 
-from .analysis_requests import GridSampling
+from .analysis_requests import GridSampling, cell_center
 from .field_core import FieldStatus, _freeze
 from .scene_contract import AnalysisPlane, _number
 
@@ -19,7 +20,7 @@ class IsovistPiece:
 
     piece_id: str
     target_id: str
-    polygon: Polygon
+    polygon: BaseGeometry
     xy: tuple[float, float] | None
     eye_xyz: tuple[float, float, float] | None
     reason: str | None
@@ -64,6 +65,7 @@ class IsovistInputs:
     result_ref: Mapping | None
     source_scope_identity: str | None = None
     world_frame_identity: str | None = None
+    observation_sampling_mode: str = "cell_center"
 
     @property
     def pieces(self) -> tuple[IsovistPiece, ...]:
@@ -78,7 +80,8 @@ class IsovistInputs:
     @property
     def unknown_area_m2(self) -> float:
         """Report the area that prevents normalization when eligibility is unresolved."""
-        return fsum(cell.area_m2 for cell in self.cells if cell.value is None)
+        return fsum(cell.area_m2 for cell in self.cells
+                    if cell.value is None and cell.raw_status != FieldStatus.OUTSIDE.value)
 
     @property
     def conditions(self) -> tuple[str, ...]:
@@ -103,12 +106,15 @@ def _polygons(geometry):
             yield from _polygons(part)
 
 
-def _piece(target_id, index, polygon, center, plane, height):
+def _piece(target_id, index, polygon, center, plane, height, *, strict_center=False):
     """Require a strict interior witness before transforming plane coordinates to world metres."""
     piece_id = f"{target_id}:piece:{index}"
     try:
-        point = center if polygon.contains(center) else point_on_surface(polygon)
-        xy = (point.x, point.y) if polygon.contains(point) else None
+        if polygon.contains(center):
+            point = center
+        else:
+            point = None if strict_center else point_on_surface(polygon)
+        xy = (point.x, point.y) if point is not None and polygon.contains(point) else None
     except GEOSException:
         xy = None
     if xy is None or height is None:
@@ -124,11 +130,14 @@ def _piece(target_id, index, polygon, center, plane, height):
 
 def build_isovist_inputs(*, cells, sampling, domain, plane, group_ids, floor_offset_m=None,
                          eye_height_m=1.5, scope_fingerprint=None, result_ref=None,
-                         source_scope_identity=None, world_frame_identity=None) -> IsovistInputs:
+                         source_scope_identity=None, world_frame_identity=None,
+                         observation_sampling_mode="cell_center") -> IsovistInputs:
     """Clip a complete lattice to a confirmed polygon in its declared local plane."""
     if not isinstance(plane, AnalysisPlane) or not isinstance(sampling, GridSampling):
         raise TypeError("a typed analysis plane and lattice are required")
     eye_height_m = _number(eye_height_m, "eye height", positive=True)
+    if observation_sampling_mode not in {"cell_center", "free_component"}:
+        raise ValueError("observation_sampling_mode must be cell_center or free_component")
     for name, value in (("source_scope_identity", source_scope_identity),
                         ("world_frame_identity", world_frame_identity)):
         if value is not None and (not isinstance(value, str) or not value.strip()):
@@ -162,18 +171,30 @@ def build_isovist_inputs(*, cells, sampling, domain, plane, group_ids, floor_off
         clipped = square.intersection(domain)
         area = clipped.area
         # A length tolerance must never erase a small positive-area fragment.
+        center = Point(*cell_center(sampling.origin, sampling.spacing, row, column))
+        center_inside = domain.contains(center)
+        outside_status_invalid = (
+            (area == 0) != (status is FieldStatus.OUTSIDE)
+            if observation_sampling_mode == "free_component"
+            else (status is FieldStatus.OUTSIDE) != (area == 0 or not center_inside)
+        )
         if (not isclose(area, _number(cell.area_m2, "domain intersection area"), rel_tol=1e-10)
-                or (area == 0) != (status is FieldStatus.OUTSIDE)):
+                or outside_status_invalid):
             raise ValueError("cell area or outside status differs from the confirmed domain")
         if not area:
             continue
         pieces = ()
         if cell.value is True:
-            center = square.centroid
-            parts = sorted(_polygons(clipped), key=lambda p: p.bounds)
-            pieces = tuple(_piece(cell.target_id, i, part, center, plane, height) for i, part in enumerate(parts))
+            if observation_sampling_mode == "cell_center":
+                pieces = (_piece(cell.target_id, 0, clipped, center, plane, height, strict_center=True),)
+            else:
+                parts = sorted(_polygons(clipped), key=lambda p: p.bounds)
+                pieces = tuple(_piece(cell.target_id, i, part, center, plane, height) for i, part in enumerate(parts))
         result.append(replace(cell, area_m2=area, pieces=pieces, source_ids=tuple(cell.source_ids)))
     if not isclose(fsum(cell.area_m2 for cell in result), domain.area, rel_tol=1e-10):
         raise ValueError("lattice does not cover the confirmed domain")
-    return IsovistInputs(tuple(result), group_ids, plane, sampling, floor_offset_m, eye_height_m,
-                         scope_fingerprint, _freeze(result_ref), source_scope_identity, world_frame_identity)
+    return IsovistInputs(
+        tuple(result), group_ids, plane, sampling, floor_offset_m, eye_height_m,
+        scope_fingerprint, _freeze(result_ref), source_scope_identity, world_frame_identity,
+        observation_sampling_mode,
+    )

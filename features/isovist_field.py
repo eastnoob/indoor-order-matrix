@@ -79,6 +79,7 @@ def relation_context(inputs, samples_per_group):
              for c in inputs.cells]
     return dict(cells=cells, pieces=stations, group_ids=list(inputs.group_ids),
                 samples_per_group=samples_per_group, plane=_json_value(inputs.plane),
+                observation_sampling_mode=inputs.observation_sampling_mode,
                 result_ref=_json_value(inputs.result_ref), conditions=list(inputs.conditions),
                 known_area_m2=inputs.known_area_m2, unknown_area_m2=inputs.unknown_area_m2)
 

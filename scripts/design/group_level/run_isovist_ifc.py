@@ -26,9 +26,10 @@ class _InventoryOwner:
         """Use the underlying owner on every call, including a warm replay."""
         return self.owner.revalidate_current_scope()
 
-    def prepare_isovist_inputs(self, scope):
+    def prepare_isovist_inputs(self, scope, *, observation_sampling_mode="cell_center"):
         """Restrict a model-only claim to the query hull after full source accounting."""
-        inputs, scene, free = self.owner.prepare_isovist_inputs(scope)
+        inputs, scene, free = self.owner.prepare_isovist_inputs(
+            scope, observation_sampling_mode=observation_sampling_mode)
         return self._with_inventory_coverage(inputs, scene, free)
 
     def _with_inventory_coverage(self, inputs, scene, free):
@@ -67,7 +68,8 @@ class _InventoryOwner:
         return inputs, replace(scene, coverage=proof), free
 
 
-def run(owner, receipt, out, *, spacing_m, samples, refine=False, model_coverage=False):
+def run(owner, receipt, out, *, spacing_m, samples, refine=False, model_coverage=False,
+        observation_sampling_mode="cell_center"):
     """Vary sampling factors separately and retain the original current scope."""
     out = Path(out)
     cases = [("base", spacing_m, samples)]
@@ -84,7 +86,8 @@ def run(owner, receipt, out, *, spacing_m, samples, refine=False, model_coverage
         start = perf_counter()
         print("Starting current package", name, spacing, budget, flush=True)
         result = run_isovist_package(scene_id=receipt["source"]["sha256"], current_owner=current,
-                                      samples_per_group=budget, cache_dir=folder / "cache")
+                                      samples_per_group=budget, cache_dir=folder / "cache",
+                                      observation_sampling_mode=observation_sampling_mode)
         print("Calculated", name, len(result.inputs.pieces), perf_counter() - start, flush=True)
         from scripts.design.group_level.isovist_run_receipt import publish
         summaries[name] = publish(folder, result, spacing, budget, perf_counter() - start)
@@ -106,8 +109,12 @@ def main():
     parser.add_argument("--refine", action="store_true")
     parser.add_argument("--model-coverage", action="store_true",
                         help="Audit every physical product before declaring file-only scene coverage.")
+    parser.add_argument("--observation-sampling-mode",
+                        choices=("cell_center", "free_component"), default="cell_center",
+                        help="Choose the default center sample or the conservative free-component fallback.")
     options = vars(parser.parse_args())
-    run_options = {key: options.pop(key) for key in ("samples", "refine", "model_coverage")}
+    run_options = {key: options.pop(key) for key in (
+        "samples", "refine", "model_coverage", "observation_sampling_mode")}
     owner, receipt = prepare_native_owner(**options)
     run(owner, receipt, options["output"], spacing_m=options["spacing_m"], **run_options)
 

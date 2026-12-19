@@ -54,8 +54,12 @@ pixi run python -B -m scripts.design.group_level.run_isovist_ifc `
   --authority $sightReceipt.intent_authority --support-authority $sightReceipt.support_authority `
   --support-slab-id '2mbfCNlr9T48ZweNBN3dyn' --eye-height-m 1.5 `
   --capture-receipt $sightReceipt.capture_receipt --capture-sha256 $sightReceipt.capture_sha256 `
-  --spacing-m 0.5 --samples 64 --model-coverage --output outputs/design/isovist_ifc/replay01
+  --spacing-m 0.5 --samples 64 --observation-sampling-mode free_component `
+  --model-coverage --output outputs/design/isovist_ifc/replay01
 ```
+
+该历史主图使用 `free_component` 以保持与原报告的连通片面积语义；公共入口默认使用
+`cell_center`，新运行若不指定模式会得到格心代表权重结果。
 
 首轮 `/2` 在组遮挡投影求并时发生 `GEOSException`，未交付结果。`/3` 对该失败保留局部未决，增加密集场景三维筛选。本次成功运行在两个 Pixi 进程中分步执行。每档网格各重新确认一次，1 m 逐步组装已核验自由空间和场景，0.5 m 通过 owner 的准备方法组装。随后复用同档已准备快照，调用公共入口同一内部发布函数 `_publish_prepared_isovist` 和 `publish`，各预算均冷算。其间核查原生模型、当前快照和文件。以上命令用于重新执行公共入口，五个案例没有分别从头启动 CLI。不同执行方式的合同与结果一致性另用测试核对。
 

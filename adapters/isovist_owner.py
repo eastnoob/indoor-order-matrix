@@ -24,12 +24,13 @@ def _verify_source(scope, model, capture):
     return expected
 
 
-def assemble_isovist_inputs(scope, observation):
+def assemble_isovist_inputs(scope, observation, *, observation_sampling_mode="cell_center"):
     """Use full-model geometry for blocking and the exact admitted originals for targets."""
     source = observation.isovist
     expected = _verify_source(scope, source.model, observation.capture)
     inputs, free_space = current_isovist_free_space(scope, sampling=source.sampling,
         floor_offset_m=source.floor_offset_m, eye_height_m=source.eye_height_m,
+        observation_sampling_mode=observation_sampling_mode,
         support_binding=source.support_binding)
     groups = {group.id: group.member_refs for group in scope.metric_scene.authored_groups}
     scene = build_isovist_scene(source.model, groups, wall_external=source.wall_external,

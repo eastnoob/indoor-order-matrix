@@ -73,8 +73,19 @@ def publish(folder, result, spacing, budget, elapsed):
     summary = dict(
         output_identity=output.output_identity, scope=inputs.scope_fingerprint, spacing_m=spacing,
         samples_per_group=budget, eye_height_m=inputs.eye_height_m, cache_hit=result.cache_hit,
-        free_area_m2=inputs.known_area_m2, unknown_area_m2=inputs.unknown_area_m2,
+        area_semantics=("cell_center_representative_weight"
+                        if inputs.observation_sampling_mode == "cell_center"
+                        else "free_component_area"),
+        observer_weight_m2=inputs.known_area_m2,
+        free_area_m2=inputs.known_area_m2,
+        free_area_semantics=("representative_cell_weight"
+                             if inputs.observation_sampling_mode == "cell_center"
+                             else "confirmed_free_component_area"),
+        unknown_area_m2=inputs.unknown_area_m2,
         occupied_area_m2=fsum(c.area_m2 for c in inputs.cells if c.value is False),
+        occupied_area_semantics=("representative_cell_weight"
+                                 if inputs.observation_sampling_mode == "cell_center"
+                                 else "confirmed_occupied_cell_area"),
         observer_pieces=len(inputs.pieces), cells_in_domain=len(inputs.cells),
         original_groups=len(result.scope.original_scene.authored_groups),
         original_members=len({m for g in result.scope.original_scene.authored_groups for m in g.member_refs}),

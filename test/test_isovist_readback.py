@@ -23,16 +23,22 @@ from ..features.scene_contract import AnalysisPlane
 from .test_isovist_evidence_package import _upstream_free_space_output
 
 
-def _bundle(*, height=1.5, floor=0, group=True, occupied=False):
+def _bundle(*, height=1.5, floor=0, group=True, occupied=False,
+            observation_sampling_mode="free_component"):
     """Clip two cells to unequal areas and reuse one identifier across both target kinds."""
     plane = AnalysisPlane("level", (0, 0, 0), ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    domain = (box(0, 0, 6, 3) if observation_sampling_mode == "cell_center"
+              else box(2, 0, 6, 1))
+    first_area = 9 if observation_sampling_mode == "cell_center" else 1
+    second_area = 9 if observation_sampling_mode == "cell_center" else 3
     inputs = build_isovist_inputs(
-        cells=(IsovistCell("shared", 0, 0, not occupied, "established", 1),
-               IsovistCell("other", 0, 1, not occupied, "established", 3)),
-        sampling=GridSampling((0, 0), 3, 1, 2), domain=box(2, 0, 6, 1), plane=plane,
+        cells=(IsovistCell("shared", 0, 0, not occupied, "established", first_area),
+               IsovistCell("other", 0, 1, not occupied, "established", second_area)),
+        sampling=GridSampling((0, 0), 3, 1, 2), domain=domain, plane=plane,
         group_ids=("shared",) if group else (), floor_offset_m=floor, eye_height_m=height,
         scope_fingerprint="neutral:domain", result_ref={"result_id": "neutral:free"},
         source_scope_identity="synthetic:source", world_frame_identity="synthetic:frame",
+        observation_sampling_mode=observation_sampling_mode,
     )
     panel = np.array([[[3., -2., 0.], [3., 3., 0.], [3., 3., 3.]],
                       [[3., -2., 0.], [3., 3., 3.], [3., -2., 3.]]])
@@ -53,6 +59,35 @@ def _run(bundle, cache_dir=None, *, samples=2, **visibility_options):
     inputs, scene, upstream = bundle
     return run_cached_isovist(inputs, scene, Visibility(scene, **visibility_options),
                               free_space=upstream, samples_per_group=samples, cache_dir=cache_dir)
+
+
+def _outside_center_bundle():
+    """Create a clipped center-mode domain with one auditable outside sample."""
+    plane = AnalysisPlane("level", (0, 0, 0), ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    sampling = GridSampling((0, 0), 3, 1, 2)
+    inputs = build_isovist_inputs(
+        cells=(
+            IsovistCell("shared", 0, 0, True, "established", 9),
+            IsovistCell("edge", 0, 1, None, "outside", 3.6),
+        ),
+        sampling=sampling, domain=box(0, 0, 4.2, 3), plane=plane,
+        group_ids=("shared",), floor_offset_m=0, eye_height_m=1.5,
+        scope_fingerprint="neutral:domain", result_ref={"result_id": "neutral:free"},
+        source_scope_identity="synthetic:source", world_frame_identity="synthetic:frame",
+        observation_sampling_mode="cell_center",
+    )
+    panel = np.array([[[3., -2., 0.], [3., 3., 0.], [3., 3., 3.]],
+                      [[3., -2., 0.], [3., 3., 3.], [3., -2., 3.]]])
+    scene = IsovistScene(
+        parts=(Part("divider", "pane", panel, "glass", material_ids=("pattern",)),
+               Part("chair", "back", panel - [2., 0., 0.], "opaque")),
+        groups={"shared": ("chair",)},
+        source_scope_identity=inputs.source_scope_identity,
+        world_frame_identity=inputs.world_frame_identity,
+        coverage=SceneCoverageDeclaration(((0., -3., -1.), (7., 4., 4.)),
+                                          "enumerated neutral surfaces", ("ledger",)),
+    )
+    return inputs, scene, _upstream_free_space_output(inputs)
 
 
 def test_matching_cell_ids_do_not_override_a_different_floor(tmp_path):
@@ -110,6 +145,38 @@ def test_cache_tracks_independent_geometry_policy_sampling_and_support_changes(t
     readings = {item.target["id"]: item.observation["value"] for item in changed[-1].raw_output.outputs
                 if item.target["kind"] == "free_space_cell"}
     assert readings == {"shared": 0.25, "other": 0.75}
+
+
+def test_cache_separates_center_and_free_component_sampling_modes(tmp_path):
+    """The selected occupancy and observer-sampling rule is part of cache identity."""
+    center_bundle = _bundle(observation_sampling_mode="cell_center", floor=0)
+    component_bundle = _bundle(observation_sampling_mode="free_component", floor=0)
+    center = _run(center_bundle, tmp_path)
+    component = _run(component_bundle, tmp_path)
+    center_warm = _run(center_bundle, tmp_path)
+    component_warm = _run(component_bundle, tmp_path)
+
+    assert not center.cache_hit and not component.cache_hit
+    assert center.contract["package_identity"] != component.contract["package_identity"]
+    assert center_warm.cache_hit and component_warm.cache_hit
+
+
+def test_center_outside_cell_does_not_break_saved_readback_denominator(tmp_path):
+    """A clipped outside center remains excluded from unknown-area normalization."""
+    bundle = _outside_center_bundle()
+    result = _run(bundle, tmp_path)
+    path = tmp_path / "outside-isovist.json"
+    digest = save_isovist_output(path, result)
+
+    replay = read_saved_isovist(
+        path, expected_sha256=digest, cached_contract=result.contract, current=result,
+        cell_id="shared", group_id="shared",
+    )
+
+    outside = next(item for item in result.raw_output.outputs if item.target["id"] == "edge")
+    assert outside.status is FieldResultStatus.NOT_EVALUATED
+    assert outside.observation["eligibility"]["raw_status"] == "outside"
+    assert bundle[0].unknown_area_m2 == 0
 
 
 def test_warm_lookup_rechecks_exact_upstream_observations_and_plane(tmp_path):

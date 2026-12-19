@@ -40,11 +40,11 @@ from .isovist_visibility import Visibility
 
 PACKAGE_ID = "isovist"
 OUTPUT_FUNCTION_ID = "direct_sight_coverage"
-OUTPUT_FUNCTION_VERSION = "isovist-direct-sight-coverage/2"
+OUTPUT_FUNCTION_VERSION = "isovist-direct-sight-coverage/3"
 SOURCE_CHANNEL = "sight_relations"
 OUTPUT_CHANNEL = "direct_sight_coverage"
-SCHEMA_VERSION = "isovist-evidence-package/2"
-ALGORITHM_VERSION = "area-weighted-direct-sight-coverage/3"
+SCHEMA_VERSION = "isovist-evidence-package/3"
+ALGORITHM_VERSION = "area-weighted-direct-sight-coverage/4"
 
 _SCALE = EvidenceOutputScale(
     meaning=("Area-weighted share of eligible free-space observer support with a confirmed direct sight relation to the target"),
@@ -98,6 +98,8 @@ def _validate_bundle(inputs: IsovistInputs, scene: IsovistScene, visibility: Vis
         raise ValueError("visibility must have been built from the supplied scene")
     if not isinstance(inputs.plane, AnalysisPlane) or not isinstance(inputs.sampling, GridSampling):
         raise TypeError("inputs must carry a typed analysis plane and grid sampling")
+    if inputs.observation_sampling_mode not in {"cell_center", "free_component"}:
+        raise ValueError("unsupported observation sampling mode")
     for name, value in (
         ("source_scope_identity", inputs.source_scope_identity),
         ("world_frame_identity", inputs.world_frame_identity),
@@ -245,6 +247,7 @@ def _input_manifest(inputs: IsovistInputs) -> dict[str, Any]:
         "world_frame_identity": inputs.world_frame_identity,
         "plane": _plain(inputs.plane),
         "sampling": _plain(inputs.sampling),
+        "observation_sampling_mode": inputs.observation_sampling_mode,
         "floor_offset_m": inputs.floor_offset_m,
         "eye_height_m": float(inputs.eye_height_m),
         "cells": cells,
@@ -549,6 +552,15 @@ def _output_records(source_envelopes: tuple[FieldResultEnvelope, ...]):
                 "area_m2": cell["area_m2"],
             }
             explanation = "The occupied location has zero observer eligibility in the supplied free-space field."
+        elif cell["raw_status"] == "outside":
+            status = FieldResultStatus.NOT_EVALUATED
+            observation = {
+                "value": None,
+                "eligibility": {"value": False, "raw_status": cell["raw_status"]},
+                "reason": "cell_center_outside_confirmed_observation_domain",
+                "area_m2": cell["area_m2"],
+            }
+            explanation = "The cell intersects the domain, but its representative center lies outside it."
         elif cell["value"] is None:
             status = FieldResultStatus.AMBIGUOUS
             observation = {
@@ -694,6 +706,7 @@ class CurrentIsovistRun:
 
 
 def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
+                        observation_sampling_mode="cell_center",
                         tolerance_m=1e-7, glass_exceptions=(), cache_dir=None, use_cache=True):
     """Revalidate the owner even on a cache hit, then publish both target kinds together."""
     from .current_scope_entry import revalidate_entry_owner
@@ -702,11 +715,13 @@ def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
         raise ValueError("scene_id must be a nonempty display label")
     if type(use_cache) is not bool:
         raise TypeError("use_cache must be boolean")
+    if observation_sampling_mode not in {"cell_center", "free_component"}:
+        raise ValueError("observation_sampling_mode must be cell_center or free_component")
     scope = revalidate_entry_owner(current_owner)
     prepare = getattr(current_owner, "prepare_isovist_inputs", None)
     if not callable(prepare):
         raise TypeError("current owner must implement prepare_isovist_inputs(scope)")
-    inputs, scene, upstream = prepare(scope)
+    inputs, scene, upstream = prepare(scope, observation_sampling_mode=observation_sampling_mode)
     return _publish_prepared_isovist(scene_id, scope, inputs, scene, upstream,
         samples_per_group=samples_per_group, tolerance_m=tolerance_m,
         glass_exceptions=glass_exceptions, cache_dir=cache_dir if use_cache else None)

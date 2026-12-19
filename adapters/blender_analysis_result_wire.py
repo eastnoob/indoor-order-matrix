@@ -14,7 +14,7 @@ from types import MappingProxyType
 
 SCHEMA_VERSION = "blender-analysis-result/1"
 ALGORITHM_VERSION = "blender-analysis-compact/1"
-REQUEST_VERSION = "planar-analysis-request/2"
+REQUEST_VERSION = "planar-analysis-request/3"
 KINDS = frozenset({"domain_session", "free_space_run"})
 STATUSES = ("established", "conditional", "unknown", "outside", "invalid", "not_available")
 

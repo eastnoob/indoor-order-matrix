@@ -23,7 +23,7 @@ from .scene_contract import (
 from .substitute_contract import load_substitute_registry
 
 
-REQUEST_VERSION = "planar-analysis-request/2"
+REQUEST_VERSION = "planar-analysis-request/3"
 WORLD_XY_BASIS = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 DEFAULT_SOURCE_RULES = MappingProxyType({
     "registry": "shared_operation_registry",
@@ -100,6 +100,16 @@ class GridSampling(_Record):
         object.__setattr__(self, "spacing", spacing)
 
 
+def cell_center(origin: tuple[float, float], spacing: float, row: int, column: int) -> tuple[float, float]:
+    """Return the canonical arithmetic center for one lattice cell.
+
+    All producers and consumers use this helper so decimal grid spacing does
+    not create byte-level provenance disagreements between equivalent samples.
+    """
+    x, y = origin
+    return (x + (column + 0.5) * spacing, y + (row + 0.5) * spacing)
+
+
 @dataclass(frozen=True)
 class AnalysisRequest(_Record):
     """Current planar grid execution profile, independent of camera/display state."""
@@ -115,6 +125,7 @@ class AnalysisRequest(_Record):
     geometry_tolerance: float = 0.001
     topology_tolerance: float = 0.001
     height_band_datum: Mapping[str, object] | None = None
+    occupancy_mode: str = "free_component"
 
     def __post_init__(self) -> None:
         """Validate the profile and detach all nested caller-owned parameters."""
@@ -128,6 +139,8 @@ class AnalysisRequest(_Record):
             raise TypeError("sampling must be GridSampling for this planar profile")
         if not isinstance(self.geometry_query, GeometryQuery):
             raise TypeError("geometry_query must be GeometryQuery")
+        if self.occupancy_mode not in {"cell_center", "free_component"}:
+            raise ValueError("occupancy_mode must be cell_center or free_component")
         if self.height_band_datum is not None:
             datum = _json_object(self.height_band_datum, "height_band_datum")
             if self.geometry_query.kind != "finite_height_band" or datum.get("mode") != "slab":
@@ -782,7 +795,7 @@ def execute_analysis_request(scene: NeutralSceneV2, request: AnalysisRequest) ->
                     physical_occupancy=records, unresolved_source_ids=unresolved,
                     unresolved_supports=local_supports,
                     query_context={"domain_id": request.domain.id, "frame": frame}, frame=frame,
-                    origin_offset=(0.0, 0.0))
+                    origin_offset=(0.0, 0.0), occupancy_mode=request.occupancy_mode)
                 accepted = any(record["representation_status"] == "accepted"
                                for record in occupancy_audit["selected_records"])
                 status = (FieldStatus.UNKNOWN if unresolved else FieldStatus.CONDITIONAL if accepted

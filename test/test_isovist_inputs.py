@@ -1,10 +1,11 @@
 """Check observation area, original target identity and current free-space handoff."""
 
 from dataclasses import replace
+from math import ceil
 from types import SimpleNamespace
 
 import pytest
-from shapely.geometry import MultiPolygon, Point, box
+from shapely.geometry import MultiPolygon, Point, box, shape
 
 from ..adapters import blender_analysis_result_wire as wire
 from ..adapters.free_space_evidence_package import run_free_space_package
@@ -68,7 +69,8 @@ def test_split_cell_uses_strict_interiors_and_local_floor_above_rotated_plane():
     cells = (IsovistCell("left", 0, 0, True, "conditional", 6, "substitute"),
              IsovistCell("top", 1, 0, True, "established", 4))
     inputs = build_isovist_inputs(cells=cells, sampling=GridSampling((0, 0), 4, 2, 1),
-                                  domain=domain, plane=plane, group_ids=("a", "b"), floor_offset_m=-1)
+                                  domain=domain, plane=plane, group_ids=("a", "b"), floor_offset_m=-1,
+                                  observation_sampling_mode="free_component")
     assert inputs.known_area_m2 == 10 and inputs.unknown_area_m2 == 0
     assert inputs.conditions == ("substitute",)
     assert sorted(piece.area_m2 for piece in inputs.cells[0].pieces) == [2, 4]
@@ -78,6 +80,38 @@ def test_split_cell_uses_strict_interiors_and_local_floor_above_rotated_plane():
         assert piece.polygon.contains(Point(piece.xy)) and domain.contains(Point(piece.xy))
         x, y = piece.xy
         assert piece.eye_xyz == (20 - y, 10 + x, 5.5)
+
+
+def test_cell_center_mode_keeps_one_eye_for_a_disconnected_cell_support():
+    """One cell-center sample represents all clipped area in its lattice cell."""
+    plane = AnalysisPlane("xy", (0, 0, 0), ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    domain = box(0.4, 0.4, 0.6, 0.6).union(box(0.8, 0.8, 1.0, 0.9))
+    inputs = build_isovist_inputs(
+        cells=(IsovistCell("cell", 0, 0, True, "established", domain.area),),
+        sampling=GridSampling((0, 0), 1, 1, 1), domain=domain, plane=plane,
+        group_ids=(), floor_offset_m=0, observation_sampling_mode="cell_center")
+
+    assert inputs.observation_sampling_mode == "cell_center"
+    assert len(inputs.pieces) == 1
+    assert inputs.pieces[0].area_m2 == pytest.approx(domain.area)
+    assert inputs.pieces[0].xy == (0.5, 0.5)
+    assert inputs.pieces[0].eye_xyz == (0.5, 0.5, 1.5)
+
+
+def test_cell_center_mode_does_not_move_an_outside_center_to_a_boundary_sliver():
+    """An out-of-domain center remains unobserved while its cell stays auditable."""
+    plane = AnalysisPlane("xy", (0, 0, 0), ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    domain = box(0.6, 0.0, 1.0, 0.5)
+    inputs = build_isovist_inputs(
+        cells=(IsovistCell("edge", 0, 0, None, "outside", domain.area),),
+        sampling=GridSampling((0, 0), 1, 1, 1), domain=domain, plane=plane,
+        group_ids=(), floor_offset_m=0, observation_sampling_mode="cell_center")
+
+    assert len(inputs.cells) == 1
+    assert inputs.cells[0].area_m2 == pytest.approx(domain.area)
+    assert inputs.cells[0].pieces == ()
+    assert inputs.known_area_m2 == 0
+    assert inputs.unknown_area_m2 == 0
 
 
 def test_rotated_model_plane_keeps_local_eye_height_and_area():
@@ -103,7 +137,7 @@ def test_failed_interior_witness_keeps_known_area(monkeypatch):
     plane = AnalysisPlane("xy", (0, 0, 0), ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
     data = build_isovist_inputs(cells=(IsovistCell("edge", 0, 0, True, "established", 1e-8),),
         sampling=GridSampling((0, 0), 1, 1, 1), domain=box(0, 0, 1e-8, 1),
-        plane=plane, group_ids=(), floor_offset_m=0)
+        plane=plane, group_ids=(), floor_offset_m=0, observation_sampling_mode="free_component")
     assert data.known_area_m2 == 1e-8 and data.unknown_area_m2 == 0
     assert data.pieces[0].eye_xyz is None and data.pieces[0].reason == "interior_point_unavailable"
 
@@ -116,7 +150,7 @@ def current():
     scene = replace(scene, authored_groups=scene.authored_groups + (shared,))
     scope = prepare_confirmed_analysis_scope(scene, **kwargs)
     request = AnalysisRequest("current", scene.context.analysis_plane, scope.analysis_domain,
-                              GridSampling((0, 0), 5, 2, 3))
+                              GridSampling((0, 0), 5, 2, 3), occupancy_mode="free_component")
     return scope, request, run_free_space_package(scene, request)
 
 
@@ -142,6 +176,20 @@ def test_real_package_preserves_cell_and_group_addresses_and_empty_floor_evidenc
     assert data.cells[0].source_ids == sample.source_ids
     known = isovist_inputs_from_free_space(scope, raw, request=request, floor_offset_m=0)
     assert known.pieces[0].eye_xyz == (2.5, 2.5, 1.5)
+
+
+def test_real_handoff_accepts_fractional_center_grid_without_midpoint_drift(current):
+    """The public Free Space to Isovist handoff shares the producer's decimal center."""
+    scope, original_request, _ = current
+    _, _, xmax, ymax = shape(scope.scope_polygon).bounds
+    sampling = GridSampling((0, 0), 2.1, ceil(ymax / 2.1) + 1, ceil(xmax / 2.1) + 1)
+    request = replace(original_request, sampling=sampling, occupancy_mode="cell_center")
+    run = run_free_space_package(free_space_scene(scope), request)
+
+    inputs = isovist_inputs_from_free_space(scope, run, request=request)
+
+    assert inputs.observation_sampling_mode == "cell_center"
+    assert inputs.cells
 
 
 def test_free_space_handoff_binds_inputs_to_stable_scope_and_world_frame(current):
