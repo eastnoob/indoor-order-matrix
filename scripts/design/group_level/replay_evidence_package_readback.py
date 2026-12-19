@@ -13,23 +13,28 @@ import json
 from pathlib import Path
 from typing import Any
 
-from features.field_core import (
-    EvidenceOutputChannel,
-    EvidencePackage,
-    EvidencePackageChannelReference,
-    EvidencePackageDependency,
-    EvidencePackageInput,
-    EvidencePackageOutput,
-    FieldResultEnvelope,
-    deserialize_evidence_package_output,
-    deserialize_evidence_processed_output,
-    evaluate_evidence_package_freshness,
-    fingerprint_evidence_dependency,
-    _read_evidence_package_channel,
-    _validate_processed_binding,
-    read_evidence_package_channel,
-)
-from features.package_analysis_context import PackageAnalysisContext, resolve_package_analysis_context
+# A package import must share the caller's envelope classes. Loading a second
+# top-level copy of field_core would reject valid current sources by type.
+if __package__ and __package__.endswith(".scripts.design.group_level"):
+    from ....features.field_core import (
+        EvidenceOutputChannel, EvidencePackage, EvidencePackageChannelReference,
+        EvidencePackageDependency, EvidencePackageInput, EvidencePackageOutput,
+        FieldResultEnvelope, deserialize_evidence_package_output,
+        deserialize_evidence_processed_output, evaluate_evidence_package_freshness,
+        fingerprint_evidence_dependency, _read_evidence_package_channel,
+        _validate_processed_binding, read_evidence_package_channel,
+    )
+    from ....features.package_analysis_context import PackageAnalysisContext, resolve_package_analysis_context
+else:
+    from features.field_core import (
+        EvidenceOutputChannel, EvidencePackage, EvidencePackageChannelReference,
+        EvidencePackageDependency, EvidencePackageInput, EvidencePackageOutput,
+        FieldResultEnvelope, deserialize_evidence_package_output,
+        deserialize_evidence_processed_output, evaluate_evidence_package_freshness,
+        fingerprint_evidence_dependency, _read_evidence_package_channel,
+        _validate_processed_binding, read_evidence_package_channel,
+    )
+    from features.package_analysis_context import PackageAnalysisContext, resolve_package_analysis_context
 
 
 PACKAGE_ID = "evidence-package-channel-readback"
