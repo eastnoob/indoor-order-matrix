@@ -1399,7 +1399,7 @@ IFC 已能表达这种细分：`IfcMaterialConstituent` 表示对象中各自有
 
 ## 33. 现成三维视域库能替我们做什么
 
-**有专用 3D Isovist 库。** 补查 [§8](#isovist-existing-software) 未覆盖的工具后，先按查询类型试用现成实现。以下依据发布资料和源码，未安装、计时或用指定 IFC 验证。候选清单不等于依赖清单。
+**有专用 3D Isovist 库。** 补查 [§8](#isovist-existing-software) 未覆盖的工具后，先按查询类型试用现成实现。下表依据发布资料和源码。构造几何实测见 §33.1。候选清单不等于依赖清单。
 
 | 问题 | 已核实的入口 | 本项目如何使用 |
 |---|---|---|
@@ -1412,3 +1412,22 @@ IFC 已能表达这种细分：`IfcMaterialConstituent` 表示对象中各自有
 **分母决定能否直接替换。** [Grasshopper 2 的 Isovist Field 3D](https://www.rhino3d.com/docs/grasshopper2/specs/000000004f914c0a8e6d2b7a1f93c4e5.html) 能直接生成三维视域统计场。其中 [Coverage](https://www.rhino3d.com/docs/grasshopper2/specs/00000000c0e24a188b3c7d4f9a6e15b0.html) 量的是被挡方向占比。一把椅子在每个站位都只露一角，只要每处都能确认看见一小片，该组按 §18 仍可得到 1。
 
 **最小验证。** 先用同一组眼点和三维网格对照完整实墙、拼接挡面、窄缝露角、只擦边、清玻璃后有窗框和同组前挡。已知普通玻璃可在仅求首命中时预先排除，保留框和例外玻璃。无法确认的部件不能直接删去，可用 §32.3 追查后续遮挡。`pysovist` 的[网格求交](https://github.com/leaguilar/pysovist/blob/v0.3.0/src/pysovist/mesh.py#L456-L491) 本身调用 Open3D，两者一致只能核对接口。核准单条视线和组归属后再比场值。优先保留满足判据且依赖最少的实现。
+
+
+### 33.1 有限线段与目标面实验
+
+[复跑脚本](../../scripts/design/group_level/probe_isovist_backends.py)在项目 Pixi 执行 `python -B scripts/design/group_level/probe_isovist_backends.py`。另用临时 Pixi 的 Python 3.12 安装 pysovist[mesh] 0.3.0、Open3D 0.20.0、t4gpd 1.0.0、GeoPandas、PyVista 0.49.3、VTK 9.7.2、trimesh 5.1.0 和 rtree 1.4.1。将[探针](../../scripts/design/group_level/probe_visilib.cpp)用 C++17 编译，头文件取上表 Visilib 修订的 `visilib/`，再传 `--visilib <exe>`。输出保留所有原始命中，终点和后方命中由消费侧裁剪。
+
+眼点 (0,0,1.5) m，目标面 x=4，障碍通常在 x=2。11 例包括实墙共边和偏离共边、拼接、2 mm 缝、擦边、后方墙、同组前件、框玻璃交界、先玻璃后框、未知及先未知后墙。项目和隔离环境的 trimesh 全面检查及后者的 rtree 查询逐面一致。
+
+| 实测 | 采用范围 |
+|---|---|
+| pysovist 定向命中原成员。全向 1024 条漏掉 y∈(0.400,0.402) m 的缝，瞄准目标 y=0.802 m 可穿过 | 不能据漏检判整组不可见 |
+| t4gpd 的互视布尔值在墙面共边处误报可见，偏离共边后正确 | 不用于判定实墙 |
+| Visilib 调整面绕序后识别实墙与窄缝，但把 x=5 的墙也判为遮住 x=4 目标 | 不直接采用全挡结论。仅在已知不透明外组挡面严格在前且角投影覆盖完整目标时证全挡，其他未证实情形保留未决 |
+| Open3D 保留不同部件的共深命中，理论 t=1 可能返回 0.9999999 | 作为后续加速候选，须复核端点 |
+| trimesh 的 `planes_lines` 有 1e-5 的绝对投影阈值 | 首版使用现有双精度平面交点和重心坐标，结合 Shapely 候选索引。缩放方向后恢复原线段参数，无法稳定判定时保留未决 |
+
+3 个三角面、1024 条同方向线、预热后 5 批中位数，项目 trimesh 1.393 ms，隔离环境 Open3D 多命中 0.181 ms，pysovist 首命中 0.426 ms，t4gpd 逐线 10.044 ms。各接口输出不同，仅作小场景诊断。整场内存、吞吐、加密和指定 IFC 的可用性另验。项目依赖清单保持原样。
+
+独立复验另查 x=0、4、5 三片独立挡面。起点处 trimesh 全面检查得到两个命中，rtree 得到零个，Open3D 得到一个。三例均没有严格在线段内部的交点。两次脚本的 Python 主进程峰值工作集分别为 104,800,256 字节和 224,116,736 字节，不含独立的 Visilib 子进程。
