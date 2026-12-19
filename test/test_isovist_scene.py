@@ -9,6 +9,7 @@ from ifcopenshell.api.geometry import add_mesh_representation, assign_representa
 from ifcopenshell.api.root import create_entity
 from ifcopenshell.api.unit import add_si_unit, assign_unit
 
+from adapters import ifc_isovist
 from adapters.ifc_isovist import build_isovist_scene
 from features.isovist_scene import IsovistScene, Part
 
@@ -90,6 +91,90 @@ def test_no_member_body_fallback(model, failure):
     scene = build_isovist_scene(model, {'A': (chair.GlobalId,)})
     assert scene.groups['A'] == (chair.GlobalId,) and chair.GlobalId in scene.missing
     assert not scene.parts
+
+
+@pytest.mark.parametrize('kind, reader, failure', [
+    ('IfcBuildingElementProxy', '_native_om_properties', KeyError),
+    ('IfcWall', '_wall_status', IndexError),
+    ('IfcPlate', '_material_facts', KeyError),
+])
+def test_product_read_failure_keeps_other_products(model, monkeypatch, kind, reader, failure):
+    """A bad occurrence must neither hide its valid neighbor nor leak a partial mesh."""
+    damaged = create_entity(model, ifc_class=kind)
+    rep = _mesh(model, damaged, 1., 2.)
+    valid = create_entity(model, ifc_class='IfcPlate')
+    _mesh(model, valid, 3.)
+    original = getattr(ifc_isovist, reader)
+
+    def read(product, *args):
+        """Fail on the second item for surface reads, after one triangle has been yielded."""
+        if product == damaged and (reader != '_material_facts' or args[0] == rep.Items[1].id()):
+            raise failure('broken occurrence')
+        return original(product, *args)
+
+    monkeypatch.setattr(ifc_isovist, reader, read)
+    # Proxy preflight fails before member admission. The later missing-member
+    # audit must not replace its more specific cause or lose the selected prefix.
+    prefix = 'ifc-object:' if kind == 'IfcBuildingElementProxy' else ''
+    key = prefix + damaged.GlobalId
+    scene = build_isovist_scene(model, {'target': (key,)} if prefix else {})
+    assert {p.source_id for p in scene.parts} == {prefix + valid.GlobalId}
+    assert set(scene.missing) == {key}
+    reason = scene.missing[key]
+    assert reason.startswith(f'product_read_failed:{failure.__name__}:')
+    assert 'broken occurrence' in reason
+
+
+def test_duplicate_product_identity_precedes_proxy_exclusion(model):
+    """A marked analysis proxy cannot hide a collision in source identity."""
+    proxy = create_entity(model, ifc_class='IfcBuildingElementProxy')
+    _property(model, proxy, 'OM_AnalysisProxy', 'OM_SourceGlobalId', 'original')
+    product = create_entity(model, ifc_class='IfcPlate')
+    product.GlobalId = proxy.GlobalId
+    with pytest.raises(ValueError, match='duplicate product GlobalId'):
+        build_isovist_scene(model, {})
+
+
+def test_broken_opening_read_is_attributed_to_its_host(model, monkeypatch):
+    """An unreadable void prevents trust in its host, not in an independent product."""
+    host = create_entity(model, ifc_class='IfcWall')
+    opening = create_entity(model, ifc_class='IfcOpeningElement')
+    neighbor = create_entity(model, ifc_class='IfcPlate')
+    _mesh(model, host, 1.)
+    _mesh(model, neighbor, 2.)
+    model.createIfcRelVoidsElement(RelatingBuildingElement=host, RelatedOpeningElement=opening)
+    original = ifc_isovist._representations
+
+    def read(product, name):
+        """Simulate an unavailable item referenced by the opening representation."""
+        if product == opening:
+            raise IndexError('broken opening')
+        return original(product, name)
+
+    monkeypatch.setattr(ifc_isovist, '_representations', read)
+    scene = build_isovist_scene(model, {})
+    assert {p.source_id for p in scene.parts} == {neighbor.GlobalId}
+    assert scene.missing == {host.GlobalId: 'product_read_failed:IndexError:broken opening'}
+
+
+def test_blank_product_identity_cannot_be_replaced_by_step_position(model):
+    """A file-local STEP index cannot bind a missing product to a stable source."""
+    product = create_entity(model, ifc_class='IfcPlate')
+    product.GlobalId = ''
+    with pytest.raises(ValueError, match='product GlobalId'):
+        build_isovist_scene(model, {})
+
+
+@pytest.mark.parametrize('field', ['fallback', 'input'])
+def test_invalid_selection_policy_rejects_scene(model, monkeypatch, field):
+    """The scene's common geometry policy is not a defect in an individual member."""
+    member = create_entity(model, ifc_class='IfcFurniture')
+    _mesh(model, member, 1., representation='Analysis')
+    registry = ifc_isovist.load_substitute_registry()
+    registry['operations']['isovist'][field] = 'Body'
+    monkeypatch.setattr(ifc_isovist, 'load_substitute_registry', lambda: registry)
+    with pytest.raises(ValueError, match='invalid_isovist_selection_policy'):
+        build_isovist_scene(model, {'target': (member.GlobalId,)})
 
 
 def test_wall_type_occurrence_and_boundary_precedence(model):

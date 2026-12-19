@@ -86,8 +86,6 @@ def _analysis_items(product, source_id, representation, scale, transform, regist
     if owner is not None and owner not in (product.GlobalId, product.Tag):
         raise ValueError('conflicting_analysis_owner')
     operation = registry['operations']['isovist']
-    if operation['geometry_query'] != 'world_triangles' or operation['fallback'] != 'unresolved':
-        raise ValueError('invalid_isovist_selection_policy')
     binding = {
         'source_object_id': source_id, 'substitute_id': source_id + ':analysis',
         'consumer': operation['consumer'], 'representation_identifier': representation.RepresentationIdentifier,
@@ -200,6 +198,23 @@ def _parts(product, source, name, scale, settings, registry, wall, opening_confl
                        'materials': materials, **audit})
 
 
+def _isovist_registry():
+    """Reject an inconsistent scene-wide selector before reading product-specific overrides."""
+    registry = load_substitute_registry()
+    operation = registry['operations']['isovist']
+    if (operation['geometry_query'] != 'world_triangles' or operation['fallback'] != 'unresolved'
+            or operation['consumer'] != 'isovist'):
+        raise ValueError('invalid_isovist_selection_policy')
+    for contract in registry['contracts'].values():
+        identifiers = contract.get('accepted_representation_identifiers') or (
+            contract.get('accepted_representation_identifier'),)
+        if (contract['consumer'] == 'isovist' and 'Analysis' in identifiers
+                and operation['input'] in contract['accepted_analysis_role']
+                and operation['substitute_kind'] in contract['accepted_substitute_kind']):
+            return registry
+    raise ValueError('invalid_isovist_selection_policy')
+
+
 def build_isovist_scene(model, groups, *, wall_external=None):
     """Read full IFC geometry, limiting only publication to admitted original groups.
 
@@ -219,7 +234,9 @@ def build_isovist_scene(model, groups, *, wall_external=None):
 
     def reference(product):
         """Use one naming convention for all products, including non-target blockers."""
-        guid = _native_source_id(product)
+        guid = product.GlobalId
+        if not isinstance(guid, str) or not guid.strip():
+            raise ValueError('missing stable product GlobalId')
         return aliases.get(guid, prefix + guid)
 
     # The admission filter affects which groups are reported, never which physical
@@ -229,43 +246,56 @@ def build_isovist_scene(model, groups, *, wall_external=None):
     boundary = {key.removeprefix('ifc-object:'): value for key, value in (wall_external or {}).items()}
     if len(boundary) != len(wall_external or {}) or any(type(value) is not bool for value in boundary.values()):
         raise ValueError('ambiguous external wall binding')
-    openings, unverified = {}, set()
+    # An unidentified host cannot be quarantined. Defer the void's own reads
+    # until a host is known so a broken opening can be charged to that product.
+    voids = defaultdict(list)
     for void in model.by_type('IfcRelVoidsElement'):
-        host, opening = reference(void.RelatingBuildingElement), void.RelatedOpeningElement
-        fills = tuple(reference(rel.RelatedBuildingElement) for rel in opening.HasFillings)
-        openings[reference(opening)] = (host, fills)
-        if len(_representations(opening, 'Body')) != 1:
-            unverified.add(host)
+        voids[reference(void.RelatingBuildingElement)].append(void)
     settings = geom.settings()
     settings.set('use-world-coords', True)
     settings.set('disable-opening-subtractions', False)
-    registry = load_substitute_registry()
-    parts, excluded, missing = [], {}, {}
-    seen = set()
+    registry = _isovist_registry()
+
+    # Validate identity before any product can be skipped or marked missing.
+    products = {}
     for product in model.by_type('IfcProduct'):
         if not (product.is_a('IfcElement') or product.is_a('IfcProxy')):
             continue
+        source = reference(product)
+        if source in products:
+            raise ValueError(f'duplicate product GlobalId: {product.GlobalId}')
+        products[source] = product
+
+    parts, excluded, missing, openings = [], {}, {}, {}
+    seen = set()
+    for source, product in products.items():
         if product.is_a('IfcFeatureElementSubtraction') or product.is_a('IfcVirtualElement'):
             continue
-        if product.is_a('IfcBuildingElementProxy') and 'OM_AnalysisProxy' in _native_om_properties(product)[0]:
-            continue
-        source, guid = reference(product), _native_source_id(product)
-        if guid in seen:
-            raise ValueError(f'duplicate product GlobalId: {guid}')
-        seen.add(guid)
-        wall = _wall_status(product, boundary.get(guid)) if product.is_a('IfcWall') else None
-        if wall and wall[0] is True:
-            excluded[source] = 'external_boundary_excluded:' + wall[1]
-            continue
-        name = 'Analysis' if guid in members else 'Body'
-        # An aggregate without its own geometry is represented by the child elements.
-        if name == 'Body' and product.Representation is None and product.IsDecomposedBy:
-            continue
+        guid = product.GlobalId
         try:
-            selected = tuple(_parts(product, source, name, scale, settings, registry, wall, source in unverified))
+            unverified = False
+            for void in voids.get(source, ()):
+                opening = void.RelatedOpeningElement
+                fills = tuple(reference(rel.RelatedBuildingElement) for rel in opening.HasFillings)
+                openings[reference(opening)] = (source, fills)
+                if len(_representations(opening, 'Body')) != 1:
+                    unverified = True
+            if product.is_a('IfcBuildingElementProxy') and 'OM_AnalysisProxy' in _native_om_properties(product)[0]:
+                continue
+            seen.add(guid)
+            wall = _wall_status(product, boundary.get(guid)) if product.is_a('IfcWall') else None
+            if wall and wall[0] is True:
+                excluded[source] = 'external_boundary_excluded:' + wall[1]
+                continue
+            name = 'Analysis' if guid in members else 'Body'
+            # An aggregate without its own geometry is represented by the child elements.
+            if name == 'Body' and product.Representation is None and product.IsDecomposedBy:
+                continue
+            # Publish only complete products, even if a later item fails to decode.
+            selected = tuple(_parts(product, source, name, scale, settings, registry, wall, unverified))
             parts.extend(selected)
-        except (ValueError, RuntimeError, TypeError, AttributeError, OverflowError) as error:
-            missing[source] = str(error)
+        except (ValueError, RuntimeError, TypeError, AttributeError, OverflowError, KeyError, IndexError) as error:
+            missing[source] = f'product_read_failed:{type(error).__name__}:{error}'
     for guid in members - seen:
-        missing[aliases.get(guid, prefix + guid)] = 'missing_member_product'
+        missing.setdefault(aliases.get(guid, prefix + guid), 'missing_member_product')
     return IsovistScene(tuple(parts), groups, missing, excluded, openings)
