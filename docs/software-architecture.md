@@ -1,5 +1,27 @@
 # 软件架构
 
+建模、导出与读取的设计见 [BIM 标注笔记](superpowers/specs/2026-12-18-bim-ifc-minimal-tags-design.md)。通用适配器、现场采集与形态尺度入口读取的 OM 字段不同，面到材料的映射仍待实现。
+
+**[Isovist 通用原则 §30](project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** `.6f` 在分析侧按已确认的类别应用默认规则和局部例外。两个分量共享遮挡判断，保留影响结论的未知。IFC 适配器只提供源事实。尚未实施。
+
+**[家具几何 §31](project/isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes)、[计算判据 §32](project/isovist_3d_visibility_research_note_20261208.md#isovist-computation) 与 [现成库 §33](project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review)。** `.6f` 用同一份成员三维 `Analysis` 替身做目标和遮挡，墙与门窗等取 `Body`。先核验现成的三维视域、点对点和点对面查询。分析包保留身份、玻璃规则和面积汇总。视域替身登记和后端验证尚未完成。
+
+**端墙判例。** [§24](project/isovist_3d_visibility_research_note_20261208.md#isovist-physical-wall-height-20261217) 按三维高度求交。越过矮墙的水平视线和指向低目标的斜视线可有不同结果。
+**视域遮挡设计。** 通过 [§28](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-component-ray-tracing-20261217) 的有限三维线段识别交点。普通玻璃默认放行，分析侧清单排除妨碍直视的玻璃，不需要透射率。真实框架与实体按交点遮挡，无法区分框和玻璃时保留未知。现有网格缺少面与部件的绑定，Pixi 中 `trimesh` 的射线查询缺少 `rtree`，后端仍待验证。未实施。
+**2026-12-17 视域边界与外墙。**[§23、§25、§27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217) 区分 B2/B4 域轮廓、语义补线和真实墙体：域轮廓及虚拟补线不是 blocker；经 `IsExternal` 或现有边界来源确认并按项目规则排除的外墙不参与 blocker 查询；其它真实 Body 参与有限三维线段求交。允许路径出域再入域；缺少模型覆盖标为未知。`metric_scene` 对家具作准入过滤，不能单独保证沿线实体完整。未改生产入口。
+
+**视域站位设计。** 按 [§21](project/isovist_3d_visibility_research_note_20261208.md#isovist-free-value-input-20261215) 仅使用基础自由空间，默认不受可供区影响。预留的上游权重接口仅在用户明确要求时启用。[§22](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-occlusion-20261215) 记录指定模型的门窗与吧台探查。
+
+**2026-12-15 统一可见性场与观察域已确认（未实施）：**`.6f` 直接采用当前确认域内 `free_space=true` 的全部单元作为观察域 O，不再做人体净空、支撑或步行可达性筛选。[现有自由空间包](../features/free_space_evidence_package.py)仍输出布尔补集及未知；合法站位是 `.6f` 对该结果的使用规则。占用位置站位权重严格为 0，不影响该处家具作为目标的资格。站位定义见[§20](project/isovist_3d_visibility_research_note_20261208.md#isovist-freespace-eligibility-20261215)。[§18 覆盖率](project/isovist_3d_visibility_research_note_20261208.md#isovist-unified-contact-field-20261215) F(T)=∫K(x,T)dA/Area(O) 对空间眼点和原家具组使用同一观察面积分母；家具组存在正立体角的可见部分即记一次。保留可见关系和未知状态。光学／门状态与数值验证见[§19](project/isovist_3d_visibility_research_note_20261208.md#isovist-accepted-definition-next-20261215)。下方同日建议按探索历史阅读。
+
+**2026-12-15 视域变量用途审查（当前研究建议，未实施）：**`.6f` 原任务为独立视线／遮挡证据包；本轮建议将职责明确为各合格站位的视觉可达性，保留可见空间及实体可见关系，供后续视觉关系评价读取。撤回下方“体积＋表面积”的默认两分量与体积作为最终主变量的优先推荐；体积仍是可见范围大小的读数，表面积无已确立的顶层用途。观察者×目标结构可保留，未定义新的最终标量或消费者，不自动修改 `.6e`、公共导出或融合配方。详见[研究笔记 §17](project/isovist_3d_visibility_research_note_20261208.md#isovist-purpose-review-20261215)。下方同日条目按探索历史阅读。
+
+**2026-12-15 视域结果载体候选（未实施）：**主目标为合格楼地面观察单元，候选分量是该站位的可见空间体积与可见真实表面面积；对象分解通过观察单元×目标表面关系保存，再按既有组身份显示于家具组投影。空间占据、人体站位资格、可见表面与显示投影各自保留语义，未改变二维自由空间合同或公共导出。详见[研究笔记 §16](project/isovist_3d_visibility_research_note_20261208.md#isovist-support-components-20261215)。
+
+**2026-12-15 视域语义审查后的主干建议（未实施）：**核心为有效眼点的可见空间集合及其测量；带来源的首命中方向/距离是数值表示，表面身份与类别为解释信息。以可见表面片和眼点构成棱锥的体积累加对应标准三维可见体积，可作为基准标量场；对象视觉占比加权属性仍是扩展，“所见组织”不作为默认 isovist 目标。完整几何不能由单个体积数替代，未知、光学与范围资格仍须保留。详见[研究笔记 §15](project/isovist_3d_visibility_research_note_20261208.md#isovist-semantic-review-20261215)；没有改变现有合同、生产入口或实施状态。
+
+**2026-12-15 视域场设计讨论（研究层，未实施）：**用户要求最终形成空间场，并提出按“人站在这里所见的全部”组织局部值。当前候选以合格楼地面站位为输出位置，复用三维表面求交，保留逐方向的最近可信命中、距离、实体/面身份和语义，再由明确测度产生标量投影；家具、地面、墙和顶均可成为视觉内容。全表面角占比之和在完整封闭场景中为常数，不能直接作为综合评分。现有 `FieldResultEnvelope` 可作为未来结构化证据边界，`FieldSample` 仍只承载合格标量投影；没有新增场类、发布合同或运行入口。依据实际核对的 `geometry_views.occlusion_intersections`、`scene_evaluator._isovist_radial_proxy`、`field_core`、IFC 三角面适配器和 Pixi 依赖，需补充的是完整场景/光学资格、合法站位与带身份的最近命中交接。详细候选、复用边界和反例集中维护在[视域研究笔记 §14](project/isovist_3d_visibility_research_note_20261208.md#visible-scene-field-design-20261215)。`.6f` 仍为设计讨论，未实施、未验收。
+
 **2026-12-08 接收核验索引：**完整调用链、`current_owner`／retained 调用说明、G0–G4 技术范围、基线缓存限制与保留结果绝对地址见[本地接收记录](project/evidence/local-trend-owner-acceptance-20261208.md)。主目录已本地接收，339 项合同回归及主目录保留 Body 重算通过；G5、`.6e` 与用户正式验收保持开放。
 
 **2026-12-08 主目录已本地接收（有限代码范围）。**接收树 `62d47da9` 保留 source `7e7466ab` 及 owner 历史，全部 98 产品路径与冻结清单一致。修复 `aa503295` 的独立 SPEC/QUALITY 通过；路径／交付 56 项、实际 worker 受控边界 2 项通过。主目录的路径、范围门、并发、包合同等 339 项通过，保留完整 Body 重算逐字段一致。新增 intent preflight 接受洞中独立岛；host/worker 新收据绑定实际模块文件／SHA256，并在源码运行中变化时拒绝发布。当前入口要求 keyword `current_owner`，历史 `*_from_retained_facts` 不提供当前确认。四项基线缓存限制、原产物 pin、回退和最终身份见[接收记录](project/evidence/local-trend-owner-acceptance-20261208.md)。G5、最新算法 fresh native、用户正式验收及 `.6e` 整体保持开放；Stage 2／.6d／.6f／Stage 3 与 Grid 位置边界不变。

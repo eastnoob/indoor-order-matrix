@@ -1,5 +1,28 @@
 # Indoor Layout Matrix Architecture Memory
 
+[BIM 标注笔记](superpowers/specs/2026-12-18-bim-ifc-minimal-tags-design.md)集中维护 IFC 原生表达和既有 OM 的使用范围。每项事实只维护一次。
+
+**[Isovist 通用原则 §30](project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** 先确认基本事实，常规情况免填，例外只改变对应部分。区分可省略的属性和影响结论的关键证据。默认规则留在分析侧，尚未实施。
+
+**[家具几何 §31](project/isovist_3d_visibility_research_note_20261208.md#isovist-group-substitutes) 与 [首版决定 §32](project/isovist_3d_visibility_research_note_20261208.md#isovist-computation)。** 家具组作为目标与遮挡物共用成员三维 `Analysis` 替身。每件只入场一次。默认离地眼高 1.5 m，边缘自由格按域内面积计。[§33](project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review) 优先复核现成库。pysovist 网格查询使用 Open3D，两者不能互作独立验证。尚未实施。
+
+**2026-12-17 可选 IFC 外墙排除规则（用户提案，未实施）。**若 `IsExternal=TRUE` 或现有边界来源可靠地确认墙属于外部边界，则按本项目提案将其排除出 blocker 集合；属性不强制，缺失时只用边界来源绑定，不猜测。此规则可能让射线忽略真实不透明外墙，属于显式计算约定，不是 IFC 的透光语义。见[研究笔记 §27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)。
+**视域遮挡设计。** 通过 [§28](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-component-ray-tracing-20261217) 的有限三维线段识别交点。普通玻璃默认放行，分析侧清单排除妨碍直视的玻璃，不需要透射率。真实框架与实体按交点遮挡，无法区分框和玻璃时保留未知。现有网格缺少面与部件的绑定，Pixi 中 `trimesh` 的射线查询缺少 `rtree`，后端仍待验证。未实施。
+**2026-12-17 `A`–`C` 端墙判例：**对未被外墙规则排除的 blocker，明确可直视的玻璃命中后继续查询；低墙按有限视线的实际高度交点判断。用户提出的外墙排除优先于这些物理命中规则，见[§24、§27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)。
+**2026-12-17 视域边界澄清。**[§23、§25、§27](project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217)：分析域轮廓和虚拟补线不是 blocker；最新外墙排除规则是用户提案并覆盖 §25 的物理基线，允许路径出域再入域。输出须注明外墙排除约定，规则未实施。
+
+**视域站位设计。** 按 [§21](project/isovist_3d_visibility_research_note_20261208.md#isovist-free-value-input-20261215) 仅使用基础自由空间，默认不受可供区影响。预留的上游权重接口仅在用户明确要求时启用。[§22](project/isovist_3d_visibility_research_note_20261208.md#isovist-ifc-occlusion-20261215) 记录指定模型的门窗与吧台探查。
+
+**2026-12-15 两分量定义和站位规则已获用户确认（未实施）：**[§18 直接视线联系覆盖率](project/isovist_3d_visibility_research_note_20261208.md#isovist-unified-contact-field-20261215) 对空间眼点和原家具组共用观察域 O、面积分母及 0–1 解释。家具组只需存在可见部分，不累加表面积。按[§20 用户决定](project/isovist_3d_visibility_research_note_20261208.md#isovist-freespace-eligibility-20261215)，O 就是确认域内全部 `freespace`，不再要求人体净空、支撑或入口可达性筛选。自由格合法，当前权重 1；占用格非法，权重严格为 0；未知保留。家具组目标可见性独立于站位资格。其余光学及验证问题见[§19](project/isovist_3d_visibility_research_note_20261208.md#isovist-accepted-definition-next-20261215)。下方早期候选按历史阅读。
+
+**2026-12-15 视域变量用途审查（当前建议）：**用户质疑可见实体表面积的用途。回读 `.6f` 原任务及前包边界后，建议本包描述各站位的视觉可达性：可见空间及实体可见关系，为后续视觉关系评价提供条件。撤回下方“体积＋表面积”默认两分量及体积作为最终主变量的优先推荐；体积仍是合法视域大小读数，总表面积未建立顶层用途。合格站位及观察者×目标结构保留；两个载体不推出两个标量。下游消费与最终单值映射仍需设计，不自动改变 `.6e` 或增加融合票。详见[笔记 §17](project/isovist_3d_visibility_research_note_20261208.md#isovist-purpose-review-20261215)；未实施、未确认最终量尺。下方同日条目保留为探索历史。
+
+**2026-12-15 视域离散载体候选：**主场建议落在合格楼地面观察单元，两个候选分量为可见空间体积与可见真实表面面积；后者按实体/类别保留明细，可回读到家具组投影。家具组投影不是人眼采样域，二维自由空间布尔值不自动证明可站立。详见[笔记 §16](project/isovist_3d_visibility_research_note_20261208.md#isovist-support-components-20261215)；本轮建议未确认为最终量尺，未实施。
+
+**2026-12-15 视域定义审查修正：**将有效眼点的可见集合及其几何测量明确为主干；带身份首命中可复用。用户“所见全部加总”可由可见表面片到眼点的棱锥体积累加表达，建议标准可见体积作基准标量场，并保留语义/几何分解。此前“整体组织/一致性”属于额外推断，本轮撤回作为默认目标的建议；角占比加权对象属性不自动属于标准 isovist 综合分。详见[笔记 §15](project/isovist_3d_visibility_research_note_20261208.md#isovist-semantic-review-20261215)。仍为设计建议，未实施或验收。
+
+**2026-12-15 视域场需求与研究入口：**用户要求最终是一个空间场，提出从“人站在该点所见全部的加总”理解局部结果，并要求复用成熟 isovist 方法。当前理解与候选设计集中维护在[研究笔记 §14](project/isovist_3d_visibility_research_note_20261208.md#visible-scene-field-design-20261215)：以合格站位为场域，保留带实体身份、方向和深度的可见整体，再定义有含义的积分/标量投影；全表面视觉角占比直接求和会退化为常数。结构化可见记录是建议，最终量尺尚未确认；当前不把既有组节点分数直接解释成人在该站位感到的秩序。`.6f` 设计讨论已继续，实施与验收仍未开始。
+
 **2026-12-08 接收核验索引：**完整调用链、`current_owner`／retained 调用说明、G0–G4 技术范围、基线缓存限制与保留结果绝对地址见[本地接收记录](project/evidence/local-trend-owner-acceptance-20261208.md)。主目录已本地接收，339 项合同回归及主目录保留 Body 重算通过；G5、`.6e` 与用户正式验收保持开放。
 
 **2026-12-08 local reception completed for the bounded code scope.** Main received the complete frozen source closure `7e7466ab` through reviewed reception tree `62d47da9`, preserving owner history and 25 unrelated dirty files; eight shared documents were intentionally merged. Final repairs `aa503295` passed independent SPEC/QUALITY review, 56 tests and two actual worker-run controlled-boundary checks. Main's 339 regressions and separate retained Body probe pass. Current entries require `current_owner`; retained facts never restore current authority. Native receipts now bind loaded-module paths and source hashes and reject runtime source edits. Four exact baseline cache/profile failures remain deferred and explicitly named in the [acceptance record](project/evidence/local-trend-owner-acceptance-20261208.md). Final commit/receipt identities are external to avoid self-reference. G0–G4 remain bounded to tested code/contracts; G5, fresh native latest-algorithm acceptance and whole `.6e` remain open. Stage 2 stays skipped, .6d deferred, .6f and Stage 3 unstarted, and Grid final position paused.

@@ -517,6 +517,11 @@ def _source_optical_evidence(
     material_by_id: Mapping[str, object],
 ) -> dict[str, object]:
     """Resolve object-wide optics only when all unassigned material refs agree."""
+    # ASHRAE 189.1-2023, Addendum t, §8.12(c) assesses exterior views.
+    # A pane with 60% VT and 25% film openness falls below 20%, yet a ray
+    # through a gap passes while one hitting the opaque pattern stops.
+    # Keep VT separate from ray visibility (Ko et al., 2024, Fig. 2a,
+    # doi:10.1038/s41598-024-69026-x and the isovist research note §29).
     if not source.material_refs:
         return {
             "status": "unknown",
