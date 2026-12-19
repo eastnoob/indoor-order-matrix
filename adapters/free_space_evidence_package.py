@@ -169,6 +169,14 @@ def _free_space_source_binding(scene, *, model_path, root):
                          world.get("external_dependencies", {}), locator)
 
 
+def _canonical_free_space_scene(scene, binding):
+    """Use the independently derived source identity for both computation and verification."""
+    context = scene.context
+    world = dict(context.world_coordinate_system)
+    world["ifc_source_identity"] = binding.canonical_source_identity
+    return replace(scene, context=replace(context, world_coordinate_system=world))
+
+
 def _resolve_free_space_store(scene, *, cache_directory, model_path, temporary_cache_root):
     """Resolve a model-side store only when an explicit locator was supplied."""
     if model_path is None and temporary_cache_root is None:
@@ -260,9 +268,11 @@ def _read_cache_entry_bytes(payload, cache_key, secret, *, expected_parameter_sn
         receipt = wire.load_json(payload.decode("utf-8"))
         if not hmac.compare_digest(receipt.get("auth_tag", ""), _receipt_tag(receipt, secret)):
             return None
-        accepted_keys = {cache_key} if accepted_cache_keys is None else set(accepted_cache_keys)
-        accepted_keys.add(cache_key)
-        if (receipt["schema"] != CACHE_SCHEMA or receipt["cache_key"] not in accepted_keys
+        # Older keys can require a full scene hash. Check the current key first
+        # and only consume the optional historical candidates for a different key.
+        if (receipt["schema"] != CACHE_SCHEMA
+                or (receipt["cache_key"] != cache_key
+                    and (accepted_cache_keys is None or receipt["cache_key"] not in accepted_cache_keys))
                 or set(receipt) != {"schema", "cache_key", "publication_key", "document_digest",
                                    "document", "contract", "auth_tag"}):
             return None
@@ -574,25 +584,26 @@ def _run_free_space_package_legacy(scene, request, *, cache_directory=None, outp
 
 
 def _run_free_space_package_store(scene, request, *, store, binding, output_processor=None,
-                                  analysis_context=None, allow_multiple_planes=False):
+                                  analysis_context=None, allow_multiple_planes=False,
+                                  return_source_scene=False):
     """Run the authenticated package through one model-side CacheStore namespace."""
-    # A model locator is provenance only; the portable source identity keeps relocation
-    # from changing the existing calculation key or creating a second source namespace.
-    legacy_cache_key = free_space_cache_key(scene, request)
-    pre_parameter_key = _legacy_free_space_cache_key(scene, request)
-    context = scene.context
-    world = dict(context.world_coordinate_system)
-    world["ifc_source_identity"] = binding.canonical_source_identity
-    scene = replace(scene, context=replace(context, world_coordinate_system=world))
+    # Both numerical projections strip ifc_source_identity, the only difference
+    # between these scenes. One current key serves the sidecar and flat receipts.
+    original_scene = scene
+    scene = _canonical_free_space_scene(original_scene, binding)
     cache_key = free_space_cache_key(scene, request)
     requested_snapshot = package.build_free_space_parameter_snapshot(request.to_dict())
     secret = _store_auth_secret(store)
     auth_key_id = store.register_auth_key(secret)
     address = CacheAddress(binding.source_fingerprint, package.PACKAGE_ID, "combined", "raw", cache_key)
-    accepted_keys = {legacy_cache_key, cache_key}
-    if pre_parameter_key is not None:
-        accepted_keys.add(pre_parameter_key)
     validated_lookup = None
+
+    def candidate_keys():
+        """Derive the historical key only for migration or a flat-file search."""
+        yield cache_key
+        historical = _legacy_free_space_cache_key(original_scene, request)
+        if historical is not None:
+            yield historical
 
     def validate(payload, context):
         """Validate stored free-space receipt bytes with the store's auth domain."""
@@ -601,7 +612,7 @@ def _run_free_space_package_store(scene, request, *, store, binding, output_proc
             payload, cache_key, context.auth_key,
             expected_parameter_snapshot=requested_snapshot,
             legacy_adopter=_reconstruct_legacy_free_space_contract,
-            accepted_cache_keys=accepted_keys,
+            accepted_cache_keys=candidate_keys(),
         )
         if lookup is None:
             raise ValueError("stored free-space receipt is not current")
@@ -609,7 +620,8 @@ def _run_free_space_package_store(scene, request, *, store, binding, output_proc
         receipt_key = lookup.reuse_origin["origin_cache_key"]
         if (context.address.identity == address.identity
                 and saved_versions != requests._backend_versions()):
-            if (receipt_key != pre_parameter_key
+            # Only the independently derived pre-parameter key can admit an old backend.
+            if (receipt_key == cache_key
                     or requests.legacy_backend_compatibility(saved_versions) is None):
                 raise ValueError("stored free-space implementation has no reviewed compatibility")
         validated_lookup = lookup
@@ -633,7 +645,7 @@ def _run_free_space_package_store(scene, request, *, store, binding, output_proc
             legacy_secret_path = store.root / ".free_space_cache_key"
             legacy_secret = legacy_secret_path.read_bytes() if legacy_secret_path.exists() else secret
             candidates = [(candidate_key, store.root / (candidate_key + ".json"))
-                          for candidate_key in sorted(accepted_keys)]
+                          for candidate_key in sorted(candidate_keys())]
             for candidate_key, legacy_path in candidates:
                 candidate = _read_cache_entry(
                     legacy_path, candidate_key, legacy_secret,
@@ -775,17 +787,29 @@ def _run_free_space_package_store(scene, request, *, store, binding, output_proc
             cache_status["processed_parameter_status"] = (
                 None if processed_lookup.parameter_status is None else dict(processed_lookup.parameter_status))
             cache_status["processed_reuse_origin"] = dict(processed_lookup.reuse_origin)
-        return {"raw_output": raw, "processed_output": processed, "contract": contract,
-                "status": evaluate_evidence_package_freshness(cached_contract=contract, current_contract=contract),
-                "cache_key": cache_key, "cache_hit": hit, "cache_status": cache_status,
-                "cache_location": str(store.root), "cache_reuse": reuse,
-                "source_fingerprint": binding.source_fingerprint}
+        result = {"raw_output": raw, "processed_output": processed, "contract": contract,
+                  "status": evaluate_evidence_package_freshness(cached_contract=contract, current_contract=contract),
+                  "cache_key": cache_key, "cache_hit": hit, "cache_status": cache_status,
+                  "cache_location": str(store.root), "cache_reuse": reuse,
+                  "source_fingerprint": binding.source_fingerprint}
+        if not return_source_scene:
+            return result
+        # Flat receipts may retain the original project identity after adoption.
+        # Compare the authenticated source only to independently derived scenes.
+        # The consumer still verifies the full request fingerprint and every cell.
+        if lookup is not None:
+            project = lookup.document["identity"]["project_source_identity"]
+            if project == original_scene.context.world_coordinate_system:
+                return result, original_scene
+            if project != scene.context.world_coordinate_system:
+                raise ValueError("free-space source differs from the current model")
+        return result, scene
 
 
 def run_free_space_package(scene, request, *, cache_directory=None, output_processor=None,
                            model_path=None, temporary_cache_root=None, analysis_context=None,
-                           package_planes=None, allow_multiple_planes=False):
-    """Preserve legacy flat caches while enabling model-side storage for locator-aware calls."""
+                           package_planes=None, allow_multiple_planes=False, return_source_scene=False):
+    """Optionally pair the publication with its current, independently derived source scene."""
     if not isinstance(request, requests.AnalysisRequest):
         raise TypeError("free-space computation requires AnalysisRequest")
     # Selection is mandatory call metadata, and must be valid before any warm
@@ -798,15 +822,17 @@ def run_free_space_package(scene, request, *, cache_directory=None, output_proce
     context = resolve_package_analysis_context((), analysis_context=analysis_context,
         package_planes=package_planes, allow_multiple_planes=allow_multiple_planes)
     if model_path is None and temporary_cache_root is None:
-        return _run_free_space_package_legacy(
+        result = _run_free_space_package_legacy(
             scene, request, cache_directory=cache_directory, output_processor=output_processor,
             analysis_context=context, allow_multiple_planes=allow_multiple_planes,
         )
-    resolved = _resolve_free_space_store(
+        return (result, scene) if return_source_scene else result
+    store, binding = _resolve_free_space_store(
         scene, cache_directory=cache_directory, model_path=model_path,
         temporary_cache_root=temporary_cache_root,
     )
-    store, binding = resolved
-    return _run_free_space_package_store(scene, request, store=store, binding=binding,
-                                         output_processor=output_processor, analysis_context=context,
-                                         allow_multiple_planes=allow_multiple_planes)
+    return _run_free_space_package_store(
+        scene, request, store=store, binding=binding, output_processor=output_processor,
+        analysis_context=context, allow_multiple_planes=allow_multiple_planes,
+        return_source_scene=return_source_scene,
+    )

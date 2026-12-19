@@ -72,7 +72,7 @@ class Visibility:
     """Prune by a planar index or a dense 3D hierarchy, then test the original metric triangles."""
 
     def __init__(self, scene, *, glass_exceptions=(), tolerance_m=1e-7):
-        """Index each source triangle once, retaining local face indices for audit."""
+        """Resolve the visibility recipe without indexing faces on a warm read."""
         if not 0 < tolerance_m < np.inf:
             raise ValueError('positive finite length tolerance required')
         self.scene, self.tol = scene, tolerance_m
@@ -82,6 +82,13 @@ class Visibility:
         if any(not isinstance(key, str) or not key.strip() for key in self.glass_exceptions):
             raise ValueError("glass exceptions require nonempty identities")
         self.optics = [_optics(part, self.glass_exceptions) for part in scene.parts]
+        self.targets = None
+
+    def _ensure_faces(self):
+        """Prepare triangle data once, on the first query requiring actual geometry."""
+        if self.targets is not None:
+            return
+        scene = self.scene
         counts = [len(part.triangles) for part in scene.parts]
         self.starts = np.cumsum([0, *counts])
         owners = np.repeat(np.arange(len(counts)), counts)
@@ -296,6 +303,7 @@ class Visibility:
         a,b = np.asarray(origins, dtype=float), np.asarray(ends, dtype=float)
         if a.shape!=b.shape or a.ndim!=2 or a.shape[1]!=3 or not np.isfinite([a,b]).all():
             raise ValueError('finite equally shaped (N,3) coordinates required')
+        self._ensure_faces()
         contacts = defaultdict(list)
         for r,t,f,kind in self._hits(a,b):
             contacts[r].append((t,f,kind))
@@ -400,6 +408,7 @@ class Visibility:
 
     def groups(self, eye_xyz, group_ids, *, samples_per_group=8):
         """Seek a strict interior witness, retaining ambiguity whenever coverage is unproven."""
+        self._ensure_faces()
         eye = np.asarray(eye_xyz,dtype=float)
         result, blockers, unknown_samples = {}, defaultdict(set), defaultdict(list)
         selected = []

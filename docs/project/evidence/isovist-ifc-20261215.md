@@ -76,3 +76,17 @@ pixi run python -B -m scripts.design.group_level.run_isovist_ifc `
 | [run02/manifest.json](../../../outputs/design/isovist_ifc/run02/manifest.json) | `1a80a3f4020cd8b522e75011e52e2c5b40e59400044a425f61b0d1170a09b186` |
 | [run03/manifest.json](../../../outputs/design/isovist_ifc/run03/manifest.json) | `5a70ce453cc0049f20c5da2d45eafa0073065d9ed9fbd150e80f6c0a4cbcba16` |
 | [run03/fine-dense/isovist.json](../../../outputs/design/isovist_ifc/run03/fine-dense/isovist.json) | `e91021aee33052cb850da33cb70b197e7106b12dd014f70a135af1ea2aee3614` |
+
+<a id="isovist-reuse-run04"></a>
+
+## run04：格心模式下复用已算证据
+
+[run04 原运行](../../../outputs/design/isovist_ifc/run04-cell-center/base/summary.json)和[暖读复跑](../../../outputs/design/isovist_ifc/reuse-check/native/warm.json)使用同一份已固定的 `native_probe01` 采集、支撑楼板和确认域，范围指纹均为 `138d2ca8c5179a6d5986412d4fef0357ae2fd8808177cf6af62e8443f395c797`。参数为 `--spacing-m 0.5 --eye-height-m 1.5 --samples 64 --model-coverage --observation-sampling-mode cell_center`。两次均有 576 个站位、37 个原组，代表权重合计 142.7009 m²。上文 run03 的 394 个站位来自 `free_component`，两种取点规则见[研究笔记 §37](../isovist_3d_visibility_research_note_20261208.md#isovist-evidence-reuse)。
+
+本次真实 CLI 通过 `--cache-dir outputs/design/isovist_ifc/reuse-check/native/cache` 指定共享平铺目录。[独立预热](../../../outputs/design/isovist_ifc/reuse-check/native/prewarm.json)先用 Free Space 包生成 1,025 个格结果，`result_ref` 与 run04 一致。再将 run04 的视域缓存收据复制到同一根目录的 `isovist/`，由 CLI 写入新输出目录。两层均命中，`execute_analysis_request`、`calculate_isovist_field`、`Visibility._ensure_faces` 的调用次数均为 0。缓存文件未变。默认模型旁缓存另由夹具验证。
+
+`package_seconds` 从 910.313 秒降到 397.506 秒，减少约 **56.3%**。暖读中，复核当前域用时 212.678 秒，自由空间读取与核验 104.233 秒，模型复核与场景构建 42.035 秒，视域关系重建与包发布 38.332 秒。包外的原生 owner 准备用时 189.022 秒，保存、回读与出图 23.152 秒，暖读 `main()` 总计 611.829 秒。56.3% 仅比较这两次包阶段的耗时，不能直接当作纯计算或整个 CLI 的加速比例。
+
+逐文件比较的 7 份产物字节完全相同，包括原始证据、合同、回读结果、定位表和地面格、家具组、视线实例三张 PNG。[原始证据](../../../outputs/design/isovist_ifc/run04-cell-center/base/isovist.json) SHA-256 为 `142f5ac8385759d25f37e7dad5300553dbdc12a560784c9936f50f5848d178c8`，暖读报告 SHA-256 为 `fc08d0829608b60cac24dbbf10b79138d4defaa171e47c0192472aeb6541e5d5`。
+
+[候选 02](../../../outputs/design/isovist_ifc/reuse-check/candidate-02.json)的[独立审查](../../../outputs/design/isovist_ifc/reuse-check/acceptance-02.md)结论为 **SPEC PASS / QUALITY Approved**，覆盖 246 项通过的相关测试和 5 项通过的兼容配置检查。旧版迁移用例 `auth_free_space` 与 `blender_wire` 在基线和候选均失败，历史执行器 `/2` 与当前 `/3` 的差异保留。

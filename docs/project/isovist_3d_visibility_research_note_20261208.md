@@ -1535,3 +1535,15 @@ IFC 已能表达这种细分：`IfcMaterialConstituent` 表示对象中各自有
 [本次 IFC 证据](evidence/isovist-ifc-20261215.md)的 0.5 m 运行有 394 个自由格和 493 个占用格；394/394 个自由格都有地面结果。按 0.5 m 与 1 m 格距比较，自由面积估计相差 47.59 m²。这个差异只说明当前自由支撑依赖格网和取法，不能在格心法、整格布尔法、自由碎片法三者之间作出选择。
 
 **实施状态：**本节保留 §35 的讨论历史。格心默认与连通片后备已写入隔离 `.6f` 实现；模式进入 Free Space 请求、Isovist 输入和缓存身份，域外格心保留为 `outside`，未知支持仍保留为 `unknown`。剩余验收集中在小数格距的公共回读、完整 IFC 复跑及未来自由面积支撑，不把中心代表权重解释为连续自由面积。
+
+<a id="isovist-evidence-reuse"></a>
+
+## 37. 复用自由空间与视线证据
+
+§§35–36 的 **394 个站位**来自 `run03` 的 0.5 m `free_component` 运行。`run04` 采用同一格距下的默认 `cell_center`，实测 **576 个站位**。两次取点规则不同。格心模式由 Free Space 判断域内格心的占用状态，只有确认自由的格心才成为站位。未知资格保留，格内域面积仅作样本代表权重。模型、参数与实测结果见 [IFC 复跑记录](evidence/isovist-ifc-20261215.md)。
+
+[IFC 入口](../../scripts/design/group_level/run_isovist_ifc.py)默认把计算缓存放在模型旁的 `<模型名>.order_analyzer`，新输出目录和 `--refine` 各算例可共用。已有独立 Free Space 平铺缓存时，用 `--cache-dir` 指向原 `cache_directory`。直接调用 `run_isovist_package` 可给 `model_path` 或优先采用的 `cache_dir`，两者都省略时不持久化。`--no-cache` 或 `use_cache=False` 同时关闭两层读写。
+
+每次重验模型、会话、确认域与支撑楼板。Free Space 按当前子场景和请求核对已认证的发布及每格样本，保留来源和 `result_ref`。模型旁新发布使用规范来源，接收旧平铺条目时仍须核实原始来源。仅增加每组目标样本数可沿用站位，视线按新预算计算。换格网、采样模式或有效支撑绑定须分别匹配新请求的两层证据。模型或会话失效时拒绝沿用。两层命中时跳过占用计算、三角面查询准备与发射射线，仍须验证几何并从已存关系重建结果。
+
+`manifest.json` 的 `owner_preparation_seconds` 只计一次原生采集或回读和确认。每个算例列出 `free_space_cache_hit` 与 `visibility_cache_hit`。`package_seconds` 包括域复核、自由空间、场景构建和视域四段，`visibility_seconds` 包含视域计算或重建及证据发布。另列 `publication_seconds` 记录保存、回读与出图。缓存路径、命中和耗时不参与证据身份。

@@ -26,10 +26,11 @@ class _InventoryOwner:
         """Use the underlying owner on every call, including a warm replay."""
         return self.owner.revalidate_current_scope()
 
-    def prepare_isovist_inputs(self, scope, *, observation_sampling_mode="cell_center"):
+    def prepare_isovist_inputs(self, scope, *, observation_sampling_mode="cell_center",
+                               **free_space_options):
         """Restrict a model-only claim to the query hull after full source accounting."""
         inputs, scene, free = self.owner.prepare_isovist_inputs(
-            scope, observation_sampling_mode=observation_sampling_mode)
+            scope, observation_sampling_mode=observation_sampling_mode, **free_space_options)
         return self._with_inventory_coverage(inputs, scene, free)
 
     def _with_inventory_coverage(self, inputs, scene, free):
@@ -69,13 +70,21 @@ class _InventoryOwner:
 
 
 def run(owner, receipt, out, *, spacing_m, samples, refine=False, model_coverage=False,
-        observation_sampling_mode="cell_center"):
+        observation_sampling_mode="cell_center", cache_dir=None, use_cache=True,
+        owner_preparation_seconds=None):
     """Vary sampling factors separately and retain the original current scope."""
     out = Path(out)
+    # Every run writes its own inspection artifacts. Only calculation storage
+    # follows the model, or the caller's existing flat Free Space directory.
+    model_path = receipt["source"]["path"] if cache_dir is None else None
     cases = [("base", spacing_m, samples)]
     if refine:
         cases += [("more-targets", spacing_m, samples * 2), ("finer-grid", spacing_m / 2, samples)]
     summaries = {}
+    manifest = dict(owner=receipt, cases=summaries)
+    if owner_preparation_seconds is not None:
+        # Native capture and confirmation are shared by all refinements.
+        manifest["owner_preparation_seconds"] = owner_preparation_seconds
     for name, spacing, budget in cases:
         current = owner if spacing == spacing_m else owner_for_sampling(owner, spacing_m=spacing,
                                                                         eye_height_m=receipt["eye_height_m"])
@@ -86,12 +95,13 @@ def run(owner, receipt, out, *, spacing_m, samples, refine=False, model_coverage
         start = perf_counter()
         print("Starting current package", name, spacing, budget, flush=True)
         result = run_isovist_package(scene_id=receipt["source"]["sha256"], current_owner=current,
-                                      samples_per_group=budget, cache_dir=folder / "cache",
+                                      samples_per_group=budget, cache_dir=cache_dir,
+                                      model_path=model_path, use_cache=use_cache,
                                       observation_sampling_mode=observation_sampling_mode)
         print("Calculated", name, len(result.inputs.pieces), perf_counter() - start, flush=True)
         from scripts.design.group_level.isovist_run_receipt import publish
         summaries[name] = publish(folder, result, spacing, budget, perf_counter() - start)
-        write_json(out / "manifest.json", dict(owner=receipt, cases=summaries))
+        write_json(out / "manifest.json", manifest)
         del result
     return summaries
 
@@ -107,6 +117,10 @@ def main():
     parser.add_argument("--eye-height-m", type=float, default=1.5)
     parser.add_argument("--samples", type=int, default=8)
     parser.add_argument("--refine", action="store_true")
+    parser.add_argument("--cache-dir", type=Path,
+                        help="Share a flat Free Space cache directory instead of the model sidecar.")
+    parser.add_argument("--no-cache", dest="use_cache", action="store_false",
+                        help="Skip reads and writes for both Free Space and visibility.")
     parser.add_argument("--model-coverage", action="store_true",
                         help="Audit every physical product before declaring file-only scene coverage.")
     parser.add_argument("--observation-sampling-mode",
@@ -114,9 +128,11 @@ def main():
                         help="Choose the default center sample or the conservative free-component fallback.")
     options = vars(parser.parse_args())
     run_options = {key: options.pop(key) for key in (
-        "samples", "refine", "model_coverage", "observation_sampling_mode")}
+        "samples", "refine", "model_coverage", "observation_sampling_mode", "cache_dir", "use_cache")}
+    start = perf_counter()
     owner, receipt = prepare_native_owner(**options)
-    run(owner, receipt, options["output"], spacing_m=options["spacing_m"], **run_options)
+    run(owner, receipt, options["output"], spacing_m=options["spacing_m"],
+        owner_preparation_seconds=perf_counter() - start, **run_options)
 
 
 if __name__ == "__main__":

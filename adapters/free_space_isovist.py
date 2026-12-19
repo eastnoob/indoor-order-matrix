@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import replace
+from time import perf_counter
 
 from shapely.geometry import shape
 
@@ -152,11 +153,15 @@ def isovist_inputs_from_free_space(scope, free_space, *, request, analysis_conte
 
 
 def current_isovist_free_space(scope, *, sampling, floor_offset_m, eye_height_m,
-                               observation_sampling_mode="cell_center", support_binding=None):
+                               observation_sampling_mode="cell_center", support_binding=None,
+                               cache_dir=None, model_path=None, use_cache=True, runtime=None):
     """Run the shared occupancy producer with the selected observation support rule."""
     from .blender_analysis_session import _prepare_live_analysis
-    from .free_space_evidence_package import run_free_space_package
+    from .free_space_evidence_package import (
+        _canonical_free_space_scene, _free_space_source_binding, run_free_space_package,
+    )
 
+    start = perf_counter()
     scene = free_space_scene(scope)
     request = requests.AnalysisRequest("isovist-free-space", scene.context.analysis_plane,
                                        scope.analysis_domain, sampling,
@@ -168,8 +173,21 @@ def current_isovist_free_space(scope, *, sampling, floor_offset_m, eye_height_m,
             domain_geometries=scope.domain_geometries, support_binding=support_binding)
         if request.domain == scope.analysis_domain:
             raise ValueError("isovist floor support does not match the current capture")
-    publication = run_free_space_package(scene, request)
+    # Only the final support-qualified child defines this calculation. A disabled
+    # model-side run still uses its portable identity without opening a store.
+    if cache_dir is not None:
+        model_path = None
+    if not use_cache:
+        if model_path is not None:
+            binding = _free_space_source_binding(scene, model_path=model_path, root=None)
+            scene = _canonical_free_space_scene(scene, binding)
+        cache_dir = model_path = None
+    publication, scene = run_free_space_package(
+        scene, request, cache_directory=cache_dir, model_path=model_path, return_source_scene=True)
     inputs = _verified_inputs(scope, scene, publication, request, None, floor_offset_m, eye_height_m)
+    if runtime is not None:
+        runtime.update(free_space_cache_hit=publication["cache_hit"],
+                       free_space_seconds=perf_counter() - start)
     return inputs, publication["raw_output"]
 
 

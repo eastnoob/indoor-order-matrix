@@ -259,7 +259,8 @@ class BonsaiConfirmedScopeOwner:
             raise ValueError("current confirmed free-space source is unavailable")
         return self.distance_source.prepare_current_distance_inputs(scope, observation)
 
-    def prepare_isovist_inputs(self, scope, *, observation_sampling_mode="cell_center"):
+    def prepare_isovist_inputs(self, scope, *, observation_sampling_mode="cell_center",
+                               **free_space_options):
         """Build occupancy and sight geometry under one current observation fence."""
         _, _, observation = self._require_snapshot(scope)
         if not isinstance(observation.isovist, IFCIsovistSource):
@@ -267,7 +268,7 @@ class BonsaiConfirmedScopeOwner:
         from .isovist_owner import assemble_isovist_inputs
 
         result = assemble_isovist_inputs(
-            scope, observation, observation_sampling_mode=observation_sampling_mode)
+            scope, observation, observation_sampling_mode=observation_sampling_mode, **free_space_options)
         # Native extraction can outlive the active domain selection. Refuse its
         # results if a newer observation or a UI event superseded this capture.
         self._require_snapshot(scope)

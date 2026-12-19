@@ -491,6 +491,14 @@ continuation.
 
   <a id="isovist-execution"></a>
 
+  **.6f 复用已算证据（单项，需求与接口一致性评估）。** `isovist-6f` 位于 `D:/PROJECTS/understandOtherPackage/order_analyzer_isovist_6f`，起点和单一回退点 `4510d72e1c50d122db210342b4f1eb6ea049b356`。变更 `sznnstsuzpyxwzxxqqutukmlkonutwss`，实施前 `13f7bcf83edcc94868150bd36bdb5df317126329`。独立验收后由 `jj_steward` 统一记录候选与接收版本。
+
+  1. 先在 `test/test_isovist*.py` 计数实际占用计算和视域积分。独立预热自由空间后只算视域，两层均热时均不算，换目标预算只算视域，换格网、模式或楼板绑定必须核对新请求。失效模型、过期会话和不符的逐格证据不能命中。
+  2. `run_isovist_package` 经当前 owner 和 `adapters/free_space_isovist.py` 使用既有 `run_free_space_package`，核对同一支撑子场景、请求和来源。`features/isovist_cache.py` 按现有配方读写，命中时跳过三角面预处理。IFC 入口跨输出目录和加密算例共享模型旁缓存，显式 `--cache-dir` 使用平铺目录，`--no-cache` 禁用两层。命中与分段耗时只进运行收据。
+  3. 用 `pixi run python -B -m pytest -q -p no:cacheprovider test -k isovist` 对照冷、热和禁用结果、来源与指纹，核查 CLI 和独立包互用。visual omitted，调用计数、指纹和逐格校验可直接判定复用。
+
+  **.6f 复用核验。** [候选 02 独立审查](../../../outputs/design/isovist_ifc/reuse-check/acceptance-02.md)为 SPEC PASS / QUALITY Approved，246 项相关测试与 5 项兼容配置检查通过，两项既有迁移失败保留。[同域 IFC 复跑](../../project/evidence/isovist-ifc-20261215.md#isovist-reuse-run04)两层均命中，占用计算、视域计算和三角面预处理均未调用，7 份产物与 run04 逐字节一致。
+
   **执行与本地回退。** 进度只勾上表。每项按下列顺序交付，编号同时标识拟议的 jj 提交。任务 2 可先在临时 Pixi 环境预检。共用工作区内一次只接收一个增量。实施者先写可失败的行为判据，再补最小实现并更新 `docs/software-architecture.md`。下列新增文件和命令是计划接口，实际入口由对应提交固定。
 
   | 顺序和拟提交标题 | 范围、交接及独立检查 | 前一可恢复点 |

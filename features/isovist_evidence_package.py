@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 import hashlib
 import math
+from time import perf_counter
 from typing import Any, Mapping
 
 import numpy as np
 
 from .analysis_requests import GridSampling
+from .cache_paths import resolve_sidecar_path
 from .field_core import (
     EvidenceChannelRecord,
     EvidenceChannelReference,
@@ -703,11 +705,17 @@ class CurrentIsovistRun:
     raw_output: EvidencePackageOutput
     contract: Mapping
     cache_hit: bool
+    free_space_cache_hit: bool | None = None
+    scope_seconds: float | None = None
+    free_space_seconds: float | None = None
+    scene_seconds: float | None = None
+    visibility_seconds: float | None = None
 
 
 def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
                         observation_sampling_mode="cell_center",
-                        tolerance_m=1e-7, glass_exceptions=(), cache_dir=None, use_cache=True):
+                        tolerance_m=1e-7, glass_exceptions=(), cache_dir=None, model_path=None,
+                        use_cache=True):
     """Revalidate the owner even on a cache hit, then publish both target kinds together."""
     from .current_scope_entry import revalidate_entry_owner
 
@@ -717,14 +725,29 @@ def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
         raise TypeError("use_cache must be boolean")
     if observation_sampling_mode not in {"cell_center", "free_component"}:
         raise ValueError("observation_sampling_mode must be cell_center or free_component")
+    start = perf_counter()
     scope = revalidate_entry_owner(current_owner)
+    prepared_at = perf_counter()
     prepare = getattr(current_owner, "prepare_isovist_inputs", None)
     if not callable(prepare):
         raise TypeError("current owner must implement prepare_isovist_inputs(scope)")
-    inputs, scene, upstream = prepare(scope, observation_sampling_mode=observation_sampling_mode)
-    return _publish_prepared_isovist(scene_id, scope, inputs, scene, upstream,
+    # Keep timing and reuse decisions local to this invocation. Only current
+    # source facts and the verified publication may contribute to the contract.
+    runtime = {}
+    inputs, scene, upstream = prepare(scope, observation_sampling_mode=observation_sampling_mode,
+        cache_dir=cache_dir, model_path=model_path, use_cache=use_cache, runtime=runtime)
+    visibility_at = perf_counter()
+    if use_cache and cache_dir is None and model_path is not None:
+        cache_dir = resolve_sidecar_path(model_path)
+    result = _publish_prepared_isovist(scene_id, scope, inputs, scene, upstream,
         samples_per_group=samples_per_group, tolerance_m=tolerance_m,
         glass_exceptions=glass_exceptions, cache_dir=cache_dir if use_cache else None)
+    # The visibility stage includes publishing or reconstructing the evidence.
+    # Preparation outside Free Space covers IFC checks and scene extraction.
+    return replace(result, free_space_cache_hit=runtime.get("free_space_cache_hit"),
+                   scope_seconds=prepared_at - start, free_space_seconds=runtime.get("free_space_seconds"),
+                   scene_seconds=visibility_at - prepared_at - runtime.get("free_space_seconds", 0.),
+                   visibility_seconds=perf_counter() - visibility_at)
 
 
 def _publish_prepared_isovist(scene_id, scope, inputs, scene, upstream, *,

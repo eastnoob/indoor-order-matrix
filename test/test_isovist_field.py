@@ -58,7 +58,8 @@ def _strips(extra=False, floor=0):
         cells.append(IsovistCell("c", 0, 2, False, "conditional", 3, "occupied substitute"))
     return build_isovist_inputs(cells=cells, sampling=GridSampling((0, 0), 3, 1, len(cells)),
                                 domain=box(2, 0, 3 * len(cells), 1), plane=PLANE,
-                                group_ids=("chairs", "overlap"), floor_offset_m=floor)
+                                group_ids=("chairs", "overlap"), floor_offset_m=floor,
+                                observation_sampling_mode="free_component")
 
 
 def test_area_weighted_targets_and_symmetric_readback():
@@ -144,7 +145,8 @@ def test_disconnected_target_uses_both_fragment_areas_for_both_bounds():
         cells=[IsovistCell("base", 0, 0, True, "established", 20),
                IsovistCell("bridge", 1, 0, True, "established", 5)],
         sampling=GridSampling((0, 0), 5, 2, 1), plane=PLANE, group_ids=(), floor_offset_m=0,
-        domain=box(0, 0, 5, 6).difference(box(1, -1, 2, 5)))
+        domain=box(0, 0, 5, 6).difference(box(1, -1, 2, 5)),
+        observation_sampling_mode="free_component")
 
     def segments(origins, ends):
         """Only the lateral contact is unresolved, and both strips face a solid barrier above."""

@@ -73,6 +73,9 @@ def publish(folder, result, spacing, budget, elapsed):
     summary = dict(
         output_identity=output.output_identity, scope=inputs.scope_fingerprint, spacing_m=spacing,
         samples_per_group=budget, eye_height_m=inputs.eye_height_m, cache_hit=result.cache_hit,
+        free_space_cache_hit=result.free_space_cache_hit, visibility_cache_hit=result.cache_hit,
+        scope_seconds=result.scope_seconds, free_space_seconds=result.free_space_seconds,
+        scene_seconds=result.scene_seconds, visibility_seconds=result.visibility_seconds,
         area_semantics=("cell_center_representative_weight"
                         if inputs.observation_sampling_mode == "cell_center"
                         else "free_component_area"),
