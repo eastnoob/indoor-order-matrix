@@ -62,6 +62,8 @@ class IsovistInputs:
     eye_height_m: float
     scope_fingerprint: str | None
     result_ref: Mapping | None
+    source_scope_identity: str | None = None
+    world_frame_identity: str | None = None
 
     @property
     def pieces(self) -> tuple[IsovistPiece, ...]:
@@ -121,13 +123,16 @@ def _piece(target_id, index, polygon, center, plane, height):
 
 
 def build_isovist_inputs(*, cells, sampling, domain, plane, group_ids, floor_offset_m=None,
-                         eye_height_m=1.5, scope_fingerprint=None, result_ref=None) -> IsovistInputs:
-    """Clip a complete lattice to a confirmed polygon using an explicit flat floor datum."""
+                         eye_height_m=1.5, scope_fingerprint=None, result_ref=None,
+                         source_scope_identity=None, world_frame_identity=None) -> IsovistInputs:
+    """Clip a complete lattice to a confirmed polygon in its declared local plane."""
     if not isinstance(plane, AnalysisPlane) or not isinstance(sampling, GridSampling):
         raise TypeError("a typed analysis plane and lattice are required")
-    if any(abs(a - b) > 1e-9 for a, b in zip(plane.basis[2], (0, 0, 1))):
-        raise ValueError("flat floor observations require a horizontal upward plane")
     eye_height_m = _number(eye_height_m, "eye height", positive=True)
+    for name, value in (("source_scope_identity", source_scope_identity),
+                        ("world_frame_identity", world_frame_identity)):
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ValueError(f"{name} must be a nonempty string or None")
     height = None if floor_offset_m is None else _number(floor_offset_m, "floor offset") + eye_height_m
     cells = sorted(cells, key=lambda cell: (cell.row, cell.column))
     group_ids = tuple(group_ids)
@@ -171,4 +176,4 @@ def build_isovist_inputs(*, cells, sampling, domain, plane, group_ids, floor_off
     if not isclose(fsum(cell.area_m2 for cell in result), domain.area, rel_tol=1e-10):
         raise ValueError("lattice does not cover the confirmed domain")
     return IsovistInputs(tuple(result), group_ids, plane, sampling, floor_offset_m, eye_height_m,
-                         scope_fingerprint, _freeze(result_ref))
+                         scope_fingerprint, _freeze(result_ref), source_scope_identity, world_frame_identity)

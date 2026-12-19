@@ -1,13 +1,16 @@
 """Check observation area, original target identity and current free-space handoff."""
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from shapely.geometry import MultiPolygon, Point, box
 
 from ..adapters import blender_analysis_result_wire as wire
 from ..adapters.free_space_evidence_package import run_free_space_package
-from ..adapters.free_space_isovist import free_space_scene, isovist_inputs_from_free_space
+from ..adapters.free_space_isovist import (
+    _isovist_scope_identities, free_space_scene, isovist_inputs_from_free_space,
+)
 from ..features.analysis_requests import AnalysisRequest, GridSampling
 from ..features.confirmed_analysis_scope import prepare_confirmed_analysis_scope
 from ..features.free_space_evidence_package import (
@@ -17,6 +20,45 @@ from ..features.isovist_inputs import IsovistCell, build_isovist_inputs
 from ..features.package_analysis_context import PackageAnalysisContext
 from ..features.scene_contract import AnalysisPlane
 from .test_confirmed_analysis_scope import _fixture
+
+
+def test_scope_binding_identities_follow_source_scope_and_world_frame_facts():
+    """Distinct source scopes and coordinate frames cannot share an isovist binding."""
+    scope = SimpleNamespace(content_fingerprint="source-scope-content-A")
+    scene = SimpleNamespace(context=SimpleNamespace(
+        world_coordinate_system={"frame": "world", "source": "model-A"},
+        analysis_length_unit="m",
+    ))
+
+    first_scope, first_frame = _isovist_scope_identities(scope, scene)
+    other_scope, same_frame = _isovist_scope_identities(
+        SimpleNamespace(content_fingerprint="source-scope-content-B"), scene
+    )
+    same_scope, other_frame = _isovist_scope_identities(
+        scope,
+        SimpleNamespace(context=SimpleNamespace(
+            world_coordinate_system={"frame": "world", "source": "model-B"},
+            analysis_length_unit="m",
+        )),
+    )
+
+    assert first_scope != other_scope
+    assert first_frame == same_frame
+    assert first_scope == same_scope
+    assert first_frame != other_frame
+
+
+@pytest.mark.parametrize("world,units", [({}, "m"), ({"frame": "world"}, "mm")])
+def test_scope_binding_rejects_unqualified_world_frame(world, units):
+    """Missing frame facts and unconverted coordinate units fail at the adapter edge."""
+    scope = SimpleNamespace(content_fingerprint="source-scope-content-A")
+    scene = SimpleNamespace(context=SimpleNamespace(
+        world_coordinate_system=world,
+        analysis_length_unit=units,
+    ))
+
+    with pytest.raises(ValueError, match="world-metre frame"):
+        _isovist_scope_identities(scope, scene)
 
 
 def test_split_cell_uses_strict_interiors_and_local_floor_above_rotated_plane():
@@ -36,6 +78,21 @@ def test_split_cell_uses_strict_interiors_and_local_floor_above_rotated_plane():
         assert piece.polygon.contains(Point(piece.xy)) and domain.contains(Point(piece.xy))
         x, y = piece.xy
         assert piece.eye_xyz == (20 - y, 10 + x, 5.5)
+
+
+def test_rotated_model_plane_keeps_local_eye_height_and_area():
+    """A rigidly rotated model uses the same local lattice and eye-height rule."""
+    from math import sqrt
+
+    root = sqrt(0.5)
+    plane = AnalysisPlane("tilted-level", (10, 20, 30),
+                          ((root, 0, -root), (0, 1, 0), (root, 0, root)))
+    inputs = build_isovist_inputs(
+        cells=(IsovistCell("rotated", 0, 0, True, "established", 1),),
+        sampling=GridSampling((0, 0), 1, 1, 1), domain=box(0, 0, 1, 1),
+        plane=plane, group_ids=(), floor_offset_m=2, eye_height_m=1.5)
+    assert inputs.known_area_m2 == 1
+    assert inputs.pieces[0].eye_xyz == pytest.approx((10 + 4 * root, 20.5, 30 + 3 * root))
 
 
 def test_failed_interior_witness_keeps_known_area(monkeypatch):
@@ -85,6 +142,17 @@ def test_real_package_preserves_cell_and_group_addresses_and_empty_floor_evidenc
     assert data.cells[0].source_ids == sample.source_ids
     known = isovist_inputs_from_free_space(scope, raw, request=request, floor_offset_m=0)
     assert known.pieces[0].eye_xyz == (2.5, 2.5, 1.5)
+
+
+def test_free_space_handoff_binds_inputs_to_stable_scope_and_world_frame(current):
+    """Publisher inputs carry identities derived from the same verified free-space scope."""
+    scope, request, run = current
+    expected_scope, expected_frame = _isovist_scope_identities(scope, free_space_scene(scope))
+
+    inputs = isovist_inputs_from_free_space(scope, run, request=request)
+
+    assert inputs.source_scope_identity == expected_scope
+    assert inputs.world_frame_identity == expected_frame
 
 
 def _republish(raw, request, edit):

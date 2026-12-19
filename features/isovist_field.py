@@ -69,19 +69,24 @@ def sight_relation(relations, observer_index, *, piece_index=None, group_id=None
     return relations["records"][code]
 
 
-def calculate_isovist_field(inputs, visibility, *, samples_per_group=8):
-    """Save all contact evidence before integrating either kind of target."""
+def relation_context(inputs, samples_per_group):
+    """Rebuild the station and target addresses needed to validate cached rows without rays."""
     if type(samples_per_group) is not int or samples_per_group < 1:
         raise ValueError("a positive integral group sampling budget is required")
     stations = [_station(piece) for piece in inputs.pieces]
     cells = [dict(target_id=c.target_id, row=c.row, column=c.column, value=c.value,
                   raw_status=c.raw_status, area_m2=c.area_m2, explanation=c.explanation)
              for c in inputs.cells]
-    raw = dict(cells=cells, pieces=stations, group_ids=list(inputs.group_ids),
-               samples_per_group=samples_per_group, plane=_json_value(inputs.plane),
-               result_ref=_json_value(inputs.result_ref), conditions=list(inputs.conditions),
-               known_area_m2=inputs.known_area_m2, unknown_area_m2=inputs.unknown_area_m2)
-    raw.update(_query_rows(stations, inputs.group_ids, visibility, samples_per_group))
+    return dict(cells=cells, pieces=stations, group_ids=list(inputs.group_ids),
+                samples_per_group=samples_per_group, plane=_json_value(inputs.plane),
+                result_ref=_json_value(inputs.result_ref), conditions=list(inputs.conditions),
+                known_area_m2=inputs.known_area_m2, unknown_area_m2=inputs.unknown_area_m2)
+
+
+def calculate_isovist_field(inputs, visibility, *, samples_per_group=8):
+    """Save all contact evidence before integrating either kind of target."""
+    raw = relation_context(inputs, samples_per_group)
+    raw.update(_query_rows(raw["pieces"], inputs.group_ids, visibility, samples_per_group))
     return recompute_isovist_field(raw)
 
 

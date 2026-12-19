@@ -11,12 +11,14 @@ if "." in (__package__ or ""):
     from ..features import analysis_requests as requests, free_space_evidence_package as package
     from ..features.confirmed_analysis_scope import ConfirmedAnalysisScope
     from ..features.field_core import EvidencePackageOutput, FieldQuery
+    from ..features.field_core import fingerprint_evidence_dependency
     from ..features.isovist_inputs import IsovistCell, build_isovist_inputs, cell_bounds
     from ..features.package_analysis_context import resolve_package_analysis_context
 else:
     from features import analysis_requests as requests, free_space_evidence_package as package
     from features.confirmed_analysis_scope import ConfirmedAnalysisScope
     from features.field_core import EvidencePackageOutput, FieldQuery
+    from features.field_core import fingerprint_evidence_dependency
     from features.isovist_inputs import IsovistCell, build_isovist_inputs, cell_bounds
     from features.package_analysis_context import resolve_package_analysis_context
 
@@ -114,18 +116,65 @@ def _samples(raw, source, document, scene, request, scope):
                           support["domain_intersection_area"], output.explanation, output.source_ids)
 
 
+def _isovist_scope_identities(scope, scene):
+    """Derive stable identities from the revalidated scope and its declared world frame."""
+    scope_fingerprint = getattr(scope, "content_fingerprint", None)
+    context = getattr(scene, "context", None)
+    world = getattr(context, "world_coordinate_system", None)
+    units = getattr(context, "analysis_length_unit", None)
+    if (not isinstance(scope_fingerprint, str) or not scope_fingerprint.strip()
+            or not isinstance(world, Mapping) or not world or units != "m"):
+        raise ValueError("confirmed scope must provide a stable identity and world-metre frame")
+    source_scope_identity = "source-scope:" + fingerprint_evidence_dependency({
+        "confirmed_scope_fingerprint": scope_fingerprint,
+    })
+    world_frame_identity = "world-frame:" + fingerprint_evidence_dependency({
+        "world_coordinate_system": wire.plain(world),
+        "length_unit": units,
+        "coordinate_frame": "world",
+    })
+    return source_scope_identity, world_frame_identity
+
+
 def isovist_inputs_from_free_space(scope, free_space, *, request, analysis_context=None,
                                    floor_offset_m=None, eye_height_m=1.5):
     """Read verified current free-space observations and bind original group targets."""
     scene = free_space_scene(scope)
+    return _verified_inputs(scope, scene, free_space, request, analysis_context, floor_offset_m, eye_height_m)
+
+
+def current_isovist_free_space(scope, *, sampling, floor_offset_m, eye_height_m, support_binding=None):
+    """Run the existing physical occupancy producer on this exact confirmed capture."""
+    from .blender_analysis_session import _prepare_live_analysis
+    from .free_space_evidence_package import run_free_space_package
+
+    scene = free_space_scene(scope)
+    request = requests.AnalysisRequest("isovist-free-space", scene.context.analysis_plane,
+                                       scope.analysis_domain, sampling)
+    if support_binding is not None:
+        # The live adapter verifies the selected floor against the unmodified
+        # capture, then scopes out only that floor in the occupancy request.
+        scene, request = _prepare_live_analysis(scope.original_scene, request=request,
+            domain_geometries=scope.domain_geometries, support_binding=support_binding)
+        if request.domain == scope.analysis_domain:
+            raise ValueError("isovist floor support does not match the current capture")
+    publication = run_free_space_package(scene, request)
+    inputs = _verified_inputs(scope, scene, publication, request, None, floor_offset_m, eye_height_m)
+    return inputs, publication["raw_output"]
+
+
+def _verified_inputs(scope, scene, free_space, request, analysis_context, floor_offset_m, eye_height_m):
+    """Check publication facts against the exact request child assembled by this adapter."""
     context = resolve_package_analysis_context(
         analysis_context=scene.context if analysis_context is None else analysis_context)
-    if (not isinstance(request, requests.AnalysisRequest) or request.domain != scope.analysis_domain
+    if (not isinstance(request, requests.AnalysisRequest) or request.domain != scene.analysis_domain
             or request.plane != scene.context.analysis_plane or context.primary_plane != request.plane
             or request.operation != "free_space" or request.demand is not None):
         raise ValueError("current free-space request, domain and plane must agree")
     raw, source, document = _publication(free_space, context)
+    source_scope_identity, world_frame_identity = _isovist_scope_identities(scope, scene)
     return build_isovist_inputs(cells=_samples(raw, source, document, scene, request, scope),
         sampling=request.sampling, domain=shape(scope.scope_polygon), plane=request.plane,
         group_ids=scope.admitted_group_ids, scope_fingerprint=scope.content_fingerprint,
-        result_ref=source.provenance["result_ref"], floor_offset_m=floor_offset_m, eye_height_m=eye_height_m)
+        result_ref=source.provenance["result_ref"], floor_offset_m=floor_offset_m, eye_height_m=eye_height_m,
+        source_scope_identity=source_scope_identity, world_frame_identity=world_frame_identity)
