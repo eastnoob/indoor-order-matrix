@@ -109,6 +109,18 @@ def test_missing_floor_and_no_free_space_are_distinct():
         assert item["A"] == 0 and item["lower"] is item["upper"] is item["value"] is None
 
 
+def test_zero_eye_points_keep_numeric_compatibility_with_explicit_reason():
+    """Empty observer support keeps the zero summary shape and names the missing observations."""
+    data = _strips()
+    occupied = tuple(replace(cell, value=False, pieces=()) for cell in data.cells)
+    result = calculate_isovist_field(replace(data, cells=occupied), SightLines())
+    assert not result["cells"]
+    for item in result["groups"].values():
+        assert (item["A"], item["V"], item["U"], item["lower"], item["upper"], item["value"]) == (
+            0, 0, 0, None, None, None)
+        assert item["reason"] == "no_eye_points"
+
+
 def test_single_free_eye_can_have_zero_group_coverage():
     """A certified full blocker permits zero, with no need to trace a segment to self."""
     data = _strips()
@@ -160,6 +172,7 @@ def test_one_unlocated_station_keeps_the_other_self_contact_and_group_witness():
     assert (result["cells"]["a"]["V"], result["cells"]["a"]["U"]) == (1, 3)
     assert result["cells"]["b"]["U"] == 4 and result["groups"]["chairs"]["U"] == 3
     assert sight_relation(result["relations"], 1, piece_index=0)["reason"] == bad.reason
+    assert "reason" not in result["cells"]["a"]
 
 
 def test_saved_relation_needs_complete_rows_and_valid_record_references():

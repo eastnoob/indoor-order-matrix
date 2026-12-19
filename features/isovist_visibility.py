@@ -286,7 +286,9 @@ class Visibility:
                                  'witness_point_world_m':point.tolist(),
                                  'witness_barycentric':list(bary)}
                 if line['status']=='occluded':
-                    blockers[g].add(line['blocker']['part_id'])
+                    # Proof candidates need the full source/part identity; part IDs may repeat across IFC sources.
+                    blocker = line['blocker']
+                    blockers[g].add((blocker['source_id'], blocker['part_id']))
         for g in group_ids:
             if g in result:
                 continue
@@ -296,7 +298,8 @@ class Visibility:
             if complete and blockers[g]:
                 # All faces of encountered parts may support a proof, including
                 # the other triangle of a panel hit away from its diagonal.
-                candidates = [f for i,p in enumerate(self.scene.parts) if p.part_id in blockers[g] and self.optics[i] == "opaque"
+                candidates = [f for i,p in enumerate(self.scene.parts)
+                              if (p.source_id, p.part_id) in blockers[g] and self.optics[i] == "opaque"
                               for f in range(self.ranges[i],self.ranges[i+1])]
                 proof = self._cover(eye,self.targets[g],members,candidates)
             target_bbox = self.faces[self.targets[g]].reshape(-1, 3)
@@ -305,5 +308,5 @@ class Visibility:
                 np.minimum(eye, target_lo), np.maximum(eye, target_hi))
             result[g] = proof or {'status':'unknown','reason':('missing_geometry' if not complete or missing_target
                                                               else 'no_positive_area_witness_or_cover'),
-                                  'sample_blockers':sorted(blockers[g])}
+                                  'sample_blockers':sorted(part_id for _, part_id in blockers[g])}
         return result

@@ -87,6 +87,26 @@ def test_hit_position_and_glass_exceptions():
     assert query(panel('low',height=1.)).segments(eyes[:1],[[4,.15,.1]])[0]['status']=='occluded'
 
 
+def test_group_cover_keeps_same_part_ids_separate_by_source(monkeypatch):
+    """A repeated part ID from another source must not enter the occlusion proof candidates."""
+    front = panel('wall', x=2, owner='source-a')
+    unrelated = panel('wall', x=20, owner='source-b')
+    target = panel('rear', x=4)
+    vis = query(front, unrelated, target, members=('rear',))
+    captured = []
+
+    def capture(eye, ids, members, candidates):
+        """Record the candidates selected for the full-target proof without changing its result."""
+        captured.append([(vis.scene.parts[vis.owner[f]].source_id, vis.scene.parts[vis.owner[f]].part_id)
+                         for f in candidates])
+        return None
+
+    monkeypatch.setattr(vis, '_cover', capture)
+    result = vis.groups([0, 0, 1.5], ['g'], samples_per_group=1)['g']
+    assert captured == [[('source-a', 'wall'), ('source-a', 'wall')]]
+    assert result['sample_blockers'] == ['wall']
+
+
 def test_group_requires_area_and_whole_occlusion_proof():
     """One visible member suffices, and missed samples do not prove full occlusion."""
     target = panel('rear',x=4)

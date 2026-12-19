@@ -109,9 +109,13 @@ def recompute_isovist_field(relations):
         """Unknown eligibility prevents normalization, unlike unresolved sight over known area."""
         lower = min(1.0, visible / denominator) if denominator else None
         upper = min(1.0, (visible + unresolved) / denominator) if denominator else None
-        return dict(A=denominator, V=visible, U=unresolved, lower=lower, upper=upper,
-                    value=None if unresolved else lower, known_area_m2=known, unknown_area_m2=unknown,
-                    conditions=list(relations["conditions"]))
+        result = dict(A=denominator, V=visible, U=unresolved, lower=lower, upper=upper,
+                      value=None if unresolved else lower, known_area_m2=known, unknown_area_m2=unknown,
+                      conditions=list(relations["conditions"]))
+        if not areas:
+            # Preserve the zero-area numeric shape while explaining why no scalar can be observed.
+            result["reason"] = "no_eye_points"
+        return result
 
     def integrate(codes):
         """Every observer contributes its full area once, regardless of hit multiplicity."""
