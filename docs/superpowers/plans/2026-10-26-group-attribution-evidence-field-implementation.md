@@ -480,7 +480,7 @@ continuation.
   | 任务 | 需要查阅 | 验收依据 |
   |---|---|---|
   | [x] 1　定义输入与输出 | [EvidencePackage](../../../features/field_core.py#L965)、[自由空间包](../../../features/free_space_evidence_package.py#L399)、[组距离入口](../../../features/group_distance_evidence_package.py#L1021) | 明确目标身份、范围、平面、眼高、原始关系、输出区间和来源。核对 `occlusion_intersections`、距离包可见区间、`see_block`、视线图与径向代理的边界，注明完整 VGA、视域体积与感知校准的限制 |
-  | [ ] 2　验证三维查询 | [§33 候选库](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review) | 验证 pysovist 成员命中、t4gpd 互视和 Visilib 点对面查询。独立核验实墙、拼接、细缝、擦边、端点与身份，记录误差和代价。pysovist 与 Open3D 共用引擎 |
+  | [x] 2　验证三维查询 | [§33 候选库](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-library-review) | 验证 pysovist 成员命中、t4gpd 互视和 Visilib 点对面查询。独立核验实墙、拼接、细缝、擦边、端点与身份，记录误差和代价。pysovist 与 Open3D 共用引擎 |
   | [ ] 3　建立遮挡场景 | [BIM 读取清单](../specs/2026-12-18-bim-ifc-minimal-tags-design.md#ifc-visibility)、[§27–31](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-optional-external-wall-exclusion-20261217) | 目标与遮挡按视域用途共用成员三维 `Analysis`，每件只入场一次。核验缝隙、缺失替身、外墙、出域再入、矮墙、扣洞一次、连续玻璃、局部例外及框玻璃未分。按 §29 验证花窗两条线，在交点判断处用英文注释引用 ASHRAE 189.1-2023 增补 t §8.12(c)，20% 仅用于观景窗评价 |
   | [ ] 4　计算两个分量 | [§20–21 站位](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-freespace-eligibility-20261215)、[§32 数值判据](../../project/isovist_3d_visibility_research_note_20261208.md#isovist-computation) | 核对边缘格分片、自视、条件布尔值和分母未知。确认同组前挡只计一次，采样漏检保留未决。分别加密站位与目标面检查收敛。只改可供区时两个分量和分母均不变 |
   | [ ] 5　接入证据包并回读 | [共享存储](../../../features/evidence_package_storage.py)、[回读测试](../../../test/test_evidence_package_readback.py) | 从包入口计算、保存、读取两类目标。抽取一个自由格和一个原组，依据原始关系复算值或区间。核实相同输入复用、几何或玻璃规则改变时相关缓存失效、旧结果状态可辨 |
@@ -514,7 +514,7 @@ continuation.
   5. `test_isovist_evidence_package.py`、`test_isovist_readback.py` 与 `test_evidence_package_readback.py`。场景保留原始关系，格和组分别发布 `A / V / U`、上下界、可用单值和条件。量尺 0 表示没有联系面积，1 表示全部联系。三种输出直接追溯实际源。通过 `EvidencePackageDependency` 明确选择自由空间通道和完整依赖图。场景、模型、来源、平面、查询、配方、通道七类指纹覆盖原组、部件、几何、地面、眼高、例外、容差、采样、后端与版本。冷算、暖读、禁缓存结果一致。暖读仍重新确认，拒绝过期域。逐一改几何、玻璃规则和眼高应失效。篡改汇总或删关系须拒绝。缓存收据与 `serialize_evidence_package_output` 裸输出分存。用外部 SHA、当前合同与来源、精确选择、依赖图经 `consume_saved_evidence_package` 回读，独立从保存的关系重算一格一组。过期依赖不泄露读数，当前结果可为 partial。
   6. 从默认目录只读打开 `D:/PROJECTS/understandOtherPackage/order_analyzer/outputs/full-rhino-ifc-2026-09-23/live-rhino-10500-furniture-groups.ifc`，运行产物写入隔离目录，SHA256 `1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077`。检查原始 37 组和组内 95 件、准入差异、真实眼高及缺失的材质和洞口事实。以当前 owner 核实确认域，历史 run07 仅可复核历史。重开保存结果并核对两张同坐标平面图、实际视线、来源 ID、单位、图例、manifest 和收据。分别按地面面积和组数报告分布、确定为 1 的比例、未决宽度及加密差异。若墙窗例子不在模型中，注明仅有构造检验。技术审查与用户或 owner 审阅分别记录。
 
-  **接收记录。** D1 `84753a3d7485` 复核了 16 个链接。任务 1 `345bbf8476da` 独立复跑 66 项通过，另用真实包验证格网原点偏移，修正小岛漏算。SPEC PASS，QUALITY Approved。
+  **接收记录。** 任务 2 `955817196ace` 两个 Pixi 环境实测 11 例，独立复核 33 个命中及三个端点判例。见 §33.1。 D1 `84753a3d7485` 复核了 16 个链接。任务 1 `345bbf8476da` 独立复跑 66 项通过，另用真实包验证格网原点偏移，修正小岛漏算。SPEC PASS，QUALITY Approved。
 
   **版本记录与恢复步骤。** 工作区 `isovist-6f` 位于 `D:/PROJECTS/understandOtherPackage/order_analyzer_isovist_6f`。从 `9856de2b89aff1699f51fd63eb19bc26fa2f8f38` 派生，D0 是 `mxtpxrkloxztrnqptyytutkuontqlorl / 8f2ea093ea1888a8e0d880dba02bea7699f4d420`。独立核验七份文件、四个既有模块 120 项通过，SPEC PASS、QUALITY Approved 仅覆盖设计存档。D1 起始 change 为 `xnvmltnyoovpukptomrwouoqzolusrxw`，初始空提交 `7492665d40e28560ed0aa17fa7d262880e64c0aa`。主聊天负责范围和接收，`jj_steward` 独占版本写入，实施者与验收者分开。
 

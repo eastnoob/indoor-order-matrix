@@ -1,6 +1,6 @@
 {
   "schema": "d6-trend-substitute-registry/v1",
-  "purpose": "Shared typed substitute contracts for trend and physical occupancy.",
+  "purpose": "Shared typed substitute contracts for trend, physical occupancy and isovist.",
   "operations": {
     "trend": {
       "consumer": "trend",
@@ -32,6 +32,14 @@
       "geometry_query": "exact_world_plane_section",
       "fallback": "original_without_required_binding",
       "coverage": "declared_exact_source_set",
+      "substitute_kind": "MassPatch"
+    },
+    "isovist": {
+      "consumer": "isovist",
+      "input": "analysis_geometry_substitute",
+      "geometry_query": "world_triangles",
+      "fallback": "unresolved",
+      "coverage": "single_source",
       "substitute_kind": "MassPatch"
     }
   },
@@ -67,6 +75,21 @@
       "display": {
         "label": "Physical Occupancy / MassPatch",
         "color": "#4E79A7",
+        "line_style": "solid"
+      }
+    },
+    "isovist": {
+      "consumer": "isovist",
+      "accepted_substitute_kind": [
+        "MassPatch"
+      ],
+      "accepted_analysis_role": [
+        "analysis_geometry_substitute"
+      ],
+      "accepted_representation_identifier": "Analysis",
+      "display": {
+        "label": "Isovist / MassPatch",
+        "color": "#32697C",
         "line_style": "solid"
       }
     }
