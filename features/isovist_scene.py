@@ -40,7 +40,9 @@ class IsovistScene:
     """Share one set of surfaces between all admitted targets and all sight lines.
 
     Only missing geometry without a qualified location goes into ``missing``.
-    A located uncertain window remains a part, affecting just the rays hitting it.
+    Optional ``missing_bounds`` localizes a failed source to an axis-aligned
+    world box; a located uncertain window remains a part, affecting just the
+    rays hitting it.
     Opening IDs map to a host and the IDs of fills, kept as separate products.
     """
 
@@ -49,16 +51,31 @@ class IsovistScene:
     missing: Mapping[str, str] = field(default_factory=dict)
     excluded: Mapping[str, str] = field(default_factory=dict)
     openings: Mapping[str, tuple[str, tuple[str, ...]]] = field(default_factory=dict)
+    missing_bounds: Mapping[str, tuple[tuple[float, float, float], tuple[float, float, float]]] = field(
+        default_factory=dict
+    )
 
     def __post_init__(self):
-        """Freeze membership and reject duplicate surface identities."""
+        """Freeze membership and reject ambiguous or invalid source geometry."""
         parts = tuple(self.parts)
         if len({(p.source_id, p.part_id) for p in parts}) != len(parts):
             raise ValueError('duplicate isovist part')
         object.__setattr__(self, 'parts', parts)
         groups = {key: tuple(ids) for key, ids in self.groups.items()}
         object.__setattr__(self, 'groups', MappingProxyType(groups))
-        for key in ('missing', 'excluded', 'openings'):
+        missing = dict(self.missing)
+        bounds = {}
+        for key, value in self.missing_bounds.items():
+            if key not in missing:
+                raise ValueError('missing bounds must refer to a missing source')
+            pair = np.asarray(value, dtype=np.float64)
+            if (pair.shape != (2, 3) or not np.isfinite(pair).all()
+                    or np.any(pair[0] > pair[1])):
+                raise ValueError('missing source bounds must be finite ordered world coordinates')
+            bounds[key] = (tuple(map(float, pair[0])), tuple(map(float, pair[1])))
+        object.__setattr__(self, 'missing', MappingProxyType(missing))
+        object.__setattr__(self, 'missing_bounds', MappingProxyType(bounds))
+        for key in ('excluded', 'openings'):
             object.__setattr__(self, key, MappingProxyType(dict(getattr(self, key))))
 
 
