@@ -2613,6 +2613,15 @@ and does not change production semantics, membership, or field-family behavior.
 
 ### Group-field hierarchy / merge — IMPLEMENTED / RETAINED REPLAY AND OFFLINE OWNER ACCEPTED
 
+The opt-in [group field processor](../features/group_field_hierarchy_processing.py)
+reads the original publication through `build_group_field_hierarchy_processor()`
+on the namespace-bound Axis Potential package. It publishes `mean_family_alignment`
+and `effective_family_count` on the original furniture group targets. The first
+uses stored `direction_alignment` and the exact family intervals. The second uses
+full lifetimes of participating families, including simultaneous ones. Neither
+uses clarity weights. The raw weighted support matrix and its cache identity stay
+available. See [usage, coverage and replay](project/evidence/global-single-field-design.md#hierarchy-fields).
+
 The owner-reviewed spec
 [`2026-11-01-group-axis-field-hierarchy-design.md`](superpowers/specs/2026-11-01-group-axis-field-hierarchy-design.md)
 freezes an automatic circular angular-arc family recipe over actual source-axis

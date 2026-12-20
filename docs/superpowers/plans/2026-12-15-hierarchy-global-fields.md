@@ -24,12 +24,20 @@ Keep raw identity and all existing channels, including weighted support. Use `[0
 
 ### Task 1 — Two fields on the original groups
 
-- [ ] In `test/test_group_field_hierarchy_processing.py` exercise `build_group_field_hierarchy_processor()` via `build_group_axis_potential_package`. Run `pixi run --frozen pytest -q test/test_group_field_hierarchy_processing.py` and confirm failure before implementation.
-- [ ] In `features/group_field_hierarchy_processing.py` use a shared sweep of exact endpoints to integrate reciprocal active counts. For each group take the weighted sum of family maxima of `direction_alignment`. For its own families compute squared total width divided by sum of squared widths. Supply `mean_family_alignment` and `effective_family_count` as separate processed scalars.
-- [ ] Verify `0°,45°,90°` gives counts `2,3,2`, singleton and parallel cases, permutation, weak axes, incomplete evidence and lineage. Checkpoint the processor and focused tests with path-limited JJ.
+- [x] In `test/test_group_field_hierarchy_processing.py` exercise `build_group_field_hierarchy_processor()` via `build_group_axis_potential_package`. Run `pixi run --frozen pytest -q test/test_group_field_hierarchy_processing.py` and confirm failure before implementation.
+- [x] In `features/group_field_hierarchy_processing.py` use a shared sweep of exact endpoints to integrate reciprocal active counts. For each group take the weighted sum of family maxima of `direction_alignment`. For its own families compute squared total width divided by sum of squared widths. Supply `mean_family_alignment` and `effective_family_count` as separate processed scalars.
+- [x] Verify `0°,45°,90°` gives counts `2,3,2`, singleton and parallel cases, permutation, weak axes, incomplete evidence and lineage. Checkpoint the processor and focused tests with path-limited JJ.
 
 ### Task 2 — Lifecycle and acceptance
 
-- [ ] Exercise current owner, historical replay, stale handling and shared cache in `test/test_group_field_hierarchy_processing.py`. Expose the builder through `features/group_axis_potential_field.py` and use existing package processing and storage.
-- [ ] Run focused tests and `pixi run --frozen pytest -q`. Compare the 37 historical groups to the independent trial. Verify both output columns and update the figure, design note and `docs/software-architecture.md`.
-- [ ] Review and checkpoint the scoped changes in JJ. Leave unrelated edits in the working copy and keep the checkpoints local.
+- [x] Exercise the current owner, stale handling and shared cache in `test/test_group_field_hierarchy_processing.py`. Replay retained records separately. Expose the builder through `features/group_axis_potential_field.py` and use existing package processing and storage.
+- [x] Run focused tests. Compare the 37 historical groups to the independent trial. Verify both output columns and update the figure, design note and `docs/software-architecture.md`.
+- [x] Review and checkpoint the scoped changes in JJ. Leave unrelated edits in the working copy and keep the checkpoints local.
+- [ ] Record the outcome of `pixi run --frozen pytest -q` separately from the final focused run.
+
+## Verification record
+
+- JJ `9e9a179d` contains the initial processor, six cases and this plan. Its parent `b5a35631` is the pre-implementation baseline.
+- Independent review identified two failures. An incomplete Trend descriptor could be classified as geometric degeneracy. An empty support cell could discard other results or break lineage. The processor now verifies the source descriptor and locates cells by their published target. Six regression cases cover these failures. Follow-up assertions reproduced and corrected a misleading degeneracy explanation for the affected group itself.
+- `pixi run --frozen pytest -q test/test_group_field_hierarchy_processing.py test/test_group_axis_current_owner.py` passed all 23 cases after the fixes. The directory and shared store paths both reused raw and processed results with their producers disabled. A recipe change kept the raw hit and produced a distinct processing identity.
+- The retained run yielded [74 computed readings](../../project/evidence/hierarchy-global-fields.csv) on 37 distinct original groups. A separate check calculated cos² from raw angles, averaged active families on each of 667 intervals and normalized the 703 family lifetimes directly. Maximum absolute differences were `1.11e-16` for agreement and `1.33e-15` for effective count. The final retained replay produced 34,268 raw records and matched both CSV columns exactly. The [figure](../../project/evidence/hierarchy-global-fields.png) uses 95 retained outlines. No new IFC extraction was needed.

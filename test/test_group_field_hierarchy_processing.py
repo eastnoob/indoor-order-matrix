@@ -96,3 +96,75 @@ def test_incomplete_alignment_is_local_but_a_missing_family_invalidates_both_fie
     assert right[0].observation == pytest.approx(23/24)
     broken = _process(sources, lambda item: item.channel == "axis_family_definition")
     assert all(item.observation is None for pair in broken for item in pair)
+
+
+def test_unknown_axis_blocks_complete_scene_and_stale_raw_is_not_processed():
+    """Missing Trend evidence can affect every family, unlike a known geometric exclusion."""
+    sources = _sources(0, 45, strengths=(1, -0.1))
+    assert all(item.observation is None for pair in _process(sources) for item in pair)
+    package = axis.build_group_axis_potential_package(
+        scene_namespace="fixture", output_processor=axis.build_group_field_hierarchy_processor())
+    raw = package.evaluate(sources)
+    result = package.process_output(raw, package_freshness="stale")
+    assert result.error_code == "OUTPUT_SOURCE_NOT_FRESH" and not result.outputs
+
+
+@pytest.mark.parametrize("descriptor", [
+    {}, {"direction_status": "computed", "angle": None, "strength": 1},
+    {"direction_status": "not_available", "angle": 30, "strength": 1},
+    {"angle": 30, "strength": 1},
+])
+def test_missing_axis_evidence_is_not_a_confirmed_geometric_exclusion(descriptor):
+    """A placeholder descriptor must not make the remaining group look fully aligned."""
+    first, second = _sources(0, 30)
+    records = tuple(replace(r, observation={**r.observation, "descriptor": descriptor})
+                    if r.channel == "overall_group_axis" else r for r in second.value["channels"])
+    pairs = _process((first, replace(second, value={"channels": records})))
+    assert all(item.observation is None for pair in pairs for item in pair)
+    # The missing source itself must not be reported as a known geometric degeneracy.
+    assert all(item.explanation == "incomplete_direction_sources" for item in pairs[1])
+
+
+@pytest.mark.parametrize("empty", [None, {}])
+def test_unreadable_cell_keeps_its_address_without_erasing_other_fields(empty):
+    """The typed target remains usable for lineage even if the observation is gone."""
+    sources = _sources(0, 30)
+    package = axis.build_group_axis_potential_package(
+        scene_namespace="fixture", output_processor=axis.build_group_field_hierarchy_processor())
+    raw = package.evaluate(sources)
+    cell = next(r for r in raw.outputs if r.channel == "axis_field_support"
+                and not r.observation["self_reference"])
+    missing = replace(cell, status=Status.NOT_AVAILABLE, observation=empty, explanation="missing test cell")
+    raw = replace(raw, outputs=tuple(missing if row is cell else row for row in raw.outputs))
+    result = package.process_output(raw, package_freshness="fresh")
+    assert result.error_code is None, result.explanation
+    assert len(result.outputs) == 4
+    failure, = [item for item in result.outputs if item.observation is None]
+    assert failure.channel == "mean_family_alignment"
+    assert failure.target["identity"] == cell.observation["target_group_id"]
+    assert cell.target["identity"] in {ref.target_identity for ref in failure.derived_from}
+
+
+@pytest.mark.parametrize("cache_option", ["cache_directory", "temporary_cache_root"])
+def test_current_owner_reuses_both_ports_without_rebuilding_hierarchy(tmp_path, monkeypatch, cache_option):
+    """Enable the new recipe on a raw hit and then read its saved output exactly."""
+    # The shared store and the directory receipt path have independent reuse logic.
+    options = {"current_owner": _owner(), "scene_namespace": "fixture", cache_option: tmp_path}
+    original = axis.run_group_axis_potential_package(**options)
+    assert original["processed_output"].error_code == "OUTPUT_FUNCTION_NOT_CONFIGURED"
+
+    def forbidden(*args, **kwargs):
+        """A hit must never invoke its producer."""
+        pytest.fail("recomputed a cached publication")
+
+    monkeypatch.setattr(axis, "build_axis_field_hierarchy", forbidden)
+    processor = axis.build_group_field_hierarchy_processor()
+    first = axis.run_group_axis_potential_package(**options, output_processor=processor)
+    assert first["cache_hit"] and first["cache_key"] == original["cache_key"]
+    processed = first["processed_output"]
+    assert processed.error_code is None and len(processed.outputs) == 4
+    assert all(out.status is Status.COMPUTED for out in processed.outputs)
+    repeat = axis.run_group_axis_potential_package(**options, output_processor=replace(processor, function=forbidden))
+    assert repeat["processed_output"] == processed
+    changed = axis.run_group_axis_potential_package(**options, output_processor=replace(processor, version="next"))
+    assert changed["cache_hit"] and changed["processed_output"].processing_identity != processed.processing_identity

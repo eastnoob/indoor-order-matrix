@@ -1,6 +1,7 @@
 """Read two whole-scene direction fields from a published axis hierarchy."""
 
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from fractions import Fraction
 from itertools import pairwise
 from math import fsum, isfinite
@@ -66,14 +67,16 @@ def _family_weights(definitions, admitted):
     return weights, memberships
 
 
-def _alignment(cells, admitted, weights):
+def _alignment(group, cells, weights):
     """Use the stored unweighted alignment even when axis clarity is zero."""
-    if cells.keys() != admitted:
-        return None, "missing_direction_alignment"
     values = {}
     for anchor, cell in cells.items():
-        value = cell.observation.get("direction_alignment")
-        if (cell.status is not Status.COMPUTED or cell.observation.get("status") != "computed"
+        if cell is None:
+            return None, "missing_direction_alignment"
+        data = cell.observation if isinstance(cell.observation, Mapping) else {}
+        value = data.get("direction_alignment")
+        if (cell.status is not Status.COMPUTED or data.get("status") != "computed"
+                or data.get("anchor_group_id") != anchor or data.get("target_group_id") != group
                 or type(value) not in (float, int) or not isfinite(value) or not 0 <= value <= 1):
             return None, "unavailable_direction_alignment"
         values[anchor] = value
@@ -82,42 +85,60 @@ def _alignment(cells, admitted, weights):
     return min(1.0, mean), ""
 
 
+def _confirmed_direction(record, exclusion):
+    """Distinguish a known geometric exclusion from missing or placeholder Trend evidence."""
+    if record is None or record.status is not Status.COMPUTED or not isinstance(record.observation, Mapping):
+        return False
+    descriptor = record.observation.get("descriptor")
+    if not isinstance(descriptor, Mapping):
+        return False
+    state = descriptor.get("direction_status")
+    if exclusion in {"undefined_axis", "degenerate_axis"}:
+        # Older raw receipts may label any absent angle as degenerate.
+        return state == exclusion.removesuffix("_axis")
+    if exclusion == "orthogonal_frame_only":
+        return state == "computed" and descriptor.get("period_degrees") == 90
+    return exclusion is None and state == "computed" and descriptor.get("angle") is not None
+
+
 def _fields(raw, _parameters):
     """Publish independent readings with explicit lineage to the same raw scene."""
+    # Reuse the publisher's addresses even when a cell has lost its observation.
+    from .group_axis_potential_field import _cell_target, _field_id, _overall_record
+
     definitions = []
-    cells = defaultdict(dict)
+    cells = {}
     scopes = []
     for record in raw.outputs:
         if record.channel == "axis_family_scope_diagnostics":
             scopes.append(record)
         elif record.channel == "axis_family_definition":
             definitions.append(record)
-        elif record.channel == "axis_field_support" and record.observation is not None:
-            data = record.observation
-            row = cells[data["target_group_id"]]
-            if data["anchor_group_id"] in row:
-                raise ValueError("Duplicate target/anchor direction cell")
-            row[data["anchor_group_id"]] = record
+        elif record.channel == "axis_field_support":
+            cells[record.target["identity"]] = record
     if len(scopes) != 1:
         raise ValueError("A namespace-bound axis hierarchy publication is required")
     scope = scopes[0]
     info = scope.observation
-    targets = {s.target["identity"]: s.target for s in raw.source_envelopes}
+    sources = {s.target["identity"]: s for s in raw.source_envelopes}
     admitted = set(info["admitted_anchor_ids"])
     excluded = {x["group_id"]: x["reason"] for x in info["excluded_anchors"]}
-    if (set(info["scope_group_ids"]) != targets.keys() or admitted | excluded.keys() != targets.keys()
+    if (set(info["scope_group_ids"]) != sources.keys() or admitted | excluded.keys() != sources.keys()
             or admitted.intersection(excluded)):
         raise ValueError("Hierarchy scope and original group roster disagree")
 
+    unconfirmed = {group for group, source in sources.items()
+                   if not _confirmed_direction(_overall_record(source), excluded.get(group))}
     reason = ""
     if len(definitions) != info["family_count"] or not info["complete_over_available_axes"] or any(
             d.status is not Status.COMPUTED or d.observation is None for d in definitions):
         reason = "incomplete_direction_families"
-    elif any(r not in {"undefined_axis", "degenerate_axis", "orthogonal_frame_only"}
-             for r in excluded.values()):
+    elif unconfirmed:
         reason = "incomplete_direction_sources"
     elif admitted:
         weights, memberships = _family_weights(definitions, admitted)
+        # A stable order also fixes which missing-cell reason is reported first.
+        fields = {anchor: _field_id(sources[anchor]) for anchor in sorted(admitted)}
 
     def reference(record):
         """Bind each input to the actual package publication and target."""
@@ -127,8 +148,11 @@ def _fields(raw, _parameters):
     scope_ref = reference(scope)
     family_refs = {d.target["identity"]: reference(d) for d in definitions}
     all_families = (scope_ref, *family_refs.values())
-    for group, target in sorted(targets.items()):
+    for group, source in sorted(sources.items()):
         unavailable = excluded.get(group, reason)
+        # Never promote a legacy fallback label to a claim about this group's geometry.
+        if group in unconfirmed and unavailable in {"degenerate_axis", "undefined_axis", "orthogonal_frame_only"}:
+            unavailable = "incomplete_direction_sources"
         metadata = {"axis_coverage": info["axis_coverage"], "family_count": info["family_count"],
                     "scene_namespace": scope.provenance["scene_namespace"], "clarity_weighted": False}
         alignment = count = None
@@ -141,15 +165,16 @@ def _fields(raw, _parameters):
             count_refs = (scope_ref, *(family_refs[d.target["identity"]] for _, d in own))
             metadata.update(participating_family_count=len(own),
                             has_companions=any(not d.observation["singleton_anchor"] for _, d in own))
-            alignment, alignment_reason = _alignment(cells[group], admitted, weights)
-            alignment_refs = (*all_families, *(reference(c) for c in cells[group].values()))
+            row = {a: cells.get(_cell_target(field, group)["identity"]) for a, field in fields.items()}
+            alignment, alignment_reason = _alignment(group, row, weights)
+            alignment_refs = (*all_families, *(reference(c) for c in row.values() if c is not None))
 
         for channel, value, scale, refs, failure in (
             ("mean_family_alignment", alignment, _ALIGNMENT, alignment_refs, alignment_reason),
             ("effective_family_count", count, _COUNT, count_refs, unavailable),
         ):
             yield EvidenceOutputChannel(
-                target=target, channel=channel, observation=value, scale=scale,
+                target=source.target, channel=channel, observation=value, scale=scale,
                 status=Status.NOT_AVAILABLE if failure else scope.status,
                 explanation=failure or scope.explanation, derived_from=refs,
                 source_ids=scope.source_ids, provenance=metadata,

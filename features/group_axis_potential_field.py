@@ -10,6 +10,7 @@ from pathlib import Path
 from math import atan2, cos, degrees, hypot, isfinite, radians, sin
 from typing import Any
 
+from .group_field_hierarchy_processing import build_group_field_hierarchy_processor
 from .group_field_hierarchy import (
     OUTPUT_FUNCTION_VERSION as HIERARCHY_OUTPUT_FUNCTION_VERSION,
     _require_common_axis_plane,
@@ -1488,7 +1489,11 @@ def run_group_axis_potential_package_from_retained_facts(source_envelopes, **opt
 
 
 def run_group_axis_potential_package(source_envelopes=None, *, current_owner, **options):
-    """Resolve current directions before publishing axis support and hierarchy."""
+    """Resolve current directions before publishing axis support and hierarchy.
+
+    Pass a scene_namespace and output_processor=build_group_field_hierarchy_processor()
+    for the two group fields on the separately cached processed output.
+    """
     from .current_scope_entry import current_trend_sources, label_result, revalidate_entry_owner, normalize_envelopes
     scope = revalidate_entry_owner(current_owner)
     modulation = options.get("distance_modulation")
@@ -1509,6 +1514,7 @@ __all__ = [
     "axis_angle_gap",
     "build_axis_relation_records",
     "build_group_axis_potential_package",
+    "build_group_field_hierarchy_processor",
     "build_group_axis_potential_package_contract",
     "GROUP_AXIS_PARAMETER_SCHEMA",
     "build_group_axis_parameter_snapshot",

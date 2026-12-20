@@ -1,8 +1,10 @@
 # Hierarchy 的并存比例与方向夹角
 
-本稿记录读图方案与离线试算。计算依据是[方向族设计](2026-11-01-group-axis-field-hierarchy-design.md)和[37 组历史回放](../../project/evidence/group-axis-field-hierarchy-v1.md)。生产接口尚未变更。
+本稿保留初版读图方案与离线试算。计算依据是[方向族设计](2026-11-01-group-axis-field-hierarchy-design.md)和[37 组历史回放](../../project/evidence/group-axis-field-hierarchy-v1.md)。
 
-## 两张全局场
+正式实现见[两项设计与回放](../../project/evidence/global-single-field-design.md#hierarchy-fields)。方向族平均吻合度与有效方向族数已接入加工出口，两场均不按清晰度加权。下文的平均支持度与并存比例保留作对照。
+
+## 初版的两张全局场
 
 同一分析平面上，每个原家具组各有两项读数。打开图时显示全场，不预选家具或参考方向。
 
