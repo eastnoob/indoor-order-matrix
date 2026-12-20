@@ -88,9 +88,8 @@ Local Trend 的邻居贡献随位置变化，规则全场一致。Isovist 的两
 #### 启用和读取
 
 ```python
-from features.group_axis_potential_field import (
-    build_group_field_hierarchy_processor, run_group_axis_potential_package,
-)
+from features.group_axis_potential_field import run_group_axis_potential_package
+from features.group_field_hierarchy_processing import build_group_field_hierarchy_processor
 
 result = run_group_axis_potential_package(
     current_owner=owner,

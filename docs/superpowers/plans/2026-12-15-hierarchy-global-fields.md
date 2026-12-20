@@ -30,10 +30,10 @@ Keep raw identity and all existing channels, including weighted support. Use `[0
 
 ### Task 2 — Lifecycle and acceptance
 
-- [x] Exercise the current owner, stale handling and shared cache in `test/test_group_field_hierarchy_processing.py`. Replay retained records separately. Expose the builder through `features/group_axis_potential_field.py` and use existing package processing and storage.
+- [x] Exercise the current owner, stale handling and shared cache in `test/test_group_field_hierarchy_processing.py`. Replay retained records separately. Import the builder from `features/group_field_hierarchy_processing.py` and pass it to the existing Axis Potential runner.
 - [x] Run focused tests. Compare the 37 historical groups to the independent trial. Verify both output columns and update the figure, design note and `docs/software-architecture.md`.
 - [x] Review and checkpoint the scoped changes in JJ. Leave unrelated edits in the working copy and keep the checkpoints local.
-- [ ] Record the outcome of `pixi run --frozen pytest -q` separately from the final focused run.
+- [x] Record the outcome of `pixi run --frozen pytest -q` separately from the final focused run.
 
 ## Verification record
 
@@ -41,3 +41,18 @@ Keep raw identity and all existing channels, including weighted support. Use `[0
 - Independent review identified two failures. An incomplete Trend descriptor could be classified as geometric degeneracy. An empty support cell could discard other results or break lineage. The processor now verifies the source descriptor and locates cells by their published target. Six regression cases cover these failures. Follow-up assertions reproduced and corrected a misleading degeneracy explanation for the affected group itself.
 - `pixi run --frozen pytest -q test/test_group_field_hierarchy_processing.py test/test_group_axis_current_owner.py` passed all 23 cases after the fixes. The directory and shared store paths both reused raw and processed results with their producers disabled. A recipe change kept the raw hit and produced a distinct processing identity.
 - The retained run yielded [74 computed readings](../../project/evidence/hierarchy-global-fields.csv) on 37 distinct original groups. A separate check calculated cos² from raw angles, averaged active families on each of 667 intervals and normalized the 703 family lifetimes directly. Maximum absolute differences were `1.11e-16` for agreement and `1.33e-15` for effective count. The final retained replay produced 34,268 raw records and matched both CSV columns exactly. The [figure](../../project/evidence/hierarchy-global-fields.png) uses 95 retained outlines. No new IFC extraction was needed.
+
+### Repository regression and final integration
+
+The repository run started before the last review fixes. Of 4,952 tests, 4,899 passed, 43 were skipped and 10 failed. All 18 Hierarchy cases collected by that run passed. The final dedicated run used `pixi run --frozen python -m pytest -q test/test_group_field_hierarchy_processing.py test/test_group_axis_current_owner.py` and passed 23 cases, including the changes made after collection.
+
+`db61d8fb` added a convenience import in the original Axis Potential publisher. The final change removes it so that existing code need not load the new processor and the publisher matches `b5a35631`. The only new production module is the explicitly imported processor. The original cache compatibility profile and all existing tests are unchanged.
+
+All ten failures reproduced when rerun together with the original publisher and without importing the new processor. The failing cases are recorded here for separate follow-up.
+
+| Area | Failures | Observation |
+| --- | ---: | --- |
+| Legacy profile | 1 | The registered Axis Potential file matches the revision preceding `c8f4a1b5`. That revision's Trend cache handoff changed the file before this work. |
+| Cache migration and preflight | 4 | Two historical receipt reads and two process restart checks for Free Space and Blender failed. The cause of these four failures has not been isolated. |
+| Distance decay | 3 | Two pinned `decay_rows.json` files and one `owner-baseline.json` were absent in the local historical outputs. |
+| Private enclosure | 2 | The hole count was 0 instead of 1. The nested outer area was 116.25 instead of 116.09. |

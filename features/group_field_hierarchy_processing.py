@@ -10,6 +10,7 @@ from .field_core import (
     EvidenceOutputChannel, EvidenceOutputProcessor, EvidenceOutputScale,
     EvidencePackageChannelReference, FieldResultStatus as Status,
 )
+from .group_axis_potential_field import _cell_target, _field_id, _overall_record
 
 
 _ALIGNMENT = EvidenceOutputScale(
@@ -103,9 +104,6 @@ def _confirmed_direction(record, exclusion):
 
 def _fields(raw, _parameters):
     """Publish independent readings with explicit lineage to the same raw scene."""
-    # Reuse the publisher's addresses even when a cell has lost its observation.
-    from .group_axis_potential_field import _cell_target, _field_id, _overall_record
-
     definitions = []
     cells = {}
     scopes = []
@@ -165,6 +163,7 @@ def _fields(raw, _parameters):
             count_refs = (scope_ref, *(family_refs[d.target["identity"]] for _, d in own))
             metadata.update(participating_family_count=len(own),
                             has_companions=any(not d.observation["singleton_anchor"] for _, d in own))
+            # Use the publisher's addresses even when a cell has lost its observation.
             row = {a: cells.get(_cell_target(field, group)["identity"]) for a, field in fields.items()}
             alignment, alignment_reason = _alignment(group, row, weights)
             alignment_refs = (*all_families, *(reference(c) for c in row.values() if c is not None))

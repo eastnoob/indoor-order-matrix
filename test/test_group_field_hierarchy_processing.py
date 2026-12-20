@@ -103,7 +103,7 @@ def test_unknown_axis_blocks_complete_scene_and_stale_raw_is_not_processed():
     sources = _sources(0, 45, strengths=(1, -0.1))
     assert all(item.observation is None for pair in _process(sources) for item in pair)
     package = axis.build_group_axis_potential_package(
-        scene_namespace="fixture", output_processor=axis.build_group_field_hierarchy_processor())
+        scene_namespace="fixture", output_processor=build_group_field_hierarchy_processor())
     raw = package.evaluate(sources)
     result = package.process_output(raw, package_freshness="stale")
     assert result.error_code == "OUTPUT_SOURCE_NOT_FRESH" and not result.outputs
@@ -130,7 +130,7 @@ def test_unreadable_cell_keeps_its_address_without_erasing_other_fields(empty):
     """The typed target remains usable for lineage even if the observation is gone."""
     sources = _sources(0, 30)
     package = axis.build_group_axis_potential_package(
-        scene_namespace="fixture", output_processor=axis.build_group_field_hierarchy_processor())
+        scene_namespace="fixture", output_processor=build_group_field_hierarchy_processor())
     raw = package.evaluate(sources)
     cell = next(r for r in raw.outputs if r.channel == "axis_field_support"
                 and not r.observation["self_reference"])
@@ -158,7 +158,7 @@ def test_current_owner_reuses_both_ports_without_rebuilding_hierarchy(tmp_path, 
         pytest.fail("recomputed a cached publication")
 
     monkeypatch.setattr(axis, "build_axis_field_hierarchy", forbidden)
-    processor = axis.build_group_field_hierarchy_processor()
+    processor = build_group_field_hierarchy_processor()
     first = axis.run_group_axis_potential_package(**options, output_processor=processor)
     assert first["cache_hit"] and first["cache_key"] == original["cache_key"]
     processed = first["processed_output"]
