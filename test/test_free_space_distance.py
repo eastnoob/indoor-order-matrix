@@ -45,9 +45,6 @@ def actual_publication():
         pytest.skip("accepted native free-space publication is not installed")
     native, receipt = load_json(SOURCE / "request.json"), load_json(RECEIPT)
     document = load_json(SOURCE / "result.json")
-    if (document["tables"]["snapshot"]["provenance"].get("algorithm_version") != wire.REQUEST_VERSION
-            or document["backend_versions"].get("executor") != wire.REQUEST_VERSION):
-        pytest.skip("pinned IFC free-space result predates the current exact-read schema")
     reference, context = retained_read_context(native, receipt)
     snapshot = wire.open_analysis_result([document], result_ref=reference, context=context)
     return native, receipt, snapshot
@@ -61,10 +58,65 @@ def test_v2_exact_read_cannot_be_promoted_to_current():
     document = service.serialize_analysis_result(run, job_id="old-request-version",
         plane_uuid=run.snapshot.request.plane.identity, plane_revision=run.snapshot.request.plane.revision,
         domain_request_id="room", domain_session_revision=1)
-    document["tables"]["snapshot"]["provenance"]["algorithm_version"] = "planar-analysis-request/2"
+    old_version = "planar-analysis-request/2"
+    current_version = wire.REQUEST_VERSION
+    document["tables"]["snapshot"]["request"].pop("occupancy_mode")
+    document["tables"]["snapshot"]["provenance"]["algorithm_version"] = old_version
+    document["tables"]["snapshot"]["provenance"]["schema_version"] = old_version
+    document["tables"]["snapshot"]["backend_versions"]["executor"] = old_version
+    document["backend_versions"]["executor"] = old_version
+
+    def downgrade_sample_versions(value):
+        """Represent the pre-mode request version without changing other evidence."""
+        if isinstance(value, dict):
+            for key, item in tuple(value.items()):
+                if key in {"algorithm_version", "schema_version", "executor"} and item == current_version:
+                    value[key] = old_version
+                elif key == "occupancy_sample":
+                    del value[key]
+                else:
+                    downgrade_sample_versions(item)
+        elif isinstance(value, list):
+            for item in value:
+                downgrade_sample_versions(item)
+
+    downgrade_sample_versions(document["tables"]["sample_support"])
+    downgrade_sample_versions(document["tables"]["values"])
+    downgrade_sample_versions(document["cells"])
     document["digest"] = wire.document_digest(document)
     with pytest.raises(ValueError, match="snapshot/token/version mismatch"):
         wire.validate_document(document)
+
+    reference = wire.ResultRef(document["kind"], document["result_id"], document["digest"])
+    historical_context = wire.ResultReadContext(expected=document["identity"],
+        backend_versions=document["backend_versions"], allow_historical=True)
+    historical = wire.open_analysis_result([document], result_ref=reference, context=historical_context)
+    assert historical.freshness == "historical"
+    assert historical.metadata.backend_versions["executor"] == old_version
+    assert all(sample["provenance"]["algorithm_version"] == old_version
+               for sample in wire.iter_analysis_samples(historical))
+    with pytest.raises(ValueError, match="snapshot/token/version mismatch"):
+        wire.list_analysis_results([document])
+    independently_observed = replace(historical_context,
+        current_observation={"digest": document["digest"], "binding": wire.freeze(document["binding"]),
+                             "verified": True})
+    assert wire.open_analysis_result([document], result_ref=reference,
+        context=independently_observed).freshness == "historical"
+    current_context = replace(historical_context, require_current=True,
+        current_observation={"digest": document["digest"], "binding": wire.freeze(document["binding"]),
+                             "verified": True})
+    with pytest.raises(ValueError, match="current read"):
+        wire.open_analysis_result([document], result_ref=reference, context=current_context)
+    with pytest.raises(ValueError, match="historical read"):
+        wire.open_analysis_result([document], result_ref=reference,
+            context=replace(historical_context, allow_historical=False))
+
+    malformed = deepcopy(document)
+    malformed["tables"]["snapshot"]["request"]["occupancy_mode"] = "cell_center"
+    malformed["digest"] = wire.document_digest(malformed)
+    malformed_reference = wire.ResultRef(malformed["kind"], malformed["result_id"], malformed["digest"])
+    with pytest.raises(ValueError):
+        wire.open_analysis_result([malformed], result_ref=malformed_reference, context=historical_context)
 
 
 @pytest.fixture(scope="module")
@@ -188,6 +240,7 @@ def test_receipt_expectations_are_external_and_reject_wrong_native_binding(actua
     reference, context = retained_read_context(native, receipt)
     assert reference == snapshot.ref and context.allow_historical is True
     assert context.require_current is False and context.current_observation is None
+    assert snapshot.freshness == "historical"
     changed = {**receipt, "binding": {**receipt["binding"], "job_id": "another-job"}}
     with pytest.raises(ValueError, match="publication receipt"):
         retained_read_context(native, changed)

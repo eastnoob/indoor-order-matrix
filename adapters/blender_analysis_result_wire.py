@@ -15,6 +15,7 @@ from types import MappingProxyType
 SCHEMA_VERSION = "blender-analysis-result/1"
 ALGORITHM_VERSION = "blender-analysis-compact/1"
 REQUEST_VERSION = "planar-analysis-request/3"
+HISTORICAL_REQUEST_VERSION = "planar-analysis-request/2"
 KINDS = frozenset({"domain_session", "free_space_run"})
 STATUSES = ("established", "conditional", "unknown", "outside", "invalid", "not_available")
 
@@ -326,7 +327,7 @@ def _decode_cell_view(document, *, row, column, base_provenance=None):
             "provenance": provenance, "explanation": resolve_value(document, cell["explanation_ref"])}
 
 
-def _validate_sample(sample):
+def _validate_sample(sample, *, request_version=REQUEST_VERSION):
     """Check the concrete bool sample's full wire shape before it reaches an addon."""
     status, value = sample["status"], sample["value"]
     if status not in STATUSES or (value is not None and type(value) is not bool):
@@ -338,8 +339,11 @@ def _validate_sample(sample):
     if not isinstance(sample["source_ids"], (list, tuple)) or any(not isinstance(item, str) for item in sample["source_ids"]):
         raise ValueError("invalid sample source ids")
     provenance, query = sample["provenance"], sample["query"]
-    if not isinstance(provenance, Mapping) or any(provenance.get(key) != REQUEST_VERSION for key in ("algorithm_version", "schema_version")):
+    if not isinstance(provenance, Mapping) or any(provenance.get(key) != request_version for key in ("algorithm_version", "schema_version")):
         raise ValueError("sample provenance versions incompatible")
+    if (request_version == HISTORICAL_REQUEST_VERSION and isinstance(sample["support"], Mapping)
+            and "occupancy_sample" in sample["support"]):
+        raise ValueError("pre-mode request cannot contain an occupancy sample declaration")
     if not isinstance(query, Mapping) or set(query) != {"domain_id", "frame", "plane", "height_band", "demand", "tolerance", "revision"}:
         raise ValueError("invalid sample query")
     if (query["domain_id"] is not None and not isinstance(query["domain_id"], str)
@@ -348,8 +352,8 @@ def _validate_sample(sample):
         raise ValueError("invalid query identity/tolerance")
 
 
-def validate_document(document):
-    """Authenticate fixed versions, digest, identity, tables and every cell reference."""
+def _validate_document_for_request_version(document, *, request_version):
+    """Authenticate one fixed request version, digest, identity, tables and cells."""
     original_document = document
     try:
         # Validate the same detached data that public reads expose, so custom
@@ -384,10 +388,12 @@ def validate_document(document):
                 _integer(lattice[key], key, 1)
             if lattice != request["sampling"] or len(document["cells"]) != lattice["n_rows"] * lattice["n_cols"]:
                 raise ValueError("incomplete lattice")
+            if request_version == HISTORICAL_REQUEST_VERSION and "occupancy_mode" in request:
+                raise ValueError("pre-mode request cannot declare an occupancy mode")
             if (snapshot["semantic_key"] != document["semantic_key"] or snapshot["backend_versions"] != document["backend_versions"]
-                    or snapshot["provenance"]["algorithm_version"] != REQUEST_VERSION
-                    or snapshot["provenance"]["schema_version"] != REQUEST_VERSION
-                    or document["backend_versions"].get("executor") != REQUEST_VERSION
+                    or snapshot["provenance"]["algorithm_version"] != request_version
+                    or snapshot["provenance"]["schema_version"] != request_version
+                    or document["backend_versions"].get("executor") != request_version
                     or request["plane"]["identity"] != document["plane_uuid"]
                     or request["plane"]["revision"] != document["plane_revision"]
                     or identity["plane_uuid"] != document["plane_uuid"]
@@ -407,7 +413,8 @@ def validate_document(document):
                 if (cell["row"], cell["column"]) != divmod(index, lattice["n_cols"]) or type(cell["provenance_support"]) is not bool:
                     raise ValueError("duplicate/out-of-order/invalid cell")
                 _validate_sample(_decode_cell_view(document, row=cell["row"], column=cell["column"],
-                                                  base_provenance=base_provenance))
+                                                  base_provenance=base_provenance),
+                                 request_version=request_version)
             _validate_fragments(document)
         else:
             payload = document["payload"]
@@ -447,6 +454,19 @@ def validate_document(document):
         return original_document
     except (KeyError, TypeError, IndexError, AttributeError, OverflowError) as exc:
         raise ValueError("malformed analysis document") from exc
+
+
+def validate_document(document):
+    """Authenticate only current request versions for ordinary package use."""
+    return _validate_document_for_request_version(document, request_version=REQUEST_VERSION)
+
+
+def _validate_historical_v2_document(document):
+    """Authenticate pre-mode free-space bytes for an explicitly historical read."""
+    if not isinstance(document, Mapping) or document.get("kind") != "free_space_run":
+        raise ValueError("historical request v2 is supported only for free-space runs")
+    return _validate_document_for_request_version(
+        document, request_version=HISTORICAL_REQUEST_VERSION)
 
 
 def _validate_fragments(document):
@@ -490,9 +510,14 @@ def list_analysis_results(documents: Sequence[Mapping], *, kind=None):
     for document in documents:
         validate_document(document)
         if kind is None or document["kind"] == kind:
-            result.append(ResultMetadata(ResultRef(document["kind"], document["result_id"], document["digest"]),
-                document["schema_version"], document["algorithm_version"], document["backend_versions"], document["identity"]))
+            result.append(_result_metadata(document))
     return tuple(result)
+
+
+def _result_metadata(document):
+    """Build a read-only metadata projection from one authenticated document."""
+    return ResultMetadata(ResultRef(document["kind"], document["result_id"], document["digest"]),
+        document["schema_version"], document["algorithm_version"], document["backend_versions"], document["identity"])
 
 
 def open_analysis_result(documents, *, result_ref, context):
@@ -501,8 +526,22 @@ def open_analysis_result(documents, *, result_ref, context):
                and document.get("result_id") == result_ref.result_id]
     if len(matches) != 1 or matches[0].get("digest") != result_ref.digest:
         raise ValueError("missing, ambiguous or mismatched ResultRef")
-    document = matches[0]
-    metadata = list_analysis_results([document])[0]
+    document = plain(matches[0])
+    tables = document.get("tables")
+    snapshot = tables.get("snapshot") if isinstance(tables, Mapping) else None
+    snapshot_provenance = snapshot.get("provenance") if isinstance(snapshot, Mapping) else None
+    is_historical_v2 = (document.get("kind") == "free_space_run"
+                        and isinstance(snapshot_provenance, Mapping)
+                        and snapshot_provenance.get("algorithm_version") == HISTORICAL_REQUEST_VERSION)
+    if is_historical_v2:
+        if context.require_current:
+            raise ValueError("current read requires the current request version")
+        if not context.allow_historical:
+            raise ValueError("historical read requires explicit allowance")
+        _validate_historical_v2_document(document)
+        metadata = _result_metadata(document)
+    else:
+        metadata = list_analysis_results([document])[0]
     if context.backend_versions is not None and plain(context.backend_versions) != plain(metadata.backend_versions):
         raise ValueError("incompatible backend versions")
     if not context.expected or any(key not in metadata.identity or plain(metadata.identity[key]) != plain(value)
@@ -513,7 +552,7 @@ def open_analysis_result(documents, *, result_ref, context):
         raise ValueError("consumer requires confirmed domain")
     current = context.current_observation
     # Evidence is supplied by the existing runtime verification seam, never a persisted current flag.
-    fresh = (current is not None and current.get("digest") == document["digest"]
+    fresh = (not is_historical_v2 and current is not None and current.get("digest") == document["digest"]
              and current.get("binding") == freeze(document["binding"])
              and current.get("verified") is True and bool(document["binding"])
              and context.backend_versions is not None)

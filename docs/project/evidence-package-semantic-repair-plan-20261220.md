@@ -248,6 +248,7 @@ mainline merge, or Blender launch was performed.
 | Direction | Trend uses group-level projection facts, distinguishes a unique 180-degree axis from a 90-degree orthogonal frame, and marks symmetric cancellation undefined. Grid consumes the Trend frame. Axis Potential, Hierarchy and Local Trend preserve exclusions rather than inventing a single axis. |
 | Current ownership | A matching model-scoped Form + Scale v7 category is computed, cold/warm cache identity is stable, and a changed namespace no longer reuses the result. Current inputs without an independently observed namespace remain unclassified. |
 | Isovist/readback | Current Free Space references, locators, raw state and Boolean value are checked. Stale or unverifiable dependencies do not publish observations. Redacted saved channels retain their original status/explanation; occupied and domain-outside cells remain readable without fabricated values. |
+| Historical Free Space wire readback | The pinned real `/2` publication (24,442 cells) opens only as `historical`, including when a matching current observation is supplied; exact native receipt checks pass. Ordinary validation/listing remain `/3` only. The strict compatibility profile now pins the exact reviewed current bytes for the wire reader, `field_core`, `free_space_field`, and Axis Potential; its original-version fingerprints and unknown-byte rejection remain unchanged. |
 | Relation/cache structure | Geometry Relation remains member-pair audit evidence with group aggregation deferred. Axis/Hierarchy reject mixed planes and preserve complete child/profile status. Validated port receipts and immutable output identities/channels are reused without weakening reference checks. |
 | Free Space candidate pruning | Shapely `STRtree` only removes bounding-box-disjoint records; the original exact center-cover or positive-area intersection decides occupancy. A 100-record, 32×32 fixture produced identical complete-sample fingerprints before/after: cell-center `6f0184b84069de4a190e393577ced1b9f7c9ee83b659c7890115ff3e2657ac10`; free-component `945fe7a3a47685a0b9803ccf7d0ac732e8f857eca9d1e5bb6e8eb01a55238480`. Broad-phase candidates were 96 and 299, versus 102,400 full-scan occupancy predicate opportunities per mode. |
 | Trend/Grid/Scene Grid performance | Trend no longer builds its unused 666 group-pair / 4,386 member-pair audit, and one-entry immutable description reuse is keyed by full scene content. Grid's 682-point fixture reduced repeated shape builds 2,728→0 and angle-gap calls 2,732→4. Scene Grid reused group endpoint unions, reducing union calculations 6→3 for three complete groups. Seven canonical output JSON hashes remained identical across the Grid/Scene Grid optimization. |
@@ -261,11 +262,23 @@ observations. Its generated local report is under
 After that run, additional Free Space and version-guard tests passed in their
 focused runs.
 
+The historical-v2 readback follow-up then ran nine focused modules covering
+Blender session serialization, request and legacy-cache guards, Free Space,
+Isovist readback/owner/package, and whole-group Trend: **494 passed, 14
+skipped, 0 failed**. The skips are confined to the absent saved Distance
+bundle and actual v4 comparison described below. The exact real `/2` reader,
+receipt binding, non-promotion, ordinary-validator/list rejection, and
+malformed occupancy-mode cases passed.
+
 The checked-in distance replay fixture is an older `planar-analysis-request/2`
-publication while this checkout requires `/3`; its 11 fixture-dependent tests
-are not accepted as passes. The fixture is skipped as version-incompatible, and
-a synthetic v2 mutation test confirms that an old request cannot pass the
-current wire validator. The run at
+publication. It now opens through the explicit historical path and remains
+`historical`; even a matching current observation cannot promote it to current.
+The synthetic v2 test also rejects ordinary current validation, occupancy-mode
+fields absent from v2, and current reads. The actual native receipt and exact
+adapter binding checks passed against all 24,442 saved cells. Fourteen tests in
+the distance module remain skipped because its separate accepted distance
+bundle and actual v4 comparison are absent; they are not counted as passes.
+The run at
 `outputs/design/group_geometry_relation_field_ifc/run_20261220T134721Z_656024/`
 proves current IFC geometry-pair semantics, not missing/invalid-geometry
 behavior: the pinned model has no such cases. No full suite, fresh Blender
