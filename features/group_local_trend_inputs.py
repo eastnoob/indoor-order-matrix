@@ -162,6 +162,11 @@ def _axis_evidence(group, envelope, scene, expected_query, bindings, failures):
         failures.append({"reason": "overall_group_axis_unavailable", "descriptor": axis,
                          "envelope_status": envelope.raw_status.value, "channel_status": channel.status.value})
         return {}, lineage
+    if axis.get("period_degrees", 180) != 180:
+        # R55 measures occupied length along one axis and shares the same
+        # A/B coverage. A square frame cannot choose that axis for either step.
+        failures.append({"reason": "single_group_axis_required", "descriptor": axis})
+        return {}, lineage
     return axis, lineage
 
 

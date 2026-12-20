@@ -226,6 +226,9 @@ def _input_distances(pairs, groups):
 def _axis(fact):
     """Read only a usable overall group axis from the accepted descriptor."""
     descriptor = fact.overall_group_axis
+    if (descriptor.get("period_degrees", 180) != 180
+            or any(issue.get("reason") == "single_group_axis_required" for issue in fact.failures)):
+        return None, "single_group_axis_required"
     if descriptor.get("direction_status") != "computed":
         return None, "missing_overall_group_axis"
     angle = descriptor.get("angle")
@@ -485,7 +488,10 @@ def _factor_rows(groups, walls):
     """Prepare factors by original identity without substituting a missing term."""
     result = {}
     for identity, item in groups.items():
-        complete = item.coverage.get("geometry_complete") is True
+        # A direct kernel caller may supply a frame alongside lengths measured
+        # on an arbitrary side. Those lengths cannot enter the common scale.
+        complete = (item.coverage.get("geometry_complete") is True
+                    and item.overall_group_axis.get("period_degrees", 180) == 180)
         length = _factor(item.occupied_length_m, allowed=complete)
         envelope, _, invalid_envelope = _factor(item.envelope_length_m)
         occupancy = _factor(item.axis_projection_coverage, max_value=1, allowed=complete)

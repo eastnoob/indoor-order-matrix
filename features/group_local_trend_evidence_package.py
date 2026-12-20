@@ -289,7 +289,10 @@ def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=No
         cached = load_raw_entry(cache_path, cache_key=cache_key, contract=contract, package=package) if cache_path is not None else None
     if cached is not None:
         try:
-            validate_local_trend_publication(cached.raw_output, scene_id=scene_id, inputs=inputs, sources=sources)
+            # Return this exact validated publication on a hit, even for a
+            # receipt store that materializes the property on each access.
+            raw = cached.raw_output
+            validate_local_trend_publication(raw, scene_id=scene_id, inputs=inputs, sources=sources)
         except (ValueError, TypeError, KeyError, IndexError):
             cached = None
     cache_hit = cached is not None
@@ -297,9 +300,9 @@ def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=No
         raise ValueError("local trend replay requires a current validated raw cache hit")
     cache_status = evaluate_evidence_package_freshness(
         cached_contract=cached.cached_contract if cached is not None else None, current_contract=contract)
-    raw = cached.raw_output if cache_hit else package.evaluate(sources, analysis_context=context)
-    validate_local_trend_publication(raw, scene_id=scene_id, inputs=inputs, sources=sources)
     if not cache_hit:
+        raw = package.evaluate(sources, analysis_context=context)
+        validate_local_trend_publication(raw, scene_id=scene_id, inputs=inputs, sources=sources)
         if receipt_store is not None:
             receipt_store.save_raw_output(cache_key=cache_key, contract=contract, raw_output=raw)
         elif cache_path is not None:

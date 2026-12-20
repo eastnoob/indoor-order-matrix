@@ -136,6 +136,15 @@ def test_warm_still_revalidates_and_skips_evaluate_kernel_and_store(monkeypatch,
     api = _api()
     owner = _FixtureOwner(api)
     path = tmp_path / "local.json"
+    checked = []
+    original_validate = api.validate_local_trend_publication
+
+    def track_validation(raw, **options):
+        """Track the exact checked objects to verify reuse of the authenticated receipt."""
+        original_validate(raw, **options)
+        checked.append(raw)
+
+    monkeypatch.setattr(api, "validate_local_trend_publication", track_validation)
     cold = _run(api, owner, cache_path=path)
     saved = path.read_bytes()
     assert not cold["cache_hit"]
@@ -147,6 +156,8 @@ def test_warm_still_revalidates_and_skips_evaluate_kernel_and_store(monkeypatch,
     monkeypatch.setattr(api.EvidencePackage, "evaluate", _forbidden)
     monkeypatch.setattr(api, "save_raw_output", _forbidden)
     warm = _run(api, owner, cache_path=path)
+    assert len(checked) == 2
+    assert checked[0] is cold["raw_output"] and checked[1] is warm["raw_output"]
     assert owner.events == ["revalidate", "prepare", "revalidate", "prepare"]
     assert warm["cache_hit"] and path.read_bytes() == saved
     assert serialize_evidence_package_output(warm["raw_output"]) == serialize_evidence_package_output(cold["raw_output"])
@@ -447,6 +458,35 @@ def test_partial_current_input_roundtrips_and_warm_does_not_relabel_missing_axis
     assert any(row.status is FieldResultStatus.PARTIAL for row in warm["raw_output"].outputs)
     pair = next(row for row in warm["raw_output"].outputs if row.channel == "pair_A")
     assert pair.observation is None and pair.status is FieldResultStatus.NOT_AVAILABLE
+
+
+def test_current_square_frame_preserves_geometry_without_inventing_a_local_axis(tmp_path):
+    """An oriented square has no single direction for the shared R55 A/B inputs."""
+    api = _api()
+    owner = _FixtureOwner(api)
+    path = tmp_path / "square.json"
+    baseline = _run(api, owner, cache_path=path)
+    # Match both the scene and the owner's exact Analysis selection, preserving heights.
+    mesh, = owner.selections[0].meshes
+    mesh = replace(mesh, vertices=((20., 40., 0.), (40., 40., 0.), (40., 60., 2.), (20., 60., 2.)))
+    owner.scene = replace(owner.scene, geometries=tuple(mesh if item.id == mesh.id else item
+                                                        for item in owner.scene.geometries))
+    owner.selections = (replace(owner.selections[0], meshes=(mesh,)), *owner.selections[1:])
+    cold = _run(api, owner, cache_path=path)
+    assert cold["cache_key"] != baseline["cache_key"] and not cold["cache_hit"]
+    rows = _rows(cold["raw_output"])
+    pair = '["group_left","group_right"]'
+    for mode in ("A", "B"):
+        record = rows["furniture_group_pair", pair, "pair_" + mode]
+        assert record.status is FieldResultStatus.NOT_AVAILABLE and record.observation is None
+        assert rows["furniture_group", "group_left", "wall_" + mode].observation is None
+    assert rows["furniture_group_pair", pair, "pair_diagnostics"].observation["distance"]["value"] == 60.
+    audit = rows["layout_scene", "fixture-scene", "scope_diagnostics"].observation["group_facts"][0]
+    assert audit["geometry_complete"] and audit["mean_height_complete"] and not audit["direction_available"]
+    exclusion = next(item for item in audit["failures"] if item["reason"] == "single_group_axis_required")
+    assert exclusion["descriptor"]["period_degrees"] == 90
+    warm = _run(api, owner, cache_path=path)
+    assert warm["cache_hit"] and warm["raw_output"] == cold["raw_output"]
 
 
 def test_body_estimate_method_and_diagnostics_invalidate_old_wall_cache(tmp_path):

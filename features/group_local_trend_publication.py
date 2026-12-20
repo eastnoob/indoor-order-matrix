@@ -170,6 +170,7 @@ def _expected_scope_receipt(inputs):
             "mean_height_complete": item.coverage.get("mean_is_complete"),
             "usable_member_heights": item.coverage.get("usable_member_heights"),
             "direction_available": (item.overall_group_axis.get("direction_status") == "computed"
+                and item.overall_group_axis.get("period_degrees", 180) == 180
                 and type(item.overall_group_axis.get("angle")) in (int, float)
                 and isfinite(item.overall_group_axis["angle"])),
             "failures": item.failures,

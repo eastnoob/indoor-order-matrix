@@ -83,6 +83,19 @@ def test_empty_zero_missing_and_lower_median_cases():
     assert result["nodes"][0]["combined"]["A"]["status"] == "partial"
 
 
+def test_direct_frame_cannot_supply_local_alignment_or_projected_length():
+    """Direct kernel callers cannot select one representative of a square as a major axis."""
+    frame = replace(_group("a", (0., 0.)), overall_group_axis={
+        "angle": 0., "period_degrees": 90, "direction_status": "computed"})
+    result = _run((frame, _group("b", (2., 0.))))
+    pair, = result["pairs"]
+    _value(pair["distance"], 2.)
+    for mode in ("A", "B"):
+        assert pair["alignment"][mode]["value"] is None
+        assert "single_group_axis_required" in pair["alignment"][mode]["reasons"]
+    assert pair["endpoints"]["b"]["budget"]["value"] is None
+
+
 def test_ray_length_measure_and_overlap_invariance():
     """A wall ray has nearest zero and continuous positive distance mass with a known integral."""
     carrier = AnalyticLineCarrier((0., 0.), (4., 0.), "line")
