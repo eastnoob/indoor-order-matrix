@@ -252,6 +252,12 @@ class BonsaiConfirmedScopeOwner:
             return {}
         return self.analysis_source.read_current_form_scale_qualification(scope)
 
+    def prepare_form_scale_namespace(self, scope):
+        """Read the source namespace observed alongside this exact Body capture."""
+        _, _, observation = self._require_snapshot(scope)
+        identity = observation.capture.identity
+        return identity.get("sha256") or identity.get("family_namespace")
+
     def prepare_distance_inputs(self, scope):
         """Request exact current free-space handoff only after consent revalidation."""
         _, _, observation = self._require_snapshot(scope)

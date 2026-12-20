@@ -406,6 +406,51 @@ def test_source_owned_exact_analysis_qualifies_form_scale_without_weakening_guar
     assert members["ifc-object:g3"].provenance["qualification_reason"] is None
 
 
+def test_current_form_scale_v7_uses_independent_capture_namespace(tmp_path):
+    """Only matching current source and member assertions qualify the category count."""
+    from ..features import group_form_scale_evidence_package as package
+    from ..features.field_core import FieldQuery
+    from ..features.group_form_scale import FormScaleRecipe
+    from ..features.group_form_scale_v7 import CATEGORY_CHANNEL
+
+    owner, observed, data = _owner()
+    data["records"].append(capture("space", "wall", "furniture", "furniture").to_dict()["records"][-1])
+    data["identity"]["authored_groups"] = []
+    for row in data["records"][2:]:
+        key = row["id"]
+        data["identity"]["authored_groups"].append({
+            "id": "group-" + key, "source_id": "group-" + row["global_id"],
+            "member_refs": [key], "group_role": "furniture_group", "provenance": {}})
+        row["properties"]["form_scale_category"] = {
+            "source_namespace": "a" * 64, "member_id": key, "category_id": "chair",
+            "status": "qualified", "method": "fixture category", "source_refs": [key]}
+    options = dict(current_owner=owner, version="7", up=(0., 0., 1.),
+        recipe=FormScaleRecipe(4, 1, 0, 1e-8, 1e-8, 100, 1e-8, 1e-8),
+        parameter_sources={spec.name: "test:explicit" for spec in package.PARAMETER_SCHEMA.specs},
+        query=FieldQuery(frame="world", plane=observed[0].context.analysis_plane.to_dict()),
+        cache_path=tmp_path / "v7.json")
+
+    def evaluate():
+        """Replace only the observed capture and read the published pair channel."""
+        observed[0] = replace(observed[0], capture=CanonicalCaptureInput(**data))
+        result = package.run_group_form_scale_package(**options)
+        channel, = (row for row in result["raw_output"].outputs if row.channel == CATEGORY_CHANNEL)
+        return result, channel.observation
+
+    missing, score = evaluate()
+    assert score is None
+    data["identity"]["sha256"] = "a" * 64
+    cold, score = evaluate()
+    assert score == 1.0 and cold["model_currentness"] == "current"
+    assert not cold["cache_hit"] and cold["cache_key"] != missing["cache_key"]
+    warm, score = evaluate()
+    assert warm["cache_hit"] and warm["raw_output"] == cold["raw_output"]
+    data["identity"]["sha256"] = "b" * 64
+    foreign, score = evaluate()
+    assert score is None and not foreign["cache_hit"]
+    assert foreign["cache_key"] != cold["cache_key"]
+
+
 @pytest.mark.parametrize("selected", [False, True])
 def test_real_b4_owner_uses_base_revision_and_actual_local_reducer_scene(selected, monkeypatch):
     """Ordinary and selected-wall B4 share existing derivation rather than saved IDs."""

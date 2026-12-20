@@ -918,6 +918,14 @@ def run_group_form_scale_package(groups=None, members=None, *, current_owner, **
         require_same_facts(members, expected_members, "Form + Scale Analysis members differ from current facts")
     supplied_identity = options.pop("source_identity", None)
     identity = scoped_identity(scope)
+    if options.get("version") in ("4", "5", "6", "7"):
+        # A scene fingerprint binds this evaluation, whereas category and
+        # family assertions belong to the independently observed source model.
+        prepare_namespace = getattr(current_owner, "prepare_form_scale_namespace", None)
+        if callable(prepare_namespace):
+            namespace = prepare_namespace(scope)
+            if namespace is not None:
+                identity["family_namespace"] = namespace
     if supplied_identity is not None:
         require_same_facts(supplied_identity, identity, "Form + Scale source identity differs from current scope")
     return label_result(_run_group_form_scale_intrinsic(expected_groups, expected_members,
