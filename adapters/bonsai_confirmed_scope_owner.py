@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from hashlib import sha256
+import re
 from threading import RLock
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
@@ -256,7 +257,23 @@ class BonsaiConfirmedScopeOwner:
         """Read the source namespace observed alongside this exact Body capture."""
         _, _, observation = self._require_snapshot(scope)
         identity = observation.capture.identity
-        return identity.get("sha256") or identity.get("family_namespace")
+        external = identity.get("external_dependencies", {})
+        if not isinstance(external, Mapping):
+            return None
+        # A source conflict must not qualify categories from a different IFC.
+        namespace = None
+        for source, key in ((identity, "family_namespace"), (identity, "sha256"), (external, "linked_ifc")):
+            if key not in source:
+                continue
+            value = source[key]
+            if not isinstance(value, str) or not value.strip():
+                return None
+            if key != "family_namespace" and not re.fullmatch(r"[0-9a-fA-F]{64}", value):
+                return None
+            if namespace is not None and value != namespace:
+                return None
+            namespace = value
+        return namespace
 
     def prepare_distance_inputs(self, scope):
         """Request exact current free-space handoff only after consent revalidation."""

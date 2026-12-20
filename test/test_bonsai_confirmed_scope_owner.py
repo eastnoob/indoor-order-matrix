@@ -17,9 +17,10 @@ from .test_blender_analysis_session import confirmation
 from .test_bonsai_live import capture
 
 
-def _owner():
+def _owner(data=None):
     """Confirm an actual captured IfcSpace using existing executable derivation."""
-    data = capture("space", "wall", "furniture").to_dict()
+    if data is None:
+        data = capture("space", "wall", "furniture").to_dict()
     data["records"][0].update(ifc_class="IfcSpace", role="space", level_ref="ifc-object:storey-1",
                               container_refs=["ifc-object:storey-1"])
     context = StructuralContext.from_plane(_plane())
@@ -413,8 +414,7 @@ def test_current_form_scale_v7_uses_independent_capture_namespace(tmp_path):
     from ..features.group_form_scale import FormScaleRecipe
     from ..features.group_form_scale_v7 import CATEGORY_CHANNEL
 
-    owner, observed, data = _owner()
-    data["records"].append(capture("space", "wall", "furniture", "furniture").to_dict()["records"][-1])
+    data = capture("space", "wall", "furniture", "furniture").to_dict()
     data["identity"]["authored_groups"] = []
     for row in data["records"][2:]:
         key = row["id"]
@@ -424,31 +424,38 @@ def test_current_form_scale_v7_uses_independent_capture_namespace(tmp_path):
         row["properties"]["form_scale_category"] = {
             "source_namespace": "a" * 64, "member_id": key, "category_id": "chair",
             "status": "qualified", "method": "fixture category", "source_refs": [key]}
-    options = dict(current_owner=owner, version="7", up=(0., 0., 1.),
+    options = dict(version="7", up=(0., 0., 1.),
         recipe=FormScaleRecipe(4, 1, 0, 1e-8, 1e-8, 100, 1e-8, 1e-8),
         parameter_sources={spec.name: "test:explicit" for spec in package.PARAMETER_SCHEMA.specs},
-        query=FieldQuery(frame="world", plane=observed[0].context.analysis_plane.to_dict()),
         cache_path=tmp_path / "v7.json")
 
-    def evaluate():
-        """Replace only the observed capture and read the published pair channel."""
-        observed[0] = replace(observed[0], capture=CanonicalCaptureInput(**data))
-        result = package.run_group_form_scale_package(**options)
+    def evaluate(**identity):
+        """Confirm each capture before evaluation so identity changes respect the session fence."""
+        owner, observed, _ = _owner({**data, "identity": {**data["identity"], **identity}})
+        query = FieldQuery(frame="world", plane=observed[0].context.analysis_plane.to_dict())
+        result = package.run_group_form_scale_package(current_owner=owner, query=query, **options)
         channel, = (row for row in result["raw_output"].outputs if row.channel == CATEGORY_CHANNEL)
         return result, channel.observation
 
     missing, score = evaluate()
     assert score is None
-    data["identity"]["sha256"] = "a" * 64
-    cold, score = evaluate()
+    linked = {"linked_ifc": "a" * 64}
+    cold, score = evaluate(external_dependencies=linked)
     assert score == 1.0 and cold["model_currentness"] == "current"
     assert not cold["cache_hit"] and cold["cache_key"] != missing["cache_key"]
-    warm, score = evaluate()
+    warm, score = evaluate(external_dependencies=linked)
     assert warm["cache_hit"] and warm["raw_output"] == cold["raw_output"]
-    data["identity"]["sha256"] = "b" * 64
-    foreign, score = evaluate()
+    foreign, score = evaluate(external_dependencies={"linked_ifc": "b" * 64})
     assert score is None and not foreign["cache_hit"]
     assert foreign["cache_key"] != cold["cache_key"]
+    assert evaluate(sha256="a" * 64)[1] == 1.0
+    assert evaluate(family_namespace="a" * 64)[1] == 1.0
+    assert evaluate(sha256="a" * 64, external_dependencies=linked)[1] == 1.0
+    assert evaluate(sha256="b" * 64, external_dependencies=linked)[1] is None
+    assert evaluate(sha256="a" * 64, external_dependencies={"linked_ifc": "invalid"})[1] is None
+    assert evaluate(sha256="a" * 64, external_dependencies={"linked_ifc": None})[1] is None
+    assert evaluate(sha256=None, external_dependencies=linked)[1] is None
+    assert evaluate(family_namespace=None, external_dependencies=linked)[1] is None
 
 
 @pytest.mark.parametrize("selected", [False, True])
