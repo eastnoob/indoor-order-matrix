@@ -95,7 +95,8 @@ def _prepare(scope, query, groups):
     scope_digest = fingerprint_evidence_dependency(binding)
     # A frame is data-dependent. Bind its policy even before we know which
     # groups, if any, will publish a 90-degree rather than a 180-degree axis.
-    recipe = fingerprint_evidence_dependency({"producer": OUTPUT_FUNCTION_VERSION, "trend": trend._trend_recipe()})
+    policies = trend._trend_recipe()
+    recipe = fingerprint_evidence_dependency({"producer": OUTPUT_FUNCTION_VERSION, "trend": policies})
     sources = _geometry_sources(scope.metric_scene, groups, query, identity["id"], scope_digest, recipe)
     contract = build_evidence_package_contract(
         package_id=PACKAGE_ID, package_schema=PACKAGE_SCHEMA, producer=PRODUCER,
@@ -106,7 +107,7 @@ def _prepare(scope, query, groups):
                       "query": fingerprint_evidence_dependency(query), "recipe": recipe,
                       "channels": fingerprint_evidence_dependency(trend._CHANNELS)},
         algorithm_version=OUTPUT_FUNCTION_VERSION, schema_version=PACKAGE_SCHEMA)
-    return sources, contract
+    return sources, contract, fingerprint_evidence_dependency(policies)
 
 
 def _publish(envelopes, sources):
@@ -129,7 +130,23 @@ def _publish(envelopes, sources):
                 explanation=record.explanation)
 
 
-def _read_intrinsic(raw, sources, query):
+def _restore_recipe(envelope, recipe_fingerprint):
+    """Rebind a validated legacy group's address without rewriting the saved publication."""
+    identity = envelope.cache_identity
+    if identity["recipe_fingerprint"] == recipe_fingerprint:
+        return envelope
+    if identity["recipe_fingerprint"] != trend._CURRENT_VERSION:
+        raise ValueError("Trend group recipe differs from the current publication")
+    # Old headers named only the base version. The already matched geometry
+    # source binds the entire policy, including the substitute registry.
+    return replace(envelope, cache_identity=build_field_result_cache_identity(
+        target=envelope.target, query=envelope.query, channel_declarations=trend._CHANNEL_DECLARATIONS,
+        input_fingerprint=identity["input_fingerprint"], source_fingerprint=identity["source_fingerprint"],
+        recipe_fingerprint=recipe_fingerprint, algorithm_version=identity["algorithm_version"],
+        schema_version=identity["schema_version"]))
+
+
+def _read_intrinsic(raw, sources, query, recipe_fingerprint):
     """Restore the typed group view and check both channel rosters against current facts."""
     if raw.source_envelopes != sources or raw.dependencies:
         raise ValueError("Trend source inventory differs from the current scene")
@@ -155,7 +172,7 @@ def _read_intrinsic(raw, sources, query):
     if len(raw.outputs) != len(sources) * len(trend._CHANNELS) or any(
             outputs[row.target["identity"], row.channel] != row for row in _publish(envelopes, sources)):
         raise ValueError("Trend publication does not match its intrinsic records")
-    return tuple(envelopes)
+    return tuple(_restore_recipe(envelope, recipe_fingerprint) for envelope in envelopes)
 
 
 def _process(package, raw, context, directory):
@@ -194,12 +211,13 @@ def _run_group_trend_for_scope(scope, *, query=None, cache_directory=None, compa
                 "cache_status": status, "status": status, "analysis_context": context,
                 "package_freshness": "unavailable", "model_currentness": "current"}
 
-    sources, contract = _prepare(scope, query, groups)
+    sources, contract, recipe_fingerprint = _prepare(scope, query, groups)
 
     def calculate(inputs):
         """Use only the admitted scene that supplied these input facts."""
         intrinsic = trend._current_group_trend_intrinsic(
-            scene, query=query, source_fingerprint=inputs[0].cache_identity["source_fingerprint"])
+            scene, query=query, source_fingerprint=inputs[0].cache_identity["source_fingerprint"],
+            recipe_fingerprint=recipe_fingerprint)
         return _publish(intrinsic, inputs)
 
     package = EvidencePackage(PACKAGE_ID, "group_trend_alignment", OUTPUT_FUNCTION_VERSION,
@@ -211,7 +229,7 @@ def _run_group_trend_for_scope(scope, *, query=None, cache_directory=None, compa
     if cached is not None:
         try:
             raw = cached.raw_output
-            intrinsic = _read_intrinsic(raw, sources, query)
+            intrinsic = _read_intrinsic(raw, sources, query, recipe_fingerprint)
         except (KeyError, TypeError, ValueError, IndexError):
             cached = None
     # Preserve why calculation was needed even after a successful rebuild.
@@ -223,7 +241,7 @@ def _run_group_trend_for_scope(scope, *, query=None, cache_directory=None, compa
         elif path.exists():
             cache_status["reasons"][0]["code"] = "package_invalid"
         raw = package.evaluate(sources, analysis_context=context)
-        intrinsic = _read_intrinsic(raw, sources, query)
+        intrinsic = _read_intrinsic(raw, sources, query, recipe_fingerprint)
         if path is not None:
             save_raw_output(path, cache_key=key, contract=contract, raw_output=raw)
     else:

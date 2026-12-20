@@ -23,6 +23,14 @@ directions = result["envelopes"]
 
 独立验收在 `default` 工作区 `D:\PROJECTS\understandOtherPackage\order_analyzer` 执行，基线 `3b399068fd00`，工作变更 `qxoqrvyz`，测试版本 `a93b8108`。9 个测试文件共 217 项通过。实际命令、环境、文件指纹和日志保存在本机 `outputs/design/trend_package_acceptance/a93b8108/`。另用两个 Python 进程验证同一小场景，第二次禁用方向计算仍命中，逐组记录指纹一致。未重跑完整 IFC 或启动 Blender。
 
+### 复核跟进 · 规则变化后的逐组引用
+
+`default` 工作区 `D:\PROJECTS\understandOtherPackage\order_analyzer`，基线 `c8f4a1b5c3fc`，变更 `ylxuvxzr`，初始工作副本 `bc52cfc9`。主聊天负责 JJ。验收比较实际通道引用和调用次数，无需图件。
+
+- [x] 仅改变替身选择规则，修复前同一条旧 Axis 引用可读到两个相似度 0.750000 和 0.933013。复核人重跑后，旧引用被拒，新引用能读取新值。回归测试另覆盖 30° 变为 60° 的轴间夹角。
+- [x] 当前逐组记录绑定完整方向规则。旧缓存已保存完整的规则和几何来源，校验通过后仅恢复下游所需的新标识。旧文件与原始发布保持不变，旧 Axis 缓存可能首次未命中。
+- [x] 候选 `933c3290` 独立验证 112 项通过。使用修复前保存的缓存，禁用方向计算仍可还原 90° 和 120°，与无磁盘路径一致。验收记录在 `outputs/design/trend_package_acceptance/ylxuvxzr/`。使用合成场景，未运行大型 IFC 或 Blender。
+
 ## 2026-10-28 双通道定义
 
 当前公开单位是 `furniture_group`。Active channels are:

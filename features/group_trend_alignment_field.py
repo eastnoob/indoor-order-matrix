@@ -22,6 +22,10 @@ _CHANNELS = {
     "overall_group_axis": "Area-weighted total-geometry axis descriptor.",
     "layout_axis": "Between-member centroid layout-axis descriptor.",
 }
+_CHANNEL_DECLARATIONS = tuple(
+    {"channel": name, "polarity": "descriptive", "units": "degrees_or_coherence"}
+    for name in _CHANNELS
+)
 _MOMENT_VERSION = "+local-moments/1"
 _LAYOUT_VERSION = "+layout-axis/2"
 _FRAME_VERSION = "+whole-group-frame/1"
@@ -106,10 +110,6 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
     description = _trend_description(scene)
     if description.get("status") != "computed":
         return ()
-    declarations = tuple(
-        {"channel": name, "polarity": "descriptive", "units": "degrees_or_coherence"}
-        for name in _CHANNELS
-    )
     envelopes = []
     for group in description.get("group_geometry", ()):
         descriptors = group.get("trend_descriptors", {})
@@ -151,7 +151,7 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
         identity = build_field_result_cache_identity(
             target=target,
             query=query,
-            channel_declarations=declarations,
+            channel_declarations=_CHANNEL_DECLARATIONS,
             input_fingerprint=input_fingerprint,
             source_fingerprint=source_fingerprint,
             recipe_fingerprint=recipe_fingerprint,
@@ -202,11 +202,15 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
 _build_group_trend_alignment_intrinsic = build_group_trend_alignment_envelopes_from_retained_facts
 
 
-def _current_group_trend_intrinsic(scene, *, query, source_fingerprint):
+def _current_group_trend_intrinsic(scene, *, query, source_fingerprint, recipe_fingerprint=None):
     """Use one current recipe for direct consumers and independent publication."""
+    # Direct callers have no package contract, but Axis references still need
+    # the same selection policy as the independent publication.
+    if recipe_fingerprint is None:
+        recipe_fingerprint = fingerprint_evidence_dependency(_trend_recipe())
     return _build_group_trend_alignment_intrinsic(
         scene, query=query, input_fingerprint="current-body", source_fingerprint=source_fingerprint,
-        recipe_fingerprint=_CURRENT_VERSION, algorithm_version=_CURRENT_VERSION, schema_version=_CURRENT_VERSION,
+        recipe_fingerprint=recipe_fingerprint, algorithm_version=_CURRENT_VERSION, schema_version=_CURRENT_VERSION,
     )
 
 

@@ -4,6 +4,7 @@ from dataclasses import replace
 
 import pytest
 
+from ..features import analysis_substitute_discovery as discovery
 from ..features import group_self_description as geometry
 from ..features import group_trend_alignment_field as trend
 from ..features import group_trend_alignment_evidence_package as package
@@ -14,6 +15,7 @@ from ..features.field_core import (
     EvidenceOutputProcessor, EvidencePackageChannelReference, FieldQuery, FieldResultStatus,
     read_evidence_package_channel,
 )
+from ..features.group_axis_potential_field import run_group_axis_potential_package
 from .test_group_axis_current_owner import _owner
 from .test_group_local_trend_evidence_package import _FixtureOwner, _api
 from .test_group_trend_alignment_field import _regular_projection
@@ -125,6 +127,77 @@ def test_current_inputs_invalidate_under_reused_scope_id(tmp_path, monkeypatch):
     upgraded = run(scope, cache_directory=tmp_path)
     assert not upgraded["cache_hit"] and upgraded["cache_key"] != original["cache_key"]
     assert calls == [scope.metric_scene]
+
+
+def test_substitute_policy_change_invalidates_axis_references(tmp_path, monkeypatch):
+    """An old pair reference must not read a new angle for the exact same two groups."""
+    owner = _owner()
+    # Both representations have two usable axes, so the same output addresses
+    # exist under either rule. Only the alternate left rectangle turns sideways.
+    scene = owner.scene
+    objects = {item.id: item for item in scene.source_objects}
+    left = next(item for item in scene.geometries if item.id == "analysis-left-mesh")
+    horizontal = replace(left, id="alternate-left-mesh", vertices=tuple((y, x, z) for x, y, z in left.vertices))
+    for side in ("left", "right"):
+        table = objects[f"{side}_table"]
+        binding, = table.factual_properties["OM_FunctionSubstitutes"]
+        substitute = objects[binding["substitute_id"]]
+        alternate = replace(substitute, id=f"alternate-{side}", provenance={"representation_identifier": "Alternate"},
+                            geometry_refs=(horizontal.id,) if side == "left" else substitute.geometry_refs)
+        objects[alternate.id] = alternate
+        second = {**binding, "substitute_id": alternate.id, "representation_identifier": "Alternate",
+                  "provenance": {**binding["provenance"], "representation_identifier": "Alternate"}}
+        objects[table.id] = replace(table, factual_properties={"OM_FunctionSubstitutes": [binding, second]})
+    owner.scene = replace(scene, source_objects=tuple(objects.values()), geometries=scene.geometries + (horizontal,))
+    options = dict(current_owner=owner, cache_directory=tmp_path)
+    original = run_group_axis_potential_package(**options)
+    raw = original["raw_output"]
+    reference = _reference(raw, next(row for row in raw.outputs if row.channel == "axis_angle_gap"))
+    assert read_evidence_package_channel(raw, reference).observation["value"] == pytest.approx(30)
+
+    # Keep the exact scene and version numbers, but disallow its Analysis bindings.
+    registry = trend.load_substitute_registry()
+    registry["contracts"]["trend_analysis"]["accepted_representation_identifier"] = "Alternate"
+    monkeypatch.setattr(trend, "load_substitute_registry", lambda: registry)
+    monkeypatch.setattr(discovery, "load_substitute_registry", lambda: registry)
+    cold = package.run_group_trend_alignment_package(**options)
+    changed = run_group_axis_potential_package(**options)
+    assert not cold["cache_hit"] and not changed["cache_hit"]
+    updated = changed["raw_output"]
+    current = next(row for row in updated.outputs if row.channel == "axis_angle_gap")
+    assert current.observation["value"] == pytest.approx(60)
+    with pytest.raises(ValueError, match="output_identity"):
+        read_evidence_package_channel(updated, reference)
+
+    direct = run_group_axis_potential_package(current_owner=owner)
+    monkeypatch.setattr(trend, "_trend_description", _forbidden)
+    warm = package.run_group_trend_alignment_package(**options)
+    reused = run_group_axis_potential_package(**options)
+    assert warm["cache_hit"] and reused["cache_hit"]
+    assert direct["raw_output"].output_identity == updated.output_identity == reused["raw_output"].output_identity
+    assert read_evidence_package_channel(reused["raw_output"], _reference(updated, current)) == current
+
+
+def test_valid_legacy_receipt_restores_current_recipe_without_recalculation(tmp_path, monkeypatch):
+    """Keep a validated raw receipt intact and upgrade only its downstream group addresses."""
+    owner = _owner()
+    options = dict(current_owner=owner, cache_directory=tmp_path)
+    build = trend._build_group_trend_alignment_intrinsic
+
+    def legacy(scene, **kwargs):
+        """Reproduce the original header while retaining the full package source recipe."""
+        kwargs["recipe_fingerprint"] = "group-trend/1"
+        return build(scene, **kwargs)
+
+    with monkeypatch.context() as old:
+        old.setattr(trend, "_build_group_trend_alignment_intrinsic", legacy)
+        saved = package.run_group_trend_alignment_package(**options)
+    expected = current_trend_sources(owner.revalidate_current_scope())
+    monkeypatch.setattr(trend, "_trend_description", _forbidden)
+    restored = package.run_group_trend_alignment_package(**options)
+    assert restored["cache_hit"] and restored["raw_output"] == saved["raw_output"]
+    assert restored["envelopes"] == expected
+    assert all(item.cache_identity["recipe_fingerprint"] != "group-trend/1" for item in expected)
 
 
 def test_damaged_or_crossed_receipts_trigger_recalculation(tmp_path, monkeypatch):

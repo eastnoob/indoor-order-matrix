@@ -12,6 +12,8 @@
 
 `group_self_description.describe_group_trends` 跳过成员对审计。Geometry Relation 继续提供成员对审计、诊断和实验数据，暂不增加独立包的运行与缓存管理。
 
+**Trend 引用约定。** 当前逐组记录的计算规则标识也要覆盖替身选择规则。无磁盘、首次计算和缓存读回三条路径应给出一致标识。切换规则后，旧 Axis 通道引用必须拒绝读取新发布。
+
 `FreeSpaceField` 用 Shapely `STRtree` 筛选可能与目标格相交的物理几何，但继续调用原精确中心覆盖或面积相交判据。索引不更改占用语义。
 
 证据输出本身按不可变对象缓存 output identity 与 `(target, channel)` 索引；序列化和 `dataclasses.replace` 不带入派生索引。Distance、Axis 端口将首次通过验证的缓存回执直接复用；Local Trend 命中时仅验证一次。Grid 对本次运行用到的有限轴线与角差做一次准备；Scene Grid 将质心端点的已有组并集传给配对距离核。
