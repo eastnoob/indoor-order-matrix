@@ -6,6 +6,36 @@
 
 **2026-12-15 全包 Owner 审查与 12-20 修复。** Isovist 的地面格与家具组共用观察域和面积分母；其余包保持各自的节点、参照、组对或场景语义。审查发现的问题已按[修复与验收记录](evidence-package-semantic-repair-plan-20261220.md)实施并做合成路径回归。原始审查证据仍保留在[Owner 审查](evidence/evidence-package-owner-audit-20261215.md)。
 
+## 第二项复核 · 证据包结构
+
+[11 项复核与验收记录](evidence/evidence-package-structure.md#第二项结构复核)涵盖 Trend 的发布引用、Isovist 的参数与缓存决定、Local Trend 的加工结果复用。Geometry Relation 继续用于成员对审计。
+
+## 第三项复核 · 换一个目标，参照和权重会变吗
+
+核对版本 `c8f4a1b5c3fc`。在同一场景、同一测量设置下，切换读取目标应保留其他目标的原读数。各位置能否直接比较，还取决于它们使用哪些参照、哪些参照有数据。
+
+| 项目 | 比较时应固定或一并查看的条件 |
+|---|---|
+| [Isovist](../../features/isovist_field.py#L94) | 地面与家具组共用全部合格站位及其代表面积之和。视线未决时保留上下界，站位资格未知时暂停归一。 |
+| [Local Trend](../../features/group_local_trend_adaptation.py#L735) | 全场共用距离和几何尺度。各组排除自身，按距离等因素加权。同一节点、同一参照类别的 A、B 共用有效参照及分母。场景摘要对有读数的节点等权平均。 |
+| [Axis Potential](../../features/group_axis_potential_field.py#L472) 与 [Hierarchy](../../features/group_field_hierarchy.py#L403) | 每条参考轴对应一列支持值，列内不重新归一。每个方向族逐组取最大支持。比较均值时须区分全范围与排除参考组后的范围，并检查缺失行。 |
+| [Grid / Frame](../../features/group_grid_alignment.py#L617) 与 Scene Grid | 轴网固定。各组的有效覆盖面积可不同，覆盖不全时只有局部方向均值。Scene Grid 原始记录描述同一轴网中的位置和组对关系。 |
+| Free Space 与 Trend Alignment | 前者按同一网格与采样规则判定位置资格。后者描述各组自身几何，比较方向时要区分唯一长轴、正交框架和方向未定义。 |
+| [Geometry Relation](../../features/group_geometry_relation_field.py#L121) | 原始间隙和交叠面积保留分析单位及其平方，跨模型比较前先换算。判定交叠的阈值统一用 m²。归一化间隙除以两成员面积和的平方根。 |
+| [Distance](../../features/group_distance_evidence_package.py#L877) | 原始读数是组对距离。转为相对接近度时固定声明的组对集合，重新选取集合可能改变共同中位数或极值。 |
+| [Form + Scale v7](../../features/group_form_scale_v7.py#L173) | 类别相似度按各类数量的交集总数除以并集总数。配对相似度只对同类匹配成员取平均，须同时看双方匹配覆盖率。 |
+
+**缺失参照可能让局部均值升高。** 用[合成夹具](../../test/test_group_local_trend_adaptation.py#L15)放置三组等高、等长、等占用率的家具，无墙，横坐标为 0、1、3 m，方向为 0°、0°、90°。6 种输入顺序得到相同的 Local Trend A 值，依次为 0.532、0.518、0，场景均值为 0.350。只将第三组方向设为未知，前两组仅剩彼此可供比较，均值升至 1.000，状态为 `partial`，第三组无值。布局没有改善，变化来自参照缺失。即便缓存是 `fresh`，仍须看[各读数的状态](../../features/group_local_trend_publication.py#L69)、覆盖和参照范围。
+
+**复核范围。** 第三项独立回归 76 项通过，另核对 7 项定向测试，各轮可能重叠。未重跑大型 IFC。
+
+**交叉复核。** 仅读取已发布结果的子集不会改变保留行。删除输入组再计算则可能改变全场尺度。在缺失证据的 Local Trend 合成例中，10 条有值的 `partial` 经缓存、两种保存格式和公开通道读回均保留了状态。Axis 与 Hierarchy 的方向即使标 `computed`，也要看覆盖率，方向可算并不保证全部参照齐全。
+
+**[Axis 支持者标记](../../features/group_axis_potential_field.py#L380)待修。** [定义](../superpowers/specs/2026-10-30-group-axis-potential-field-support-mapping.md#两种下游读法)要求只有自身提供正支持时才标 `anchor_only`。在 `c8f4a1b5c3fc` 上复现了两个边界情况。
+
+- 合成输入中，自身清晰度为零，另一组独自提供正支持，仍被标为 `anchor_only`。当前 Trend 对等轴几何会回退至正交框架或未定义方向，此例限于 Axis 能接受的输入。
+- 用确认范围入口传入两个正好垂直的长方形组。`cos²(90°)` 的浮点余量使另一组贡献约 `3×10⁻³³`，支持者被计为两个，漏标 `anchor_only`。修复应按贡献者身份判断，并让精确垂直的支持值为零，保留近垂直的真实小值。
+
 ## 证据包与证据来源各自回答什么问题
 
 下表列出各项测量的对象和用途。能生成证据记录与具备[独立证据包的运行、缓存和读回能力](evidence/evidence-package-structure.md#package-owned-lifecycle--approved-2026-11-12)分开核对。

@@ -31,6 +31,20 @@ no automatic whole-model/subset input router.
 Composition is the current design. This responsibility map is not a full
 repository coupling/quality audit and does not call for an OOP rewrite.
 
+### 第二项结构复核
+
+按上表检查 11 项。Free Space、Grid / Frame、Distance、Axis Potential、Hierarchy、Form + Scale 和 Scene Grid 没有待修的结构问题。Geometry Relation 只承担成员对审计，保持现状。[Trend Alignment](group-trend-alignment-field-package-v2.md) 独立发布，负责给下游提供可追溯的逐组方向。
+
+以下检查限于运行入口、缓存和回读。小场景可直接核对参数、状态、原始输出及计算调用次数，无需额外图件。
+
+- [x] **Trend Alignment** 在 `d3d5fc1b` 修正逐组引用。替身选择规则变化后，下游旧引用无法读取新值。原始方向缓存通过校验后仍可复用。
+- [x] **Isovist** 的 `run_isovist_package` 与 `run_cached_isovist` 在 `contract.parameter_snapshot` 记录采样网格、眼高、地板偏移、观察模式、每组采样数、射线容差和玻璃例外。显式填写默认值与省略参数的来源有别，共用计算结果。`cache_status` 说明查找时的决定、影响目标和原计算来源，`status` 说明最终发布状态。旧记录从原输入和配方核对实际值，历史来源记为 `unknown`。损坏记录会抛出带 `cache_status` 的 `IsovistCacheError`。
+- [x] **Local Trend** 的 `run_group_local_trend_package` 默认关闭加工。显式配置 `output_processor` 后，`cache_path` 与 `LocalTrendReceiptStore` 均能按原始内容与加工配方独立复用成功结果。更换配方、加工回执或指针损坏时只重做加工。若紧凑存储的不可变对象本身损坏，仍报错并保留原文件。仅提供原始记录读写的自定义存储继续在内存中加工。
+
+独立验收在 `default` 工作区 `D:\PROJECTS\understandOtherPackage\order_analyzer` 执行，主聊天负责 JJ。Trend 的 [112 项验收](group-trend-alignment-field-package-v2.md)完成后，另以 `d3d5fc1b` 为基线，在变更 `kwuxoksz` 的候选 `ae21cbe5` 上运行 7 个测试文件，162 项通过。Isovist 和 Local Trend 分别提交为 `b2ff637c` 和 `5f8f48ce`，两者可单独回退。未启动 Blender 或重跑大型 IFC。
+
+本机 `outputs/design/structure_acceptance/` 保存命令、文件指纹和独立日志。`legacy-isovist-check.json` 核对升级前回执，禁止射线计算仍复用原值。`local-before/cross-process/` 分别记录两种存储在升级前、首次加工、重启后的调用次数。重启后加工函数调用 0 次，10 条 `partial` 与原始和加工输出指纹均保持一致。预览测试分别核对登记版本的 LF 文件和实际运行文件的完整字节。
+
 ### Required analysis-plane call context — 2026-11-18
 
 Scene-level `AnalysisContext` is the core ancestor and owns exactly one required
@@ -123,7 +137,7 @@ known to be publication metadata, preserving semantic query revisions. Saved
 processed readback must verify current raw content and an independently supplied
 current processing recipe. Raw JSON v1 and default-off processing remain intact.
 
-The public entries are `run_free_space_package` in
+Examples of public entries include `run_free_space_package` in
 `adapters/free_space_evidence_package.py`, `run_group_distance_package` in
 `features/group_distance_evidence_package.py`, and
 `run_group_axis_potential_package` in `features/group_axis_potential_field.py`.

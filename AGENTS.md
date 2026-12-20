@@ -2,6 +2,10 @@
 
 This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
 
+## Delegated work
+
+Use `xhigh` (Extra High) or higher reasoning effort for delegated chats and agents, including follow-up reviews.
+
 ## Environment
 
 This project uses **Pixi** (conda-based) for environment management, not pip/venv.
