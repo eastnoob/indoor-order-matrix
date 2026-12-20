@@ -78,6 +78,34 @@ def _whole_hole_domain():
     }
 
 
+@pytest.mark.parametrize("mode", ["cell_center", "free_component"])
+def test_sparse_occupancy_prunes_distant_geometry_and_keeps_complete_evidence(monkeypatch, mode):
+    """An indexed sparse scene must agree with exact scans, including duplicates and uncertainty."""
+    from shapely.geometry.base import BaseGeometry
+    records = [_record(str(i), ((x, y), (x + .5, y), (x + .5, y + .5), (x, y + .5)),
+                       represented=(f"source-{i}",))
+               for i, (x, y) in enumerate([(0, 0), (0, 0), (1, 0), (3, 3)])]
+    field = _field(records, occupancy_mode=mode, unresolved_source_ids=("unknown",))
+    query = _query()
+    calls = []
+    method = "covers" if mode == "cell_center" else "intersection"
+    predicate = getattr(BaseGeometry, method)
+
+    def counted(self, other, *args, **kwargs):
+        """Count expensive exact predicates, including domain clipping."""
+        calls.append(1)
+        return predicate(self, other, *args, **kwargs)
+
+    monkeypatch.setattr(BaseGeometry, method, counted)
+    occupied = field.evaluate((0, 0), query)
+    assert occupied.provenance["occupied_record_ids"] == ("0", "1")
+    assert occupied.provenance["represented_source_ids"] == ("source-0", "source-1")
+    calls.clear()
+    unresolved = field.evaluate((0, 3), query)
+    assert unresolved.status is FieldStatus.UNKNOWN
+    assert len(calls) <= 1
+
+
 def test_partial_domain_cell_uses_positive_intersection_and_hole_is_outside() -> None:
     """Partial domain area is eligible, while a fully holed cell is outside."""
     field = _field(

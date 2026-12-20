@@ -6,6 +6,7 @@ from collections.abc import Iterable, Mapping
 from math import isfinite
 from typing import Any
 
+from shapely import STRtree
 from shapely.geometry import Point, Polygon, box, shape as geojson_shape
 
 from .field_core import Field, FieldQuery, FieldSample, FieldStatus, _MetadataOverlay, _freeze
@@ -294,6 +295,7 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
             occupancy_shapes.append((shape, audit))
         self.physical_occupancy = tuple(frozen_records)
         self._occupancy_shapes = tuple(occupancy_shapes)
+        self._occupancy_index = STRtree([geometry for geometry, _ in occupancy_shapes])
         self._unknown_owners = tuple(sorted(unknown_owners))
         self._represented_owners = tuple(sorted(represented_owners))
         local_supports = []
@@ -432,7 +434,11 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
         positive_ids = []
         source_ids = set()
         conditional = self._accepted_present
-        for shape, audit in self._occupancy_shapes:
+        # Bounding boxes only prune disjoint records. Keep the exact predicates
+        # and all coincident owners, including boundary hits at the cell center.
+        region = center if self._occupancy_mode == "cell_center" else eligible
+        for index in self._occupancy_index.query(region):
+            shape, audit = self._occupancy_shapes[index]
             occupied = (shape.covers(center) if self._occupancy_mode == "cell_center"
                         else eligible.intersection(shape).area > 0.0)
             if occupied:
