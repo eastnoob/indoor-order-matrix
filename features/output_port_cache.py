@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from .cache_paths import CacheAddress
 from .cache_store import (
-    CacheStore, CacheValidationContext, CacheValidationError,
+    CacheEntry, CacheStore, CacheValidationContext, CacheValidationError,
     _reject_constant, _unique_object,
 )
 from .evidence_package_parameters import (
@@ -386,6 +386,18 @@ def _validate_upstream_payload(payload, context, reference, *, store):
 def load_raw_port(store: CacheStore, contract: OutputPortContract, *,
                   requested_parameters: ParameterSnapshot | None) -> RawPortPublication | None:
     """Admit a hit only against an independently supplied current contract and owner."""
+    try:
+        publication, _ = _load_raw_port(store, contract, requested_parameters=requested_parameters)
+    except CacheValidationError:
+        # Read-only callers leave rejected bytes intact. The owning runners
+        # handle this exception themselves to retain corrupt versions before repair.
+        return None
+    return publication
+
+
+def _load_raw_port(store: CacheStore, contract: OutputPortContract, *,
+                   requested_parameters: ParameterSnapshot | None) -> tuple[RawPortPublication | None, CacheEntry | None]:
+    """Return a publication and its storage provenance from the same validated read."""
     if not isinstance(contract, OutputPortContract):
         raise TypeError("contract must be an OutputPortContract")
     requested = _validated_snapshot(requested_parameters)
@@ -398,12 +410,9 @@ def load_raw_port(store: CacheStore, contract: OutputPortContract, *,
 
     address = CacheAddress(contract.source_fingerprint, contract.package_id,
                            contract.output_port, "raw", contract.identity)
-    try:
-        entry = store.get(address, validator=validate)
-    except CacheValidationError:
-        return None
+    entry = store.get(address, validator=validate)
     if entry is None:
-        return None
+        return None, None
     if _canonical_json(publication.contract) != _canonical_json(contract):
         raise ValueError("saved semantic contract does not match current contract")
     expected_refs = tuple(ref.address for ref in contract.upstream_refs)
@@ -420,10 +429,12 @@ def load_raw_port(store: CacheStore, contract: OutputPortContract, *,
         try:
             upstream = store.get(reference.address, validator=validate_upstream)
         except CacheValidationError:
-            return None
+            return None, None
         if upstream is None:
-            return None
-    return None if status is not None and status["recompute_required"] else publication
+            return None, None
+    if status is not None and status["recompute_required"]:
+        return None, None
+    return publication, entry
 
 
 def _processing_contract(raw_ref, processor_id, processor_version, parameters, snapshot):

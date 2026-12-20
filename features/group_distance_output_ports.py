@@ -19,7 +19,7 @@ from .field_core import (
     fingerprint_evidence_dependency,
 )
 from .output_port_cache import (
-    OutputPortContract, OutputPortRef, PortRun, _parameter_status,
+    OutputPortContract, OutputPortRef, PortRun, _load_raw_port, _parameter_status,
     bind_raw_port, load_raw_port, run_port_processor, save_raw_port, validate_port_payload,
 )
 from .package_analysis_context import resolve_package_analysis_context
@@ -325,8 +325,7 @@ def run_group_distance_ports_from_retained_facts(bundle, *, store, parameters, r
         address = CacheAddress(contract.source_fingerprint, owner.PACKAGE_ID, port, "raw", contract.identity)
         with store.identity_lock(address):
             try:
-                entry = store.get(address, validator=validate_port_payload)
-                publication = None if entry is None else load_raw_port(store, contract, requested_parameters=parameters)
+                publication, entry = _load_raw_port(store, contract, requested_parameters=parameters)
             except (ValueError, TypeError) as exc:
                 store.quarantine(address, reason=str(exc))
                 publication = None

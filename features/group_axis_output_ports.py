@@ -18,7 +18,7 @@ from .package_analysis_context import resolve_package_analysis_context
 from .group_distance_output_ports import project_port_parameters
 from .output_port_cache import (
     OutputPortContract, PortRun, ProcessedPortPublication, RawPortPublication,
-    _parameter_status, bind_raw_port, load_processed_port, load_raw_port,
+    _load_raw_port, _parameter_status, bind_raw_port, load_processed_port, load_raw_port,
     processed_port_key, save_raw_port, validate_port_payload,
 )
 
@@ -170,9 +170,7 @@ def _run_pure(sources, store, parameters, analysis_context, allow_multiple_plane
                             contract.output_port, "raw", contract.identity)
     with store.identity_lock(address):
         try:
-            entry = store.get(address, validator=validate_port_payload)
-            publication = (None if entry is None else load_raw_port(
-                store, contract, requested_parameters=parameters))
+            publication, entry = _load_raw_port(store, contract, requested_parameters=parameters)
         except (ValueError, TypeError) as exc:
             # Preserve the rejected bytes before the owning producer replaces this address.
             store.quarantine(address, reason=str(exc))
@@ -241,9 +239,7 @@ def _run_group_axis_output_ports_intrinsic(
         publication = None
         if available:
             try:
-                entry = store.get(address, validator=validate_port_payload)
-                publication = (None if entry is None else load_raw_port(
-                    store, contract, requested_parameters=parameters))
+                publication, entry = _load_raw_port(store, contract, requested_parameters=parameters)
             except (ValueError, TypeError) as exc:
                 # The modulation owner retains corruption without touching reusable pure axes.
                 store.quarantine(address, reason=str(exc))
