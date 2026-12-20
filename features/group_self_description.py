@@ -510,8 +510,9 @@ def _covariance_axis(covariance, basis, tolerance, *, group_members=None):
     if group_members is not None:
         if strength <= _DIRECTION_EPSILON:
             return _whole_group_frame(group_members)
-    elif trace <= tolerance or delta <= tolerance:
-        # Keep centroid layout independent of the projected shape fallback.
+    elif trace <= tolerance * tolerance or strength <= _DIRECTION_EPSILON:
+        # Centroid spread is a squared length, but the relative eigenvalue
+        # gap is unitless. Neither degeneracy admits a shape-based fallback.
         return {"angle": None, "strength": None, "direction_status": "undefined", "basis": basis}
     angle = degrees(atan2(2.0 * xy, xx - yy) / 2.0) % 180.0
     if abs(angle - 180.0) < 1e-12:

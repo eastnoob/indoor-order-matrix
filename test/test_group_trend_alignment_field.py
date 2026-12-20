@@ -90,6 +90,43 @@ def _descriptors(scene):
     return {row.channel: row.observation["descriptor"] for row in source.value["channels"]}
 
 
+def _centroid_pair(offset, turn, unit):
+    """Place two equal Analysis patches symmetrically about the origin in either unit."""
+    scene = _typed_scene(add_right_to_left_group=True)
+    scale = {"m": 1., "mm": 1000.}[unit]
+    context = replace(scene.context, source_length_unit=unit, analysis_length_unit=unit,
+                      geometry_tolerance=1e-6 * scale, topology_tolerance=1e-6 * scale)
+    meshes = []
+    for mesh in scene.geometries:
+        vertices = mesh.vertices
+        if mesh.id.startswith("analysis-"):
+            # Keep each patch large enough for reliable moments. Only the
+            # distance between their centroids should test layout resolution.
+            radius = -offset if mesh.id == "analysis-left-mesh" else offset
+            dx, dy = radius * cos(radians(turn)), radius * sin(radians(turn))
+            vertices = ((dx - .2, dy - .1, 0.), (dx + .2, dy - .1, 0.),
+                        (dx + .2, dy + .1, 0.), (dx - .2, dy + .1, 0.))
+        meshes.append(replace(mesh, units=unit, vertices=tuple(
+            (x * scale, y * scale, z * scale) for x, y, z in vertices)))
+    return replace(scene, context=context, geometries=tuple(meshes))
+
+
+@pytest.mark.parametrize("turn", [0., 90., 137.])
+@pytest.mark.parametrize("offset, defined", [(0., False), (.99e-6, False), (1.01e-6, True), (2e-4, True)])
+def test_layout_axis_resolves_the_same_centroid_spread_in_metres_and_millimetres(offset, turn, defined):
+    """The RMS centroid offset crosses the same one-micrometre threshold in both units."""
+    axes = [_descriptors(_centroid_pair(offset, turn, unit))["layout_axis"] for unit in ("m", "mm")]
+    assert axes[0]["direction_status"] == axes[1]["direction_status"]
+    for axis in axes:
+        if defined:
+            assert axis["direction_status"] == "computed"
+            assert axis["angle"] == pytest.approx(turn, abs=1e-8)
+            assert axis["strength"] == pytest.approx(1.)
+        else:
+            assert axis["direction_status"] == "undefined"
+            assert axis["angle"] is None and axis["strength"] is None
+
+
 @pytest.mark.parametrize("turn", [0., 45., 117.])
 @pytest.mark.parametrize("radius", [.01, 10., 1.e6])
 def test_square_turns_with_projection_independent_of_size(turn, radius):
@@ -125,6 +162,21 @@ def test_new_moments_and_frame_invalidate_old_trend_recipe():
     assert frame.cache_identity["identity"] != rectangle.cache_identity["identity"]
     assert frame.cache_identity["algorithm_version"] == frame.provenance["algorithm_version"]
     assert frame == build(square, **_options(square))[0]
+
+
+@pytest.mark.parametrize("frame", [False, True])
+def test_layout_axis_invalidates_legacy_versions_once_per_handoff(frame):
+    """Both the old and the new published version must round-trip to the same fresh identity."""
+    scene = _regular_projection(4, 0., 10.) if frame else _typed_scene()
+    build = trend.build_group_trend_alignment_envelopes_from_retained_facts
+    envelope = build(scene, **_options(scene))[0]
+    legacy = "fixture/1+local-moments/1" + ("+whole-group-frame/1" if frame else "")
+    version = envelope.cache_identity["algorithm_version"]
+    assert version != legacy
+    assert version == envelope.provenance["algorithm_version"]
+    for incoming in (legacy, version):
+        replay = build(scene, **(_options(scene) | {"algorithm_version": incoming}))[0]
+        assert replay.cache_identity == envelope.cache_identity
 
 
 def test_multimember_arrangement_defines_frame_independently_of_member_axes():

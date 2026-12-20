@@ -273,6 +273,26 @@ def test_coincident_squares_have_a_frame_but_no_layout_axis():
     assert descriptors["layout_axis"]["direction_status"] == "undefined"
 
 
+@pytest.mark.parametrize("anisotropy, defined", [(0., False), (5e-11, False), (2e-10, True), (.4, True)])
+def test_layout_axis_uses_relative_anisotropy_in_both_units(anisotropy, defined):
+    """A large, nearly isotropic layout must not gain a direction from changing units."""
+    for scale in (1., 1000.):
+        # Equal diagonal moments isolate the normalized gap in the cross term
+        # and place any resolvable major axis at exactly 45 degrees.
+        variance = 25. * scale**2
+        cross = variance * anisotropy
+        axis = group_description._covariance_axis(
+            ((variance, cross), (cross, variance)), "between_member_centroid_pca", 1e-6 * scale
+        )
+        if defined:
+            assert axis["direction_status"] == "computed"
+            assert axis["angle"] == pytest.approx(45.)
+            assert axis["strength"] == pytest.approx(anisotropy, abs=1e-15)
+        else:
+            assert axis["direction_status"] == "undefined"
+            assert axis["angle"] is None and axis["strength"] is None
+
+
 def test_partial_invalid_and_not_available_have_no_formal_numeric_descriptor():
     """Usable siblings stay diagnostic and never complete a partial group."""
     partial = _typed_scene(right_binding=None, add_right_to_left_group=True)

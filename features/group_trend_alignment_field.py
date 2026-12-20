@@ -22,6 +22,7 @@ _CHANNELS = {
     "layout_axis": "Between-member centroid layout-axis descriptor.",
 }
 _MOMENT_VERSION = "+local-moments/1"
+_LAYOUT_VERSION = "+layout-axis/2"
 _FRAME_VERSION = "+whole-group-frame/1"
 _last_description = None
 
@@ -131,11 +132,12 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
                     explanation=explanation + " Geometric descriptor only; not a potential or strength score.",
                 )
             )
-        # Local moments can also change non-square results far from the origin.
-        # Reapply the producer suffixes once when reusing versioned input facts.
+        # Every envelope publishes the layout axis. Strip both legacy and
+        # current producer suffixes before rebinding the actual frame policy.
         version = algorithm_version
         if isinstance(version, str) and version.strip():
-            version = version.removesuffix(_FRAME_VERSION).removesuffix(_MOMENT_VERSION) + _MOMENT_VERSION
+            version = version.removesuffix(_FRAME_VERSION).removesuffix(_LAYOUT_VERSION).removesuffix(_MOMENT_VERSION)
+            version += _MOMENT_VERSION + _LAYOUT_VERSION
             if descriptors.get("overall_group_axis", {}).get("period_degrees") == 90:
                 version += _FRAME_VERSION
         identity = build_field_result_cache_identity(
