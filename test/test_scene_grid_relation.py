@@ -1,9 +1,11 @@
 """Check scene relations against independent small Body geometries."""
 
 from dataclasses import replace
+from unittest.mock import patch
 
 import pytest
 
+from ..features import group_distance
 from ..features import group_grid_alignment_evidence_package as grid_package
 from ..features.scene_grid_relation import calculate_scene_grid_relation
 from ..features.group_distance import GroupProjection
@@ -45,6 +47,17 @@ def test_pair_count_order_sign_and_distant_same_bay(synthetic_frame_inputs):
     assert all(node["grid_channels"]["bay_overlap"]["observation"]["entries"][0]["group_share"] == 1
                for node in relation["groups"])
     assert "path_distance" not in str(relation)
+
+
+def test_centroid_audit_is_computed_once_per_original_group(synthetic_frame_inputs):
+    """The same union must supply the node audit and every incident edge."""
+    groups = (_group("a", 1, 1), _group("b", 4, 5), _group("c", 8, 1))
+    with patch.object(group_distance, "_shape", wraps=group_distance._shape) as union:
+        relation, _, _ = _run(synthetic_frame_inputs, groups)
+    assert union.call_count == len(groups)
+    audits = {node["group_id"]: node["centroid_anchor"]["audit"] for node in relation["groups"]}
+    for edge in relation["pairs"]:
+        assert edge["geometry_audit"] == {identity: audits[identity] for identity in edge["group_ids"]}
 
 
 def test_holes_disconnected_and_cross_cell_keep_original_groups(synthetic_frame_inputs):

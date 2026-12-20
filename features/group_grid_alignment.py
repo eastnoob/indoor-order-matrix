@@ -328,17 +328,26 @@ def _position_entry(cell: Mapping | None, domain: object, family: str,
                     rule="finite original-axis distance; ratio=d1/(d1+d2)")
 
 
-def _direction_values(point: tuple, u_entry: Mapping, v_entry: Mapping, angle: float) -> dict:
+def _direction_values(point: tuple, u_entry: Mapping, v_entry: Mapping, angle: float, *,
+                      axis_lines=None, lines=None, gaps=None) -> dict:
     """Evaluate both complete U/V correspondences using the same local distance weights."""
-    values, gaps, weights = {}, {}, {}
+    values, weights = {}, {}
+    lines = {} if lines is None else lines
+    gaps = {} if gaps is None else gaps
     location = Point(point)
     for family, entry in (("u", u_entry), ("v", v_entry)):
-        distances = [location.distance(shape(axis["geometry"])) for axis in entry["axes"]]
+        # Resolve each family on first use. A failed U denominator must still
+        # precede access to V, including in standalone point diagnostics.
+        if family not in lines:
+            lines[family] = tuple(axis_lines[axis["axis_id"]] if axis_lines is not None else shape(axis["geometry"])
+                                  for axis in entry["axes"])
+        distances = [location.distance(line) for line in lines[family]]
         denominator = sum(distances)
         if denominator == 0:
             raise ValueError("both_finite_axis_distances_are_zero")
         weights[family] = [distances[1] / denominator, distances[0] / denominator]
-        gaps[family] = [_angle_gap(angle, axis["angle_degrees"]) for axis in entry["axes"]]
+        if family not in gaps:
+            gaps[family] = [_angle_gap(angle, axis["angle_degrees"]) for axis in entry["axes"]]
         values[family] = sum(weight * gap for weight, gap in zip(weights[family], gaps[family], strict=True))
     a, b = values["u"], values["v"]
     return {"main_deviation_degrees": min(a, b), "companion_deviation_degrees": 90 - max(a, b),
@@ -361,12 +370,23 @@ def _triangle_children(triangle: tuple) -> tuple:
     return (a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)
 
 
-def _integrate_direction(pieces: list, angle: float, budget: int) -> dict:
+def _integrate_direction(pieces: list, angle: float, budget: int, *, axis_lines=None) -> dict:
     """Use direct area weights when proven constant, otherwise complete triangle rounds."""
     fixed, triangles, local_records = [0.0, 0.0], [], []
     total_area = sum(domain.area for _, domain, _, _ in pieces)
+    # Adjacent cells share boundary records. A direction gap belongs to a
+    # group and one axis, independent of cell or quadrature point.
+    axis_gaps = {}
+
+    def gap_for(axis):
+        """Reuse the same reference within this group's integration only."""
+        key = id(axis)
+        if key not in axis_gaps:
+            axis_gaps[key] = _angle_gap(angle, axis["angle_degrees"])
+        return axis_gaps[key]
+
     for cell, domain, u_entry, v_entry in pieces:
-        gaps = {family: [_angle_gap(angle, axis["angle_degrees"]) for axis in entry["axes"]]
+        gaps = {family: [gap_for(axis) for axis in entry["axes"]]
                 for family, entry in (("u", u_entry), ("v", v_entry))}
         local = {"cell_id": cell["cell_id"], "domain": mapping(domain), "area_m2": domain.area,
                  "axis_position_u": u_entry, "axis_position_v": v_entry,
@@ -387,24 +407,31 @@ def _integrate_direction(pieces: list, angle: float, budget: int) -> dict:
                 return _reading("not_available", "triangle_partition_does_not_certify_the_complete_domain",
                                 local_relations=local_records + [local])
             for triangle in sorted(initial, key=lambda item: item.normalize().wkb_hex):
-                triangles.append((tuple(triangle.normalize().exterior.coords)[:3], u_entry, v_entry))
+                triangles.append((tuple(triangle.normalize().exterior.coords)[:3], len(local_records)))
             local.update(method="deterministic_triangle_centroid_rounds")
         local_records.append(local)
     metadata = {"method": "constant_exact_area_weight" if not triangles else "deterministic_triangle_centroid_rounds",
                 "triangle_budget": budget, "completed_rounds": 0, "evaluation_count": 0,
                 "refinement_difference_degrees": None, "local_relations": local_records,
                 "initial_partition_identity": fingerprint_evidence_dependency(
-                    [(triangle, u["cell_id"], v["cell_id"]) for triangle, u, v in triangles])}
+                    [(triangle, pieces[index][2]["cell_id"], pieces[index][3]["cell_id"])
+                     for triangle, index in triangles])}
     if not triangles:
         return _reading("computed", covered_mean_degrees=[value / total_area for value in fixed],
                         termination_reason="constant_field_direct_area_weight", approximate=False, **metadata)
     last = None
     try:
+        # Reuse the exact finite lines that established the reference cells.
+        # Standalone integration can reconstruct them from published geometry
+        # only when a complete round fits the budget and a point needs them.
+        prepared = [{} for _ in pieces]
         while metadata["evaluation_count"] + len(triangles) <= budget:
             integral = list(fixed)
-            for triangle, u_entry, v_entry in triangles:
+            for triangle, index in triangles:
+                _, _, u_entry, v_entry = pieces[index]
                 center = tuple(sum(point[i] for point in triangle) / 3 for i in range(2))
-                value = _direction_values(center, u_entry, v_entry, angle)
+                value = _direction_values(center, u_entry, v_entry, angle, axis_lines=axis_lines,
+                                          lines=prepared[index], gaps=local_records[index]["main_axis_gaps_degrees"])
                 area = Polygon(triangle).area
                 integral[0] += area * value["main_deviation_degrees"]
                 integral[1] += area * value["companion_deviation_degrees"]
@@ -417,7 +444,7 @@ def _integrate_direction(pieces: list, angle: float, budget: int) -> dict:
             # Budget controls precision only; a partial round must never become a whole-domain mean.
             if metadata["evaluation_count"] + 4 * len(triangles) > budget:
                 break
-            triangles = [(child, u, v) for triangle, u, v in triangles for child in _triangle_children(triangle)]
+            triangles = [(child, index) for triangle, index in triangles for child in _triangle_children(triangle)]
     except ValueError as error:
         return _reading("not_available", str(error), covered_mean_degrees=None, approximate=True, **metadata)
     return _reading("computed" if last is not None else "not_available",
@@ -601,7 +628,8 @@ def _group_relations(group: GroupProjection, sources: tuple, complete: bool, ref
             axis=axis, covered_mean_degrees=None, whole_group_mean_degrees=None)
         return base
     try:
-        result = _integrate_direction(direction_pieces, axis["main_angle_degrees"], budget)
+        result = _integrate_direction(direction_pieces, axis["main_angle_degrees"], budget,
+                                      axis_lines={record["axis_id"]: line for record, line, _ in axes})
     except (GEOSException, ArithmeticError, ValueError) as error:
         # A numerical integration failure must not erase known area/position evidence.
         result = _reading("not_available", "direction_integration_failed:" + str(error),

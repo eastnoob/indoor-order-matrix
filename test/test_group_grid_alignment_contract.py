@@ -4,6 +4,7 @@ from dataclasses import replace
 from itertools import pairwise
 import json
 import math
+from unittest.mock import patch
 
 import pytest
 from shapely import constrained_delaunay_triangles
@@ -635,6 +636,30 @@ def test_prescribed_symmetric_integral_has_analytic_pair_mean():
     result = kernel._integrate_direction([({"cell_id": "prescribed-square"}, domain, u, v)], 0, 682)
     assert result["covered_mean_degrees"] == pytest.approx([0, 45], abs=1e-12)
     assert result["approximate"] is True
+
+
+def test_skew_grid_reuses_axis_lines_and_angles_across_refinement(synthetic_frame_inputs):
+    """Increasing the point budget must not multiply finite-axis preparation work."""
+    inputs = _skew_cell(synthetic_frame_inputs)
+    with (patch.object(kernel, "shape", wraps=kernel.shape) as build_line,
+          patch.object(kernel, "_angle_gap", wraps=kernel._angle_gap) as gap):
+        group = _calculate(inputs, integration_max_triangles=682)["groups"]["group"]
+    reading = group["channels"]["direction_deviation"]
+    assert reading["status"] == "computed" and reading["evaluation_count"] == 682
+    assert (build_line.call_count, gap.call_count) == (0, 4)
+
+
+def test_zero_first_family_distance_precedes_later_geometry_errors():
+    """A failed U family must not force construction of unrelated V geometry."""
+    domain = Polygon(((0., 0.), (3., 0.), (0., 3.)))
+    u, v = _prescribed_entries(domain)
+    for axis in u["axes"]:
+        axis["geometry"] = mapping(LineString(((0., 0.), (3., 3.))))
+    del v["axes"][0]["geometry"]
+    with pytest.raises(ValueError, match="both_finite_axis_distances_are_zero"):
+        kernel._direction_values((1., 1.), u, v, 0)
+    value = kernel._integrate_direction([({"cell_id": "degenerate"}, domain, u, v)], 0, 1)
+    assert value["status"] == "not_available" and value["reason"] == "both_finite_axis_distances_are_zero"
 
 
 def test_prescribed_holed_varying_integral_matches_independent_midpoint_diagnostic():

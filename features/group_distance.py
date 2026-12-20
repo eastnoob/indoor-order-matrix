@@ -359,6 +359,11 @@ def _euclidean_reading(first_geometry, second_geometry):
 
 def calculate_euclidean_pairs(bundle: GroupDistanceInput) -> tuple[EuclideanPairObservation, ...]:
     """Measure sorted group centroids without constructing route or occupancy state."""
+    return _euclidean_pairs_with_geometry(bundle)[0]
+
+
+def _euclidean_pairs_with_geometry(bundle: GroupDistanceInput) -> tuple[tuple[EuclideanPairObservation, ...], dict]:
+    """Return the exact endpoint geometry used for every pair, including singleton scopes."""
     if not isinstance(bundle, GroupDistanceInput):
         raise TypeError("bundle must be a GroupDistanceInput")
     if any(not isinstance(group, GroupProjection) or not isinstance(group.group_id, str)
@@ -376,7 +381,7 @@ def calculate_euclidean_pairs(bundle: GroupDistanceInput) -> tuple[EuclideanPair
             for identity in ids}
         result.append(EuclideanPairObservation(_pair_id(ids, bundle.source_identity), ids,
                       _euclidean_reading(geometry[ids[0]], geometry[ids[1]]), audit))
-    return tuple(result)
+    return tuple(result), geometry
 
 
 def _analysis_plane_binding_error(bundle: GroupDistanceInput, fingerprints: Mapping) -> str | None:
