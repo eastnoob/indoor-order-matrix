@@ -29,7 +29,7 @@ def test_trend_package_suppresses_member_channels(monkeypatch):
     scene, query = _scene_and_query()
     monkeypatch.setattr(
         module,
-        "describe_group_relations",
+        "describe_group_trends",
         lambda _scene: {
             "status": "computed",
             "analysis_frame": {"plane": "test-plan"},

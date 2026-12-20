@@ -78,7 +78,8 @@ def test_current_trend_constructs_only_complete_admitted_groups(monkeypatch):
         assert {item.id for item in scene.source_objects} == {"a", "b", "proxy-a"}
         return {"status": "not_available"}
 
-    monkeypatch.setattr(trend, "describe_group_relations", capture)
+    monkeypatch.setattr(trend, "_last_description", None)
+    monkeypatch.setattr(trend, "describe_group_trends", capture)
     assert trend.build_group_trend_alignment_envelopes(owner.scene, current_owner=owner, **_options(owner)) == ()
     assert owner.calls == 1 and len(seen) == 1
 
@@ -91,7 +92,7 @@ def test_stale_owner_rejects_before_source_and_observed_aba_stays_rejected(monke
         """Detect a producer call before current consent is checked."""
         pytest.fail("source construction happened before revalidation")
 
-    monkeypatch.setattr(trend, "describe_group_relations", forbidden)
+    monkeypatch.setattr(trend, "_trend_description", forbidden)
     owner.arguments["current_source_revision"] = "changed"
     with pytest.raises(ConfirmedScopeError):
         trend.build_group_trend_alignment_envelopes(owner.scene, current_owner=owner, **_options(owner))

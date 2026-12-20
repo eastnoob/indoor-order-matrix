@@ -18,6 +18,43 @@ def _options(scene, **filters):
                 algorithm_version="fixture/1", schema_version="fixture/1")
 
 
+def test_trend_skips_member_pairs_and_reuses_only_matching_scene(monkeypatch):
+    """The same directions feed multiple consumers without building the pair audit."""
+    from ..features import group_self_description as description
+    from ..features.current_scope_entry import current_trend_sources
+    owner = _FixtureOwner(_api())
+    scope = owner.revalidate_current_scope()
+    baseline = description.describe_group_relations(scope.metric_scene)
+    calls = []
+    original = description._group_geometry
+
+    def counted(*args, **kwargs):
+        """Count actual group computations independently of publication metadata."""
+        calls.append(1)
+        return original(*args, **kwargs)
+
+    def forbidden(*args):
+        """Trend does not publish member-pair observations."""
+        pytest.fail("Trend built Geometry Relation member pairs")
+
+    monkeypatch.setattr(description, "_group_relations", forbidden)
+    monkeypatch.setattr(description, "_group_geometry", counted)
+    monkeypatch.setattr(trend, "_last_description", None, raising=False)
+    first = current_trend_sources(scope)
+    assert current_trend_sources(owner.revalidate_current_scope(), first) == first
+    assert len(calls) == len(first) == 2
+    changed = replace(scope.metric_scene, geometries=tuple(
+        replace(mesh, vertices=tuple((y, x, z) for x, y, z in mesh.vertices))
+        if mesh.id == "analysis-left-mesh" else mesh for mesh in scope.metric_scene.geometries))
+    other = current_trend_sources(replace(scope, metric_scene=changed))
+    assert other[0].value != first[0].value
+    assert len(calls) == 4
+    # Preserve the full legacy channel observations, source IDs and provenance.
+    with monkeypatch.context() as legacy:
+        legacy.setattr(trend, "describe_group_trends", lambda scene: baseline)
+        assert current_trend_sources(scope) == first
+
+
 @pytest.mark.parametrize("filters", [{"domain_id": "nonexistent"}, {"height_band": (100., 101.)}])
 @pytest.mark.parametrize("current", [True, False])
 def test_unsupported_scope_cannot_return_unrestricted_trend(filters, current):
@@ -71,15 +108,16 @@ def test_no_direction_for_rotationally_balanced_projection(sides):
     assert axis["angle"] is None and axis["strength"] is None
 
 
-def test_only_frame_fallback_invalidates_old_trend_recipe():
-    """Fixed caller metadata cannot alias a new frame to the old PCA-only publication."""
+def test_new_moments_and_frame_invalidate_old_trend_recipe():
+    """Local coordinates also affect long-axis results on far-translated geometry."""
     scene = _typed_scene()
     square = _regular_projection(4, 0., 10.)
     build = trend.build_group_trend_alignment_envelopes_from_retained_facts
     rectangle, sibling = build(scene, **_options(scene))
     frame, unchanged = build(square, **_options(square))
     assert unchanged.cache_identity == sibling.cache_identity
-    assert rectangle.cache_identity["algorithm_version"] == "fixture/1"
+    assert rectangle.cache_identity["algorithm_version"] != "fixture/1"
+    assert rectangle.cache_identity["algorithm_version"] == rectangle.provenance["algorithm_version"]
     assert frame.cache_identity["identity"] != rectangle.cache_identity["identity"]
     assert frame.cache_identity["algorithm_version"] == frame.provenance["algorithm_version"]
     assert frame == build(square, **_options(square))[0]

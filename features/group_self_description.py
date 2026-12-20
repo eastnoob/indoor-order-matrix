@@ -21,6 +21,16 @@ _DIRECTION_EPSILON = 1e-10
 
 def describe_group_relations(scene: AnalysisSceneInput) -> dict[str, object]:
     """Return standalone authored-group geometry and deferred relation evidence."""
+    return _describe_groups(scene, trends_only=False)
+
+
+def describe_group_trends(scene: AnalysisSceneInput) -> dict[str, object]:
+    """Project the same group facts without constructing unused pair and space evidence."""
+    return _describe_groups(scene, trends_only=True)
+
+
+def _describe_groups(scene: AnalysisSceneInput, *, trends_only: bool) -> dict[str, object]:
+    """Apply one admission, projection and covariance policy to both projections."""
     if isinstance(scene, NeutralSceneV2):
         objects, groups, frame, provenance, tolerances, uncertainties, view, input_inventory = _neutral_inputs(scene)
     elif isinstance(scene, dict):
@@ -31,9 +41,18 @@ def describe_group_relations(scene: AnalysisSceneInput) -> dict[str, object]:
         raise TypeError("scene must be a legacy analysis mapping or NeutralSceneV2")
     object_by_id = {str(item["id"]): item for item in objects}
     groups = sorted(groups, key=lambda item: str(item["id"]))
+    geometries = [_group_geometry(group, object_by_id, tolerances[0]) for group in groups]
+    if trends_only:
+        # Retain the source IDs needed for Trend lineage without holding the
+        # full member meshes or creating any quadratic member-pair evidence.
+        rows = [{key: item[key] for key in ("target_id", "geometry_status", "geometry_completeness",
+                                           "trend_descriptors")} |
+                {"member_geometry": [{"member_id": member["member_id"]} for member in item["member_geometry"]]}
+                for item in geometries]
+        return _json_ready({"status": "computed" if groups else "not_evaluated",
+                            "analysis_frame": frame, "group_geometry": rows})
     eligible_ids = {ref for group in groups for ref in group["member_refs"]}
     context_ids = sorted(str(item["id"]) for item in objects if str(item["id"]) not in eligible_ids)
-    geometries = [_group_geometry(group, object_by_id, tolerances[0]) for group in groups]
     relations = _group_relations(groups, object_by_id, geometries, tolerances, view)
     result = {
         "schema": "group-self-description-evidence/v1",

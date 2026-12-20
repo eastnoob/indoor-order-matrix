@@ -9,16 +9,37 @@ from .field_core import (
     FieldQuery,
     FieldResultEnvelope,
     FieldResultStatus,
+    _freeze,
     build_field_result_cache_identity,
+    fingerprint_evidence_dependency,
 )
-from .group_self_description import describe_group_relations
+from .group_self_description import describe_group_trends
+from .scene_contract import NeutralSceneV2
 
 
 _CHANNELS = {
     "overall_group_axis": "Area-weighted total-geometry axis descriptor.",
     "layout_axis": "Between-member centroid layout-axis descriptor.",
 }
+_MOMENT_VERSION = "+local-moments/1"
 _FRAME_VERSION = "+whole-group-frame/1"
+_last_description = None
+
+
+def _trend_description(scene):
+    """Reuse only the last immutable geometric facts, never consent or publication IDs."""
+    global _last_description
+    if not isinstance(scene, NeutralSceneV2):
+        return describe_group_trends(scene)
+    # The query and publication metadata are reapplied below. Use the complete
+    # metric scene, including actual mesh bytes, rather than caller-supplied IDs.
+    key = fingerprint_evidence_dependency(scene.to_dict())
+    cached = _last_description
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    description = _freeze(describe_group_trends(scene))
+    _last_description = (key, description)
+    return description
 
 # These descriptors remain in the lower-level description for provenance and
 # future recovery, but they are intentionally silent at the evidence-package
@@ -73,7 +94,7 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
     if query.domain_id is not None or query.height_band is not None:
         raise ValueError("Trend Alignment does not support domain or height-band filters")
 
-    description = describe_group_relations(scene)
+    description = _trend_description(scene)
     if description.get("status") != "computed":
         return ()
     declarations = tuple(
@@ -110,12 +131,13 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
                     explanation=explanation + " Geometric descriptor only; not a potential or strength score.",
                 )
             )
-        # A caller may use the same version label for both legacy and repaired
-        # results. Only the new equal-axis branch requires a distinct recipe.
+        # Local moments can also change non-square results far from the origin.
+        # Reapply the producer suffixes once when reusing versioned input facts.
         version = algorithm_version
-        if (descriptors.get("overall_group_axis", {}).get("period_degrees") == 90
-                and isinstance(version, str) and version.strip() and not version.endswith(_FRAME_VERSION)):
-            version += _FRAME_VERSION
+        if isinstance(version, str) and version.strip():
+            version = version.removesuffix(_FRAME_VERSION).removesuffix(_MOMENT_VERSION) + _MOMENT_VERSION
+            if descriptors.get("overall_group_axis", {}).get("period_degrees") == 90:
+                version += _FRAME_VERSION
         identity = build_field_result_cache_identity(
             target=target,
             query=query,
