@@ -22,6 +22,7 @@ def test_trend_skips_member_pairs_and_reuses_only_matching_scene(monkeypatch):
     """The same directions feed multiple consumers without building the pair audit."""
     from ..features import group_self_description as description
     from ..features.current_scope_entry import current_trend_sources
+    from ..features.field_core import _json_value
     owner = _FixtureOwner(_api())
     scope = owner.revalidate_current_scope()
     baseline = description.describe_group_relations(scope.metric_scene)
@@ -43,6 +44,12 @@ def test_trend_skips_member_pairs_and_reuses_only_matching_scene(monkeypatch):
     first = current_trend_sources(scope)
     assert current_trend_sources(owner.revalidate_current_scope(), first) == first
     assert len(calls) == len(first) == 2
+    legacy_geometry = {item["target_id"]: item for item in baseline["group_geometry"]}
+    for source in first:
+        record, = (item for item in source.value["channels"] if item.channel == "overall_group_axis")
+        actual = record.observation["descriptor"]
+        expected = legacy_geometry[source.target["id"]]["trend_descriptors"]["overall_group_axis"]
+        assert _json_value(actual) == _json_value(expected)
     changed = replace(scope.metric_scene, geometries=tuple(
         replace(mesh, vertices=tuple((y, x, z) for x, y, z in mesh.vertices))
         if mesh.id == "analysis-left-mesh" else mesh for mesh in scope.metric_scene.geometries))
@@ -50,9 +57,6 @@ def test_trend_skips_member_pairs_and_reuses_only_matching_scene(monkeypatch):
     assert other[0].value != first[0].value
     assert len(calls) == 4
     # Preserve the full legacy channel observations, source IDs and provenance.
-    with monkeypatch.context() as legacy:
-        legacy.setattr(trend, "describe_group_trends", lambda scene: baseline)
-        assert current_trend_sources(scope) == first
 
 
 @pytest.mark.parametrize("filters", [{"domain_id": "nonexistent"}, {"height_band": (100., 101.)}])

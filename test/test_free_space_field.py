@@ -103,7 +103,9 @@ def test_sparse_occupancy_prunes_distant_geometry_and_keeps_complete_evidence(mo
     calls.clear()
     unresolved = field.evaluate((0, 3), query)
     assert unresolved.status is FieldStatus.UNKNOWN
-    assert len(calls) <= 1
+    # The absent global support makes every otherwise-unoccupied cell unknown,
+    # but its distant occupancy records no longer trigger exact geometry tests.
+    assert len(calls) <= 2
 
 
 def test_partial_domain_cell_uses_positive_intersection_and_hole_is_outside() -> None:

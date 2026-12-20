@@ -1,11 +1,13 @@
 # Evidence Package Semantic Repair Plan
 
 Date: 2026-12-20
+Status: implementation and focused acceptance complete; broader production
+acceptance remains bounded as recorded below.
 
-This is a plan only. It does not authorize implementation, large-model reruns,
-Blender use, output regeneration, or commits. The owner audit is a set of
-findings to verify against the current owner path; it is not evidence that all
-retained numeric values are wrong.
+This began as an owner implementation plan and is now the record of the
+resulting local repair chain. The owner audit remains historical evidence of
+the defects before repair; it is not evidence that all retained numeric values
+were wrong.
 
 The accepted semantic decisions are recorded in the
 [group evidence design index](group-evidence-design-index.md). The
@@ -221,14 +223,52 @@ generalized into a speed promise.
 
 | Package | Disposition |
 | --- | --- |
-| Free Space | Preserve cell eligibility and status semantics; performance indexing is optional and must preserve exact occupancy/unknown checks. |
-| Grid / Frame | Preserve its finite authored-grid relationship measure; reuse group direction and hoist invariant direction calculations. |
+| Free Space | Preserve cell eligibility and status semantics; a spatial index prunes disjoint occupancy candidates before unchanged exact predicates. |
+| Grid / Frame | Preserve its finite authored-grid relationship measure; reuse Trend direction and prepare finite axes and angle gaps once per integration. |
 | Geometry Relation | Retain member-pair gap/contact/overlap and provenance as audit evidence; keep group-level aggregation deferred. |
-| Trend Alignment | Keep group axis and layout axis distinct; reject unsupported query filters and add the confirmed group-direction fallback. |
+| Trend Alignment | Keep group axis and layout axis distinct; reject unsupported query filters; use a 90-degree-period orthogonal frame when the whole projected group has no unique major axis. |
 | Distance | Preserve centroid and optional route meanings; cache receipt reuse is an efficiency task only. |
-| Axis Potential | Preserve support formula; validate current member bindings and same-plane inputs; exclude undefined group directions explicitly. |
-| Hierarchy | Preserve accepted family support values; reject mixed planes and repair child identity/completeness audit fields. |
-| Local Trend | Preserve its distinct discrete-node/group/wall streams; remove only duplicate cache-hit validation after equality checks. |
-| Form + Scale | Preserve category/form/scale meaning; repair the current-owner v7 namespace handoff. |
-| Scene Grid | Preserve raw scene and pair relation semantics; reuse already computed group geometry. |
-| Isovist | Preserve the shared free-space observer domain and area weights; repair freshness propagation and complete saved cell-state readback. |
+| Axis Potential | Preserve support formula; validate exact current member bindings and same-plane inputs; exclude undefined or orthogonal-frame-only directions with reasons. |
+| Hierarchy | Preserve accepted family support values; reject mixed planes, publish child IDs, and report full-scope completeness. |
+| Local Trend | Preserve its distinct discrete-node/group/wall streams; refuse to pick one side of an orthogonal frame and validate a warm publication once. |
+| Form + Scale | Preserve category/form/scale meaning; bind v7 category evidence only to the namespace observed with the current source. |
+| Scene Grid | Preserve raw scene and pair relation semantics; reuse the exact endpoint geometry used by distance calculation. |
+| Isovist | Preserve the shared free-space observer domain and area weights; verify the effective Free Space dependency at evaluation and preserve computation/readback states. |
+
+## Implementation and verification record
+
+The owner committed the repair chain locally in JJ with the pre-repair audit
+checkpoint retained at `codex/evidence-semantic-before` (`97e38f77`). The
+current chain ends at `39933441` (Trend and Grid focused reuse). No remote push,
+mainline merge, or Blender launch was performed.
+
+| Area | Verified result |
+| --- | --- |
+| Query contracts | Geometry Relation and Trend reject unsupported domain and height filters on both retained and current-owner entries. |
+| Direction | Trend uses group-level projection facts, distinguishes a unique 180-degree axis from a 90-degree orthogonal frame, and marks symmetric cancellation undefined. Grid consumes the Trend frame. Axis Potential, Hierarchy and Local Trend preserve exclusions rather than inventing a single axis. |
+| Current ownership | A matching model-scoped Form + Scale v7 category is computed, cold/warm cache identity is stable, and a changed namespace no longer reuses the result. Current inputs without an independently observed namespace remain unclassified. |
+| Isovist/readback | Current Free Space references, locators, raw state and Boolean value are checked. Stale or unverifiable dependencies do not publish observations. Redacted saved channels retain their original status/explanation; occupied and domain-outside cells remain readable without fabricated values. |
+| Relation/cache structure | Geometry Relation remains member-pair audit evidence with group aggregation deferred. Axis/Hierarchy reject mixed planes and preserve complete child/profile status. Validated port receipts and immutable output identities/channels are reused without weakening reference checks. |
+| Free Space candidate pruning | Shapely `STRtree` only removes bounding-box-disjoint records; the original exact center-cover or positive-area intersection decides occupancy. A 100-record, 32×32 fixture produced identical complete-sample fingerprints before/after: cell-center `6f0184b84069de4a190e393577ced1b9f7c9ee83b659c7890115ff3e2657ac10`; free-component `945fe7a3a47685a0b9803ccf7d0ac732e8f857eca9d1e5bb6e8eb01a55238480`. Broad-phase candidates were 96 and 299, versus 102,400 full-scan occupancy predicate opportunities per mode. |
+| Trend/Grid/Scene Grid performance | Trend no longer builds its unused 666 group-pair / 4,386 member-pair audit, and one-entry immutable description reuse is keyed by full scene content. Grid's 682-point fixture reduced repeated shape builds 2,728→0 and angle-gap calls 2,732→4. Scene Grid reused group endpoint unions, reducing union calculations 6→3 for three complete groups. Seven canonical output JSON hashes remained identical across the Grid/Scene Grid optimization. |
+| Shared/cache performance | For 120 output targets, identity hashing fell 242→1 and target-address reads 36,420→360 while output values, identity and payload fingerprint stayed equal. Distance/Axis receipt loading fell from two store reads/decodes to one per cache hit; Local Trend hit validation fell from two passes to one. These are synthetic counter results, not large-model timing promises. |
+
+Verification included a cross-package Pixi run with 1,002 passing tests and one
+skip for absent historical S4 plane metadata; the pinned Geometry Relation IFC
+contract/report test passed for 37 groups, 666 group pairs and 4,386 member-pair
+observations. Its generated local report is under
+`outputs/design/group_geometry_relation_field_ifc/run_20261220T134721Z_656024/`.
+After that run, additional Free Space and version-guard tests passed in their
+focused runs.
+
+The checked-in distance replay fixture is an older `planar-analysis-request/2`
+publication while this checkout requires `/3`; its 11 fixture-dependent tests
+are not accepted as passes. The fixture is skipped as version-incompatible, and
+a synthetic v2 mutation test confirms that an old request cannot pass the
+current wire validator. The run at
+`outputs/design/group_geometry_relation_field_ifc/run_20261220T134721Z_656024/`
+proves current IFC geometry-pair semantics, not missing/invalid-geometry
+behavior: the pinned model has no such cases. No full suite, fresh Blender
+capture, or newly authorized all-model replay was run. User-facing, browser,
+SQLite-cache migration and full production performance acceptance remain
+separate work.

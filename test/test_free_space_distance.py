@@ -44,9 +44,27 @@ def actual_publication():
     if not (SOURCE / "result.json").exists() or not RECEIPT.exists():
         pytest.skip("accepted native free-space publication is not installed")
     native, receipt = load_json(SOURCE / "request.json"), load_json(RECEIPT)
+    document = load_json(SOURCE / "result.json")
+    if (document["tables"]["snapshot"]["provenance"].get("algorithm_version") != wire.REQUEST_VERSION
+            or document["backend_versions"].get("executor") != wire.REQUEST_VERSION):
+        pytest.skip("pinned IFC free-space result predates the current exact-read schema")
     reference, context = retained_read_context(native, receipt)
-    snapshot = wire.open_analysis_result([load_json(SOURCE / "result.json")], result_ref=reference, context=context)
+    snapshot = wire.open_analysis_result([document], result_ref=reference, context=context)
     return native, receipt, snapshot
+
+
+def test_v2_exact_read_cannot_be_promoted_to_current():
+    """A valid digest cannot upgrade a saved pre-mode request into current evidence."""
+    from ..adapters import blender_analysis_session as service
+    from .test_blender_analysis_session import _compact_run
+    run = _compact_run()
+    document = service.serialize_analysis_result(run, job_id="old-request-version",
+        plane_uuid=run.snapshot.request.plane.identity, plane_revision=run.snapshot.request.plane.revision,
+        domain_request_id="room", domain_session_revision=1)
+    document["tables"]["snapshot"]["provenance"]["algorithm_version"] = "planar-analysis-request/2"
+    document["digest"] = wire.document_digest(document)
+    with pytest.raises(ValueError, match="snapshot/token/version mismatch"):
+        wire.validate_document(document)
 
 
 @pytest.fixture(scope="module")

@@ -231,6 +231,7 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
         unknown_owners = set(self.unresolved_source_ids)
         self._accepted_present = False
         occupancy_shapes = []
+        occupancy_geometries = []
         frozen_records = []
         selected_audit = []
         selected_ids = set()
@@ -293,9 +294,10 @@ class FreeSpaceField(Field[tuple[int, int], bool]):
                 self._input_invalid = True
                 continue
             occupancy_shapes.append((shape, audit))
+            occupancy_geometries.append(shape)
         self.physical_occupancy = tuple(frozen_records)
         self._occupancy_shapes = tuple(occupancy_shapes)
-        self._occupancy_index = STRtree([geometry for geometry, _ in occupancy_shapes])
+        self._occupancy_index = STRtree(occupancy_geometries)
         self._unknown_owners = tuple(sorted(unknown_owners))
         self._represented_owners = tuple(sorted(represented_owners))
         local_supports = []

@@ -1,5 +1,11 @@
 # 软件架构
 
+**2026-12-20 证据包复核状态。**[语义修复与验收记录](project/evidence-package-semantic-repair-plan-20261220.md)是本地实现依据：Geometry Relation 仍审计成员对；Trend 是整组方向权威，Grid 复用其方向；等轴框架不被误认为单一主轴；Isovist 只在本次 evaluate 的 Free Space 上游格身份、定位、状态和值均匹配时发布视域读数。保存读回将原计算状态和当前可读性分开。轴势、层级和 Local Trend保留混平面、身份或方向排除原因。
+
+`group_self_description.describe_group_trends` 只产生组几何和 Trend 所需描述，不构造成对成员审计；Trend 在进程中只保留最新一个不可变几何描述，并用完整 Neutral Scene 内容做命中键，换场景会重新算。趋势描述中的方向和算法版本参与来源输出身份。`FreeSpaceField` 用 Shapely `STRtree` 筛选可能与目标格相交的物理几何，但继续调用原精确中心覆盖或面积相交判据；索引不更改占用语义。
+
+证据输出本身按不可变对象缓存 output identity 与 `(target, channel)` 索引；序列化和 `dataclasses.replace` 不带入派生索引。Distance、Axis 端口将首次通过验证的缓存回执直接复用；Local Trend 命中时仅验证一次。Grid 对本次运行用到的有限轴线与角差做一次准备；Scene Grid 将质心端点的已有组并集传给配对距离核。
+
 **.6f 计算复用。** `run_isovist_package` 每次重验 owner、域、会话与原生 IFC。`adapters/isovist_owner.py` 经 `free_space_isovist.py` 将核实楼板后的同一子场景与请求交给 `run_free_space_package`。模型旁缓存从当前输入独立推导原场景与规范场景的身份，按已认证发布的项目来源选择匹配项。接收原场景的平铺条目时保留原来源和单元地址。数值键相同不足以证明来源一致；两种路径均须核对当前请求、完整布尔投影与逐格样本。视域按当前场景、上游证据和配方独立复用，命中可跳过三角面查询准备。
 
 **缓存位置和计时。** `run_isovist_ifc.py` 跨输出目录和加密算例共享模型旁缓存，显式 `--cache-dir` 直接复用自由空间平铺目录。无定位参数的 API 不持久化，`use_cache=False` 或 `--no-cache` 关闭两层读写。缓存位置、两层命中与分段耗时不参与证据身份，CLI 的 `manifest.json` 只记一次原生 owner 准备时间。每个算例记录当前域复核、自由空间、模型复核与场景构建、视域计算或重建与证据发布（`visibility_seconds`），以及保存、回读和出图（`publication_seconds`）的耗时，并分别报告两层命中。
