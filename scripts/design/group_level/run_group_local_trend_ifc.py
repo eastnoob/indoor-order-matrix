@@ -287,9 +287,10 @@ class _ReadyOwner:
             raise CurrentIfcUnavailable("original_group_body_admission_unavailable")
         return scope
 
-    def prepare_local_trend_inputs(self, scope):
+    def prepare_local_trend_inputs(self, scope, *, trend_cache_directory=None):
         """Pass the exact independently revalidated scope to the accepted owner."""
-        inputs = self.owner.prepare_local_trend_inputs(scope)
+        preparation = {} if trend_cache_directory is None else {"trend_cache_directory": trend_cache_directory}
+        inputs = self.owner.prepare_local_trend_inputs(scope, **preparation)
         return replace(inputs, source_identity={**inputs.source_identity, **self.source_receipt})
 
 
@@ -310,7 +311,8 @@ def _invalidate_changed_source(session, token, state):
 
 
 def run_current_ifc(*, scene_id, output, source=PINNED_SOURCE, provider=None, cache_path=None,
-                    require_raw_cache_hit=False, compact_storage_root=None, use_raw_cache=True):
+                    require_raw_cache_hit=False, compact_storage_root=None, use_raw_cache=True,
+                    trend_cache_directory=None):
     """Run only within a guarded current Bonsai transaction, publishing an immutable bundle."""
     if not isinstance(scene_id, str) or not scene_id.strip():
         raise ValueError("scene_id must explicitly identify the layout_scene")
@@ -345,6 +347,7 @@ def run_current_ifc(*, scene_id, output, source=PINNED_SOURCE, provider=None, ca
                              if compact_storage_root is not None and use_raw_cache else None)
             try:
                 result = run_group_local_trend_package(scene_id=scene_id, current_owner=owner,
+                    trend_cache_directory=trend_cache_directory if use_raw_cache else None,
                     cache_path=cache_path, require_raw_cache_hit=require_raw_cache_hit, receipt_store=receipt_store)
             except _ChangedIfcSource:
                 # A verified different live link cannot reuse the previous

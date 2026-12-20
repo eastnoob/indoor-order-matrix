@@ -8,7 +8,11 @@
 
 **2026-12-20 证据包复核状态。**[语义修复与验收记录](project/evidence-package-semantic-repair-plan-20261220.md)是本地实现依据：Geometry Relation 仍审计成员对；Trend 是整组方向权威，Grid 复用其方向；等轴框架不被误认为单一主轴；Isovist 只在本次 evaluate 的 Free Space 上游格身份、定位、状态和值均匹配时发布视域读数。保存读回将原计算状态和当前可读性分开。轴势、层级和 Local Trend保留混平面、身份或方向排除原因。`adapters/blender_analysis_result_wire.py` 的普通验证和列表只接受 `/3`；真实 `/2` Free Space 结果仅能经显式历史读回打开，并始终保持 `historical`，不能借当前观察升级。
 
-`group_self_description.describe_group_trends` 只产生组几何和 Trend 所需描述，不构造成对成员审计；Trend 在进程中只保留最新一个不可变几何描述，并用完整 Neutral Scene 内容做命中键，换场景会重新算。趋势描述中的方向和算法版本参与来源输出身份。`FreeSpaceField` 用 Shapely `STRtree` 筛选可能与目标格相交的物理几何，但继续调用原精确中心覆盖或面积相交判据；索引不更改占用语义。
+**[Trend Alignment 独立证据包](project/evidence/group-trend-alignment-field-package-v2.md)** 由 `features/group_trend_alignment_evidence_package.py` 的 `run_group_trend_alignment_package` 接收当前 owner。已核验本次范围的下游经 `current_scope_entry.current_trend_sources` 复用同一快照。指定共享目录后，在计算方向前核对组清单、几何与替身、平面、查询、容差和版本。命中时从同一发布恢复完整或精简的逐组记录。外部传入的记录仍须与当前结果一致。无持久化时可沿用进程内最近一次几何描述。
+
+`group_self_description.describe_group_trends` 跳过成员对审计。Geometry Relation 继续提供成员对审计、诊断和实验数据，暂不增加独立包的运行与缓存管理。
+
+`FreeSpaceField` 用 Shapely `STRtree` 筛选可能与目标格相交的物理几何，但继续调用原精确中心覆盖或面积相交判据。索引不更改占用语义。
 
 证据输出本身按不可变对象缓存 output identity 与 `(target, channel)` 索引；序列化和 `dataclasses.replace` 不带入派生索引。Distance、Axis 端口将首次通过验证的缓存回执直接复用；Local Trend 命中时仅验证一次。Grid 对本次运行用到的有限轴线与角差做一次准备；Scene Grid 将质心端点的已有组并集传给配对距离核。
 

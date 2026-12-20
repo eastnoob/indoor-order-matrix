@@ -267,12 +267,12 @@ def run_group_axis_output_ports_from_retained_facts(envelopes, **options):
     return label_result(_run_group_axis_output_ports_intrinsic(envelopes, **options), "historical")
 
 
-def run_group_axis_output_ports(envelopes=None, *, current_owner, **options):
+def run_group_axis_output_ports(envelopes=None, *, current_owner, trend_cache_directory=None, **options):
     """Gate before any upstream modulation or pure-axis store read."""
     from .current_scope_entry import (current_distance_bundle, current_trend_sources,
         label_result, revalidate_entry_owner, require_same_facts, normalize_envelopes)
     scope = revalidate_entry_owner(current_owner)
-    sources = normalize_envelopes(current_trend_sources(scope, envelopes))
+    sources = normalize_envelopes(current_trend_sources(scope, envelopes, cache_directory=trend_cache_directory))
     parameters = options.get("parameters")
     if parameters is not None and parameters.effective_parameters.get("distance_modulation_enabled"):
         from . import group_distance_evidence_package as distance_owner

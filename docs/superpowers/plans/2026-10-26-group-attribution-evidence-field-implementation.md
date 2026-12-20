@@ -1,5 +1,10 @@
 # 家具组归属证据场实施计划
 
+**结构复核后的决定**（见[证据索引](../../project/group-evidence-design-index.md)与[Trend 验收清单](../../project/evidence/group-trend-alignment-field-package-v2.md)）
+
+- [x] Geometry Relation 保留成员对审计、诊断图和实验用途。暂不增加独立包入口或组级聚合。
+- [x] Trend Alignment 已升级为独立证据包。已验证跨进程读回、下游复用双通道结果和命中时跳过方向计算。217 项回归通过，覆盖小场景与受控 IFC，用例范围见上方验收清单。
+
 **[阶段 2B.6f](#isovist-package) 已完成独立证据包技术验收。** 见[指定 IFC 的 Owner 阅图与接收范围](../../project/evidence/isovist-ifc-20261215.md#isovist-owner-reception)。下文早期的 `.6f` 未启动或未勾选记录保留当时状态。阶段 2 仍跳过、未完成。
 
 **2026-12-08 有限本地接收完成：**完整 source 与确认域门已接入主目录；最终修复独立 SPEC/QUALITY 通过，主目录 339 项及保留 Body 重算通过。四项基线缓存限制延期，G0–G4 只涵盖受验代码／合同；G5、`.6e` 整包与用户正式验收保持开放。接收、回退和最终身份见[接收记录](../../project/evidence/local-trend-owner-acceptance-20261208.md)。下方按日期保留实施历史与原 Stage 2／.6d／.6f／Stage 3／Grid 位置边界。

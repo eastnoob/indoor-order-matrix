@@ -223,7 +223,7 @@ class BonsaiConfirmedScopeOwner:
                 raise ValueError("preparation requires this owner's exact final current scope")
             return self._selections, self._prepared, self._observation
 
-    def prepare_local_trend_inputs(self, scope):
+    def prepare_local_trend_inputs(self, scope, *, trend_cache_directory=None):
         """Prepare accepted Task4 inputs without another independent observation."""
         selections, prepared, _ = self._require_snapshot(scope)
         if "." in (__package__ or ""):
@@ -236,7 +236,7 @@ class BonsaiConfirmedScopeOwner:
             from features.group_local_trend_evidence_package import LocalTrendCurrentInputs
         from .ifc_local_trend_geometry import prepare_confirmed_wall_support_roster
         query = FieldQuery(frame="world", plane=scope.metric_scene.context.analysis_plane)
-        trends = current_trend_sources(scope, query=query, compact_scope=True)
+        trends = current_trend_sources(scope, query=query, compact_scope=True, cache_directory=trend_cache_directory)
         groups = build_group_local_trend_facts(scope, trend_envelopes=trends, trend_query=query,
                                                selected_analysis=selections)
         directions = (() if self.analysis_source is None else

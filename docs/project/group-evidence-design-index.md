@@ -6,16 +6,16 @@
 
 **2026-12-15 全包 Owner 审查与 12-20 修复。** Isovist 的地面格与家具组共用观察域和面积分母；其余包保持各自的节点、参照、组对或场景语义。审查发现的问题已按[修复与验收记录](evidence-package-semantic-repair-plan-20261220.md)实施并做合成路径回归。原始审查证据仍保留在[Owner 审查](evidence/evidence-package-owner-audit-20261215.md)。
 
-## 已有证据包：它算什么、用来回答什么
+## 证据包与证据来源各自回答什么问题
 
-下表用通俗说法概括当前证据包的计算对象和用途。除几何关系包另注明“当前实现／已定目标”外，描述的是当前实现的主要测量；这些量是描述或诊断，不自动等于质量分、因果结论或现实预测。
+下表列出各项测量的对象和用途。能生成证据记录与具备[独立证据包的运行、缓存和读回能力](evidence/evidence-package-structure.md#package-owned-lifecycle--approved-2026-11-12)分开核对。
 
-| 证据包 | 当前主要计算 | 用来回答什么 |
+| 证据包或来源 | 当前主要计算 | 用来回答什么 |
 | --- | --- | --- |
 | [Free Space](../../features/free_space_evidence_package.py) | 判定网格采样位置是自由、占用还是不确定；可按格心或自由空间连通片采样。 | 为需要自由空间站位的计算提供位置准入。它不直接等于可走净宽或精确自由面积。 |
 | [Grid / Frame](../../features/group_grid_alignment_evidence_package.py) | 将每个家具组整体投影与同一有限轴网比较，计算覆盖、相对轴线的位置及方向覆盖／偏差。 | 家具组相对设计轴网占了哪里，方向是否与轴线吻合。最终位置评价仍有暂停项。 |
-| [Geometry Relation](../../features/group_geometry_relation_field.py) | 对每对家具组，记录其成员对之间的边界间隙、接触和正面积交叠；成员对记录仅供核查，组级汇总值目前为空。 | 查看两个家具组之间有哪些成员级几何关系及其来源；不能据此回答两个组整体是否接触或交叠。 |
-| [Trend Alignment](../../features/group_trend_alignment_field.py) | 每个家具组的整体几何方向框架，以及组内成员中心排列形成的布局轴；整体方向区分唯一轴、无优选长轴的正交框架和未定义方向。 | 家具组本体大致朝向什么方向，组内成员又沿什么方向排布。 |
+| [Geometry Relation](../../features/group_geometry_relation_field.py)（保留审计用途） | 每对家具组一份记录，逐对保存跨组成员之间的边界间隙、接触、正面积交叠及来源。 | 哪些成员相接、相隔或交叠？组级汇总仍为 `deferred`。 |
+| [Trend Alignment](evidence/group-trend-alignment-field-package-v2.md)（独立证据包） | 分析范围内每个合格家具组一份记录，保留整体几何方向框架和组内成员中心的排列轴。 | 家具组本体大致朝向什么方向，组内成员又沿什么方向排布？ |
 | [Distance](../../features/group_distance_evidence_package.py) | 两组质心之间的直线距离；可选计算结合自由空间网格与入口偏移的路径距离。 | 两组直线相距多远；若启用路径计算，沿当前离散自由空间模型相距多远。路径值不是连续空间精确最短路证明。 |
 | [Axis Potential](../../features/group_axis_potential_field.py) | 比较家具组轴向与参考组轴向，计算角度差、方向相似度、清晰度支持，并汇总场景方向支持；距离调制是单独可选项。 | 哪些组支持某条参考方向，以及全场方向是否集中。它不是物理力或概率。 |
 | [Hierarchy](../../features/group_field_hierarchy.py) | 把同一分析平面上的家具组轴向组成可重叠的方向族，并计算各族支持分布。 | 场景中有哪些共享方向的组群及其支持情况；不据此推断家具归属或因果层级。 |
@@ -24,7 +24,9 @@
 | [Scene Grid](../../features/scene_grid_relation_evidence_package.py) | 描述一组完整家具组相对有限轴网的场景布局，并记录组质心端点、位移和组对直线距离。 | 看整组家具在轴网中的整体分布，以及组与组之间相对位移如何。 |
 | [Isovist](../../features/isovist_evidence_package.py) | 对每个合格自由空间观察位置，按面积汇总其与地面格或家具组之间的直接视线关系；两类目标共用观察域和分母。 | 从自由空间的哪些位置能直接看见各地面格或家具组。占用格观察权重为零；不按可见表面积加权。 |
 
-**Geometry Relation 的判定范围。** 对两个家具组之间的成员对分别保留间隙、接触、交叠和来源，组级汇总保持 `deferred`。在坐标精度允许的范围内，面积严格超过 `overlap_area_tolerance_m2` 时才算交叠。默认 1 mm² 是可调整的项目初值，尚未做家具交叠校准。显式传 0 可识别任意可测的正面积交叠。见[修复记录](evidence-package-semantic-repair-plan-20261220.md#task-3-geometry-relation-overlap-area-parameter-and-cache-identity)。
+**Geometry Relation 暂不升级为独立证据包。** 保留现有计算、审计记录、[诊断图](evidence/geometry-relation-field-package-v1.md)和[候选分组实验](../../scripts/design/group_level/run_seed_candidate_profile_experiment.py)。目前未发现其他正式证据包使用这些成员对读数。[Trend 与它共用单组几何计算](../../features/group_self_description.py)，正式方向计算跳过跨组成员配对。历史文档里的“包”指当时交付的记录与图件。
+
+**Geometry Relation 的判定范围。** 在坐标精度允许的范围内，面积严格超过 `overlap_area_tolerance_m2` 时才算交叠。默认 1 mm² 是可调整的项目初值，尚未做家具交叠校准。显式传 0 可识别任意可测的正面积交叠。见[修复记录](evidence-package-semantic-repair-plan-20261220.md#task-3-geometry-relation-overlap-area-parameter-and-cache-identity)。
 
 **来源和排列轴。** Form + Scale 仅使用与当前采集来源一致的合格类别事实。Trend 的组内排列方向由成员中心的分布决定，米和毫米应给出一致的方向或未定义状态。整组轮廓的备用框架仅用于整组朝向。
 

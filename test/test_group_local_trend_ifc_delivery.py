@@ -304,7 +304,8 @@ def test_guarded_provider_connects_actual_owner_and_preserves_missing_analysis(t
     monkeypatch.setattr(runner.ifc_bonsai, "_native_length_unit", lambda model: ("m", 1., True, None))
     provider = runner.CurrentBonsaiIfcProvider(session, transaction, observe)
     directory = tmp_path / "guarded"
-    result = runner.run_current_ifc(scene_id=SCENE, source=path, output=directory, provider=provider)
+    result = runner.run_current_ifc(scene_id=SCENE, source=path, output=directory, provider=provider,
+                                    trend_cache_directory=tmp_path / "directions")
     opened = saved.load_saved_local_trend(directory, manifest_sha256=result["manifest_sha256"])
     assert calls == ["guard-enter", "observe", "occurrence", "occurrence", "guard-exit"]
     assert opened.manifest["source"] == pin and session.active
@@ -312,6 +313,17 @@ def test_guarded_provider_connects_actual_owner_and_preserves_missing_analysis(t
     assert selection["member_id"] == "ifc-object:g2" and selection["complete"] is False and selection["failures"]
     assert result["current_inputs"].source_identity["ifc_selected_body"]["ifc-object:g2"]["mesh_digest"] == (
         proof["ifc-object:g2"]["mesh_digest"])
+    # A fresh capture still validates the link and Body, even when the unavailable
+    # direction itself comes from a saved publication with compact provenance.
+    from ..features import group_trend_alignment_field as trend
+    with monkeypatch.context() as warm:
+        warm.setattr(trend, "_last_description", None)
+        warm.setattr(trend, "_trend_description", _forbidden)
+        again = runner.run_current_ifc(scene_id=SCENE, source=path, output=tmp_path / "again",
+            provider=provider, trend_cache_directory=tmp_path / "directions")
+    assert calls.count("observe") == 2
+    assert again["current_inputs"].trend_envelopes == result["current_inputs"].trend_envelopes
+    assert again["raw_output"] == result["raw_output"]
     linked_path[0] = tmp_path / "changed.ifc"
     refused = runner.run_current_ifc(scene_id=SCENE, source=path, output=tmp_path / "changed", provider=provider)
     assert refused["status"]["reasons"] == [{"reason": "live_ifc_locator_does_not_match_pinned_path"}]

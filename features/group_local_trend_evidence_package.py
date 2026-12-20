@@ -248,7 +248,7 @@ def _contract(scene_id, inputs, sources, recipe):
 
 def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=None, analysis_context=None,
                                   package_planes=None, cache_path=None, output_processor=None,
-                                  require_raw_cache_hit=False, receipt_store=None):
+                                  require_raw_cache_hit=False, receipt_store=None, trend_cache_directory=None):
     """Revalidate current consent, authenticate facts, then reuse or publish raw.
 
     The owner must retain success/refusal reducer state in its revalidation port.
@@ -262,7 +262,9 @@ def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=No
     current = current_owner.revalidate_current_scope()
     if not isinstance(current, ConfirmedAnalysisScope):
         raise TypeError("current owner must return its revalidated final ConfirmedAnalysisScope")
-    inputs = current_owner.prepare_local_trend_inputs(current)
+    # Owners with their own preparation path retain their existing one-argument port.
+    preparation = {} if trend_cache_directory is None else {"trend_cache_directory": trend_cache_directory}
+    inputs = current_owner.prepare_local_trend_inputs(current, **preparation)
     _authenticate(current, inputs)
     if prepared_inputs is not None:
         _authenticate(current, prepared_inputs)

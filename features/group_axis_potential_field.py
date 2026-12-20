@@ -1488,15 +1488,18 @@ def run_group_axis_potential_package_from_retained_facts(source_envelopes, **opt
 
 
 def run_group_axis_potential_package(source_envelopes=None, *, current_owner, **options):
-    """Revalidate and rebuild admitted trend/support/hierarchy before cache reuse."""
+    """Resolve current directions before publishing axis support and hierarchy."""
     from .current_scope_entry import current_trend_sources, label_result, revalidate_entry_owner, normalize_envelopes
     scope = revalidate_entry_owner(current_owner)
-    sources = normalize_envelopes(current_trend_sources(scope, source_envelopes))
     modulation = options.get("distance_modulation")
     if modulation is not None:
         # Combined retained modulation has no independently current selected-port
         # owner handoff. Require the current output-port entry for this mode.
         raise ValueError("current modulation requires authenticated current Euclidean output ports")
+    # A shared directory can serve both packages. Explicit None keeps Trend in memory.
+    trend_cache_directory = options.pop("trend_cache_directory", options.get("cache_directory"))
+    sources = normalize_envelopes(current_trend_sources(
+        scope, source_envelopes, cache_directory=trend_cache_directory))
     return label_result(_run_group_axis_potential_intrinsic(sources, **options), "current", scope)
 
 

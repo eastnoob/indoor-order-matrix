@@ -92,6 +92,52 @@ def test_current_trend_roundtrip_keeps_identity_and_rejects_foreign_scope():
         current_trend_sources(other, sources)
 
 
+def test_saved_trend_feeds_grid_axis_and_hierarchy_without_recomputing(
+        synthetic_frame_inputs, tmp_path, monkeypatch):
+    """Share one publication across consumers while still rejecting altered directions."""
+    from ..features import group_axis_potential_field as potential
+    from ..features import group_grid_alignment_evidence_package as grid
+    from ..features.cache_store import CacheStore
+    from ..features.group_axis_output_ports import run_group_axis_output_ports
+    from ..features.group_trend_alignment_evidence_package import run_group_trend_alignment_package
+    from .test_group_local_trend_evidence_package import _FixtureOwner, _api
+
+    owner = _FixtureOwner(_api())
+    owner.scene = replace(owner.scene, authored_grids=(synthetic_frame_inputs["grid"],),
+                          authored_grid_axes=synthetic_frame_inputs["axes"])
+    query = FieldQuery(frame="world", plane=owner.scene.context.analysis_plane)
+    baseline = potential.run_group_axis_potential_package(current_owner=owner, scene_namespace="fixture")
+    first = run_group_trend_alignment_package(current_owner=owner, cache_directory=tmp_path)
+    sources = first["envelopes"]
+
+    def forbidden(*args, **kwargs):
+        """Catch a rebuild hidden behind an otherwise successful downstream call."""
+        pytest.fail("consumer recomputed Trend instead of using the saved directions")
+
+    monkeypatch.setattr(trend, "_last_description", None)
+    monkeypatch.setattr(trend, "describe_group_trends", forbidden)
+    grid_result = grid.run_group_grid_alignment_package(
+        current_owner=owner, query=query, trend_cache_directory=tmp_path)
+    assert any("overall_group_axis" in item.channel_set for item in grid_result["raw_output"].source_envelopes)
+    axis = potential.run_group_axis_potential_package(
+        sources, current_owner=owner, scene_namespace="fixture", cache_directory=tmp_path)
+    assert axis["raw_output"] == baseline["raw_output"]
+    assert any(row.channel == "axis_family_definition" for row in axis["raw_output"].outputs)
+    ports = run_group_axis_output_ports(
+        current_owner=owner, store=CacheStore(tmp_path / "ports"), trend_cache_directory=tmp_path,
+        parameters=potential.build_group_axis_parameter_snapshot(distance_modulation_enabled=False))
+    assert ports["axis_potential"].status == "fresh"
+    assert owner.events.count("revalidate") == 5
+
+    # A caller retaining all IDs can still change the actual measurement.
+    record, layout = sources[0].value["channels"]
+    changed = replace(record, observation={**record.observation, "descriptor": {"angle": 45.}})
+    foreign = replace(sources[0], value={"channels": (changed, layout)})
+    with pytest.raises(ValueError, match="scoped facts"):
+        potential.run_group_axis_potential_package(
+            (foreign, *sources[1:]), current_owner=owner, cache_directory=tmp_path)
+
+
 def test_current_trend_constructs_only_complete_admitted_groups(monkeypatch):
     """Outside and boundary groups must never reach source construction."""
     owner = FixtureOwner()

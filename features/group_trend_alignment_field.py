@@ -15,6 +15,7 @@ from .field_core import (
 )
 from .group_self_description import describe_group_trends
 from .scene_contract import NeutralSceneV2
+from .substitute_contract import load_substitute_registry
 
 
 _CHANNELS = {
@@ -24,7 +25,14 @@ _CHANNELS = {
 _MOMENT_VERSION = "+local-moments/1"
 _LAYOUT_VERSION = "+layout-axis/2"
 _FRAME_VERSION = "+whole-group-frame/1"
+_CURRENT_VERSION = "group-trend/1"
 _last_description = None
+
+
+def _trend_recipe():
+    """Bind every possible direction policy and typed substitute selection before evaluation."""
+    return {"base": _CURRENT_VERSION, "moments": _MOMENT_VERSION, "layout": _LAYOUT_VERSION,
+            "frame": _FRAME_VERSION, "registry": load_substitute_registry()}
 
 
 def _trend_description(scene):
@@ -34,7 +42,7 @@ def _trend_description(scene):
         return describe_group_trends(scene)
     # The query and publication metadata are reapplied below. Use the complete
     # metric scene, including actual mesh bytes, rather than caller-supplied IDs.
-    key = fingerprint_evidence_dependency(scene.to_dict())
+    key = fingerprint_evidence_dependency({"scene": scene.to_dict(), "recipe": _trend_recipe()})
     cached = _last_description
     if cached is not None and cached[0] == key:
         return cached[1]
@@ -192,6 +200,14 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
 
 
 _build_group_trend_alignment_intrinsic = build_group_trend_alignment_envelopes_from_retained_facts
+
+
+def _current_group_trend_intrinsic(scene, *, query, source_fingerprint):
+    """Use one current recipe for direct consumers and independent publication."""
+    return _build_group_trend_alignment_intrinsic(
+        scene, query=query, input_fingerprint="current-body", source_fingerprint=source_fingerprint,
+        recipe_fingerprint=_CURRENT_VERSION, algorithm_version=_CURRENT_VERSION, schema_version=_CURRENT_VERSION,
+    )
 
 
 def build_group_trend_alignment_envelopes_from_retained_facts(scene, **options):
