@@ -651,8 +651,28 @@ class EvidenceOutputChannel:
         object.__setattr__(self, "provenance", provenance)
 
 
+class _PublicationLookup:
+    """Keep derived lookups private to one immutable raw or processed publication."""
+
+    # These slots are deliberately outside dataclass fields. They never enter a
+    # v1 snapshot, equality, or the constructor used by dataclasses.replace().
+    __slots__ = ("_identity", "_channel_index")
+    outputs: tuple[EvidenceOutputChannel, ...]
+
+    @property
+    def _channels_by_address(self) -> Mapping[tuple[str, str], EvidenceOutputChannel]:
+        """Index validated unique addresses on demand, keeping distinct readings separate."""
+        index = getattr(self, "_channel_index", None)
+        if index is None:
+            # Equal computation identities can carry different observations.
+            # A global index keyed by identity would silently mix such readings.
+            index = MappingProxyType({(item.target["identity"], item.channel): item for item in self.outputs})
+            object.__setattr__(self, "_channel_index", index)
+        return index
+
+
 @dataclass(frozen=True, slots=True)
-class EvidencePackageOutput:
+class EvidencePackageOutput(_PublicationLookup):
     """Pair immutable source envelopes with additive package-owned outputs."""
 
     package_id: str
@@ -746,6 +766,9 @@ class EvidencePackageOutput:
     @property
     def output_identity(self) -> str:
         """Return a stable cache key for these inputs and output declarations."""
+        identity = getattr(self, "_identity", None)
+        if identity is not None:
+            return identity
         # The source identity and output declaration versioning invalidate derived results together.
         payload = {
             "schema": self.schema,
@@ -768,7 +791,9 @@ class EvidencePackageOutput:
         # Historical publications predate cross-package dependencies and keep their IDs.
         if self.dependencies:
             payload["dependencies"] = _json_value(self.dependencies)
-        return hashlib.sha256(_canonical_json(payload).encode()).hexdigest()
+        identity = hashlib.sha256(_canonical_json(payload).encode()).hexdigest()
+        object.__setattr__(self, "_identity", identity)
+        return identity
 
 
 @dataclass(frozen=True, slots=True)
@@ -812,7 +837,7 @@ class EvidenceOutputProcessor:
 
 
 @dataclass(frozen=True, slots=True)
-class EvidenceProcessedOutput:
+class EvidenceProcessedOutput(_PublicationLookup):
     """Keep optional processed channels separate from the raw publication."""
 
     package_id: str
@@ -881,11 +906,16 @@ class EvidenceProcessedOutput:
     @property
     def processing_identity(self) -> str:
         """Bind the complete raw content and explicit recipe independently of raw cache IDs."""
+        identity = getattr(self, "_identity", None)
+        if identity is not None:
+            return identity
         payload = _processed_identity_payload(
             self.package_id, self.raw_output_identity, self.raw_payload_fingerprint,
             self.processor_id, self.processor_version, self.parameters,
             self.parameter_snapshot)
-        return hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
+        identity = hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
+        object.__setattr__(self, "_identity", identity)
+        return identity
 
 
 def _processed_identity_payload(
@@ -919,7 +949,7 @@ def _validate_processed_channels(
     """Apply the same raw-lineage, status and range rules to callbacks and saved channels."""
     raw_identity = raw_output.output_identity
     # Index exact target/channel addresses once; channel names alone are ambiguous.
-    raw_channels = {(item.target["identity"], item.channel): item for item in raw_output.outputs}
+    raw_channels = raw_output._channels_by_address
     for output in outputs:
         if (output.observation is not None
                 and output.status not in {FieldResultStatus.COMPUTED, FieldResultStatus.PARTIAL}):
@@ -1361,7 +1391,7 @@ def _read_evidence_package_channel(
         raise ValueError("reference package_id does not match output")
     if output.output_identity != reference.output_identity:
         raise ValueError("reference output_identity does not match output")
-    channels = output.outputs
+    publication = output
     if reference.port == "processed":
         if processed_binding_validated:
             if not isinstance(processed_output, EvidenceProcessedOutput):
@@ -1370,14 +1400,11 @@ def _read_evidence_package_channel(
             _validate_processed_binding(processed_output, output)
         if reference.processing_identity != processed_output.processing_identity:
             raise ValueError("reference processing_identity does not match processed_output")
-        channels = processed_output.outputs
-    for channel in channels:
-        if (
-            channel.target["identity"] == reference.target_identity
-            and channel.channel == reference.channel
-        ):
-            return channel
-    raise ValueError("referenced target/channel is not published by output")
+        publication = processed_output
+    channel = publication._channels_by_address.get((reference.target_identity, reference.channel))
+    if channel is None:
+        raise ValueError("referenced target/channel is not published by output")
+    return channel
 
 
 def resolve_evidence_package_channel(

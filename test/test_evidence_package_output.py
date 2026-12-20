@@ -264,6 +264,52 @@ def test_output_identity_tracks_function_version_and_scale_contract() -> None:
     assert first.output_identity != revised_scale.output_identity
 
 
+def test_identity_and_addresses_are_reused_only_within_one_publication(monkeypatch):
+    """A batch of references must not repeatedly hash or walk the publication."""
+    sample = _output(_source_envelope())
+    template, = sample.outputs
+    rows = tuple(replace(template, channel=f"reading-{i:02}", observation=i) for i in range(16))
+    hashes = target_reads = 0
+    canonical = field_core._canonical_json
+    target_slot = EvidenceOutputChannel.target
+
+    def count_identity(payload):
+        """Count complete computation projections independently of content seals."""
+        nonlocal hashes
+        if isinstance(payload, dict) and "source_result_identities" in payload:
+            hashes += 1
+        return canonical(payload)
+
+    def count_address(channel):
+        """Count target visits without relying on timings or index representation."""
+        nonlocal target_reads
+        target_reads += 1
+        return target_slot.__get__(channel)
+
+    monkeypatch.setattr(field_core, "_canonical_json", count_identity)
+    raw = replace(sample, outputs=rows)
+    refs = tuple(EvidencePackageChannelReference(
+        raw.package_id, raw.output_identity, row.target["identity"], row.channel) for row in rows)
+    dependency = EvidencePackageDependency(raw.package_id, raw.output_identity, refs, raw, "fresh")
+    with monkeypatch.context() as patch:
+        patch.setattr(EvidenceOutputChannel, "target", property(count_address))
+        resolved = field_core._resolve_package_dependencies((dependency,))
+    assert tuple(item.channel for item in resolved) == rows
+    assert hashes == 1
+    assert target_reads <= len(rows)
+
+    # Readings are omitted from computation identity. Two publications with the
+    # same identity must still resolve their own channels and seal their own bytes.
+    edited = replace(raw, outputs=(replace(rows[0], observation=100), *rows[1:]))
+    assert edited.output_identity == raw.output_identity
+    assert read_evidence_package_channel(edited, refs[0]).observation == 100
+    assert read_evidence_package_channel(raw, refs[0]).observation == 0
+    assert replace(raw, output_function_version="2").output_identity != raw.output_identity
+    assert serialize_evidence_package_output(edited)["payload_fingerprint"] != (
+        serialize_evidence_package_output(raw)["payload_fingerprint"])
+    assert hashes == 3
+
+
 def test_output_rejects_unknown_or_replacement_source_channels() -> None:
     """Derived outputs must reference admitted evidence and cannot overwrite it."""
     evidence = _source_envelope()
