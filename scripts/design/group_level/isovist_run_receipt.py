@@ -41,6 +41,16 @@ def _peak_bytes():
     return getattr(psutil.Process().memory_info(), "peak_wset", None)
 
 
+def _status_summary(status):
+    """Keep the decision and origin visible without duplicating the full target list."""
+    summary = {name: status[name] for name in ("freshness", "recompute_required", "reasons")}
+    summary["affected_target_count"] = len(status["affected_targets"])
+    if origin := status.get("reuse_origin"):
+        summary["reuse_origin"] = _json_value({key: origin[key] for key in (
+            "mode", "origin_cache_key", "calculated_parameter_sources")})
+    return summary
+
+
 def publish(folder, result, spacing, budget, elapsed):
     """Keep raw output, current contract, area check and map locators independently readable."""
     start = perf_counter()
@@ -74,6 +84,8 @@ def publish(folder, result, spacing, budget, elapsed):
         output_identity=output.output_identity, scope=inputs.scope_fingerprint, spacing_m=spacing,
         samples_per_group=budget, eye_height_m=inputs.eye_height_m, cache_hit=result.cache_hit,
         free_space_cache_hit=result.free_space_cache_hit, visibility_cache_hit=result.cache_hit,
+        cache_status=_status_summary(result.cache_status), status=_status_summary(result.status),
+        parameter_sources=result.contract["parameter_snapshot"]["parameter_sources"],
         scope_seconds=result.scope_seconds, free_space_seconds=result.free_space_seconds,
         scene_seconds=result.scene_seconds, visibility_seconds=result.visibility_seconds,
         area_semantics=("cell_center_representative_weight"
@@ -105,5 +117,7 @@ def publish(folder, result, spacing, budget, elapsed):
         package_seconds=elapsed, publication_seconds=perf_counter() - start, process_peak_bytes=_peak_bytes(),
     )
     write_json(folder / "summary.json", summary)
-    print("Published", folder, summary["cells"], summary["groups"], flush=True)
+    cache = summary["cache_status"]
+    decision = cache["reuse_origin"]["mode"] if result.cache_hit else cache["reasons"][0]["code"]
+    print("Published", folder, decision, summary["status"]["freshness"], summary["cells"], summary["groups"], flush=True)
     return summary

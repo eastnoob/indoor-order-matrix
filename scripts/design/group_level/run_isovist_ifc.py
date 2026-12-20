@@ -7,7 +7,7 @@ from time import perf_counter
 
 import numpy as np
 
-from features.isovist_evidence_package import run_isovist_package
+from features.isovist_evidence_package import DEFAULT_SAMPLES_PER_GROUP, run_isovist_package
 from features.isovist_scene import SceneCoverageDeclaration
 from scripts.design.group_level.isovist_native_scope import (
     owner_for_sampling, prepare_native_owner, write_json,
@@ -69,17 +69,18 @@ class _InventoryOwner:
         return inputs, replace(scene, coverage=proof), free
 
 
-def run(owner, receipt, out, *, spacing_m, samples, refine=False, model_coverage=False,
-        observation_sampling_mode="cell_center", cache_dir=None, use_cache=True,
+def run(owner, receipt, out, *, spacing_m, samples=None, refine=False, model_coverage=False,
+        observation_sampling_mode=None, cache_dir=None, use_cache=True,
         owner_preparation_seconds=None):
     """Vary sampling factors separately and retain the original current scope."""
     out = Path(out)
     # Every run writes its own inspection artifacts. Only calculation storage
     # follows the model, or the caller's existing flat Free Space directory.
     model_path = receipt["source"]["path"] if cache_dir is None else None
-    cases = [("base", spacing_m, samples)]
+    base_budget = DEFAULT_SAMPLES_PER_GROUP if samples is None else samples
+    cases = [("base", spacing_m, base_budget)]
     if refine:
-        cases += [("more-targets", spacing_m, samples * 2), ("finer-grid", spacing_m / 2, samples)]
+        cases += [("more-targets", spacing_m, base_budget * 2), ("finer-grid", spacing_m / 2, base_budget)]
     summaries = {}
     manifest = dict(owner=receipt, cases=summaries)
     if owner_preparation_seconds is not None:
@@ -94,10 +95,15 @@ def run(owner, receipt, out, *, spacing_m, samples, refine=False, model_coverage
         folder.mkdir()
         start = perf_counter()
         print("Starting current package", name, spacing, budget, flush=True)
+        # Leave omitted controls to the package so its audit can distinguish
+        # defaults from explicit values, including the refinement override.
+        controls = {}
+        if samples is not None or budget != base_budget:
+            controls["samples_per_group"] = budget
+        if observation_sampling_mode is not None:
+            controls["observation_sampling_mode"] = observation_sampling_mode
         result = run_isovist_package(scene_id=receipt["source"]["sha256"], current_owner=current,
-                                      samples_per_group=budget, cache_dir=cache_dir,
-                                      model_path=model_path, use_cache=use_cache,
-                                      observation_sampling_mode=observation_sampling_mode)
+                                      cache_dir=cache_dir, model_path=model_path, use_cache=use_cache, **controls)
         print("Calculated", name, len(result.inputs.pieces), perf_counter() - start, flush=True)
         from scripts.design.group_level.isovist_run_receipt import publish
         summaries[name] = publish(folder, result, spacing, budget, perf_counter() - start)
@@ -115,7 +121,7 @@ def main():
         parser.add_argument("--" + name)
     parser.add_argument("--spacing-m", type=float, default=1.)
     parser.add_argument("--eye-height-m", type=float, default=1.5)
-    parser.add_argument("--samples", type=int, default=8)
+    parser.add_argument("--samples", type=int)
     parser.add_argument("--refine", action="store_true")
     parser.add_argument("--cache-dir", type=Path,
                         help="Share a flat Free Space cache directory instead of the model sidecar.")
@@ -124,7 +130,7 @@ def main():
     parser.add_argument("--model-coverage", action="store_true",
                         help="Audit every physical product before declaring file-only scene coverage.")
     parser.add_argument("--observation-sampling-mode",
-                        choices=("cell_center", "free_component"), default="cell_center",
+                        choices=("cell_center", "free_component"),
                         help="Choose the default center sample or the conservative free-component fallback.")
     options = vars(parser.parse_args())
     run_options = {key: options.pop(key) for key in (

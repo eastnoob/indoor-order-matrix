@@ -12,6 +12,7 @@ import numpy as np
 
 from .analysis_requests import GridSampling
 from .cache_paths import resolve_sidecar_path
+from .evidence_package_parameters import ParameterSchema, ParameterSpec, REQUIRED
 from .field_core import (
     EvidenceChannelRecord,
     EvidenceChannelReference,
@@ -49,6 +50,20 @@ SOURCE_CHANNEL = "sight_relations"
 OUTPUT_CHANNEL = "direct_sight_coverage"
 SCHEMA_VERSION = "isovist-evidence-package/3"
 ALGORITHM_VERSION = "area-weighted-direct-sight-coverage/4"
+DEFAULT_SAMPLES_PER_GROUP = 8
+
+PARAMETER_SCHEMA = ParameterSchema(PACKAGE_ID, "isovist-parameters/1", (
+    ParameterSpec("samples_per_group", int, DEFAULT_SAMPLES_PER_GROUP, minimum=1),
+    ParameterSpec("observation_sampling_mode", str, "cell_center", choices=("cell_center", "free_component")),
+    ParameterSpec("tolerance_m", float, 1e-7, unit="m", minimum=math.nextafter(0., 1.)),
+    ParameterSpec("glass_exceptions", tuple, ()),
+    ParameterSpec("sampling", dict, unit="request_context", exposed=False),
+    ParameterSpec("eye_height_m", float, unit="m", exposed=False, minimum=math.nextafter(0., 1.)),
+    ParameterSpec("floor_offset_m", float, unit="m", exposed=False, nullable=True),
+))
+# Omission and explicitly requesting the default are different audit events.
+_OMITTED = object()
+_DEFAULTS = {spec.name: spec.default for spec in PARAMETER_SCHEMA.specs if spec.default is not REQUIRED}
 
 _SCALE = EvidenceOutputScale(
     meaning=("Area-weighted share of eligible free-space observer support with a confirmed direct sight relation to the target"),
@@ -756,6 +771,8 @@ class CurrentIsovistRun:
     raw_output: EvidencePackageOutput
     contract: Mapping
     cache_hit: bool
+    cache_status: Mapping
+    status: Mapping
     free_space_cache_hit: bool | None = None
     scope_seconds: float | None = None
     free_space_seconds: float | None = None
@@ -763,9 +780,9 @@ class CurrentIsovistRun:
     visibility_seconds: float | None = None
 
 
-def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
-                        observation_sampling_mode="cell_center",
-                        tolerance_m=1e-7, glass_exceptions=(), cache_dir=None, model_path=None,
+def run_isovist_package(*, scene_id, current_owner, samples_per_group=_OMITTED,
+                        observation_sampling_mode=_OMITTED,
+                        tolerance_m=_OMITTED, glass_exceptions=_OMITTED, cache_dir=None, model_path=None,
                         use_cache=True):
     """Revalidate the owner even on a cache hit, then publish both target kinds together."""
     from .current_scope_entry import revalidate_entry_owner
@@ -774,6 +791,11 @@ def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
         raise ValueError("scene_id must be a nonempty display label")
     if type(use_cache) is not bool:
         raise TypeError("use_cache must be boolean")
+    options = dict(samples_per_group=samples_per_group, observation_sampling_mode=observation_sampling_mode,
+                   tolerance_m=tolerance_m, glass_exceptions=glass_exceptions)
+    sources = {key: "default" if value is _OMITTED else "request" for key, value in options.items()}
+    settings = {**_DEFAULTS, **{key: value for key, value in options.items() if value is not _OMITTED}}
+    observation_sampling_mode = settings["observation_sampling_mode"]
     if observation_sampling_mode not in {"cell_center", "free_component"}:
         raise ValueError("observation_sampling_mode must be cell_center or free_component")
     start = perf_counter()
@@ -791,8 +813,7 @@ def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
     if use_cache and cache_dir is None and model_path is not None:
         cache_dir = resolve_sidecar_path(model_path)
     result = _publish_prepared_isovist(scene_id, scope, inputs, scene, upstream,
-        samples_per_group=samples_per_group, tolerance_m=tolerance_m,
-        glass_exceptions=glass_exceptions, cache_dir=cache_dir if use_cache else None)
+        settings=settings, sources=sources, cache_dir=cache_dir if use_cache else None)
     # The visibility stage includes publishing or reconstructing the evidence.
     # Preparation outside Free Space covers IFC checks and scene extraction.
     return replace(result, free_space_cache_hit=runtime.get("free_space_cache_hit"),
@@ -801,35 +822,37 @@ def run_isovist_package(*, scene_id, current_owner, samples_per_group=8,
                    visibility_seconds=perf_counter() - visibility_at)
 
 
-def _publish_prepared_isovist(scene_id, scope, inputs, scene, upstream, *,
-                              samples_per_group, tolerance_m, glass_exceptions, cache_dir):
+def _publish_prepared_isovist(scene_id, scope, inputs, scene, upstream, *, settings, sources, cache_dir):
     """Compute a prepared snapshot without acquiring or renewing its owner's confirmation."""
-    from .isovist_cache import run_cached_isovist
+    from .isovist_cache import _run_cached_isovist
 
     # Only the authenticated scope and original group membership establish
     # identity. A user-facing scene label cannot certify a cached scope.
     groups = {group.id: tuple(group.member_refs) for group in scope.metric_scene.authored_groups}
     if (inputs.scope_fingerprint != scope.content_fingerprint
             or inputs.plane != scope.metric_scene.context.analysis_plane
+            or inputs.observation_sampling_mode != settings["observation_sampling_mode"]
             or tuple(inputs.group_ids) != tuple(scope.admitted_group_ids)
             or scene.groups != groups):
         raise ValueError("isovist facts differ from the current confirmed scope")
-    visibility = Visibility(scene, glass_exceptions=glass_exceptions, tolerance_m=tolerance_m)
-    result = run_cached_isovist(inputs, scene, visibility, free_space=upstream,
-                                samples_per_group=samples_per_group,
-                                cache_dir=cache_dir)
+    visibility = Visibility(scene, glass_exceptions=settings["glass_exceptions"], tolerance_m=settings["tolerance_m"])
+    result = _run_cached_isovist(inputs, scene, visibility, free_space=upstream,
+                                 samples_per_group=settings["samples_per_group"], sources=sources,
+                                 cache_dir=cache_dir)
     return CurrentIsovistRun(scene_id, scope, inputs, scene, result.raw_output,
-                              result.contract, result.cache_hit)
+                              result.contract, result.cache_hit, result.cache_status, result.status)
 
 
 __all__ = [
     "CurrentIsovistRun",
+    "DEFAULT_SAMPLES_PER_GROUP",
     "run_isovist_package",
     "ALGORITHM_VERSION",
     "OUTPUT_CHANNEL",
     "OUTPUT_FUNCTION_ID",
     "OUTPUT_FUNCTION_VERSION",
     "PACKAGE_ID",
+    "PARAMETER_SCHEMA",
     "SCHEMA_VERSION",
     "SOURCE_CHANNEL",
     "build_isovist_evidence_package",

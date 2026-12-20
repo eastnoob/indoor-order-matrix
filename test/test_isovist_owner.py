@@ -19,6 +19,7 @@ from ..adapters.free_space_isovist import free_space_scene
 from ..features import analysis_requests as requests, isovist_cache
 from ..features.analysis_requests import GridSampling
 from ..features.current_scope_entry import revalidate_entry_owner
+from ..features.evidence_package_parameters import ParameterSnapshot
 from ..features.field_core import EvidencePackageOutput
 from ..features.isovist_evidence_package import run_isovist_package
 from ..features.isovist_scene import SceneCoverageDeclaration
@@ -140,6 +141,14 @@ def test_public_entry_revalidates_and_replays_both_current_targets(
     assert computations() == (3, 3)
     assert not cold.cache_hit and warm.cache_hit and not disabled.cache_hit
     assert not cold.free_space_cache_hit and warm.free_space_cache_hit and not disabled.free_space_cache_hit
+    assert cold.cache_status["reasons"][0]["code"] == "package_missing"
+    assert disabled.cache_status["reasons"][0]["code"] == "cache_disabled"
+    assert warm.cache_status["reuse_origin"]["mode"] == "cache_hit"
+    for result in (cold, warm, disabled):
+        assert result.cache_status["recompute_required"] is not result.cache_hit
+        assert result.cache_status["affected_targets"] == ([] if result.cache_hit else result.contract["target_ids"])
+        assert result.status["freshness"] == "fresh" and not result.status["recompute_required"]
+        assert result.status["affected_targets"] == []
     assert cold.raw_output == warm.raw_output == disabled.raw_output
     assert cold.contract == warm.contract == disabled.contract
     assert not fallback.cache_hit and not fallback.free_space_cache_hit
@@ -159,6 +168,28 @@ def test_public_entry_revalidates_and_replays_both_current_targets(
     with pytest.raises(ValueError, match="native IFC"):
         run_isovist_package(**options)
     assert computations() == (3, 3)
+
+
+def test_explicit_defaults_reuse_original_calculation_and_preserve_both_sources(observed, tmp_path, computations):
+    """The same effective controls share a key even when the second caller specifies each one."""
+    owner, _ = observed
+    options = dict(scene_id="fixture", current_owner=owner, cache_dir=tmp_path)
+    default = run_isovist_package(**options)
+    controls = dict(samples_per_group=8, observation_sampling_mode="cell_center",
+                    tolerance_m=1e-7, glass_exceptions=[])
+    explicit = run_isovist_package(**options, **controls)
+    assert explicit.cache_hit and computations() == (1, 1)
+    assert explicit.contract["package_identity"] == default.contract["package_identity"]
+    assert explicit.raw_output == default.raw_output
+    first = ParameterSnapshot.from_json(default.contract["parameter_snapshot"])
+    second = ParameterSnapshot.from_json(explicit.contract["parameter_snapshot"])
+    assert first.parameter_fingerprint == second.parameter_fingerprint
+    assert first.to_json()["calculated_parameters"] == {
+        **controls, "sampling": {"origin": [0., 0.], "spacing": 1., "n_rows": 3, "n_cols": 3},
+        "floor_offset_m": 0., "eye_height_m": 1.5}
+    assert {first.parameter_sources[key] for key in controls} == {"default"}
+    assert {second.parameter_sources[key] for key in controls} == {"request"}
+    assert explicit.cache_status["reuse_origin"]["calculated_parameter_sources"] == first.parameter_sources
 
 
 def test_independent_free_space_reused_across_target_budgets(observed, tmp_path, computations):

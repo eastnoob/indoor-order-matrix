@@ -19,6 +19,10 @@ def test_publication_matches_raw_bytes_and_physical_areas(observed, tmp_path):
     result = run_isovist_package(scene_id="example", current_owner=owner)
     report = publish(tmp_path, result, 1., 8, 0.)
     assert report["free_space_cache_hit"] is report["visibility_cache_hit"] is False
+    assert report["cache_status"]["reasons"][0]["code"] == "cache_disabled"
+    assert report["cache_status"]["affected_target_count"] == len(result.raw_output.outputs)
+    assert report["status"]["freshness"] == "fresh" and not report["status"]["recompute_required"]
+    assert report["parameter_sources"]["tolerance_m"] == "default"
     assert all(report[name + "_seconds"] >= 0
                for name in ("scope", "free_space", "scene", "visibility", "publication"))
     assert report["cells"]["bounded_weight"] == 8.
@@ -29,11 +33,31 @@ def test_publication_matches_raw_bytes_and_physical_areas(observed, tmp_path):
     assert hashlib.sha256((tmp_path / "isovist.json").read_bytes()).hexdigest() == replay["sha256"]
 
 
+def test_summary_distinguishes_saved_calculation_from_current_request(observed, tmp_path, monkeypatch):
+    """The report keeps the historical source alongside the effective request on a hit."""
+    from ..scripts.design.group_level import isovist_run_receipt as reporting
+
+    monkeypatch.setattr(reporting, "render_isovist_maps", lambda *args: ())
+    owner, _ = observed
+    options = dict(scene_id="example", current_owner=owner, cache_dir=tmp_path / "cache")
+    first = run_isovist_package(**options)
+    warm = run_isovist_package(**options, samples_per_group=8)
+    publish(tmp_path, warm, 1., 8, 0.)
+    summary = json.loads((tmp_path / "summary.json").read_bytes())
+    origin = summary["cache_status"]["reuse_origin"]
+    assert summary["cache_hit"] and summary["free_space_cache_hit"]
+    assert origin["mode"] == "cache_hit" and origin["origin_cache_key"] == first.contract["package_identity"]
+    assert origin["calculated_parameter_sources"]["samples_per_group"] == "default"
+    assert summary["parameter_sources"]["samples_per_group"] == "request"
+    assert summary["cache_status"]["affected_target_count"] == 0
+
+
 def test_cli_reuses_across_outputs_and_refinements(observed, tmp_path, monkeypatch, computations):
     """Drive CLI options through the real owner, using a fixture instead of opening Blender."""
     owner, _ = observed
     source = tmp_path / "fixture.ifc"
     receipt = {"source": {"path": str(source), "sha256": "fixture"}, "eye_height_m": 1.5}
+    controls = []
 
     def native(*, output, **options):
         """Use the fixture's current capture with a fresh session in every output folder."""
@@ -43,6 +67,8 @@ def test_cli_reuses_across_outputs_and_refinements(observed, tmp_path, monkeypat
 
     def publish_status(folder, result, spacing, budget, elapsed):
         """Observe both actual cache decisions without rendering all the map variants."""
+        sources = result.contract["parameter_snapshot"]["parameter_sources"]
+        controls.append((budget, sources["samples_per_group"], sources["observation_sampling_mode"]))
         return [result.free_space_cache_hit, result.cache_hit]
 
     def finer_grid(base, *, spacing_m, eye_height_m):
@@ -74,6 +100,11 @@ def test_cli_reuses_across_outputs_and_refinements(observed, tmp_path, monkeypat
     assert source.with_suffix(".order_analyzer").is_dir()
     assert invoke("second", "--refine") == {
         "base": [True, True], "more-targets": [True, False], "finer-grid": [False, False]}
+    assert controls == [(8, "default", "default"), (8, "default", "default"),
+                        (16, "request", "default"), (8, "default", "default")]
+    assert invoke("explicit", "--samples", "8", "--observation-sampling-mode", "cell_center") == {
+        "base": [True, True]}
+    assert controls[-1] == (8, "request", "request")
     assert computations() == (2, 3)
     flat = str(tmp_path / "shared")
     assert invoke("third", "--cache-dir", flat) == {"base": [False, False]}

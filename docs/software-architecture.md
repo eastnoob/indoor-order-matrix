@@ -14,6 +14,8 @@
 
 **Trend 引用约定。** 当前逐组记录的计算规则标识也要覆盖替身选择规则。无磁盘、首次计算和缓存读回三条路径应给出一致标识。切换规则后，旧 Axis 通道引用必须拒绝读取新发布。
 
+**[第二项结构复核](project/evidence/evidence-package-structure.md#第二项结构复核)。** Isovist 在 `contract.parameter_snapshot` 中保存本次生效设置及其来源。`cache_status` 解释查找时能否复用，`status` 说明最终发布状态。命中时，`cache_status.reuse_origin.calculated_parameter_sources` 记录上次计算的来源。旧缓存只按原有输入与计算记录恢复参数值，来源未记载时标为 `unknown`。`isovist_run_receipt.py` 将决定和受影响目标数写入摘要。
+
 `FreeSpaceField` 用 Shapely `STRtree` 筛选可能与目标格相交的物理几何，但继续调用原精确中心覆盖或面积相交判据。索引不更改占用语义。
 
 证据输出本身按不可变对象缓存 output identity 与 `(target, channel)` 索引；序列化和 `dataclasses.replace` 不带入派生索引。Distance、Axis 端口将首次通过验证的缓存回执直接复用；Local Trend 命中时仅验证一次。Grid 对本次运行用到的有限轴线与角差做一次准备；Scene Grid 将质心端点的已有组并集传给配对距离核。

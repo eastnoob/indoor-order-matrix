@@ -13,6 +13,7 @@ from . import isovist_evidence_package as publisher
 from .field_core import (
     EvidencePackageOutput,
     FieldResultStatus,
+    _json_value,
     build_evidence_package_contract,
     evaluate_evidence_package_freshness,
     fingerprint_evidence_dependency,
@@ -29,6 +30,18 @@ class IsovistPackageRun:
     raw_output: EvidencePackageOutput
     contract: Mapping
     cache_hit: bool
+    cache_status: Mapping
+    status: Mapping
+
+
+class IsovistCacheError(ValueError):
+    """Expose the failed lookup without claiming a publication or replacing the file."""
+
+    def __init__(self, message, contract, key):
+        """Report the failing receipt address and every affected output target."""
+        super().__init__(message)
+        self.cache_status = evaluate_evidence_package_freshness(cached_contract=None, current_contract=contract)
+        self.cache_status["reasons"][0].update(code="package_invalid", cached=key, detail=message)
 
 
 def _target_identity(kind, target_id):
@@ -36,7 +49,32 @@ def _target_identity(kind, target_id):
     return publisher._output_target(kind, target_id)["identity"]
 
 
-def _contract(input_manifest, scene_manifest, recipe, upstream_summary, dependency):
+def _parameter_values(inputs, recipe):
+    """Read all effective values from the actual support and normalized ray recipe."""
+    return {
+        "sampling": inputs["sampling"], "eye_height_m": inputs["eye_height_m"],
+        "floor_offset_m": inputs["floor_offset_m"],
+        "observation_sampling_mode": inputs["observation_sampling_mode"],
+        "samples_per_group": recipe["samples_per_group"],
+        "tolerance_m": recipe["visibility_tolerance_m"], "glass_exceptions": recipe["glass_exceptions"],
+    }
+
+
+def _adopt_legacy(receipt, current_contract):
+    """Recover historical settings only from a complete pre-snapshot publication."""
+    saved = receipt["contract"]
+    if "parameter_snapshot" in saved or saved != storage.legacy_candidate_contract(current_contract):
+        return None
+    source, = receipt["raw_output"]["source_envelopes"]
+    channel, = source["value"]["channels"]
+    record = channel["observation"]
+    values = _parameter_values(record["input"], record["recipe"])
+    snapshot = publisher.PARAMETER_SCHEMA.capture_calculated(
+        values, sources={key: "unknown" for key in values})
+    return storage._typed_contract_from_snapshot(saved, snapshot)
+
+
+def _contract(input_manifest, scene_manifest, recipe, upstream_summary, dependency, sources):
     """Bind the seven shared dependency roles before any visibility queries."""
     targets = [_target_identity("free_space_cell", cell["target_id"]) for cell in input_manifest["cells"]]
     targets.extend(_target_identity("furniture_group", key) for key in input_manifest["group_ids"])
@@ -47,6 +85,9 @@ def _contract(input_manifest, scene_manifest, recipe, upstream_summary, dependen
                      if (item.target["identity"], item.channel) in addresses)
     query = {key: input_manifest[key] for key in (
         "sampling", "floor_offset_m", "eye_height_m", "observation_sampling_mode")}
+    snapshot = publisher.PARAMETER_SCHEMA.resolve(
+        _parameter_values(input_manifest, recipe),
+        sources={**dict.fromkeys(query, "prepared_inputs"), **sources})
     actual = {
         "scene": {key: input_manifest.get(key) for key in (
             "scene_id", "scope_fingerprint", "source_scope_identity", "world_frame_identity", "group_ids")},
@@ -63,6 +104,7 @@ def _contract(input_manifest, scene_manifest, recipe, upstream_summary, dependen
         producer=publisher.OUTPUT_FUNCTION_ID, target_ids=targets,
         dependencies={key: fingerprint_evidence_dependency(value) for key, value in actual.items()},
         algorithm_version=publisher.ALGORITHM_VERSION, schema_version=publisher.SCHEMA_VERSION,
+        parameter_snapshot=snapshot,
     )
 
 
@@ -82,8 +124,19 @@ def _restore_field(entry, inputs, samples_per_group):
         raise ValueError("invalid isovist cache relations") from error
 
 
-def run_cached_isovist(inputs, scene, visibility, *, free_space, samples_per_group=8,
+def run_cached_isovist(inputs, scene, visibility, *, free_space, samples_per_group=publisher._OMITTED,
                        cache_dir=None) -> IsovistPackageRun:
+    """Record prepared controls without guessing how callers constructed their backend."""
+    omitted = samples_per_group is publisher._OMITTED
+    sources = {"tolerance_m": "visibility", "glass_exceptions": "visibility",
+               "samples_per_group": "default" if omitted else "request"}
+    return _run_cached_isovist(
+        inputs, scene, visibility, free_space=free_space, sources=sources, cache_dir=cache_dir,
+        samples_per_group=publisher._DEFAULTS["samples_per_group"] if omitted else samples_per_group)
+
+
+def _run_cached_isovist(inputs, scene, visibility, *, free_space, samples_per_group, sources,
+                        cache_dir) -> IsovistPackageRun:
     """Validate the caller's current free-space output on every call, including warm reads."""
     publisher._validate_bundle(inputs, scene, visibility)
     if not isinstance(free_space, EvidencePackageOutput) or free_space.package_id != FREE_SPACE_PACKAGE:
@@ -92,17 +145,37 @@ def run_cached_isovist(inputs, scene, visibility, *, free_space, samples_per_gro
     support = publisher._input_manifest(inputs)
     model = publisher._scene_manifest(scene)
     recipe = publisher._visibility_recipe(visibility, samples_per_group)
-    contract = _contract(support, model, recipe, upstream, dependency)
+    contract = _contract(support, model, recipe, upstream, dependency, sources)
     package = publisher.build_isovist_evidence_package()
     key = contract["package_identity"]
     path = None if cache_dir is None else Path(cache_dir) / package.package_id / f"{key}.json"
+    # An invalid current receipt must not silently fall back to another file.
+    candidate = path
+    if path is not None and not path.exists():
+        legacy = storage.legacy_candidate_contract(contract)
+        candidate = path.with_name(f"{legacy['package_identity']}.json")
     entry = None
-    if path is not None and path.exists():
-        entry = storage.load_raw_entry(path, cache_key=key, contract=contract, package=package)
+    if candidate is not None and candidate.exists():
+        entry = storage.load_raw_entry(candidate, cache_key=candidate.stem, contract=contract,
+                                       package=package, legacy_adopter=_adopt_legacy)
         if entry is None:
-            raise ValueError("invalid isovist cache receipt")
-        field = _restore_field(entry, inputs, samples_per_group)
+            raise IsovistCacheError("invalid isovist cache receipt", contract, candidate.stem)
+
+    cache_status = evaluate_evidence_package_freshness(
+        cached_contract=entry.cached_contract if entry else None, current_contract=contract)
+    if entry is not None:
+        cache_status["parameter_status"] = _json_value(entry.parameter_status)
+        cache_status["reuse_origin"] = _json_value({
+            **entry.reuse_origin,
+            "calculated_parameter_sources": entry.cached_contract["parameter_snapshot"]["parameter_sources"],
+        })
+        try:
+            field = _restore_field(entry, inputs, samples_per_group)
+        except ValueError as error:
+            raise IsovistCacheError(str(error), contract, candidate.stem) from error
     else:
+        if path is None:
+            cache_status["reasons"][0]["code"] = "cache_disabled"
         field = calculate_isovist_field(inputs, visibility, samples_per_group=samples_per_group)
 
     # Rebuild all targets, source metadata and lineage using the current publisher.
@@ -116,10 +189,12 @@ def run_cached_isovist(inputs, scene, visibility, *, free_space, samples_per_gro
     if entry is not None:
         digest = serialize_evidence_package_output(output)["payload_fingerprint"]
         if digest != entry.reuse_origin["origin_payload_fingerprint"]:
-            raise ValueError("isovist cache differs from its reconstructed evidence")
+            raise IsovistCacheError("isovist cache differs from its reconstructed evidence",
+                                    contract, candidate.stem)
     elif path is not None:
         storage.save_raw_output(path, cache_key=key, contract=contract, raw_output=output)
-    return IsovistPackageRun(output, contract, entry is not None)
+    status = evaluate_evidence_package_freshness(cached_contract=contract, current_contract=contract)
+    return IsovistPackageRun(output, contract, entry is not None, cache_status, status)
 
 
 def save_isovist_output(path, result: IsovistPackageRun) -> str:
@@ -202,14 +277,24 @@ def read_saved_isovist(path, *, expected_sha256, cached_contract, current: Isovi
     targets = (("free_space_cell", cell_id), ("furniture_group", group_id))
     selections = tuple((_target_identity(kind, key), publisher.OUTPUT_CHANNEL)
                        for kind, key in targets if key is not None)
+    current_contract = current.contract
     status = evaluate_evidence_package_freshness(cached_contract=cached_contract,
-                                                 current_contract=current.contract)
+                                                 current_contract=current_contract)
+    # Older standalone exports bound all settings in the seven dependencies.
+    # Only a missing snapshot may differ. Replay still checks the current raw
+    # source, pinned bytes, selected identities and independently integrated areas.
+    if status["freshness"] == "stale" and "parameter_snapshot" not in cached_contract:
+        legacy = storage.legacy_candidate_contract(current_contract)
+        if cached_contract == legacy:
+            current_contract = legacy
+            status = evaluate_evidence_package_freshness(cached_contract=cached_contract,
+                                                         current_contract=current_contract)
     # A changed scope cannot attest the old sources. The consumer retains its
     # audit reasons and withholds all observations in that case.
     fresh = status["freshness"] == "fresh"
     output = replay.consume_saved_evidence_package(
         path, expected_sha256=expected_sha256, cached_contract=cached_contract,
-        current_contract=current.contract,
+        current_contract=current_contract,
         current_source_envelopes=current.raw_output.source_envelopes if fresh else None,
         selections=selections,
         dependency_graph={replay.PACKAGE_ID: (publisher.PACKAGE_ID,),

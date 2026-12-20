@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 from shapely.geometry import box
 
+from ..features import evidence_package_storage as storage
 from ..features.analysis_requests import GridSampling
 from ..features.field_core import (
     FieldResultStatus,
@@ -147,6 +148,80 @@ def test_cache_tracks_independent_geometry_policy_sampling_and_support_changes(t
     assert readings == {"shared": 0.25, "other": 0.75}
 
 
+def test_prepared_parameters_retain_normalized_values_and_sources(tmp_path):
+    """An explicitly prepared backend supplies normalized controls, independent of request order."""
+    inputs, scene, upstream = _bundle(height=1.65, floor=None)
+    controls = dict(free_space=upstream, cache_dir=tmp_path)
+    first = run_cached_isovist(inputs, scene, Visibility(
+        scene, glass_exceptions=("pattern", "other", "pattern"), tolerance_m=1e-6), **controls)
+    warm = run_cached_isovist(inputs, scene, Visibility(
+        scene, glass_exceptions={"other", "pattern"}, tolerance_m=1e-6), samples_per_group=8, **controls)
+    assert warm.cache_hit and warm.raw_output == first.raw_output
+    snapshot = first.contract["parameter_snapshot"]
+    assert snapshot["effective_parameters"] == {
+        "samples_per_group": 8, "tolerance_m": 1e-6, "glass_exceptions": ["other", "pattern"],
+        "sampling": {"origin": [0., 0.], "spacing": 3., "n_rows": 1, "n_cols": 2},
+        "observation_sampling_mode": "free_component", "eye_height_m": 1.65, "floor_offset_m": None}
+    assert snapshot["parameter_sources"] == {
+        "samples_per_group": "default", "tolerance_m": "visibility", "glass_exceptions": "visibility",
+        "sampling": "prepared_inputs", "observation_sampling_mode": "prepared_inputs",
+        "eye_height_m": "prepared_inputs", "floor_offset_m": "prepared_inputs"}
+    assert warm.contract["parameter_snapshot"]["parameter_sources"]["samples_per_group"] == "request"
+    assert warm.cache_status["reuse_origin"]["calculated_parameter_sources"] == snapshot["parameter_sources"]
+
+
+def test_legacy_reuse_requires_complete_saved_parameters_without_rays_or_rewrite(tmp_path, monkeypatch):
+    """Recover a nondefault calculation from old facts while leaving its source labels unknown."""
+    bundle = _bundle(height=1.7)
+    options = dict(samples=3, tolerance_m=1e-6, glass_exceptions=("pattern",))
+    first = _run(bundle, **options)
+    legacy = storage.legacy_candidate_contract(first.contract)
+    key = legacy["package_identity"]
+    path = tmp_path / "isovist" / f"{key}.json"
+    storage.save_raw_output(path, cache_key=key, contract=legacy, raw_output=first.raw_output)
+    original = path.read_bytes()
+
+    def fail_query(*args, **kwargs):
+        """A receipt lookup cannot ask the backend to build any ray index."""
+        pytest.fail("legacy read issued ray queries")
+
+    monkeypatch.setattr(Visibility, "_ensure_faces", fail_query)
+    warm = _run(bundle, tmp_path, **options)
+    assert warm.cache_hit and warm.raw_output == first.raw_output
+    assert not warm.cache_status["recompute_required"] and warm.status["freshness"] == "fresh"
+    origin = warm.cache_status["reuse_origin"]
+    assert origin["mode"] == "adopted_legacy" and origin["origin_cache_key"] == key
+    assert set(origin["calculated_parameter_sources"].values()) == {"unknown"}
+    assert warm.cache_status["parameter_status"]["calculated_parameters"] == (
+        first.contract["parameter_snapshot"]["effective_parameters"])
+    assert path.read_bytes() == original and list(tmp_path.rglob("*.json")) == [path]
+
+    # Even a missing default-valued fact cannot be supplied by today's schema.
+    receipt = json.loads(original)
+    raw = receipt["raw_output"]
+    del raw["source_envelopes"][0]["value"]["channels"][0]["observation"]["input"]["floor_offset_m"]
+    _reseal(path, receipt)
+    with pytest.raises(ValueError, match="invalid isovist cache receipt") as failure:
+        _run(bundle, tmp_path, **options)
+    assert failure.value.cache_status["reasons"][0]["cached"] == key
+
+
+def test_legacy_standalone_readback_still_binds_current_sources_and_settings(tmp_path):
+    """An old contract matches only the same recipe, targets, scope and saved source context."""
+    first = _run(_bundle())
+    path = tmp_path / "raw.json"
+    arguments = dict(expected_sha256=save_isovist_output(path, first), cell_id="shared",
+                     cached_contract=storage.legacy_candidate_contract(first.contract))
+    replay = read_saved_isovist(path, current=_run(_bundle()), **arguments)
+    assert replay.dependencies[0].package_freshness == "fresh"
+    assert replay.outputs[0].observation["value"] == 1
+    changed = _run(_bundle(height=1.75))
+    stale = read_saved_isovist(path, current=changed, **arguments)
+    assert stale.dependencies[0].package_freshness == "stale" and stale.outputs[0].observation is None
+    with pytest.raises(ValueError, match="source context"):
+        read_saved_isovist(path, current=replace(changed, contract=first.contract), **arguments)
+
+
 def test_cache_separates_center_and_free_component_sampling_modes(tmp_path):
     """The selected occupancy and observer-sampling rule is part of cache identity."""
     center_bundle = _bundle(observation_sampling_mode="cell_center", floor=0)
@@ -238,7 +313,17 @@ def test_warm_lookup_rechecks_exact_upstream_observations_and_plane(tmp_path):
     assert "plane_changed" in {reason["code"] for reason in status["reasons"]}
 
 
-@pytest.mark.parametrize("change", ["output", "summary", "station", "pair_rows", "group_rows"])
+def _reseal(path, receipt):
+    """Recompute both generic checks so only the owner's semantic validation can reject edits."""
+    raw = receipt["raw_output"]
+    raw.pop("payload_fingerprint")
+    raw["payload_fingerprint"] = fingerprint_evidence_dependency(raw)
+    receipt.pop("receipt_fingerprint")
+    receipt["receipt_fingerprint"] = fingerprint_evidence_dependency(receipt)
+    path.write_text(json.dumps(receipt), encoding="utf-8")
+
+
+@pytest.mark.parametrize("change", ["output", "summary", "station", "pair_rows", "group_rows", "snapshot"])
 def test_cache_rejects_resealed_inconsistent_content(tmp_path, change):
     """Changing summaries or deleting pair/group relations defeats neither structural check."""
     bundle = _bundle()
@@ -253,16 +338,17 @@ def test_cache_rejects_resealed_inconsistent_content(tmp_path, change):
         record["field"]["groups"]["shared"]["V"] = 0.125
     elif change == "station":
         record["relations"]["pieces"][0]["eye_xyz"][0] += 1
+    elif change == "snapshot":
+        del receipt["contract"]["parameter_snapshot"]["parameter_sources"]["eye_height_m"]
     else:
         record["relations"][change][0].pop()
-    # Recompute both generic content checks so only isovist semantic validation can reject it.
-    raw.pop("payload_fingerprint")
-    raw["payload_fingerprint"] = fingerprint_evidence_dependency(raw)
-    receipt.pop("receipt_fingerprint")
-    receipt["receipt_fingerprint"] = fingerprint_evidence_dependency(receipt)
-    path.write_text(json.dumps(receipt), encoding="utf-8")
-    with pytest.raises(ValueError, match="cache"):
+    _reseal(path, receipt)
+    with pytest.raises(ValueError, match="cache") as failure:
         _run(bundle, tmp_path)
+    decision = failure.value.cache_status
+    assert decision["freshness"] == "unavailable" and decision["recompute_required"]
+    assert decision["reasons"][0]["code"] == "package_invalid"
+    assert decision["affected_targets"] == receipt["contract"]["target_ids"]
 
 
 def test_saved_readback_binds_external_sha_current_sources_and_exact_targets(tmp_path):
