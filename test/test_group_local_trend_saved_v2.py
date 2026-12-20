@@ -34,8 +34,11 @@ def test_saved_v2_roundtrip_matches_legacy_geometry_and_view(tmp_path):
     legacy = saved.load_saved_local_trend(tmp_path / "legacy", manifest_sha256=v1_pin)
     compact = saved.load_saved_local_trend(compact_dir, manifest_sha256=pin)
     assert compact.manifest["schema"] == "local-trend-saved/2"
+    # The enrolled source uses repository LF bytes. A Windows checkout may
+    # use CRLF, and each rendered artifact must still attest those exact bytes.
+    renderer_bytes = Path(preview.__file__).read_bytes()
     assert compact.manifest["view"] == {"version": preview.VIEW_VERSION,
-        "implementation": saved.artifact_identity(Path(preview.__file__).read_bytes())}
+        "implementation": saved.artifact_identity(renderer_bytes.replace(b"\r\n", b"\n"))}
     assert compact.manifest["storage_root"] == "self"
     assert set(compact.manifest["artifacts"]) == {"raw_receipt.json", "contract.json", "status.json", "input_receipt.json"}
     assert {item.name for item in compact_dir.iterdir()} == {"manifest.json", "objects"}
@@ -43,7 +46,10 @@ def test_saved_v2_roundtrip_matches_legacy_geometry_and_view(tmp_path):
         assert saved.json_bytes(getattr(compact, name)) == saved.json_bytes(getattr(legacy, name))
     assert core.serialize_evidence_package_output(compact.raw) == core.serialize_evidence_package_output(legacy.raw)
     for directory, source, digest in (("view1", legacy.directory, v1_pin), ("view2", compact.directory, pin)):
-        preview.render_preview(source, tmp_path / directory, manifest_sha256=digest)
+        rendered = preview.render_preview(source, tmp_path / directory, manifest_sha256=digest)
+        assert rendered["renderer"] == {"version": preview.VIEW_VERSION,
+            "implementation": saved.artifact_identity(renderer_bytes)}
+        assert rendered["saved_view"] == (legacy if directory == "view1" else compact).manifest["view"]
     for mode in "AB":
         assert (tmp_path / "view1" / f"mode_{mode}.svg").read_bytes() == (
             tmp_path / "view2" / f"mode_{mode}.svg").read_bytes()

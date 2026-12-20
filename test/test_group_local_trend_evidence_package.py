@@ -3,14 +3,20 @@
 from dataclasses import replace
 from importlib import import_module
 import json
+from types import SimpleNamespace
 
 import pytest
 
 from ..features._analysis_domain_handoff import domain_handoff
 from ..features.confirmed_analysis_scope import ConfirmedScopeError, prepare_confirmed_analysis_scope
+from ..features.evidence_package_parameters import ParameterSchema, ParameterSpec
 from ..features.evidence_package_storage import load_raw_bytes, save_raw_output, serialize_raw_output_bytes
-from ..features.field_core import EvidenceChannelReference, FieldQuery, FieldResultStatus, serialize_evidence_package_output
+from ..features.field_core import (
+    EvidenceChannelReference, EvidenceOutputProcessor, EvidencePackageChannelReference, FieldQuery,
+    FieldResultStatus, serialize_evidence_package_output, serialize_evidence_processed_output,
+)
 from ..features.group_local_trend_inputs import SelectedMemberAnalysis, build_group_local_trend_facts
+from ..features.group_local_trend_storage import LocalTrendObjectStore, LocalTrendReceiptStore
 from ..features.group_trend_alignment_field import _build_group_trend_alignment_intrinsic
 from .test_group_local_trend_adaptation import _wall
 from .test_trend_core_checkpoint_1a import _typed_scene
@@ -99,6 +105,176 @@ def _rows(raw):
 def _forbidden(*args, **kwargs):
     """Fail if a rejected or warm request reaches the guarded function."""
     pytest.fail("Unexpected calculation, source construction or cache operation")
+
+
+@pytest.fixture(params=("legacy", "compact"))
+def local_cache(request, tmp_path):
+    """Exercise the same package contract against the two real receipt backends."""
+    if request.param == "legacy":
+        return {"cache_path": tmp_path / "cache.json"}
+    return {"receipt_store": LocalTrendReceiptStore(LocalTrendObjectStore(tmp_path))}
+
+
+def _processor(calls, *, factor=.5):
+    """Scale only actual A readings and preserve each raw address and evidence limit."""
+    def scale(raw, parameters):
+        """Count each invocation independently of raw calculation and persistence."""
+        calls.append(parameters["factor"])
+        for row in raw.outputs:
+            if row.channel.endswith("_A") and row.scale.value_range:
+                reference = EvidencePackageChannelReference(
+                    raw.package_id, raw.output_identity, row.target["identity"], row.channel)
+                value = None if row.observation is None else row.observation * parameters["factor"]
+                yield replace(row, observation=value, channel="scaled_" + row.channel, derived_from=(reference,))
+
+    schema = ParameterSchema(_api().PACKAGE_ID, "fixture/1", (ParameterSpec("factor", float, .5),))
+    return EvidenceOutputProcessor("fixture-scale", "1", scale, {"factor": factor}, parameter_schema=schema)
+
+
+def test_processed_reuse_requires_current_raw_and_exact_recipe(local_cache, tmp_path, monkeypatch):
+    """Changing the processor preserves raw and other recipes, even across strict replays."""
+    api, calls = _api(), []
+    owner = _FixtureOwner(api)
+    processor = _processor(calls)
+    cold = _run(api, owner, output_processor=processor, **local_cache)
+    output = cold["processed_output"]
+    assert not cold["cache_hit"] and not cold["processed_cache_hit"] and calls == [.5]
+    assert output.error_code is None
+    raw_bytes = (tmp_path / "cache.json").read_bytes()
+    path = tmp_path / f"processed-{output.processing_identity}.json"
+    saved = (local_cache["receipt_store"].store.read_pointer(path) if "receipt_store" in local_cache
+             else json.loads(path.read_bytes()))
+    assert saved == serialize_evidence_processed_output(output)
+
+    monkeypatch.setattr(api.EvidencePackage, "evaluate", _forbidden)
+    other = _run(api, owner, output_processor=_processor(calls, factor=.25), require_raw_cache_hit=True, **local_cache)
+    assert other["cache_hit"] and not other["processed_cache_hit"] and calls == [.5, .25]
+    assert other["processed_output"].processing_identity != output.processing_identity
+    warm = _run(api, owner, output_processor=replace(processor, function=_forbidden),
+                require_raw_cache_hit=True, **local_cache)
+    assert owner.events == ["revalidate", "prepare"] * 3
+    assert warm["cache_hit"] and warm["processed_cache_hit"]
+    assert warm["processed_output"] == output and warm["raw_output"] == cold["raw_output"]
+    assert warm["cache_status"]["processed_parameter_status"]["reuse"] == "exact"
+    assert warm["cache_status"]["processed_reuse_origin"] == {
+        "mode": "cache_hit", "origin_processing_identity": output.processing_identity,
+        "origin_payload_fingerprint": saved["payload_fingerprint"]}
+    assert (tmp_path / "cache.json").read_bytes() == raw_bytes
+
+    owner.scope_arguments["current_source_revision"] = "stale-source"
+    with pytest.raises(ConfirmedScopeError):
+        _run(api, owner, output_processor=replace(processor, function=_forbidden), **local_cache)
+
+
+def test_processed_cache_binds_raw_content_and_preserves_partial_status(local_cache):
+    """An unchanged raw output identity cannot authorize changed source audit bytes."""
+    api, calls = _api(), []
+    owner = _FixtureOwner(api, partial=True)
+    processor = _processor(calls)
+    cold = _run(api, owner, output_processor=processor, **local_cache)
+    warm = _run(api, owner, output_processor=replace(processor, function=_forbidden), **local_cache)
+    assert warm["processed_cache_hit"] and warm["processed_output"] == cold["processed_output"]
+    assert any(row.status is FieldResultStatus.PARTIAL for row in warm["processed_output"].outputs)
+    pair = next(row for row in warm["processed_output"].outputs if row.channel == "scaled_pair_A")
+    assert pair.observation is None and pair.status is FieldResultStatus.NOT_AVAILABLE
+
+    def change_audit(inputs):
+        """Change provenance while preserving the published source identity."""
+        first, *others = inputs.trend_envelopes
+        return replace(inputs, trend_envelopes=(replace(first, explanation="updated owner audit"), *others))
+
+    owner.adjust = change_audit
+    with pytest.raises(ValueError, match="current validated raw cache hit"):
+        _run(api, owner, output_processor=replace(processor, function=_forbidden),
+             require_raw_cache_hit=True, **local_cache)
+    updated = _run(api, owner, output_processor=processor, **local_cache)
+    assert not updated["cache_hit"] and not updated["processed_cache_hit"] and calls == [.5, .5]
+    assert updated["raw_output"].output_identity == cold["raw_output"].output_identity
+    assert updated["processed_output"].processing_identity != cold["processed_output"].processing_identity
+
+
+def test_damaged_processed_receipt_only_rebuilds_processing(local_cache, tmp_path, monkeypatch):
+    """A valid receipt for another recipe or a corrupt file cannot satisfy this lookup."""
+    api, calls = _api(), []
+    owner = _FixtureOwner(api)
+    processor = _processor(calls)
+    cold = _run(api, owner, output_processor=processor, **local_cache)
+    output = cold["processed_output"]
+    path = tmp_path / f"processed-{output.processing_identity}.json"
+    raw_bytes = (tmp_path / "cache.json").read_bytes()
+    monkeypatch.setattr(api.EvidencePackage, "evaluate", _forbidden)
+    other = _run(api, owner, output_processor=replace(processor, version="2"), **local_cache)
+    wrong = tmp_path / f"processed-{other['processed_output'].processing_identity}.json"
+    assert calls == [.5, .5]
+    for damaged in (wrong.read_bytes(), b"corrupt"):
+        path.write_bytes(damaged)
+        calls.clear()
+        rebuilt = _run(api, owner, output_processor=processor, require_raw_cache_hit=True, **local_cache)
+        assert rebuilt["cache_hit"] and not rebuilt["processed_cache_hit"] and calls == [.5]
+        assert rebuilt["processed_output"] == output and (tmp_path / "cache.json").read_bytes() == raw_bytes
+        warm = _run(api, owner, output_processor=replace(processor, function=_forbidden), **local_cache)
+        assert warm["processed_cache_hit"] and warm["processed_output"] == output
+
+
+def test_corrupt_immutable_processed_blob_refuses_replacement(tmp_path, monkeypatch):
+    """A damaged physical object never becomes a hit or gets overwritten on retry."""
+    api, calls = _api(), []
+    owner = _FixtureOwner(api)
+    store = LocalTrendReceiptStore(LocalTrendObjectStore(tmp_path))
+    processor = _processor(calls)
+    cold = _run(api, owner, output_processor=processor, receipt_store=store)
+    output = cold["processed_output"]
+    pointer = tmp_path / f"processed-{output.processing_identity}.json"
+    original_pointer = pointer.read_bytes()
+    descriptor = json.loads(original_pointer)["document"]
+    blob = tmp_path / "objects" / (descriptor["stored_sha256"] + ".zlib")
+    blob.write_bytes(b"corrupt")
+    monkeypatch.setattr(api.EvidencePackage, "evaluate", _forbidden)
+    with pytest.raises(ValueError, match="local trend storage file type or size differs"):
+        _run(api, owner, output_processor=processor, receipt_store=store, require_raw_cache_hit=True)
+    assert calls == [.5, .5] and blob.read_bytes() == b"corrupt"
+    assert pointer.read_bytes() == original_pointer
+    assert _run(api, owner, receipt_store=store, require_raw_cache_hit=True)["raw_output"] == cold["raw_output"]
+
+
+def test_default_and_failed_processing_leave_only_raw(local_cache, tmp_path, monkeypatch):
+    """A closed port does no processing and a failed recipe is retryable on the next run."""
+    api, calls = _api(), []
+    owner = _FixtureOwner(api)
+    with monkeypatch.context() as guard:
+        guard.setattr(api.EvidencePackage, "process_output", _forbidden)
+        guard.setattr(api, "processed_cache_key", _forbidden)
+        cold = _run(api, owner, **local_cache)
+    assert cold["processed_output"] is None and not cold["processed_cache_hit"]
+    files = set(tmp_path.rglob("*"))
+    assert not list(tmp_path.glob("processed-*"))
+
+    def fail(raw, parameters):
+        """Fail the first request with this recipe identity."""
+        raise ValueError("processor offline")
+
+    processor = _processor(calls)
+    failed = _run(api, owner, output_processor=replace(processor, function=fail), **local_cache)
+    assert failed["processed_output"].error_code == "OUTPUT_PROCESSING_FAILED"
+    assert failed["processed_output"].outputs == () and not failed["processed_cache_hit"]
+    assert failed["raw_output"] == cold["raw_output"] and set(tmp_path.rglob("*")) == files
+    retry = _run(api, owner, output_processor=processor, **local_cache)
+    assert retry["cache_hit"] and not retry["processed_cache_hit"] and calls == [.5]
+    assert retry["processed_output"].error_code is None
+
+
+def test_processing_without_a_processed_store_is_per_request(tmp_path, monkeypatch):
+    """Both no-cache calls and legacy raw-only stores keep the original in-memory API."""
+    api, calls = _api(), []
+    owner = _FixtureOwner(api)
+    store = LocalTrendReceiptStore(LocalTrendObjectStore(tmp_path))
+    raw_only = SimpleNamespace(load_raw_entry=store.load_raw_entry, save_raw_output=store.save_raw_output)
+    monkeypatch.setattr(api, "processed_cache_key", _forbidden)
+    for port, hit in ((None, False), (None, False), (raw_only, False), (raw_only, True)):
+        result = _run(api, owner, output_processor=_processor(calls), receipt_store=port)
+        assert result["cache_hit"] is hit and not result["processed_cache_hit"]
+        assert result["processed_output"].error_code is None
+    assert calls == [.5] * 4 and not list(tmp_path.glob("processed-*"))
 
 
 def test_raw_roster_preserves_original_addresses_ab_and_direct_sources():

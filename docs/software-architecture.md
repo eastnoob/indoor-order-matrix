@@ -16,6 +16,8 @@
 
 **[第二项结构复核](project/evidence/evidence-package-structure.md#第二项结构复核)。** Isovist 在 `contract.parameter_snapshot` 中保存本次生效设置及其来源。`cache_status` 解释查找时能否复用，`status` 说明最终发布状态。命中时，`cache_status.reuse_origin.calculated_parameter_sources` 记录上次计算的来源。旧缓存只按原有输入与计算记录恢复参数值，来源未记载时标为 `unknown`。`isovist_run_receipt.py` 将决定和受影响目标数写入摘要。
 
+Local Trend 仅在配置 `output_processor` 时加工。`group_local_trend_evidence_package.py` 先核对当前授权和原始发布，再按原始内容和配方读取独立加工回执。普通文件路径和 `group_local_trend_storage.LocalTrendReceiptStore` 的紧凑指针共用加工校验，`processed_cache_hit` 单独报告复用。仅支持原始记录的存储仍可在内存中加工。
+
 `FreeSpaceField` 用 Shapely `STRtree` 筛选可能与目标格相交的物理几何，但继续调用原精确中心覆盖或面积相交判据。索引不更改占用语义。
 
 证据输出本身按不可变对象缓存 output identity 与 `(target, channel)` 索引；序列化和 `dataclasses.replace` 不带入派生索引。Distance、Axis 端口将首次通过验证的缓存回执直接复用；Local Trend 命中时仅验证一次。Grid 对本次运行用到的有限轴线与角差做一次准备；Scene Grid 将质心端点的已有组并集传给配对距离核。

@@ -9,11 +9,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import partial
 from itertools import combinations
 import json
+from pathlib import Path
 
 from .confirmed_analysis_scope import ConfirmedAnalysisScope, _scene_content
-from .evidence_package_storage import load_raw_entry, save_raw_output
+from .evidence_package_storage import (
+    load_processed_entry, load_raw_entry, processed_cache_key, save_processed_output, save_raw_output,
+)
 from .field_core import (
     EvidenceChannelRecord, EvidencePackage, FieldQuery,
     FieldResultEnvelope, FieldResultStatus, _canonical_json, _freeze, _json_value,
@@ -246,10 +250,38 @@ def _contract(scene_id, inputs, sources, recipe):
         algorithm_version=OUTPUT_FUNCTION_VERSION, schema_version=PACKAGE_SCHEMA)
 
 
+def _process_current_output(package, raw, context, *, cache_path, receipt_store):
+    """Reuse only a successful transformation of this validated raw publication."""
+    processor = package.output_processor
+    if processor is None:
+        return None, None
+
+    # Older injected stores expose only the raw port. Keep processing in memory
+    # unless the store also supports both halves of the processed receipt port.
+    load = getattr(receipt_store, "load_processed_entry", None)
+    save = getattr(receipt_store, "save_processed_output", None)
+    if cache_path is not None:
+        path = Path(cache_path).with_name(f"processed-{processed_cache_key(raw, processor)}.json")
+        # The caller names the raw file and may have chosen the same basename.
+        if path == Path(cache_path):
+            path = path.with_suffix(".processed.json")
+        load = partial(load_processed_entry, path)
+        save = partial(save_processed_output, path)
+    persistent = callable(load) and callable(save)
+    lookup = load(raw_output=raw, processor=processor) if persistent else None
+    if lookup is not None:
+        return lookup.processed_output, lookup
+
+    output = package.process_output(raw, package_freshness="fresh", analysis_context=context)
+    if persistent and output.error_code is None:
+        save(output)
+    return output, None
+
+
 def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=None, analysis_context=None,
                                   package_planes=None, cache_path=None, output_processor=None,
                                   require_raw_cache_hit=False, receipt_store=None, trend_cache_directory=None):
-    """Revalidate current consent, authenticate facts, then reuse or publish raw.
+    """Revalidate consent and facts before reusing raw and optional processed results.
 
     The owner must retain success/refusal reducer state in its revalidation port.
     A supplied prepared snapshot is compared to independently prepared current
@@ -314,12 +346,16 @@ def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=No
     status = {"freshness": "fresh", "recompute_required": False, "reasons": [],
               "affected_targets": [], "current_scope_fingerprint": inputs.scope.content_fingerprint,
               "authentication": "independent_current_owner_and_complete_fact_binding"}
-    processed = None if output_processor is None else package.process_output(
-        raw, package_freshness="fresh", analysis_context=context)
+    processed, processed_lookup = _process_current_output(
+        package, raw, context, cache_path=cache_path, receipt_store=receipt_store)
+    if processed_lookup is not None:
+        cache_status["processed_parameter_status"] = (
+            None if processed_lookup.parameter_status is None else dict(processed_lookup.parameter_status))
+        cache_status["processed_reuse_origin"] = dict(processed_lookup.reuse_origin)
     return {"raw_output": raw, "processed_output": processed, "contract": contract, "cache_key": cache_key,
             "cache_hit": cache_hit, "cache_status": cache_status, "status": status,
             "package_freshness": "fresh", "analysis_context": context, "scope": inputs.scope,
-            "current_inputs": inputs, "processed_cache_hit": False}
+            "current_inputs": inputs, "processed_cache_hit": processed_lookup is not None}
 
 
 __all__ = ["LocalTrendCurrentInputs", "PACKAGE_ID", "PACKAGE_SCHEMA", "NODE_CHANNELS", "SCENE_CHANNELS",

@@ -406,7 +406,7 @@ class LocalTrendObjectStore:
 
 
 class LocalTrendReceiptStore:
-    """Adapt the exact existing raw cache receipt to the local-trend pool."""
+    """Store the shared raw and optional processed receipts as distinct pointers."""
 
     def __init__(self, store):
         """Use the run root's fixed cache pointer."""
@@ -429,3 +429,22 @@ class LocalTrendReceiptStore:
 
         receipt = _decode(serialize_raw_output_bytes(cache_key=cache_key, contract=contract, raw_output=raw_output))
         self.store.write_pointer(self.path, receipt)
+
+    def load_processed_entry(self, *, raw_output, processor):
+        """Require both a verified object tree and a current raw and recipe binding."""
+        from .evidence_package_storage import _read_processed_payload, processed_cache_key
+
+        path = self.store.root / f"processed-{processed_cache_key(raw_output, processor)}.json"
+        try:
+            return _read_processed_payload(self.store.read_pointer(path), raw_output=raw_output, processor=processor)
+        except (OSError, ValueError, TypeError, KeyError, IndexError):
+            return None
+
+    def save_processed_output(self, output):
+        """Publish successful processing under its own raw-content and recipe identity."""
+        from .evidence_package_storage import serialize_processed_output_bytes
+
+        payload = serialize_processed_output_bytes(output)
+        if payload is not None:
+            path = self.store.root / f"processed-{output.processing_identity}.json"
+            self.store.write_pointer(path, _decode(payload))
