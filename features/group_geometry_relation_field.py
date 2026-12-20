@@ -10,20 +10,28 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from ._length_units import METRES_PER_UNIT
+from .evidence_package_parameters import ParameterSnapshot
 from .field_core import (
     EvidenceChannelRecord,
     FieldQuery,
     FieldResultEnvelope,
     FieldResultStatus,
     build_field_result_cache_identity,
+    fingerprint_evidence_dependency,
 )
-from .group_self_description import describe_group_relations
+from .group_self_description import (
+    GEOMETRY_RELATION_PARAMETER_SCHEMA as PARAMETER_SCHEMA,
+    describe_group_relations,
+)
 
 
+ALGORITHM_VERSION = "geometry-relation-v2"
+_OMITTED = object()
 _CHANNELS = {
     "boundary_gap": "Boundary-gap measurements between authored member pairs.",
     "contact": "Contact observations between authored member pairs.",
-    "positive_area_overlap": "Positive-area overlap observations between authored member pairs.",
+    "positive_area_overlap": "Measured member intersection area and strict area-threshold decision.",
 }
 
 
@@ -45,7 +53,7 @@ def _result_status(statuses: list[str]) -> FieldResultStatus:
     return FieldResultStatus.PARTIAL if statuses else FieldResultStatus.NOT_EVALUATED
 
 
-def build_group_geometry_relation_envelopes_from_retained_facts(
+def _build_group_geometry_relation_intrinsic(
     scene: Any,
     *,
     query: FieldQuery,
@@ -54,6 +62,7 @@ def build_group_geometry_relation_envelopes_from_retained_facts(
     recipe_fingerprint: str,
     algorithm_version: str,
     schema_version: str,
+    overlap_area_tolerance_m2,
 ) -> tuple[FieldResultEnvelope, ...]:
     """Wrap existing IFC-derived member-pair geometry without inferring support."""
     if not isinstance(query, FieldQuery):
@@ -63,12 +72,28 @@ def build_group_geometry_relation_envelopes_from_retained_facts(
     if query.domain_id is not None or query.height_band is not None:
         raise ValueError("Geometry Relation does not support domain_id or height_band filters")
 
-    description = describe_group_relations(scene)
+    if not isinstance(recipe_fingerprint, str) or not recipe_fingerprint:
+        raise ValueError("recipe_fingerprint must be a non-empty string")
+    if not isinstance(algorithm_version, str) or not algorithm_version:
+        raise ValueError("algorithm_version must be a non-empty string")
+    requested = {} if overlap_area_tolerance_m2 is _OMITTED else {
+        "overlap_area_tolerance_m2": overlap_area_tolerance_m2,
+    }
+    description = describe_group_relations(scene, **requested)
     if description.get("status") != "computed":
         return ()
 
+    # Use the exact parameters that produced the observations. The source
+    # of each value stays in the audit and cannot split equivalent requests.
+    snapshot = ParameterSnapshot.from_json(description["parameter_snapshot"])
+    recipe_fingerprint = fingerprint_evidence_dependency({
+        "caller_recipe": recipe_fingerprint, "parameters": snapshot.identity_payload(),
+    })
+    suffix = "+" + ALGORITHM_VERSION
+    algorithm_version = algorithm_version.removesuffix(suffix) + suffix
     declarations = tuple(
-        {"channel": name, "polarity": "descriptive", "units": "source_analysis_length"}
+        {"channel": name, "polarity": "descriptive",
+         "units": "source_analysis_area" if name == "positive_area_overlap" else "source_analysis_length"}
         for name in _CHANNELS
     )
     envelopes = []
@@ -93,6 +118,11 @@ def build_group_geometry_relation_envelopes_from_retained_facts(
             ("contact", ("contact",)),
             ("positive_area_overlap", ("overlap", "overlap_area")),
         ):
+            # The physical threshold is in m², while the measured area stays
+            # in squared scene units for direct comparison with the polygons.
+            units = relation.get("unit")
+            if channel == "positive_area_overlap":
+                units = f"{units}2" if units in METRES_PER_UNIT else None
             observations = []
             statuses = []
             channel_sources = set()
@@ -133,7 +163,7 @@ def build_group_geometry_relation_envelopes_from_retained_facts(
                         "member_pairs": tuple(observations),
                         "member_pairs_role": "audit_only",
                     },
-                    units=relation.get("unit"),
+                    units=units,
                     status=_result_status(statuses),
                     source_ids=tuple(sorted(channel_sources)),
                     provenance={
@@ -174,6 +204,7 @@ def build_group_geometry_relation_envelopes_from_retained_facts(
                 source_ids=tuple(source_ids),
                 provenance={
                     "algorithm_version": algorithm_version,
+                    "parameter_snapshot": description["parameter_snapshot"],
                     "schema_version": schema_version,
                     "source_fingerprint": source_fingerprint,
                     "method": "describe_group_relations_member_pair_observations",
@@ -215,20 +246,30 @@ def build_group_geometry_relation_envelopes_from_retained_facts(
     return tuple(sorted(envelopes, key=lambda envelope: envelope.target["id"]))
 
 
-_build_group_geometry_relation_intrinsic = build_group_geometry_relation_envelopes_from_retained_facts
-
-
-def build_group_geometry_relation_envelopes_from_retained_facts(scene, **options):
+def build_group_geometry_relation_envelopes_from_retained_facts(
+    scene, *, overlap_area_tolerance_m2=_OMITTED, **options,
+):
     """Publish explicitly unconfirmed diagnostic geometry from supplied facts."""
     from .current_scope_entry import mark_envelopes
-    return mark_envelopes(_build_group_geometry_relation_intrinsic(scene, **options), "unconfirmed_diagnostic")
+    envelopes = _build_group_geometry_relation_intrinsic(
+        scene, overlap_area_tolerance_m2=overlap_area_tolerance_m2, **options,
+    )
+    return mark_envelopes(envelopes, "unconfirmed_diagnostic")
 
 
-def build_group_geometry_relation_envelopes(scene=None, *, current_owner, **options):
+def build_group_geometry_relation_envelopes(
+    scene=None, *, current_owner, overlap_area_tolerance_m2=_OMITTED, **options,
+):
     """Revalidate before building any original-group geometry observations."""
     from .current_scope_entry import mark_envelopes, scope_metric_scene
     scope, scene = scope_metric_scene(current_owner, scene)
-    return mark_envelopes(_build_group_geometry_relation_intrinsic(scene, **options), "current", scope)
+    envelopes = _build_group_geometry_relation_intrinsic(
+        scene, overlap_area_tolerance_m2=overlap_area_tolerance_m2, **options,
+    )
+    return mark_envelopes(envelopes, "current", scope)
 
 
-__all__ = ["build_group_geometry_relation_envelopes", "build_group_geometry_relation_envelopes_from_retained_facts"]
+__all__ = [
+    "ALGORITHM_VERSION", "PARAMETER_SCHEMA", "build_group_geometry_relation_envelopes",
+    "build_group_geometry_relation_envelopes_from_retained_facts",
+]

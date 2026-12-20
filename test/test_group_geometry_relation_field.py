@@ -11,6 +11,54 @@ from pathlib import Path
 import pytest
 
 
+def test_overlap_area_effective_recipe_and_source_audit():
+    """Cache the effective physical decision while retaining how it was selected."""
+    from ..features import group_geometry_relation_field as geometry
+    from ..features.evidence_package_parameters import ParameterImpact, ParameterSnapshot
+    from ..features.field_core import FieldQuery
+    from .test_neutral_scene_analysis_regression import _neutral_scene
+
+    scene = _neutral_scene()
+    options = dict(
+        query=FieldQuery(plane=scene.context.analysis_plane, frame="test"),
+        input_fingerprint="input", source_fingerprint="source", recipe_fingerprint="recipe",
+        algorithm_version="caller/1", schema_version="schema",
+    )
+    build = geometry.build_group_geometry_relation_envelopes_from_retained_facts
+    default, = build(scene, **options)
+    explicit, = build(scene, **options, overlap_area_tolerance_m2=1e-6)
+    changed, = build(scene, **options, overlap_area_tolerance_m2=0)
+
+    # Separated polygons always give the same readings, so a changed key
+    # demonstrates that the policy itself participates in cache identity.
+    assert default.value == explicit.value == changed.value
+    assert default.cache_identity == explicit.cache_identity
+    assert default.cache_identity["recipe_fingerprint"] != changed.cache_identity["recipe_fingerprint"]
+    assert default.cache_identity["identity"] != changed.cache_identity["identity"]
+    assert default.cache_identity["algorithm_version"] == default.provenance["algorithm_version"]
+    assert geometry.ALGORITHM_VERSION in default.cache_identity["algorithm_version"]
+    assert "caller/1" in default.cache_identity["algorithm_version"]
+
+    name = "overlap_area_tolerance_m2"
+    spec, = geometry.PARAMETER_SCHEMA.specs
+    assert spec.name == name and spec.exposed
+    assert spec.impact is ParameterImpact.RECOMPUTE_REQUIRED
+    for envelope, source, threshold in [(default, "default", 1e-6), (explicit, "request", 1e-6),
+                                        (changed, "request", 0.)]:
+        snapshot = ParameterSnapshot.from_json(envelope.provenance["parameter_snapshot"])
+        assert snapshot.package_id == "group-geometry-relation"
+        assert snapshot.parameter_sources[name] == source
+        assert snapshot.effective_parameters[name] == envelope.provenance["tolerance"][name] == threshold
+        assert snapshot.parameter_value_contracts[name]["unit"] == "m2"
+        channel = next(record for record in envelope.value["channels"] if record.channel == "positive_area_overlap")
+        assert channel.units == "m2"
+        assert channel.observation["member_pairs_role"] == "audit_only"
+        assert channel.observation["group_pair_aggregation"]["status"] == "deferred"
+        member, = channel.observation["member_pairs"]
+        assert json.loads(member["member_pair_id"]) == ["left_table", "right_table"]
+        assert member["source_refs"] == ("mesh_left", "mesh_right")
+
+
 def test_specified_ifc_group_pairs_produce_descriptive_envelopes(monkeypatch) -> None:
     """Check the envelope contract against authored pairs from the pinned IFC."""
     from ..adapters.ifc_bonsai import load_ifc_neutral_scene
@@ -282,11 +330,13 @@ def test_specified_ifc_group_pairs_produce_descriptive_envelopes(monkeypatch) ->
         right = _member_record(
             geometry_by_group[relation["group_b"]], observation["member_b"]
         )
+        assert relation["unit"] == "m"
+        area_cutoff = relation["tolerance"]["overlap_area_tolerance_m2"]
         forward = _member_pair_observation(
-            left, right, object_by_id, scene.context.geometry_tolerance
+            left, right, object_by_id, scene.context.geometry_tolerance, area_cutoff=area_cutoff, metres=1.,
         )
         reverse = _member_pair_observation(
-            right, left, object_by_id, scene.context.geometry_tolerance
+            right, left, object_by_id, scene.context.geometry_tolerance, area_cutoff=area_cutoff, metres=1.,
         )
         for result in (forward, reverse):
             assert result["status"] == observation["status"]

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 import json
-from math import pi
+from math import nextafter, pi
 from pathlib import Path
 
 import pytest
@@ -549,6 +549,140 @@ def test_member_pair_overlap_and_contact_are_separate_observations():
     assert overlap["overlap_area"] == pytest.approx(2)
     assert pairs[("a", "b")]["raw_boundary_gap"] is None
     assert pairs[("a", "b")]["formal_membership_edge"] is None
+
+
+@pytest.mark.parametrize("unit, mm", [("m", 0.001), ("mm", 1.)])
+@pytest.mark.parametrize("area_mm2, expected", [(0.5, False), (1., False), (1.5, True)])
+def test_overlap_area_uses_strict_physical_threshold_and_keeps_measured_area(unit, mm, area_mm2, expected):
+    """Preserve the raw sliver below and at the 1 mm² boundary in either unit."""
+    # The overlap runs from x=0 to its exact width, avoiding cancellation
+    # against a much larger coordinate at the equality boundary.
+    scene = _legacy_scene(objects=[
+        _member("left", [_component(-10 * mm, 0, area_mm2 * mm, mm)], group="a"),
+        _member("right", [_component(0, 0, 10 * mm, mm)], group="b"),
+    ])
+    scene["settings"].update(analysis_length_unit=unit, geometry_tolerance=1e-6 * mm)
+    description = describe_group_relations(scene)
+    relation, = description["group_relations"]
+    pair, = relation["member_pair_observations"]
+    assert pair["overlap"] is expected
+    assert pair["contact"] is (not expected)
+    assert pair["overlap_area"] == pytest.approx(area_mm2 * mm**2)
+    assert relation["unit"] == unit
+    assert relation["tolerance"] == description["_tolerances"]
+    assert relation["tolerance"]["overlap_area_tolerance_m2"] == 1e-6
+
+    strict = describe_group_relations(scene, overlap_area_tolerance_m2=0)
+    strict_pair = strict["group_relations"][0]["member_pair_observations"][0]
+    assert strict_pair == {**pair, "overlap": True, "contact": False}
+
+
+@pytest.mark.parametrize("unit, metres", [("cm", 0.01), ("in", 0.0254), ("ft", 0.3048)])
+def test_overlap_area_respects_other_declared_units_without_adjusting_length_rules(unit, metres):
+    """Compare a one-unit square intersection against two physical thresholds."""
+    scene = _legacy_scene(objects=[
+        _member("left", [_component(-1, 0, 1, 1)], group="a"),
+        _member("right", [_component(0, 0, 2, 1)], group="b"),
+        _member("near", [_component(2.001, 0, 3, 1)], group="c"),
+    ])
+    scene["settings"].update(analysis_length_unit=unit, geometry_tolerance=0.002)
+    for threshold, expected in [(metres**2 / 2, True), (metres**2 * 2, False)]:
+        result = describe_group_relations(scene, overlap_area_tolerance_m2=threshold)
+        overlap, _, near = [relation["member_pair_observations"][0] for relation in result["group_relations"]]
+        assert overlap["overlap_area"] == 1.
+        assert overlap["overlap"] is expected
+        assert near["contact"] is True
+        assert near["raw_boundary_gap"] == pytest.approx(0.001)
+
+
+@pytest.mark.parametrize("unit, scale", [("m", 1.), ("mm", 1000.)])
+@pytest.mark.parametrize("height", [0.001, 1.])
+@pytest.mark.parametrize("area_m2, expected", [(1e-6, False), (1.00000001e-6, True)])
+def test_translated_overlap_area_resolves_coordinate_roundoff(unit, scale, height, area_m2, expected):
+    """Keep translated 1 mm² intersections at equality and resolve a nearby increase."""
+    start = (1 - area_m2 / height) * scale
+    scene = _legacy_scene(objects=[
+        _member("left", [_component(0, 0, scale, height * scale)], group="a"),
+        _member("right", [_component(start, 0, 2 * scale, height * scale)], group="b"),
+    ])
+    scene["settings"]["analysis_length_unit"] = unit
+    pair = describe_group_relations(scene)["group_relations"][0]["member_pair_observations"][0]
+    assert pair["overlap"] is expected
+    assert pair["overlap_area"] == (scale - start) * (height * scale)
+
+
+@pytest.mark.parametrize("unit, scale", [("m", 1.), ("mm", 1000.)])
+@pytest.mark.parametrize("edge, width, height, expected", [
+    (0., 1.00000000005e-6, 1., True),
+    (4.6, 0.001, 0.001, False),
+    (40., 0.0001, 0.01, False),
+    (66., 1e-6, 1., False),
+    (70., 1e-5, 0.1, False),
+    (16384., 2**-20, 1.048579, True),
+    (1_000_000., 2**-20, 1.0487057566642761, True),
+])
+def test_overlap_area_at_different_coordinate_offsets(unit, scale, edge, width, height, expected):
+    """Resolve small excesses without making translated equality depend on the input unit."""
+    end = edge * scale
+    start = (edge - width) * scale
+    scene = _legacy_scene(objects=[
+        _member("left", [_component(end - scale, 0, end, height * scale)], group="a"),
+        _member("right", [_component(start, 0, end + scale, height * scale)], group="b"),
+    ])
+    scene["settings"].update(analysis_length_unit=unit, geometry_tolerance=1e-6 * scale)
+    pair = describe_group_relations(scene)["group_relations"][0]["member_pair_observations"][0]
+    assert pair["overlap_area"] == (end - start) * (height * scale)
+    assert pair["overlap"] is expected
+    assert pair["contact"] is not expected
+
+
+def test_zero_overlap_area_threshold_keeps_a_single_coordinate_step():
+    """A request for every positive sliver must bypass the equality guard."""
+    start = nextafter(1., 0.)
+    scene = _legacy_scene(objects=[
+        _member("left", [_component(0, 0, 1, 1)], group="a"),
+        _member("right", [_component(start, 0, 2, 1)], group="b"),
+    ])
+    result = describe_group_relations(scene, overlap_area_tolerance_m2=0.)
+    pair = result["group_relations"][0]["member_pair_observations"][0]
+    assert pair["overlap"] is True
+    assert pair["overlap_area"] == 1. - start
+
+
+@pytest.mark.parametrize("invalid", [True, False, -0.001, float("nan"), float("inf"), "0", None])
+def test_overlap_area_parameter_rejects_invalid_requests_even_without_groups(invalid):
+    """An empty pair inventory cannot disguise an invalid numerical request."""
+    with pytest.raises((ValueError, TypeError), match="parameter 'overlap_area_tolerance_m2'"):
+        describe_group_relations(_legacy_scene(objects=[]), overlap_area_tolerance_m2=invalid)
+
+
+def test_overlap_area_empty_inventory_preserves_explicit_default_source():
+    """Allow a report with no pair envelopes to audit its requested parameters."""
+    result = describe_group_relations(_legacy_scene(objects=[]), overlap_area_tolerance_m2=1e-6)
+    assert result["status"] == "not_evaluated"
+    assert result["parameter_snapshot"]["parameter_sources"] == {"overlap_area_tolerance_m2": "request"}
+
+
+def test_overlap_area_unknown_units_and_missing_geometry_remain_unavailable():
+    """Never infer metres from legacy coordinates or positive area from missing parts."""
+    from ..features.group_self_description import describe_group_trends
+
+    scene = _legacy_scene(objects=[
+        _member("left", [_component(-1, 0, 1, 1)], group="a"),
+        _member("right", [_component(0, 0, 2, 1)], group="b"),
+        _member("missing", [], group="c"),
+    ])
+    scene["settings"]["analysis_length_unit"] = "unscaled"
+    result = describe_group_relations(scene)
+    assert describe_group_trends(scene)["status"] == "computed"
+    unknown, missing, _ = [relation["member_pair_observations"][0] for relation in result["group_relations"]]
+    assert unknown["status"] == "not_available"
+    assert "unit" in unknown["reason"]
+    assert unknown["overlap"] is None
+    assert unknown["witness"]["source_refs"] == ["mesh-left", "mesh-right"]
+    assert missing["status"] == "not_available"
+    assert missing["reason"] == "missing_geometry"
+    assert missing["overlap"] is missing["overlap_area"] is None
 
 
 def test_local_neighborhood_is_symmetric_evidence_without_membership_edges():

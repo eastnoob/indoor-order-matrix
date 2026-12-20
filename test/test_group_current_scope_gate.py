@@ -53,6 +53,33 @@ def test_geometry_refuses_unimplemented_filters_before_audit(filters, current):
             geometry.build_group_geometry_relation_envelopes_from_retained_facts(owner.scene, **options)
 
 
+def test_current_geometry_overlap_area_override_changes_only_scoped_member_decision():
+    """Bind a custom threshold to the original admitted pair even after current marking."""
+    from ..features import group_geometry_relation_field as geometry
+    from .test_confirmed_analysis_scope import _mesh
+
+    owner = FixtureOwner()
+    # The second group now overlaps member a by half a square metre and
+    # remains separated from b. Both records must survive the scope handoff.
+    owner.scene = replace(owner.scene, geometries=tuple(
+        _mesh("touch-mesh", 9.5, 1., 10., 2.) if mesh.id == "touch-mesh" else mesh
+        for mesh in owner.scene.geometries
+    ))
+    options = _options(owner)
+    build = geometry.build_group_geometry_relation_envelopes
+    default, = build(owner.scene, current_owner=owner, **options)
+    changed, = build(owner.scene, current_owner=owner, **options, overlap_area_tolerance_m2=0.5)
+    assert owner.calls == 2
+    assert changed.provenance["model_currentness"] == "current"
+    assert changed.cache_identity["recipe_fingerprint"] != default.cache_identity["recipe_fingerprint"]
+    for envelope, expected in [(default, True), (changed, False)]:
+        record = next(item for item in envelope.value["channels"] if item.channel == "positive_area_overlap")
+        first, second = record.observation["member_pairs"]
+        assert first["values"] == {"overlap": expected, "overlap_area": 0.5}
+        assert first["source_refs"] == ("a-mesh", "touch-mesh")
+        assert second["values"] == {"overlap": False, "overlap_area": 0.0}
+
+
 def test_current_trend_roundtrip_keeps_identity_and_rejects_foreign_scope():
     """A second consumer of an authenticated direction must see the same lineage."""
     from ..features.current_scope_entry import current_trend_sources, normalize_envelopes

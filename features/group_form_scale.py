@@ -27,6 +27,7 @@ from scipy.optimize._highspy import _core as _highs_core
 from scipy.sparse import lil_matrix
 from scipy.spatial.distance import cdist
 
+from ._length_units import METRES_PER_UNIT as _SI_FACTORS
 from .scene_contract import AuthoredGroup, MeshGeometry3D
 
 
@@ -44,12 +45,6 @@ OVERLAP_POLICY = "source-surfaces-retain-overlap/v1"
 # Record the solver actually invoked by linprog rather than that unrelated package.
 _HIGHS_VERSION = ".".join(str(getattr(_highs_core, f"HIGHS_VERSION_{part}"))
                           for part in ("MAJOR", "MINOR", "PATCH"))
-_SI_FACTORS = {
-    "am": 1e-18, "fm": 1e-15, "pm": 1e-12, "nm": 1e-9,
-    "um": 1e-6, "mm": 1e-3, "cm": 1e-2, "dm": 1e-1, "m": 1.,
-    "dam": 1e1, "hm": 1e2, "km": 1e3, "Mm": 1e6, "Gm": 1e9,
-    "Tm": 1e12, "Pm": 1e15, "Em": 1e18, "in": .0254, "ft": .3048,
-}
 
 
 @dataclass(frozen=True)

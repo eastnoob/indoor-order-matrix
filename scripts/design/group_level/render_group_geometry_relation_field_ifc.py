@@ -17,11 +17,12 @@ from features.field_core import (
     evaluate_evidence_package_freshness,
     fingerprint_evidence_dependency,
 )
+from features.group_geometry_relation_field import ALGORITHM_VERSION, PARAMETER_SCHEMA
 
 
 ROOT = Path(__file__).resolve().parents[3]
 OUTPUT = ROOT / "outputs/design/group_geometry_relation_field_ifc"
-PACKAGE_ID = "group-geometry-relation"
+PACKAGE_ID = PARAMETER_SCHEMA.package_id
 PACKAGE_SCHEMA = "group-geometry-relation-envelopes/v1"
 PACKAGE_PRODUCER = "features.group_geometry_relation_field.build_group_geometry_relation_envelopes"
 
@@ -375,6 +376,46 @@ def _shared_dependency_present(value: Any) -> bool:
     )
 
 
+def _report_settings(description, envelopes):
+    """Verify that the audit and every published pair share one calculation."""
+    name = "overlap_area_tolerance_m2"
+    threshold = description["_tolerances"][name]
+
+    def checked_snapshot(record):
+        """Validate stored settings against the producer schema without expanding defaults."""
+        stored = record.get("parameter_snapshot")
+        if not isinstance(stored, Mapping):
+            raise ValueError("missing Geometry Relation parameters")
+        snapshot = PARAMETER_SCHEMA.capture_calculated({name: threshold}, sources=stored["parameter_sources"])
+        if snapshot.to_json() != stored:
+            raise ValueError("inconsistent Geometry Relation area threshold")
+        return snapshot
+
+    snapshot = checked_snapshot(description)
+    if any(row["tolerance"][name] != threshold for row in description["group_relations"]):
+        raise ValueError("inconsistent Geometry Relation member audit")
+    if not envelopes:
+        return snapshot, snapshot.parameter_fingerprint, ALGORITHM_VERSION, PACKAGE_SCHEMA
+
+    # Equivalent requests can have different sources. Keep the source from
+    # the published envelopes when reusing a matching raw description.
+    first = envelopes[0]
+    snapshot = checked_snapshot(first.provenance)
+    recipe = first.cache_identity["recipe_fingerprint"]
+    algorithm = first.provenance["algorithm_version"]
+    schema = first.provenance["schema_version"]
+    for envelope in envelopes:
+        identity = envelope.cache_identity
+        audit = envelope.provenance
+        if (audit.get("parameter_snapshot") != first.provenance["parameter_snapshot"]
+                or audit["tolerance"][name] != threshold
+                or identity["recipe_fingerprint"] != recipe
+                or (identity["algorithm_version"], identity["schema_version"]) != (algorithm, schema)
+                or (audit["algorithm_version"], audit["schema_version"]) != (algorithm, schema)):
+            raise ValueError("inconsistent Geometry Relation envelope settings")
+    return snapshot, recipe, algorithm, schema
+
+
 def _package_contract(
     description: Mapping[str, Any],
     envelopes: tuple[Any, ...] | list[Any],
@@ -386,12 +427,10 @@ def _package_contract(
     target_ids = tuple(sorted(str(envelope.target["id"]) for envelope in envelopes))
     first = envelopes[0] if envelopes else None
     query = _plain(first.query) if first is not None else {}
-    provenance = _plain(first.provenance) if first is not None else {}
     channels = tuple(
         sorted({str(channel) for envelope in envelopes for channel in envelope.channel_set})
     )
-    algorithm_version = str(provenance.get("algorithm_version", "group-geometry-relation-field-v1"))
-    schema_version = str(provenance.get("schema_version", PACKAGE_SCHEMA))
+    snapshot, recipe, algorithm_version, schema_version = _report_settings(description, envelopes)
     dependencies = {
         "scene": fingerprint_evidence_dependency(description.get("group_geometry", ())),
         "model": fingerprint_evidence_dependency(
@@ -404,9 +443,7 @@ def _package_contract(
         "source": source_sha256,
         "plane": fingerprint_evidence_dependency(plane),
         "query": fingerprint_evidence_dependency(query),
-        "recipe": fingerprint_evidence_dependency(
-            {"member_pairs_role": "audit_only", "package_recipe": "geometry-relation-v1"}
-        ),
+        "recipe": recipe,
         "channels": fingerprint_evidence_dependency(channels),
     }
     return build_evidence_package_contract(
@@ -417,6 +454,7 @@ def _package_contract(
         dependencies=dependencies,
         algorithm_version=algorithm_version,
         schema_version=schema_version,
+        parameter_snapshot=snapshot,
         artifacts={
             "envelopes": "envelopes.json",
             "report": "report.json",
@@ -466,6 +504,8 @@ def write_report(
         for item in description.get("group_relations", ())
     }
     source_hash = str(before_record["sha256"])
+    # Reject mixed calculations before creating files that look like a report.
+    package_contract = _package_contract(description, envelopes, manifest, plane_data, source_hash)
     timestamp = datetime.now(timezone.utc)
     output = Path(output_root) / (
         "run_" + timestamp.strftime("%Y%m%dT%H%M%SZ") + "_" + uuid.uuid4().hex[:6]
@@ -540,9 +580,6 @@ def write_report(
     (output / "overview.svg").write_text(
         _overview_svg(plan_geometry["groups"], plane_data, source_hash, source_metadata),
         encoding="utf-8",
-    )
-    package_contract = _package_contract(
-        description, envelopes, manifest, plane_data, source_hash
     )
     _write_json(output / "package_contract.json", package_contract)
     coverage = (

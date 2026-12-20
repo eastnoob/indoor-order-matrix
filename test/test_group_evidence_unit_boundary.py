@@ -82,6 +82,7 @@ def test_geometry_package_marks_member_pairs_as_audit_only(monkeypatch):
         "describe_group_relations",
         lambda _scene: {
             "status": "computed",
+            "parameter_snapshot": module.PARAMETER_SCHEMA.resolve().to_json(),
             "group_relations": [
                 {
                     "group_a": "group-a",
@@ -89,7 +90,7 @@ def test_geometry_package_marks_member_pairs_as_audit_only(monkeypatch):
                     "status": "computed",
                     "unit": "m",
                     "analysis_frame": "test-plan",
-                    "tolerance": {"geometry": 1e-6},
+                    "tolerance": {"geometry": 1e-6, "overlap_area_tolerance_m2": 1e-6},
                     "shared_member_dependency": {"status": "not_applicable", "member_ids": []},
                     "member_pair_observations": [
                         {

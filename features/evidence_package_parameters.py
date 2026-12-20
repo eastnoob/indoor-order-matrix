@@ -23,7 +23,7 @@ _TYPE_TAGS = {
     type(None): "none",
 }
 _TYPES_BY_TAG = {tag: value for value, tag in _TYPE_TAGS.items()}
-_UNITS = {"m", "rad", "dimensionless", "request_context"}
+_UNITS = {"m", "m2", "rad", "dimensionless", "request_context"}
 
 
 class ParameterImpact(str, Enum):

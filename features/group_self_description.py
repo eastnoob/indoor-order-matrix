@@ -5,31 +5,49 @@ from __future__ import annotations
 from collections.abc import Mapping
 from itertools import combinations, pairwise
 from math import atan2, cos, degrees, fsum, hypot, isfinite, sin
+from sys import float_info
 from typing import Any
 
 from .affordance.models import Rect
 from .analysis_substitute_discovery import resolve_function_substitute
+from .evidence_package_parameters import ParameterImpact, ParameterSchema, ParameterSnapshot, ParameterSpec
 from .neutral_scene_views import AnalysisSceneInput, analysis_scene_view, furniture_analysis_participation
 from ._authored_group_inventory import _build_authored_group_inventory
+from ._length_units import METRES_PER_UNIT
 from .scene_contract import NeutralSceneV2
 
 
 # Both the normalized eigenvalue gap and frame resultant are dimensionless.
 # A length/area tolerance would make the same shape change direction at scale.
 _DIRECTION_EPSILON = 1e-10
+_OMITTED = object()
+GEOMETRY_RELATION_PARAMETER_SCHEMA = ParameterSchema(
+    package_id="group-geometry-relation",
+    schema_version="group-geometry-relation-parameters/v1",
+    specs=(ParameterSpec(
+        "overlap_area_tolerance_m2", float, default=1e-6, unit="m2",
+        exposed=True, impact=ParameterImpact.RECOMPUTE_REQUIRED, minimum=0.0,
+    ),),
+)
 
 
-def describe_group_relations(scene: AnalysisSceneInput) -> dict[str, object]:
-    """Return standalone authored-group geometry and deferred relation evidence."""
-    return _describe_groups(scene, trends_only=False)
+def describe_group_relations(
+    scene: AnalysisSceneInput, *, overlap_area_tolerance_m2=_OMITTED,
+) -> dict[str, object]:
+    """Audit member intersections strictly above a physical threshold (default 1 mm²)."""
+    # Distinguish omission from an explicit default without treating None as a number.
+    requested = {} if overlap_area_tolerance_m2 is _OMITTED else {
+        "overlap_area_tolerance_m2": overlap_area_tolerance_m2,
+    }
+    return _describe_groups(scene, relation_parameters=GEOMETRY_RELATION_PARAMETER_SCHEMA.resolve(requested))
 
 
 def describe_group_trends(scene: AnalysisSceneInput) -> dict[str, object]:
     """Project the same group facts without constructing unused pair and space evidence."""
-    return _describe_groups(scene, trends_only=True)
+    return _describe_groups(scene, relation_parameters=None)
 
 
-def _describe_groups(scene: AnalysisSceneInput, *, trends_only: bool) -> dict[str, object]:
+def _describe_groups(scene: AnalysisSceneInput, *, relation_parameters: ParameterSnapshot | None) -> dict[str, object]:
     """Apply one admission, projection and covariance policy to both projections."""
     if isinstance(scene, NeutralSceneV2):
         objects, groups, frame, provenance, tolerances, uncertainties, view, input_inventory = _neutral_inputs(scene)
@@ -42,7 +60,7 @@ def _describe_groups(scene: AnalysisSceneInput, *, trends_only: bool) -> dict[st
     object_by_id = {str(item["id"]): item for item in objects}
     groups = sorted(groups, key=lambda item: str(item["id"]))
     geometries = [_group_geometry(group, object_by_id, tolerances[0]) for group in groups]
-    if trends_only:
+    if relation_parameters is None:
         # Retain the source IDs needed for Trend lineage without holding the
         # full member meshes or creating any quadratic member-pair evidence.
         rows = [{key: item[key] for key in ("target_id", "geometry_status", "geometry_completeness",
@@ -53,7 +71,11 @@ def _describe_groups(scene: AnalysisSceneInput, *, trends_only: bool) -> dict[st
                             "analysis_frame": frame, "group_geometry": rows})
     eligible_ids = {ref for group in groups for ref in group["member_refs"]}
     context_ids = sorted(str(item["id"]) for item in objects if str(item["id"]) not in eligible_ids)
-    relations = _group_relations(groups, object_by_id, geometries, tolerances, view)
+    audit_tolerances = {
+        "geometry": tolerances[0], "topology": tolerances[1],
+        **relation_parameters.effective_parameters,
+    }
+    relations = _group_relations(groups, object_by_id, geometries, audit_tolerances, view, frame["unit"])
     result = {
         "schema": "group-self-description-evidence/v1",
         "status": "computed" if groups else "not_evaluated",
@@ -97,11 +119,13 @@ def _describe_groups(scene: AnalysisSceneInput, *, trends_only: bool) -> dict[st
         },
         "uncertainties": uncertainties,
         "provenance": provenance,
-        "_tolerances": {"geometry": tolerances[0], "topology": tolerances[1]},
+        "parameter_snapshot": relation_parameters.to_json(),
     }
     if input_inventory is not None:
         result["input_inventory"] = input_inventory
-    return _json_ready(result)
+    # The generic projection strips private scene fields. Only publish this
+    # explicit audit record, including when no group pairs could be formed.
+    return {**_json_ready(result), "_tolerances": audit_tolerances}
 
 
 def _legacy_inputs(scene: Mapping[str, object]):
@@ -197,7 +221,6 @@ def _neutral_inputs(scene: NeutralSceneV2):
         )
     input_inventory = _build_authored_group_inventory(scene)
     groups = input_inventory["eligible_groups"]
-    view["_group_analysis_unit"] = scene.context.analysis_length_unit
     return (
         objects,
         groups,
@@ -520,9 +543,11 @@ def _covariance_axis(covariance, basis, tolerance, *, group_members=None):
     return {"angle": angle, "strength": strength, "direction_status": "computed", "basis": basis}
 
 
-def _group_relations(groups, object_by_id, geometries, tolerances, view):
+def _group_relations(groups, object_by_id, geometries, tolerances, view, unit):
     """Emit auditable member-pair observations without selecting a group edge."""
     geometry_by_group = {item["target_id"]: item for item in geometries}
+    metres = METRES_PER_UNIT.get(unit) if isinstance(unit, str) else None
+    area_cutoff = tolerances["overlap_area_tolerance_m2"]
     relations = []
     for first, second in combinations(groups, 2):
         group_a, group_b = first["id"], second["id"]
@@ -531,7 +556,9 @@ def _group_relations(groups, object_by_id, geometries, tolerances, view):
             for member_b in sorted(second["member_refs"]):
                 left = _member_record(geometry_by_group[group_a], member_a)
                 right = _member_record(geometry_by_group[group_b], member_b)
-                observations.append(_member_pair_observation(left, right, object_by_id, tolerances[0]))
+                observations.append(_member_pair_observation(
+                    left, right, object_by_id, tolerances["geometry"], area_cutoff=area_cutoff, metres=metres,
+                ))
         semantic = _semantic_channel(first, second, object_by_id)
         pair_id = f"{group_a}|{group_b}"
         computed = [item for item in observations if item["status"] == "computed"]
@@ -573,9 +600,9 @@ def _group_relations(groups, object_by_id, geometries, tolerances, view):
             "status": status,
             "reason": "shared_member_dependency" if status == "diagnostic_only" else (None if computed else "no_usable_member_pair"),
             "analysis_frame": view.get("_analysis_view", {}).get("analysis_plane", "xy"),
-            "unit": view.get("_group_analysis_unit", view.get("settings", {}).get("analysis_length_unit", "unknown") if isinstance(view.get("settings"), Mapping) else "unknown"),
-            "tolerance": {"geometry": tolerances[0], "topology": tolerances[1]},
-            "source_provenance": {"method": "member_pair_boundary_observation", "tolerance": tolerances[0]},
+            "unit": unit,
+            "tolerance": tolerances,
+            "source_provenance": {"method": "member_pair_boundary_observation", "tolerance": tolerances["geometry"]},
         })
     return relations
 
@@ -591,28 +618,70 @@ def _member_record(group_geometry, member_id):
     return {"member_id": member_id, "status": "invalid", "reason": "unresolved_member_ref"}
 
 
-def _member_pair_observation(left, right, object_by_id, tolerance):
-    """Measure one member pair's raw gap, contact, overlap, and witness."""
-    witness = {"member_a": left["member_id"], "member_b": right["member_id"], "source_refs": []}
-    if left.get("status") and left.get("status") != "computed":
-        return {"member_a": left["member_id"], "member_b": right["member_id"], "status": left["status"], "reason": left.get("reason"), "raw_boundary_gap": None, "normalized_boundary_gap": None, "contact": None, "overlap": None, "overlap_area": None, "witness": witness}
-    if right.get("status") and right.get("status") != "computed":
-        return {"member_a": left["member_id"], "member_b": right["member_id"], "status": right["status"], "reason": right.get("reason"), "raw_boundary_gap": None, "normalized_boundary_gap": None, "contact": None, "overlap": None, "overlap_area": None, "witness": witness}
+def _member_intersection(polygons_a, polygons_b, area_cutoff, metres):
+    """Retain native area and compare positive intersections in square metres."""
+    from shapely import transform
+
+    native_areas = []
+    metric_areas = []
+    scale = area_cutoff
+    for first in polygons_a:
+        for second in polygons_b:
+            intersection = first.intersection(second)
+            area = intersection.area
+            native_areas.append(area)
+            if area and area_cutoff:
+                # Convert vertices before subtracting close coordinates. Scaling
+                # the area alone retains cancellation errors from the input unit.
+                if metres != 1.0:
+                    # Divide by an exact unit count for mm and cm. Multiplying
+                    # by the binary approximation of 0.001 can move an endpoint.
+                    intersection = transform(intersection, lambda coords: coords / (1.0 / metres))
+                    area = intersection.area
+                metric_areas.append(area)
+                x0, y0, x1, y1 = intersection.bounds
+                scale += max(abs(x0), abs(x1)) * (y1 - y0) + max(abs(y0), abs(y1)) * (x1 - x0)
+    total = fsum(native_areas)
+    if area_cutoff == 0:
+        return total, total > 0
+    # Half machine epsilon estimates relative rounding in one coordinate.
+    return total, fsum(metric_areas) - area_cutoff > scale * (float_info.epsilon / 2)
+
+
+def _member_pair_observation(left, right, object_by_id, tolerance, *, area_cutoff, metres):
+    """Measure one pair with native length tolerance and a square-metre cutoff."""
+    members = {"member_a": left["member_id"], "member_b": right["member_id"]}
+    sources = [object_by_id.get(member_id, {}) for member_id in members.values()]
+    witness = {**members, "source_refs": sorted({
+        ref for source in sources for ref in source.get("geometry_refs", source.get("_source_geometry_refs", ()))
+    })}
+    unavailable = {
+        **members, "status": "not_available", "raw_boundary_gap": None,
+        "normalized_boundary_gap": None, "contact": None, "overlap": None,
+        "overlap_area": None, "witness": witness,
+    }
+    for member in (left, right):
+        if member.get("status") and member["status"] != "computed":
+            return {**unavailable, "status": member["status"], "reason": member.get("reason")}
+    if metres is None:
+        # Contact depends on excluding overlap. Neither can be classified
+        # against a physical threshold without a known analysis length unit.
+        return {**unavailable, "reason": "unknown_analysis_length_unit"}
     from shapely.geometry import Polygon
     polygons_a = [Polygon(points, holes) for points, holes in zip(left.get("polygons", ()), left.get("polygon_holes", [()] * len(left.get("polygons", ()))))]
     polygons_b = [Polygon(points, holes) for points, holes in zip(right.get("polygons", ()), right.get("polygon_holes", [()] * len(right.get("polygons", ()))))]
     if not polygons_a or not polygons_b:
-        return {"member_a": left["member_id"], "member_b": right["member_id"], "status": "not_available", "reason": "missing_geometry", "raw_boundary_gap": None, "normalized_boundary_gap": None, "contact": None, "overlap": None, "overlap_area": None, "witness": witness}
+        return {**unavailable, "reason": "missing_geometry"}
     raw_gap = min(first.boundary.distance(second.boundary) for first in polygons_a for second in polygons_b)
-    overlap_area = sum(first.intersection(second).area for first in polygons_a for second in polygons_b)
-    overlap = overlap_area > tolerance
-    if overlap:
+    overlap_area, overlap = _member_intersection(polygons_a, polygons_b, area_cutoff, metres)
+    # Containment has no physical gap even when its positive intersection
+    # falls below the requested classification threshold.
+    if overlap_area > 0.0:
         raw_gap = 0.0
     contact = raw_gap <= tolerance and not overlap
     area_scale = (left["area"] + right["area"]) ** 0.5
     return {
-        "member_a": left["member_id"],
-        "member_b": right["member_id"],
+        **members,
         "status": "computed",
         "reason": None,
         "raw_boundary_gap": raw_gap,
@@ -620,8 +689,8 @@ def _member_pair_observation(left, right, object_by_id, tolerance):
         "normalization": {"method": "sqrt_member_support_area_sum", "denominator": area_scale},
         "contact": contact,
         "overlap": overlap,
-        "overlap_area": overlap_area if overlap else 0.0,
-        "witness": {**witness, "boundary_method": "minimum_exterior_segment_distance", "source_refs": sorted(set(object_by_id.get(left["member_id"], {}).get("geometry_refs", ()) + object_by_id.get(right["member_id"], {}).get("geometry_refs", ())))},
+        "overlap_area": overlap_area,
+        "witness": {**witness, "boundary_method": "minimum_exterior_segment_distance"},
     }
 
 
