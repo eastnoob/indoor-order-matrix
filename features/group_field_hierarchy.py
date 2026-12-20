@@ -14,14 +14,37 @@ from .field_core import (
     EvidenceOutputScale,
     FieldResultEnvelope,
     FieldResultStatus,
+    _json_value,
 )
+from .package_analysis_context import _query_plane
 
 
 RECIPE_ID = "source-axis-circular-arc-lt90-v1"
-OUTPUT_FUNCTION_VERSION = "axis-with-hierarchy-v1"
+OUTPUT_FUNCTION_VERSION = "axis-with-hierarchy-v2"
 OUTPUT_SCHEMA = "group-axis-field-hierarchy-output/v1"
 _DEGREE_90 = Fraction(90)
 _DEGREE_180 = Fraction(180)
+
+
+def _require_common_axis_plane(envelopes: tuple[FieldResultEnvelope, ...]) -> None:
+    """Require comparable source coordinates even when an explicit package context is set."""
+    expected = None
+    for source in envelopes:
+        plane = _json_value(source.query.plane)
+        # Retained Trend v1 has only a name and pose. Keep that exact legacy
+        # registration separate from current planes with explicit identity/revision.
+        if plane is None:
+            # Legacy nonspatial contract fixtures inherit an explicit context
+            # for every source. A partially specified plane set is ambiguous.
+            key = ()
+        elif isinstance(plane, Mapping) and set(plane) == {"name", "origin", "basis"}:
+            key = plane
+        else:
+            current = _query_plane(plane)
+            key = (current.identity, current.revision, current.origin, current.basis)
+        if expected is not None and key != expected:
+            raise ValueError("all source axes must use the same query plane")
+        expected = key
 
 
 def _json(value: Any) -> str:
@@ -83,6 +106,8 @@ def _source_axis(envelope: FieldResultEnvelope) -> dict[str, Any] | None:
         reason = "undefined_axis" if descriptor.get("direction_status") == "undefined" else "degenerate_axis"
     elif descriptor.get("direction_status") == "invalid":
         reason = "invalid_axis"
+    elif descriptor.get("period_degrees") == 90:
+        reason = "orthogonal_frame_only"
     elif isinstance(angle, bool) or not isinstance(angle, (int, float)) or not isfinite(float(angle)):
         reason = "invalid_axis_angle"
     elif isinstance(clarity, bool) or not isinstance(clarity, (int, float)) or not isfinite(float(clarity)) or not 0.0 <= float(clarity) <= 1.0:
@@ -175,6 +200,7 @@ def _profile(rows: Mapping[str, Mapping[str, Any]], expected_ids: tuple[str, ...
         else FieldResultStatus.PARTIAL
     )
     return {
+        "status": status.value,
         "row_ids": list(expected_ids),
         "values": {group_id: rows[group_id]["value"] for group_id in expected_ids},
         "status_counts": {
@@ -197,7 +223,8 @@ def _profile(rows: Mapping[str, Mapping[str, Any]], expected_ids: tuple[str, ...
         "support_mass_bounds": [lower_sum, upper_sum] if expected else None,
         "n_eff": n_eff,
         "missing_count": expected - known_count,
-        "interpretation": "known rows only" if status is FieldResultStatus.PARTIAL else "full declared scope",
+        "interpretation": ("full declared scope" if status is FieldResultStatus.COMPUTED
+                           else "known rows only" if known_count else "no known rows"),
     }, status
 
 
@@ -218,6 +245,7 @@ def build_axis_field_hierarchy(
     envelopes = tuple(source_envelopes)
     if not envelopes:
         raise ValueError("source_envelopes must not be empty")
+    _require_common_axis_plane(envelopes)
     target_ids = [str(envelope.target["identity"]) for envelope in envelopes]
     if len(set(target_ids)) != len(target_ids):
         raise ValueError("source_envelopes cannot contain duplicate group identities")
@@ -312,6 +340,7 @@ def build_axis_field_hierarchy(
     by_anchors = {family["anchors"]: family for family in families.values()}
 
     # Direct parent edges are the immediate contiguous one-class supersets.
+    children = {family_id: [] for family_id in families}
     for family in families.values():
         family["parent_ids"] = []
         anchor_set = set(family["anchors"])
@@ -324,6 +353,9 @@ def build_axis_field_hierarchy(
                 if parent and set(parent["anchors"]) > anchor_set:
                     family["parent_ids"].append(parent["family_id"])
         family["parent_ids"] = sorted(set(family["parent_ids"]))
+        # Invert only the immediate edges, preserving a child with several parents.
+        for parent_id in family["parent_ids"]:
+            children[parent_id].append(family["family_id"])
 
     outputs: list[EvidenceOutputChannel] = []
     event_values = sorted({value for family in families.values() for value in (family["birth"], family["death"])})
@@ -408,7 +440,8 @@ def build_axis_field_hierarchy(
             "generation_complete_over_available_axes": True,
             "events": event_records,
         }
-        family_provenance = {**provenance, "leaf_output_refs": list(leaf_refs), "child_family_refs": list(family["parent_ids"])}
+        family_provenance = {**provenance, "leaf_output_refs": list(leaf_refs),
+                             "child_family_refs": sorted(children[family_id])}
         outputs.append(_output(target, "axis_family_definition", definition, FieldResultStatus.COMPUTED, _scale("Exact circular direction-family lifespan", "degrees"), lineage, source_ids, family_provenance))
         for group_id, row in rows.items():
             cell_target_id = f"{family_id}:group:{group_id}"
@@ -425,9 +458,16 @@ def build_axis_field_hierarchy(
             ))
         full_profile, full_status = _profile(rows, group_ids)
         non_anchor_ids = tuple(group_id for group_id in group_ids if group_id not in family["anchors"])
-        non_profile, non_status = _profile(rows, non_anchor_ids)
-        profile_status = FieldResultStatus.COMPUTED if full_status is FieldResultStatus.COMPUTED and non_status is FieldResultStatus.COMPUTED else FieldResultStatus.PARTIAL if full_status is not FieldResultStatus.NOT_AVAILABLE or non_status is not FieldResultStatus.NOT_AVAILABLE else FieldResultStatus.NOT_AVAILABLE
-        outputs.append(_output(target, "axis_family_profile", {"family_id": family_id, "domains": {"full_scope": full_profile, "non_anchor": non_profile}}, profile_status, _scale("Full and non-anchor family support profiles", "unitless"), lineage, source_ids, family_provenance, "One or more profile domains are incomplete."))
+        non_profile, _ = _profile(rows, non_anchor_ids)
+        # Non-anchor rows are a subset of full scope. An empty subset has no
+        # mean or coverage, but it cannot make a fully known profile partial.
+        outputs.append(_output(
+            target, "axis_family_profile",
+            {"family_id": family_id, "domains": {"full_scope": full_profile, "non_anchor": non_profile}},
+            full_status, _scale("Full and non-anchor family support profiles", "unitless"),
+            lineage, source_ids, family_provenance,
+            "" if full_status is FieldResultStatus.COMPUTED else "One or more profile rows are unavailable.",
+        ))
 
         # Q_F is descriptive only and is computed from known rows with valid target axes.
         q_rows = {group_id: rows[group_id] for group_id in group_ids if rows[group_id]["status"] == "computed" and group_id in admitted_axis_ids}

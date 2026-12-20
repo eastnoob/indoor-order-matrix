@@ -227,8 +227,9 @@ def _run_group_axis_output_ports_intrinsic(
                                 schema="distance-modulated-axis-support/parameters/1"),
         (pure.publication.ref, distance_processed.ref), "distance-modulated-axis-support/1",
         potential.FIELD_OUTPUT_SCHEMA,
+        # An empty anchor set has a scope diagnostic instead of support cells.
         tuple((item.target["identity"], _MODULATION) for item in pure.publication.raw_view.outputs
-              if item.channel == "axis_field_support"))
+              if item.channel in {"axis_field_support", "source_axis_scope_diagnostics"}))
     address = CacheAddress(contract.source_fingerprint, potential.PACKAGE_ID,
                             _MODULATION, "raw", contract.identity)
 

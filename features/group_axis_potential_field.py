@@ -10,7 +10,11 @@ from pathlib import Path
 from math import atan2, cos, degrees, hypot, isfinite, radians, sin
 from typing import Any
 
-from .group_field_hierarchy import build_axis_field_hierarchy
+from .group_field_hierarchy import (
+    OUTPUT_FUNCTION_VERSION as HIERARCHY_OUTPUT_FUNCTION_VERSION,
+    _require_common_axis_plane,
+    build_axis_field_hierarchy,
+)
 
 from .field_core import (
     EvidenceChannelReference,
@@ -54,7 +58,6 @@ PACKAGE_ID = "group-axis-potential"
 OUTPUT_FUNCTION_ID = "aggregate_group_axis_potential"
 OUTPUT_FUNCTION_VERSION = "axis-with-relations-v1"
 HIERARCHY_OUTPUT_FUNCTION_ID = "aggregate_group_axis_potential_with_hierarchy"
-HIERARCHY_OUTPUT_FUNCTION_VERSION = "axis-with-hierarchy-v1"
 AGGREGATE_TARGET = {
     "kind": "furniture_group_axis_potential_summary",
     "id": "all_supplied_authored_groups_diagnostic",
@@ -140,6 +143,31 @@ def project_distance_geometry_registration(compatibility: Mapping[str, Any]) -> 
     return facts
 
 
+def _trend_member_refs(source: FieldResultEnvelope) -> tuple[str, ...]:
+    """Bind accepted originals to the published axis, including retained Trend v1."""
+    record = _overall_record(source)
+    observation = record.observation if record and isinstance(record.observation, Mapping) else {}
+    # Old receipts mirror member_bindings. Current Trend mirrors the audit
+    # field. A conflicting copy cannot authorize a different set of originals.
+    copies = [container[key] for container in (observation, source.provenance)
+              for key in ("member_bindings_audit", "member_bindings") if key in container]
+    if not copies or any(copy != copies[0] for copy in copies[1:]):
+        raise ValueError("missing or conflicting axis member refs")
+    bindings = copies[0]
+    if not isinstance(bindings, (tuple, list)) or not bindings:
+        raise ValueError("axis member refs require the complete Trend binding audit")
+    members = []
+    for item in bindings:
+        member = item.get("original_source_id") if isinstance(item, Mapping) else None
+        if (not isinstance(member, str) or not member.strip() or item.get("status") != "accepted"
+                or item.get("source_object_id", member) != member):
+            raise ValueError("axis member refs require accepted original identities")
+        members.append(member)
+    if len(set(members)) != len(members):
+        raise ValueError("axis member refs cannot contain duplicate originals")
+    return tuple(sorted(members))
+
+
 def _validate_distance_modulation(
     source_envelopes: tuple[FieldResultEnvelope, ...], modulation: DistanceModulationInput,
 ) -> tuple[EvidencePackageChannelReference, ...]:
@@ -151,7 +179,8 @@ def _validate_distance_modulation(
                    and "geometry_registration" in item.provenance for item in raw.outputs)
     facts = (project_distance_geometry_registration(modulation.compatibility)
              if semantic else modulation.compatibility)
-    if tuple(sorted(facts.get("group_ids", ()))) != groups:
+    if (len(set(groups)) != len(groups) or tuple(sorted(facts.get("group_ids", ()))) != groups
+            or any(source.target["id"] != source.target["identity"] for source in source_envelopes)):
         raise ValueError("distance compatibility group scope differs from axis source scope")
     if facts.get("axis_source_sha256") != facts.get("original_source_sha256"):
         raise ValueError("distance compatibility must bind the original axis source")
@@ -169,6 +198,8 @@ def _validate_distance_modulation(
     distance_refs = facts.get("distance_member_refs")
     if not isinstance(axis_refs, Mapping) or not isinstance(distance_refs, Mapping):
         raise ValueError("distance compatibility must bind actual axis and distance member refs")
+    if set(axis_refs) != set(groups) or set(distance_refs) != set(groups):
+        raise ValueError("member refs must cover exactly the current group scope")
     for source in source_envelopes:
         group_id = source.target["id"]
         if source.cache_identity["input_fingerprint"] != facts["axis_source_sha256"]:
@@ -176,10 +207,8 @@ def _validate_distance_modulation(
         axis_plane = _json_value(source.query.plane)
         if axis_plane != facts.get("axis_plane"):
             raise ValueError("axis query plane differs from compatibility binding")
-        bindings = source.provenance.get("member_bindings", ())
-        members = tuple(sorted({str(item.get("original_source_id")) for item in bindings
-                                if isinstance(item, Mapping) and item.get("status") == "accepted"}))
-        if not members or members != tuple(sorted(axis_refs.get(group_id, ()))):
+        members = _trend_member_refs(source)
+        if members != tuple(sorted(axis_refs[group_id])) or members != tuple(sorted(distance_refs[group_id])):
             raise ValueError("axis member refs differ from compatibility binding")
     if len(expected) != len(groups) * (len(groups) - 1) // 2:
         raise ValueError("distance modulation requires one processed reference per unordered group pair")
@@ -193,7 +222,7 @@ def _validate_distance_modulation(
         if raw_channel is None or processed_channel is None:
             raise ValueError("distance modulation reference address is not published")
         group_ids = tuple(raw_channel.observation.get("group_ids", ())) if isinstance(raw_channel.observation, Mapping) else ()
-        if len(group_ids) != 2 or any(group_id not in groups for group_id in group_ids):
+        if len(group_ids) != 2 or group_ids[0] == group_ids[1] or any(group_id not in groups for group_id in group_ids):
             raise ValueError("distance modulation reference lacks two valid group identities")
         if semantic:
             registration = raw_channel.provenance["geometry_registration"]
@@ -263,6 +292,10 @@ def _axis_observation(envelope: FieldResultEnvelope) -> tuple[dict[str, Any] | N
         return None, "undefined_axis" if direction_status == "undefined" else "degenerate_axis"
     if direction_status == "invalid":
         return None, "invalid_axis"
+    # An orthogonal frame cannot select one of its equivalent directions for
+    # the 180-degree resultant or for a source-axis anchor.
+    if descriptor.get("period_degrees") == 90:
+        return None, "orthogonal_frame_only"
     if isinstance(angle, bool) or not isinstance(angle, (int, float)) or not isfinite(float(angle)):
         return None, "invalid_axis_angle"
     # PCA anisotropy is a bounded clarity measure; reject out-of-range input rather than clamping it.
@@ -555,6 +588,7 @@ def _relation_endpoint(envelope: FieldResultEnvelope) -> dict[str, Any]:
         "clarity": descriptor.get("strength"),
         "axis_status": record.status.value if record else "not_available",
         "direction_status": descriptor.get("direction_status"),
+        **({"period_degrees": descriptor["period_degrees"]} if "period_degrees" in descriptor else {}),
         "source_ids": tuple(record.source_ids) if record else tuple(envelope.source_ids),
         "source_cache_identity": dict(envelope.cache_identity),
         "source_channel": "overall_group_axis",
@@ -699,6 +733,7 @@ def build_axis_relation_records(
             angle_endpoints_valid = all(
                 item.get("axis_status") == "computed"
                 and item.get("direction_status") == "computed"
+                and item.get("period_degrees") != 90
                 and _valid_relation_number(item.get("angle"), 0.0, 180.0)
                 for item in (source_a, source_b)
             )
@@ -784,6 +819,8 @@ def aggregate_axis_observations(observations: Iterable[Mapping[str, Any]]) -> di
             reason = "undefined_axis" if direction_status == "undefined" else "degenerate_axis"
         elif direction_status == "invalid":
             reason = "invalid_axis"
+        elif item.get("period_degrees") == 90:
+            reason = "orthogonal_frame_only"
         elif isinstance(angle, bool) or not isinstance(angle, (int, float)) or not isfinite(float(angle)):
             reason = "invalid_axis_angle"
         elif isinstance(clarity, bool) or not isinstance(clarity, (int, float)) or not isfinite(float(clarity)) or not 0.0 <= float(clarity) <= 1.0:
@@ -830,6 +867,7 @@ def aggregate_group_axis_potential_outputs(
     """Aggregate valid overall-group axes with clarity-weighted undirected vectors."""
     if not source_envelopes:
         raise ValueError("source_envelopes must not be empty")
+    _require_common_axis_plane(source_envelopes)
     observations: list[dict[str, Any]] = []
     excluded_details: dict[str, dict[str, Any]] = {}
     for envelope in source_envelopes:
@@ -842,6 +880,7 @@ def aggregate_group_axis_potential_outputs(
                 "reason": reason,
                 "status": record.status.value if record else "not_available",
                 "direction_status": descriptor.get("direction_status"),
+                **({"period_degrees": descriptor["period_degrees"]} if "period_degrees" in descriptor else {}),
                 "angle": descriptor.get("angle"),
                 "clarity": descriptor.get("strength"),
                 "source_ids": tuple(record.source_ids) if record else (),
@@ -970,14 +1009,17 @@ def _distance_modulated_outputs(
         pair_values[tuple(sorted(group_ids))] = (reference, float(processed_channel.observation), processed_channel)
     output: list[EvidenceOutputChannel] = []
     for axis in legacy_outputs:
-        if axis.channel != "axis_field_support" or axis.target["kind"] != FIELD_CELL_KIND:
+        no_anchors = axis.channel == "source_axis_scope_diagnostics"
+        if not no_anchors and (axis.channel != "axis_field_support" or axis.target["kind"] != FIELD_CELL_KIND):
             continue
         observation = axis.observation if isinstance(axis.observation, Mapping) else {}
         anchor = str(observation.get("anchor_group_id", ""))
         target = str(observation.get("target_group_id", ""))
         self_reference = bool(observation.get("self_reference"))
         derived = tuple(axis.derived_from)
-        if self_reference:
+        if self_reference or no_anchors:
+            # Neither a self-cell nor a scope without anchors has a distance
+            # pair to weight. Keep the pure source's address and explanation.
             output.append(EvidenceOutputChannel(
                 target=axis.target, channel="distance_modulated_axis_support", observation=None,
                 status=FieldResultStatus.NOT_AVAILABLE,
@@ -988,7 +1030,7 @@ def _distance_modulated_outputs(
                 ), derived_from=derived, source_ids=axis.source_ids,
                 provenance={**axis.provenance, "method": "distance_modulated_axis_support",
                             "algorithm_version": "distance-modulated-axis-support/1"},
-                explanation="distance_self_not_applicable",
+                explanation=axis.explanation if no_anchors else "distance_self_not_applicable",
             ))
             continue
         pair = pair_values.get(tuple(sorted((anchor, target))))
@@ -1004,7 +1046,7 @@ def _distance_modulated_outputs(
         elif axis.status is not FieldResultStatus.COMPUTED or not isinstance(support, (int, float)):
             status = axis.status
             value = None
-            explanation = "axis support is unavailable"
+            explanation = observation.get("reason") or "axis support is unavailable"
         else:
             status = processed_channel.status
             value = float(support) * proximity if status is FieldResultStatus.COMPUTED else None
@@ -1024,7 +1066,10 @@ def _distance_modulated_outputs(
                         "distance_processing_identity": reference.processing_identity},
             explanation=explanation,
         ))
-    if len(output) != len(context.source_envelopes) ** 2:
+    # Every admitted anchor retains the full target roster. With no anchors
+    # the semantic port publishes a single scope diagnostic, never a zero.
+    anchor_count = sum(_axis_observation(source)[0] is not None for source in context.source_envelopes)
+    if len(output) != (anchor_count * len(context.source_envelopes) or 1):
         raise ValueError("distance modulation must retain one output slot for every axis cell")
     return tuple(output)
 
@@ -1101,6 +1146,7 @@ def build_group_axis_potential_package_contract(
     )
     if not sources or any(not isinstance(source, FieldResultEnvelope) for source in sources):
         raise TypeError("source_envelopes must contain FieldResultEnvelope values")
+    _require_common_axis_plane(sources)
     if parameter_snapshot is None:
         parameter_snapshot = build_group_axis_parameter_snapshot(
             distance_modulation_enabled=distance_modulation is not None,
