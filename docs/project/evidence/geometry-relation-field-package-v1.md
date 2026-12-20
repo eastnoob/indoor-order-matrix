@@ -1,5 +1,10 @@
 # Geometry relation evidence package v1
 
+This page records the original pinned-IFC verification. The
+[current member-pair contract](../evidence-package-semantic-repair-plan-20261220.md#task-3-geometry-relation-overlap-area-parameter-and-cache-identity)
+applies to any eligible scene. It preserves measured intersection areas
+and accepts `overlap_area_tolerance_m2` with a default of 1 mm².
+
 ## Scope
 
 This package is the first evidence package in the group-attribution field. It

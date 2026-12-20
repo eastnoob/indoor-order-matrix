@@ -1,8 +1,9 @@
 # Evidence Package Semantic Repair Plan
 
 Date: 2026-12-20
-Status: implementation and focused acceptance complete; broader production
-acceptance remains bounded as recorded below.
+The earlier repair chain and all three follow-up fixes passed focused
+acceptance in the local JJ workspace. The [verification record](#follow-up-verification)
+describes which checks used real IFC geometry and which relied on fixtures.
 
 This began as an owner implementation plan and is now the record of the
 resulting local repair chain. The owner audit remains historical evidence of
@@ -285,3 +286,122 @@ behavior: the pinned model has no such cases. No full suite, fresh Blender
 capture, or newly authorized all-model replay was run. User-facing, browser,
 SQLite-cache migration and full production performance acceptance remain
 separate work.
+
+## Follow-up implementation: three residual defects (2026-12-20)
+
+The isolated JJ workspace `.worktrees/evidence-semantic-repairs-20261220`
+starts at `99bd0113`. The owner committed the independent Trend change first
+while the capture source regression was under review. Task 3 follows Trend
+because both change `features/group_self_description.py`.
+
+### Task 1: Form + Scale current IFC namespace handoff
+
+`BonsaiConfirmedScopeOwner.prepare_form_scale_namespace()` reads the confirmed
+capture's `identity.external_dependencies.linked_ifc`. It also accepts the
+existing `sha256` and `family_namespace` fields. Every supplied declaration
+must be valid and agree. An absent optional key is allowed. An explicit null,
+a malformed fingerprint or conflicting sources leave the category unavailable.
+
+The public v7 test confirms each synthetic capture before evaluation. With two
+qualified chairs from the matching source the score is 1.0. The identical
+request hits the cache. A changed IFC fingerprint misses and the old category
+facts no longer qualify. Independent review found that null could fall through
+to a valid top-level source. The corrected version passed all 84 checks across
+confirmed scope, capture, v7 identity and cache. JJ `123270415570`.
+
+### Task 2: Trend layout-axis dimensional consistency
+
+The centroid covariance trace has units of squared length. `layout_axis`
+requires `trace > geometry_tolerance ** 2` and a dimensionless relative
+eigenvalue gap `delta / trace > 1e-10`. The whole-group direction and its
+90° hull fallback are independent. The `+layout-axis/2` algorithm revision
+invalidates earlier results and survives repeated handoffs without duplication.
+
+The old code disagreed across units at 0.4 mm centre separation. Ten of the
+18 new cases failed before repair. Independent verification passed 201 tests
+covering metre and millimetre scenes, rotated axes, near-isotropy, coincident
+centres, and consumption by Grid, Axis Potential and Local Trend. JJ `083086509de6`.
+
+### Task 3: Geometry Relation overlap-area parameter and cache identity
+
+`describe_group_relations`, `build_group_geometry_relation_envelopes` and
+`build_group_geometry_relation_envelopes_from_retained_facts` accept the keyword
+`overlap_area_tolerance_m2`. It defaults to `1e-6` m² (1 mm²), a project starting
+value pending calibration. Pass a finite, non-negative number. Boolean and null
+values are invalid. For example, to count every measurable positive area use
+`describe_group_relations(scene, overlap_area_tolerance_m2=0)`.
+
+The decision applies only to member pairs. Group aggregation stays `deferred`.
+`features/_length_units.py` shares the existing Form + Scale conversion factors.
+For a positive threshold, the decision uses square metres. Non-metre scenes
+convert positive intersection vertices to metres before measuring for the
+decision. This avoids magnifying cancellation in narrow translated overlaps.
+An unknown scale leaves the observation unavailable with its reason and source references.
+The measured area is retained even below threshold. Gap and contact retain the
+length tolerance. Contact excludes classified overlaps. Polygon validity rules
+and the Trend-only path are independent of the area threshold.
+
+Overlap requires an area strictly above the threshold at coordinate precision.
+For example, translating a 1 mm² sliver can move its measured area just above
+1 mm². To estimate roundoff, add the cutoff to the sum of the coordinate
+magnitudes times their perpendicular spans across the intersections in metres.
+Multiply that entire sum by half machine epsilon. An excess within this
+estimate counts as equality.
+Zero bypasses the allowance. Tests cover 0.5, 1.0 and 1.5 mm², translated cases,
+a nearby resolvable increase and a single coordinate step at zero threshold.
+Separate metre and millimetre inputs exercise offsets from 0 to 1,000,000 m.
+
+The existing `ParameterSpec` declares `m2`, `exposed=True` and
+`RECOMPUTE_REQUIRED`. The default and an explicit equal value share the same
+calculation identity. Their sources remain visible in `parameter_snapshot`.
+The recipe binds the caller recipe and effective settings. A different threshold
+invalidates the result even when a given pair stays separated. The IFC report
+checks the description and every envelope before writing. Its package contract
+retains the typed snapshot, effective recipe and producer version. The legacy
+cache profile updates only the current parameter module's byte fingerprint.
+JJ `299a6f86f83d`.
+
+### Follow-up verification
+
+The independent Geometry Relation review passed 155 tests in six modules
+with the pinned IFC reserved for separate execution. The cross-package
+review also checked 36 calls using nine geometries in metres and millimetres
+with default and zero thresholds. All the known translated counterexamples
+gave matching classifications across units.
+
+The 17-module Pixi run passed 612 tests. It excluded the pinned IFC test for
+separate execution. The focused runs above overlap this set. No live Blender
+capture or full repository suite was run. The capture tests establish how
+qualified facts are consumed, leaving their availability on new authoring
+models unverified.
+
+The initial area implementation passed the separate six-module run including
+the pinned IFC (142 tests in 1,038.36 s). The report is in the isolated
+workspace at `outputs/design/group_geometry_relation_field_ifc/run_20261220T161208Z_318d52/`.
+It covers 37 groups, 95 members and 666 group pairs. The final revision
+reused the saved polygons and holes, support areas and source manifest.
+Replaying all 4,386 member pairs matched the report exactly across all
+13,158 channel records, including gaps, classifications, areas and witnesses.
+This replay did not reload the IFC.
+
+Comparing that report with `run_20261220T134721Z_656024` from the main
+workspace confirmed identical IFC and plan geometry hashes. All gaps, source
+references and classifications agreed. Both runs found 16 contacts and zero
+overlaps at the default settings. Five of those contacts had measured
+intersection areas from 0.001435 to 0.302305 mm². The previous report recorded
+zero in those five area fields. Passing `overlap_area_tolerance_m2=0` to
+`describe_group_relations` on each of the five retained pairs classified all
+five as overlaps and preserved their measured areas. The revised recipe
+changed all 666 cache identities. The new report reads back as `fresh`.
+The pinned model has no intersections above the default threshold, shared
+members or invalid geometry. Synthetic cases cover these boundaries.
+
+Local logs, file hashes and task diffs are under
+`.superpowers/sdd/evidence-package-semantic-repair-plan-20261220/` in the
+isolated workspace. The Pixi runner used a package-compatible junction
+`order_analyzer_semantic_test_alias` pointing to that workspace and the
+existing vendored OCTA directory on `PYTHONPATH`. The first line of each log
+contains its full command. `final-cross-c.log` records the joint regression.
+`task3-independent.log` records the IFC run. `task3c-independent-replay.json`,
+`compare_pinned_reports.json` and `zero_threshold_replay.json` record the
+final replay, the comparison with the earlier report and the five-pair check.

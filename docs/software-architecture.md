@@ -1,5 +1,11 @@
 # 软件架构
 
+**证据包复核补充。** [修复计划中的三项跟进](project/evidence-package-semantic-repair-plan-20261220.md#follow-up-implementation-three-residual-defects-2026-12-20)约定以下接口。
+
+- `BonsaiConfirmedScopeOwner.prepare_form_scale_namespace()` 在已确认的采集快照中读取 `identity.external_dependencies.linked_ifc`，同时核对已有顶层来源。冲突或无合格来源时，Form + Scale 保留类别证据缺失。
+- `group_self_description` 对成员中心的排列轴用长度容差的平方判断退化，用无量纲各向异性判断方向。`group_trend_alignment_field` 负责区分算法版本。
+- Geometry Relation 的 `overlap_area_tolerance_m2` 由公共入口传入，默认 `1e-6` m²。原有参数机制保存数值、单位和来源。有效值进入成员审计、结果缓存身份和报告合同。正阈值下，相交部分的坐标统一换算到米再作面积判断，审计保留原单位实测面积。显式传零可识别任意可测的正面积。间隙和接触仍使用长度容差。
+
 **2026-12-20 证据包复核状态。**[语义修复与验收记录](project/evidence-package-semantic-repair-plan-20261220.md)是本地实现依据：Geometry Relation 仍审计成员对；Trend 是整组方向权威，Grid 复用其方向；等轴框架不被误认为单一主轴；Isovist 只在本次 evaluate 的 Free Space 上游格身份、定位、状态和值均匹配时发布视域读数。保存读回将原计算状态和当前可读性分开。轴势、层级和 Local Trend保留混平面、身份或方向排除原因。`adapters/blender_analysis_result_wire.py` 的普通验证和列表只接受 `/3`；真实 `/2` Free Space 结果仅能经显式历史读回打开，并始终保持 `historical`，不能借当前观察升级。
 
 `group_self_description.describe_group_trends` 只产生组几何和 Trend 所需描述，不构造成对成员审计；Trend 在进程中只保留最新一个不可变几何描述，并用完整 Neutral Scene 内容做命中键，换场景会重新算。趋势描述中的方向和算法版本参与来源输出身份。`FreeSpaceField` 用 Shapely `STRtree` 筛选可能与目标格相交的物理几何，但继续调用原精确中心覆盖或面积相交判据；索引不更改占用语义。
