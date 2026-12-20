@@ -20,6 +20,7 @@ from .field_core import (
     EvidencePackage,
     EvidencePackageChannelReference,
     EvidencePackageDependency,
+    EvidencePackageInput,
     EvidencePackageOutput,
     FieldQuery,
     FieldResultEnvelope,
@@ -31,6 +32,7 @@ from .field_core import (
 from .free_space_evidence_package import (
     OUTPUT_CHANNEL as FREE_SPACE_OUTPUT_CHANNEL, PACKAGE_ID as FREE_SPACE_PACKAGE,
     SOURCE_CHANNEL as FREE_SPACE_SOURCE_CHANNEL,
+    _STATUS as FREE_SPACE_STATUSES,
 )
 from .package_analysis_context import resolve_package_analysis_context
 from .isovist_field import calculate_isovist_field
@@ -509,8 +511,62 @@ def _result_status(value: Mapping[str, Any], conditions: tuple[str, ...]) -> tup
     return FieldResultStatus.COMPUTED, ""
 
 
-def _output_records(source_envelopes: tuple[FieldResultEnvelope, ...]):
-    """Publish one relation-derived channel per free cell and authored group."""
+def _dependency_failure(context: EvidencePackageInput, raw: Mapping[str, Any]) -> tuple[str, str] | None:
+    """Check the current Free Space publication against the retained observer domain."""
+    summary = raw["upstream_dependency"]
+    resolved = context.resolved_dependencies
+    if summary.get("state") == "not_declared" and not resolved:
+        return None
+    # Every target shares the same denominator. A single changed or unverifiable
+    # input invalidates the whole set, including cells that used to be occupied.
+    if any(item.package_freshness == "stale" for item in resolved):
+        return "stale", "current publication marked stale"
+    if any(item.channel is None for item in resolved):
+        return "unavailable", "current publication cannot be verified"
+    if summary.get("state") != "bound" or not resolved:
+        return "unavailable", "missing Free Space binding"
+    if summary.get("package_freshness") != "fresh":
+        state = "stale" if summary.get("package_freshness") == "stale" else "unavailable"
+        return state, "retained publication was not fresh"
+
+    cells = {cell["target_id"]: cell for cell in raw["input"]["cells"]}
+    references = {ref["target_identity"]: ref for ref in summary["channels"]}
+    if len(resolved) < len(cells) or references.keys() != cells.keys():
+        return "unavailable", "incomplete Free Space cell set"
+    for item in resolved:
+        ref = item.ref
+        if (ref.package_id != FREE_SPACE_PACKAGE or ref.output_identity != summary["output_identity"]
+                or ref.channel != FREE_SPACE_OUTPUT_CHANNEL or ref.port != "raw"
+                or references.get(ref.target_identity) != _json_value(ref)):
+            return "stale", "Free Space publication or cell address differs"
+        # Computation identities omit readings. Check the actual current Boolean,
+        # raw state and source locator even when the reference is unchanged.
+        cell = cells[ref.target_identity]
+        observation = item.channel.observation
+        locator = observation.get("cell_locator") if isinstance(observation, Mapping) else None
+        if (not isinstance(locator, Mapping) or "result_ref" not in locator
+                or "raw_status" not in observation or "value" not in observation):
+            return "unavailable", f"missing Free Space evidence for {ref.target_identity}"
+        # Neutral sources can use the target identity alone. A lattice address,
+        # when supplied, uses the full grid even if the domain clips out cells.
+        address = {"row": cell["row"], "column": cell["column"],
+                   "cell_index": cell["row"] * raw["input"]["sampling"]["n_cols"] + cell["column"]}
+        if address.keys() & locator.keys():
+            if not address.keys() <= locator.keys():
+                return "unavailable", f"incomplete grid address for {ref.target_identity}"
+            if any(type(locator[key]) is not int or locator[key] != value for key, value in address.items()):
+                return "stale", f"grid address differs for {ref.target_identity}"
+        if (locator["result_ref"] != raw["input"]["result_ref"]
+                or observation["raw_status"] != cell["raw_status"]
+                or observation["value"] is not cell["value"]
+                or item.effective_status != FREE_SPACE_STATUSES.get(cell["raw_status"])):
+            return "stale", f"Free Space cell differs for {ref.target_identity}"
+    return None
+
+
+def _output_records(context: EvidencePackageInput):
+    """Publish each cell and group only after checking this evaluation's dependencies."""
+    source_envelopes = context.source_envelopes
     if len(source_envelopes) != 1 or source_envelopes[0].channel_set != (SOURCE_CHANNEL,):
         raise ValueError("isovist package requires exactly one sight-relations source envelope")
     envelope = source_envelopes[0]
@@ -521,25 +577,19 @@ def _output_records(source_envelopes: tuple[FieldResultEnvelope, ...]):
     conditions = tuple(raw["input"]["conditions"])
     lineage = (EvidenceChannelReference.from_envelope(envelope, SOURCE_CHANNEL),)
     source_ids = envelope.source_ids
-    upstream_freshness = raw["upstream_dependency"].get("package_freshness")
-    if upstream_freshness in {"stale", "unavailable"}:
-        explanation = "The declared free-space package dependency is not fresh; retained relations are audit-only."
-        for item in input_cells:
-            target = _output_target("free_space_cell", item["target_id"])
+    failure = _dependency_failure(context, raw)
+    if failure:
+        freshness, reason = failure
+        explanation = f"The free-space dependency is {freshness} ({reason}). Retained relations are audit-only."
+        targets = [("free_space_cell", item["target_id"], item["source_ids"]) for item in input_cells]
+        targets.extend(("furniture_group", group_id, source_ids) for group_id in raw["input"]["group_ids"])
+        for kind, target_id, sources in targets:
             yield EvidenceOutputChannel(
-                target=target, channel=OUTPUT_CHANNEL, observation=None,
+                target=_output_target(kind, target_id), channel=OUTPUT_CHANNEL, observation=None,
                 status=FieldResultStatus.NOT_AVAILABLE, scale=_SCALE, derived_from=lineage,
-                source_ids=tuple(item["source_ids"]),
+                source_ids=sources,
                 provenance={"algorithm_version": ALGORITHM_VERSION, "schema_version": SCHEMA_VERSION,
-                            "relation_target": item["target_id"]}, explanation=explanation)
-        for group_id in raw["input"]["group_ids"]:
-            target = _output_target("furniture_group", group_id)
-            yield EvidenceOutputChannel(
-                target=target, channel=OUTPUT_CHANNEL, observation=None,
-                status=FieldResultStatus.NOT_AVAILABLE, scale=_SCALE, derived_from=lineage,
-                source_ids=source_ids,
-                provenance={"algorithm_version": ALGORITHM_VERSION, "schema_version": SCHEMA_VERSION,
-                            "relation_target": group_id}, explanation=explanation)
+                            "relation_target": target_id, "upstream_freshness": freshness}, explanation=explanation)
         return
 
     by_id = {item["target_id"]: item for item in input_cells}
@@ -657,7 +707,8 @@ def build_isovist_evidence_package() -> EvidencePackage:
         PACKAGE_ID,
         OUTPUT_FUNCTION_ID,
         OUTPUT_FUNCTION_VERSION,
-        _output_records,
+        output_function=None,
+        context_output_function=_output_records,
         supports_multiple_planes=False,
     )
 

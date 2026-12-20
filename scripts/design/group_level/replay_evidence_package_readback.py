@@ -100,6 +100,8 @@ def consume_saved_evidence_package(
     Processed bytes require their own external SHA-256 and an independently
     supplied current processing identity. Missing or changed recipes redact only
     processed observations; their identity is never inferred from saved metadata.
+    For redacted channels, ``status`` describes current availability while
+    ``provenance.saved_readback`` retains the original status and explanation.
     """
     source = load_saved_evidence_package(path, expected_sha256=expected_sha256)
     # Call context is required even when this faithful channel reader never uses its plane.
@@ -174,7 +176,9 @@ def consume_saved_evidence_package(
     freshness = evaluate_evidence_package_freshness(
         cached_contract=cached_contract, current_contract=current_contract,
     )
-    if current_source_envelopes is None:
+    # A proven mismatch stays stale even if the caller cannot supply comparable
+    # sources for the changed scope. Matching contracts alone cannot prove reuse.
+    if current_source_envelopes is None and freshness["freshness"] != "stale":
         freshness["freshness"] = "unavailable"
         freshness["reasons"].append({"code": "current_source_context_missing"})
     reasons = ", ".join(reason["code"] for reason in freshness["reasons"])
@@ -202,7 +206,13 @@ def consume_saved_evidence_package(
             scale=resolved.audit_channel.scale,
             derived_from=(resolved.ref,),
             source_ids=resolved.audit_channel.source_ids,
-            provenance=resolved.audit_channel.provenance,
+            provenance=(resolved.audit_channel.provenance if resolved.channel is not None else {
+                **resolved.audit_channel.provenance,
+                "saved_readback": {
+                    "source_status": resolved.channel_status.value,
+                    "source_explanation": resolved.audit_channel.explanation,
+                },
+            }),
             explanation=(resolved.audit_channel.explanation if resolved.channel is not None
                          else f"{resolved.explanation}; contract comparison: {reasons}"
                          + (f"; {recipe_reason}" if resolved.ref.port == "processed" and recipe_reason else "")),

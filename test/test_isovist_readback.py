@@ -177,6 +177,45 @@ def test_center_outside_cell_does_not_break_saved_readback_denominator(tmp_path)
     assert outside.status is FieldResultStatus.NOT_EVALUATED
     assert outside.observation["eligibility"]["raw_status"] == "outside"
     assert bundle[0].unknown_area_m2 == 0
+    assert all(item.observation["A"] == 9 for item in replay.outputs)
+
+
+@pytest.mark.parametrize("state", ["occupied", "outside", "unknown"])
+def test_saved_cell_without_observer_support_preserves_eligibility(tmp_path, state):
+    """An excluded or unresolved sample has an auditable state and no visibility score."""
+    if state == "outside":
+        bundle = _outside_center_bundle()
+        target = "edge"
+    else:
+        inputs, scene, upstream = _bundle(occupied=True)
+        if state == "unknown":
+            first, second = inputs.cells
+            first = replace(first, raw_status="unknown", value=None, explanation="occupancy unresolved")
+            inputs = replace(inputs, cells=(first, second))
+            upstream = _upstream_free_space_output(inputs)
+        bundle = inputs, scene, upstream
+        target = "shared"
+    run = _run(bundle)
+    path = tmp_path / "raw.json"
+    digest = save_isovist_output(path, run)
+    args = dict(cached_contract=run.contract, current=_run(bundle), cell_id=target)
+    item, = read_saved_isovist(path, expected_sha256=digest, **args).outputs
+    expected_status = FieldResultStatus.AMBIGUOUS if state == "unknown" else FieldResultStatus.NOT_EVALUATED
+    assert item.status is expected_status
+    assert item.observation["eligibility"]["value"] is (None if state == "unknown" else False)
+    assert item.observation["eligibility"]["raw_status"] == ("established" if state == "occupied" else state)
+    assert item.observation["value"] is None and item.observation["reason"]
+    assert not set(item.observation).intersection({"A", "V", "U", "lower", "upper", "pieces"})
+    assert not any(piece.target_id == target for piece in bundle[0].pieces)
+
+    # A resealed file cannot turn a zero observer weight into a zero visibility score.
+    original = next(row for row in run.raw_output.outputs if row.target == item.target)
+    for changed in ({"value": 0.0}, {"eligibility": None}):
+        forged = replace(original, observation={**original.observation, **changed})
+        rows = tuple(forged if row is original else row for row in run.raw_output.outputs)
+        digest = save_isovist_output(path, replace(run, raw_output=replace(run.raw_output, outputs=rows)))
+        with pytest.raises(ValueError, match="differs|inconsistent"):
+            read_saved_isovist(path, expected_sha256=digest, **args)
 
 
 def test_warm_lookup_rechecks_exact_upstream_observations_and_plane(tmp_path):
@@ -246,6 +285,7 @@ def test_saved_readback_binds_external_sha_current_sources_and_exact_targets(tmp
         assert observed["lower"] == observed["upper"] == observed["value"] == 0.25
 
     stale = read_saved_isovist(path, expected_sha256=digest, **{**args, "current": _run(bundle)})
+    assert stale.dependencies[0].package_freshness == "stale"
     assert all(item.status is FieldResultStatus.NOT_AVAILABLE and item.observation is None
                for item in stale.outputs)
     with pytest.raises(ValueError, match="SHA-256"):

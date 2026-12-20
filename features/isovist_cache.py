@@ -12,6 +12,7 @@ from . import evidence_package_storage as storage
 from . import isovist_evidence_package as publisher
 from .field_core import (
     EvidencePackageOutput,
+    FieldResultStatus,
     build_evidence_package_contract,
     evaluate_evidence_package_freshness,
     fingerprint_evidence_dependency,
@@ -143,6 +144,20 @@ def _verify_reading(relations, item):
         # A disconnected cell contributes in proportion to each target fragment's
         # area, independently of the area of the observer looking at it.
         targets = [(i, p["area_m2"]) for i, p in enumerate(pieces) if p["target_id"] == key]
+        cell, = (cell for cell in cells if cell["target_id"] == key)
+        if cell["value"] is not True:
+            # No observer piece is expected for these cells. A false eligibility
+            # denotes zero observer weight, never a measured visibility of zero.
+            excluded = cell["value"] is False or cell["raw_status"] == "outside"
+            status = FieldResultStatus.NOT_EVALUATED if excluded else FieldResultStatus.AMBIGUOUS
+            observation = item.observation
+            eligibility = observation.get("eligibility") if isinstance(observation, Mapping) else None
+            if (targets or item.status is not status or not isinstance(eligibility, Mapping)
+                    or "value" not in observation or observation["value"] is not None or not observation.get("reason")
+                    or eligibility.get("raw_status") != cell["raw_status"] or "value" not in eligibility
+                    or eligibility["value"] is not (False if excluded else None)):
+                raise ValueError("saved isovist cell is inconsistent with its observer eligibility")
+            return
         if not targets:
             raise ValueError("readback requires a free cell with observer support")
     target_area = fsum(area for _, area in targets)

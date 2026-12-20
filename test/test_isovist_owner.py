@@ -150,6 +150,11 @@ def test_public_entry_revalidates_and_replays_both_current_targets(
     replay = read_saved_isovist(path, expected_sha256=digest, cached_contract=cold.contract,
         current=warm, cell_id=cold.inputs.pieces[0].target_id, group_id=cold.inputs.group_ids[0])
     assert {item.target["kind"] for item in replay.outputs} == {"furniture_group", "free_space_cell"}
+    occupied, = (cell for cell in cold.inputs.cells if cell.value is False)
+    excluded, = read_saved_isovist(path, expected_sha256=digest, cached_contract=cold.contract,
+        current=warm, cell_id=occupied.target_id).outputs
+    assert excluded.status.value == "not_evaluated"
+    assert excluded.observation["eligibility"]["value"] is False and excluded.observation["value"] is None
     current[0].isovist.model.by_type("IfcFurniture")[0].Name = "edited"
     with pytest.raises(ValueError, match="native IFC"):
         run_isovist_package(**options)

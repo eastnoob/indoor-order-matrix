@@ -94,12 +94,18 @@ def test_saved_bytes_become_typed_selected_outputs_in_another_package(tmp_path):
 ])
 def test_noncurrent_contracts_keep_audit_but_expose_no_observation(tmp_path, changes, unavailable, reason):
     """A saved computed status cannot override independently established freshness."""
-    result, original, _, _ = _consume(tmp_path, current_changes=changes, unavailable=unavailable)
-    output = result.outputs[0]
-    assert output.observation is None
-    assert output.status is FieldResultStatus.NOT_AVAILABLE
-    assert reason in output.explanation
-    assert output.provenance == original.outputs[0].provenance
+    result, original, _, _ = _consume(
+        tmp_path, current_changes=changes, unavailable=unavailable,
+        statuses=(FieldResultStatus.COMPUTED, FieldResultStatus.PARTIAL))
+    saved = serialize_evidence_package_output(result)
+    for output, source, row in zip(result.outputs, original.outputs, saved["outputs"], strict=True):
+        assert output.observation is None
+        assert output.status is FieldResultStatus.NOT_AVAILABLE
+        assert reason in output.explanation
+        assert row["provenance"] == {
+            **source.provenance,
+            "saved_readback": {"source_status": source.status.value, "source_explanation": source.explanation},
+        }
     assert result.source_envelopes == original.source_envelopes
 
 

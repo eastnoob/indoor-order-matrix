@@ -28,6 +28,7 @@ from ..features.free_space_evidence_package import (
 from ..features.isovist_evidence_package import (
     OUTPUT_CHANNEL,
     SOURCE_CHANNEL,
+    build_isovist_evidence_package,
     evaluate_isovist_evidence_package,
 )
 from ..features.isovist_inputs import IsovistCell, build_isovist_inputs
@@ -93,9 +94,12 @@ def _upstream_free_space_output(inputs):
         observation={
             "value": cell.value,
             "raw_status": cell.raw_status,
-            "cell_locator": {"result_ref": result_ref},
+            "cell_locator": {"result_ref": result_ref, "row": cell.row, "column": cell.column,
+                             "cell_index": cell.row * inputs.sampling.n_cols + cell.column},
         },
-        status=FieldResultStatus.COMPUTED,
+        status={"outside": FieldResultStatus.OUTSIDE, "unknown": FieldResultStatus.PARTIAL,
+                "conditional": FieldResultStatus.PARTIAL}.get(cell.raw_status, FieldResultStatus.COMPUTED),
+        explanation=cell.explanation or ("" if cell.raw_status == "established" else cell.raw_status),
         scale=scale,
         derived_from=(reference,),
     ) for cell in inputs.cells)
@@ -240,6 +244,67 @@ def test_package_binds_optional_upstream_free_space_without_inventing_dependency
         evaluate_isovist_evidence_package(
             mismatched, scene, Visibility(scene), free_space_output=upstream,
         )
+
+
+@pytest.mark.parametrize("change,expected", [
+    ("unchanged", "fresh"), ("stale", "stale"), ("unavailable", "unavailable"),
+    ("absent", "unavailable"), ("missing_cell", "unavailable"),
+    ("publication", "stale"), ("value", "stale"), ("locator", "stale"),
+    ("cell_index", "stale"), ("incomplete_locator", "unavailable"),
+    ("status", "stale"), ("missing_observation", "unavailable"),
+])
+def test_template_checks_current_dependency_for_all_targets(change, expected):
+    """A retained fresh relation cannot certify a later publication or missing cell."""
+    inputs = _inputs((IsovistCell("a", 0, 0, True, "established", 1),
+                      IsovistCell("b", 0, 1, False, "established", 1)),
+                     group_ids=("g",), result_ref={"result_id": "free"})
+    scene = IsovistScene((), {"g": ()}, source_scope_identity=inputs.source_scope_identity,
+                         world_frame_identity=inputs.world_frame_identity)
+    upstream = _upstream_free_space_output(inputs)
+    retained = evaluate_isovist_evidence_package(inputs, scene, Visibility(scene), free_space_output=upstream)
+    declared, = retained.dependencies
+    current = replace(declared, source_output=upstream)
+    if change in {"stale", "unavailable"}:
+        current = replace(declared, package_freshness=change,
+                          source_output=upstream if change == "stale" else None)
+    elif change == "missing_cell":
+        current = replace(current, channels=current.channels[:1])
+    elif change == "publication":
+        different = replace(upstream, output_function_version="replacement")
+        identity = different.output_identity
+        current = replace(declared, source_output=different, output_identity=identity,
+                          channels=tuple(replace(ref, output_identity=identity) for ref in declared.channels))
+    elif change in {"value", "locator", "cell_index", "incomplete_locator", "status", "missing_observation"}:
+        # A computation identity excludes readings. Even changing only the occupied
+        # cell affects the domain used for every other target's denominator.
+        free, occupied = upstream.outputs
+        data = occupied.observation
+        if change == "value":
+            occupied = replace(occupied, observation={**data, "value": True})
+        elif change in {"locator", "cell_index", "incomplete_locator"}:
+            locator = dict(data["cell_locator"])
+            if change == "incomplete_locator":
+                locator.pop("column")
+            else:
+                locator["row" if change == "locator" else "cell_index"] = 2
+            occupied = replace(occupied, observation={**data, "cell_locator": locator})
+        elif change == "status":
+            occupied = replace(occupied, status=FieldResultStatus.INVALID, explanation="invalid cell")
+        else:
+            occupied = replace(occupied, observation=None)
+        current = replace(current, source_output=replace(upstream, outputs=(free, occupied)))
+    replay = build_isovist_evidence_package().evaluate(
+        retained.source_envelopes, dependencies=() if change == "absent" else (current,))
+    if expected == "fresh":
+        assert replay == retained
+        assert any(item.status is FieldResultStatus.COMPUTED for item in replay.outputs)
+    else:
+        assert len(replay.outputs) == 3
+        for item in replay.outputs:
+            assert item.status is FieldResultStatus.NOT_AVAILABLE
+            assert item.observation is None
+            assert expected in item.explanation
+            assert item.provenance["upstream_freshness"] == expected
 
 
 def test_clear_miss_needs_an_explicit_coverage_declaration():
