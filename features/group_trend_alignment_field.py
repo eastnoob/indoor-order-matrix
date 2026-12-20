@@ -18,6 +18,7 @@ _CHANNELS = {
     "overall_group_axis": "Area-weighted total-geometry axis descriptor.",
     "layout_axis": "Between-member centroid layout-axis descriptor.",
 }
+_FRAME_VERSION = "+whole-group-frame/1"
 
 # These descriptors remain in the lower-level description for provenance and
 # future recovery, but they are intentionally silent at the evidence-package
@@ -69,6 +70,8 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
         raise TypeError("query must be a FieldQuery")
     if query.plane != scene.context.analysis_plane:
         raise ValueError("query plane must equal the scene analysis plane")
+    if query.domain_id is not None or query.height_band is not None:
+        raise ValueError("Trend Alignment does not support domain or height-band filters")
 
     description = describe_group_relations(scene)
     if description.get("status") != "computed":
@@ -107,6 +110,12 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
                     explanation=explanation + " Geometric descriptor only; not a potential or strength score.",
                 )
             )
+        # A caller may use the same version label for both legacy and repaired
+        # results. Only the new equal-axis branch requires a distinct recipe.
+        version = algorithm_version
+        if (descriptors.get("overall_group_axis", {}).get("period_degrees") == 90
+                and isinstance(version, str) and version.strip() and not version.endswith(_FRAME_VERSION)):
+            version += _FRAME_VERSION
         identity = build_field_result_cache_identity(
             target=target,
             query=query,
@@ -114,11 +123,11 @@ def build_group_trend_alignment_envelopes_from_retained_facts(
             input_fingerprint=input_fingerprint,
             source_fingerprint=source_fingerprint,
             recipe_fingerprint=recipe_fingerprint,
-            algorithm_version=algorithm_version,
+            algorithm_version=version,
             schema_version=schema_version,
         )
         provenance = {
-            "algorithm_version": algorithm_version,
+            "algorithm_version": version,
             "schema_version": schema_version,
             "source_fingerprint": source_fingerprint,
             "method": "group_self_description_trend_descriptors",

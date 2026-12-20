@@ -255,8 +255,8 @@ def test_c_rotates_with_geometry_and_ignores_triangle_density():
     assert dense_axis["strength"] == pytest.approx(baseline["strength"])
 
 
-def test_isotropic_c_and_d_directions_are_undefined():
-    """Zero anisotropy and one-member placement do not fabricate angles."""
+def test_coincident_squares_have_a_frame_but_no_layout_axis():
+    """Identical square substitutes describe one frame despite coincident centroids."""
     scene = _typed_scene(add_right_to_left_group=True)
     # Identical square substitutes make total covariance isotropic around the center.
     square_meshes = tuple(
@@ -265,9 +265,10 @@ def test_isotropic_c_and_d_directions_are_undefined():
         for mesh in scene.geometries
     )
     descriptors = _geometry(replace(scene, geometries=square_meshes))["trend_descriptors"]
-    assert descriptors["overall_group_axis"]["angle"] is None
-    assert descriptors["overall_group_axis"]["strength"] is None
-    assert descriptors["overall_group_axis"]["direction_status"] == "undefined"
+    assert descriptors["overall_group_axis"]["angle"] == pytest.approx(0.)
+    assert descriptors["overall_group_axis"]["strength"] == 0.
+    assert descriptors["overall_group_axis"]["period_degrees"] == 90
+    assert descriptors["overall_group_axis"]["direction_status"] == "computed"
     assert descriptors["layout_axis"]["angle"] is None
     assert descriptors["layout_axis"]["direction_status"] == "undefined"
 

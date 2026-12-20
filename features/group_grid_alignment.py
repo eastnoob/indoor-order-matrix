@@ -270,7 +270,7 @@ def _source_edges(local_axes: list) -> dict:
 
 
 def _group_axis(sources: tuple, plane: AnalysisPlane) -> dict:
-    """Reuse one whole-group PCA pair and rotate it only between parallel plane bases."""
+    """Transform the supplied Trend direction only between parallel plane bases."""
     if len(sources) != 1:
         return _reading("ambiguous" if sources else "not_available", "one_original_group_axis_source_is_required")
     source = sources[0]
@@ -299,7 +299,16 @@ def _group_axis(sources: tuple, plane: AnalysisPlane) -> dict:
     theta = math.radians(descriptor["angle"])
     world = tuple(math.cos(theta) * basis[0][i] + math.sin(theta) * basis[1][i] for i in range(3))
     x, y = (sum(world[i] * direction[i] for i in range(3)) for direction in plane.basis[:2])
-    angle = math.degrees(math.atan2(y, x)) % 180
+    # The fallback is an unordered orthogonal frame. Transform its representative
+    # modulo 90 so turning the source basis cannot promote either side to a long axis.
+    period = descriptor.get("period_degrees", 180)
+    if period not in (90, 180):
+        return _reading("not_available", "unsupported_original_group_direction_period", **retained)
+    angle = math.degrees(math.atan2(y, x)) % period
+    if period == 90:
+        return _reading("computed", main_angle_degrees=angle, companion_angle_degrees=angle + 90,
+                        period_degrees=90, clarity=descriptor["strength"],
+                        companion_rule="orthogonal partner of the supplied Trend frame", **retained)
     return _reading("computed", main_angle_degrees=angle, companion_angle_degrees=(angle + 90) % 180,
                     clarity=descriptor["strength"], companion_rule="(main+90) mod 180; same PCA pair",
                     **retained)

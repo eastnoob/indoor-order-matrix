@@ -1,0 +1,101 @@
+"""Check whole-group Trend directions and query scope on real typed Analysis inputs."""
+
+from dataclasses import replace
+from math import cos, radians, sin
+
+import pytest
+
+from ..features import group_trend_alignment_field as trend
+from ..features.field_core import FieldQuery, FieldResultStatus
+from .test_group_local_trend_evidence_package import _FixtureOwner, _api
+from .test_trend_core_checkpoint_1a import _typed_scene
+
+
+def _options(scene, **filters):
+    """Build ordinary full-group metadata or one explicit unsupported request."""
+    return dict(query=FieldQuery(frame="world", plane=scene.context.analysis_plane, **filters),
+                input_fingerprint="fixture", source_fingerprint="fixture", recipe_fingerprint="fixture",
+                algorithm_version="fixture/1", schema_version="fixture/1")
+
+
+@pytest.mark.parametrize("filters", [{"domain_id": "nonexistent"}, {"height_band": (100., 101.)}])
+@pytest.mark.parametrize("current", [True, False])
+def test_unsupported_scope_cannot_return_unrestricted_trend(filters, current):
+    """Both entries reject crops even when the original groups have valid axes."""
+    owner = _FixtureOwner(_api())
+    with pytest.raises(ValueError, match="domain|height"):
+        if current:
+            trend.build_group_trend_alignment_envelopes(current_owner=owner, **_options(owner.scene, **filters))
+        else:
+            trend.build_group_trend_alignment_envelopes_from_retained_facts(
+                owner.scene, **_options(owner.scene, **filters))
+
+
+def _regular_projection(sides, turn, radius, center=(30., 50.)):
+    """Triangulate a regular polygon with its first edge aligned to the requested frame."""
+    scene = _typed_scene()
+    angles = (radians(turn - 90. + (2 * i - 1) * 180. / sides) for i in range(sides))
+    vertices = tuple((center[0] + radius * cos(a), center[1] + radius * sin(a), 0.) for a in angles)
+    triangles = tuple((0, i, i + 1) for i in range(1, sides - 1))
+    return replace(scene, geometries=tuple(
+        replace(mesh, vertices=vertices, triangle_indices=triangles, normals=((0., 0., 1.),) * sides)
+        if mesh.id == "analysis-left-mesh" else mesh for mesh in scene.geometries))
+
+
+def _descriptors(scene):
+    """Resolve the first group through the same typed envelope as downstream consumers."""
+    source, *_ = trend.build_group_trend_alignment_envelopes_from_retained_facts(scene, **_options(scene))
+    assert source.raw_status is FieldResultStatus.COMPUTED
+    return {row.channel: row.observation["descriptor"] for row in source.value["channels"]}
+
+
+@pytest.mark.parametrize("turn", [0., 45., 117.])
+@pytest.mark.parametrize("radius", [.01, 10., 1.e6])
+def test_square_turns_with_projection_independent_of_size(turn, radius):
+    """An orthogonal frame can be clear even when no single major axis dominates."""
+    descriptors = _descriptors(_regular_projection(4, turn, radius))
+    axis = descriptors["overall_group_axis"]
+    assert axis["direction_status"] == "computed"
+    assert axis["period_degrees"] == 90
+    assert axis["angle"] == pytest.approx(turn % 90., abs=1e-8)
+    assert axis["strength"] == 0.
+    assert axis["frame_coherence"] == pytest.approx(1.)
+    assert descriptors["layout_axis"]["direction_status"] == "undefined"
+
+
+@pytest.mark.parametrize("sides", [6, 8, 64])
+def test_no_direction_for_rotationally_balanced_projection(sides):
+    """Higher rotational symmetry has no distinguished orthogonal frame."""
+    axis = _descriptors(_regular_projection(sides, 13., 1.e4))["overall_group_axis"]
+    assert axis["direction_status"] == "undefined"
+    assert axis["angle"] is None and axis["strength"] is None
+
+
+def test_only_frame_fallback_invalidates_old_trend_recipe():
+    """Fixed caller metadata cannot alias a new frame to the old PCA-only publication."""
+    scene = _typed_scene()
+    square = _regular_projection(4, 0., 10.)
+    build = trend.build_group_trend_alignment_envelopes_from_retained_facts
+    rectangle, sibling = build(scene, **_options(scene))
+    frame, unchanged = build(square, **_options(square))
+    assert unchanged.cache_identity == sibling.cache_identity
+    assert rectangle.cache_identity["algorithm_version"] == "fixture/1"
+    assert frame.cache_identity["identity"] != rectangle.cache_identity["identity"]
+    assert frame.cache_identity["algorithm_version"] == frame.provenance["algorithm_version"]
+    assert frame == build(square, **_options(square))[0]
+
+
+def test_multimember_arrangement_defines_frame_independently_of_member_axes():
+    """Two adjacent rectangles form a square with a separate vertical layout axis."""
+    scene = _typed_scene(add_right_to_left_group=True)
+    meshes = []
+    for mesh in scene.geometries:
+        if mesh.id.startswith("analysis-"):
+            bottom = 0. if mesh.id == "analysis-left-mesh" else 1.
+            mesh = replace(mesh, vertices=((0., bottom, 0.), (2., bottom, 0.),
+                                          (2., bottom + 1., 0.), (0., bottom + 1., 0.)))
+        meshes.append(mesh)
+    descriptors = _descriptors(replace(scene, geometries=tuple(meshes)))
+    assert descriptors["overall_group_axis"]["angle"] == pytest.approx(0.)
+    assert descriptors["overall_group_axis"]["strength"] == 0.
+    assert descriptors["layout_axis"]["angle"] == pytest.approx(90.)

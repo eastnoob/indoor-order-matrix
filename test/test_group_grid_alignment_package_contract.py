@@ -80,6 +80,63 @@ def _forbidden_work(*args, **kwargs):
     raise AssertionError("forbidden cache/kernel/save work or repeated PCA")
 
 
+def test_current_grid_uses_trend_frame_by_default(synthetic_frame_inputs, tmp_path):
+    """The diamond Analysis projection controls Grid direction despite a horizontal Body."""
+    from .test_group_local_trend_evidence_package import _FixtureOwner, _api
+
+    owner = _FixtureOwner(_api())
+    axes = tuple(replace(axis, curve_points=tuple((x * 12, y * 12, z) for x, y, z in axis.curve_points))
+                 for axis in synthetic_frame_inputs["axes"])
+    # Keep the admitted Body, scope and authored grid fixed while turning the Analysis frame.
+    diamond = ((30., 40., 0.), (40., 50., 0.), (30., 60., 0.), (20., 50., 0.))
+    owner.scene = replace(owner.scene, authored_grids=(synthetic_frame_inputs["grid"],), authored_grid_axes=axes,
+                          geometries=tuple(replace(mesh, vertices=diamond) if mesh.id == "analysis-left-mesh"
+                                           else mesh for mesh in owner.scene.geometries))
+    options = dict(current_owner=owner, query=FieldQuery(frame="world", plane=owner.scene.context.analysis_plane),
+                   cache_path=tmp_path / "current-grid.json")
+    cold = package_module.run_group_grid_alignment_package(**options)
+    raw = cold["raw_output"]
+    row = next(item for item in raw.outputs if item.target["id"] == "group_left"
+               and item.channel == "direction_deviation")
+    reference, = (ref for ref in row.derived_from if ref.channel == "overall_group_axis")
+    source = next(item for item in raw.source_envelopes if item.cache_identity["identity"] == reference.result_identity)
+    descriptor = next(item.observation["descriptor"] for item in source.value["channels"]
+                      if item.channel == "overall_group_axis")
+    assert source.provenance["model_currentness"] == "current"
+    assert row.observation["axis"]["descriptor"] == descriptor
+    assert row.observation["axis"]["period_degrees"] == 90
+    assert row.observation["whole_group_mean_degrees"] == pytest.approx((45., 45.))
+    warm = package_module.run_group_grid_alignment_package(**options)
+    assert warm["cache_hit"] and warm["raw_output"] == raw
+
+
+def test_grid_transforms_the_supplied_frame_without_selecting_a_long_axis(synthetic_frame_inputs, monkeypatch):
+    """A 90-degree source basis turn must preserve an unordered orthogonal frame."""
+    from ..features.group_grid_alignment_processing import build_group_grid_alignment_processor
+
+    source, = synthetic_frame_inputs["axis_envelopes"]
+    observation = source.value["channels"][0].observation
+    descriptor = {**observation["descriptor"], "angle": 30., "strength": 0., "period_degrees": 90,
+                  "basis": "whole_group_hull_edge_frame", "frame_coherence": 1.}
+    source = _with_observation(source, {**observation, "descriptor": descriptor})
+    plane = {**source.query.plane, "basis": ((0, 1, 0), (-1, 0, 0), (0, 0, 1))}
+    source = replace(source, query=replace(source.query, plane=plane))
+    monkeypatch.setattr(group_self_description, "_covariance_axis", _forbidden_work)
+    result = package_module.run_group_grid_alignment_package_from_retained_facts(**{
+        **synthetic_frame_inputs, "axis_envelopes": (source,),
+        "output_processor": build_group_grid_alignment_processor(integration_max_triangles=16),
+    })
+    raw = next(row for row in result["raw_output"].outputs if row.channel == "direction_deviation")
+    axis = raw.observation["axis"]
+    assert axis["main_angle_degrees"] == pytest.approx(30.)
+    assert axis["companion_angle_degrees"] == pytest.approx(120.)
+    assert axis["period_degrees"] == 90 and axis["clarity"] == 0.
+    assert "PCA" not in axis["companion_rule"]
+    processed = next(row for row in result["processed_output"].outputs if row.channel == "paired_direction_deviation")
+    assert processed.observation == pytest.approx(2. / 3.)
+    assert "PCA" not in processed.provenance["reference"]["rule"]
+
+
 @pytest.mark.parametrize("schema", ("member_bindings", "member_bindings_audit", "both"))
 def test_original_and_current_binding_schemas_reuse_unchanged_pca(synthetic_frame_inputs, monkeypatch, schema):
     """Both real schema spellings retain the full source and original channel references."""
@@ -533,15 +590,21 @@ def test_actual_grid_saved_readback_requires_independent_current_binding(
     assert len(result.outputs) == 6
     for output, source in zip(result.outputs, original.outputs):
         assert output.target == source.target and output.channel == source.channel
-        assert output.provenance == source.provenance and output.scale == source.scale
+        assert output.scale == source.scale
         assert output.source_ids == source.source_ids
         reference, = output.derived_from
         assert (reference.package_id, reference.output_identity, reference.target_identity, reference.channel) == (
             original.package_id, original.output_identity, source.target["identity"], source.channel)
         if state in {"fresh", "partial"}:
+            assert output.provenance == source.provenance
             assert (output.observation, output.status, output.explanation) == (
                 source.observation, source.status, source.explanation)
         else:
+            assert output.provenance == {
+                **source.provenance,
+                "saved_readback": {"source_status": source.status.value,
+                                   "source_explanation": source.explanation},
+            }
             assert output.observation is None and output.status.value == "not_available"
             assert output.explanation
     assert result.dependencies[0].package_freshness == (

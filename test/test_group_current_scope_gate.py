@@ -38,6 +38,33 @@ def _options(owner):
                 algorithm_version="test/1", schema_version="test/1")
 
 
+@pytest.mark.parametrize("filters", [{"domain_id": "nonexistent"}, {"height_band": (80., 90.)}])
+@pytest.mark.parametrize("current", [True, False])
+def test_geometry_refuses_unimplemented_filters_before_audit(filters, current):
+    """Full member-pair evidence cannot answer a domain or height slice."""
+    from ..features import group_geometry_relation_field as geometry
+    owner = FixtureOwner()
+    options = _options(owner)
+    options["query"] = replace(options["query"], **filters)
+    with pytest.raises(ValueError, match="domain_id|height_band"):
+        if current:
+            geometry.build_group_geometry_relation_envelopes(owner.scene, current_owner=owner, **options)
+        else:
+            geometry.build_group_geometry_relation_envelopes_from_retained_facts(owner.scene, **options)
+
+
+def test_current_trend_roundtrip_keeps_identity_and_rejects_foreign_scope():
+    """A second consumer of an authenticated direction must see the same lineage."""
+    from ..features.current_scope_entry import current_trend_sources, normalize_envelopes
+    from .test_group_local_trend_evidence_package import _FixtureOwner, _api
+    scope = _FixtureOwner(_api()).revalidate_current_scope()
+    sources = current_trend_sources(scope)
+    assert current_trend_sources(scope, normalize_envelopes(sources)) == sources
+    other = replace(scope, content_fingerprint="reconfirmed-same-geometry")
+    with pytest.raises(ValueError, match="scope"):
+        current_trend_sources(other, sources)
+
+
 def test_current_trend_constructs_only_complete_admitted_groups(monkeypatch):
     """Outside and boundary groups must never reach source construction."""
     owner = FixtureOwner()

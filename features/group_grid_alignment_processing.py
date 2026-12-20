@@ -231,10 +231,13 @@ def _angle_pair(value):
 def _direction_facts(records, metadata):
     """Retain actual raw coverage and numerical receipts even when its mean is unavailable."""
     reading, coverage = (record.observation for record in records)
+    axis = reading.get("axis")
+    rule = ("original Trend orthogonal frame" if isinstance(axis, Mapping) and axis.get("period_degrees") == 90
+            else "original PCA main/companion pair; no new PCA")
     metadata.update(
         numerical_diagnostics={key: value for key, value in reading.items()
                                if key not in {"status", "reason", "axis", "covered_mean_degrees", "whole_group_mean_degrees"}},
-        reference={"axis": reading.get("axis"), "rule": "original PCA main/companion pair; no new PCA"},
+        reference={"axis": axis, "rule": rule},
         domain=coverage.get("domain") or coverage.get("known_paired_domain"),
         group_area_m2=coverage.get("group_area_m2"), covered_area_m2=coverage.get("covered_area_m2"),
         coverage=coverage.get("coverage"), coverage_complete=coverage.get("coverage_complete") is True,

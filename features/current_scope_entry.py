@@ -143,12 +143,18 @@ def current_trend_sources(scope, supplied=None, *, query=None, compact_scope=Fal
     if _json_value(query.plane) != scope.metric_scene.context.analysis_plane.to_dict():
         raise ValueError("current trend query plane differs from the current scene")
     query = replace(query, plane=scope.metric_scene.context.analysis_plane)
-    metadata = (sources[0].cache_identity if sources else dict(input_fingerprint="current-body",
-                source_fingerprint=scoped_identity(scope, compact_scope=compact_scope)["id"], recipe_fingerprint="group-trend/1",
-                algorithm_version="group-trend/1", schema_version="group-trend/1"))
-    options = {name: metadata[name] for name in ("input_fingerprint", "source_fingerprint", "recipe_fingerprint",
-                                              "algorithm_version", "schema_version")}
-    expected = trend._build_group_trend_alignment_intrinsic(scope.metric_scene, query=query, **options)
+    # The incoming identity may already bind a scope. Reusing it as the raw
+    # fingerprint would produce a different cache key on every handoff.
+    identity = scoped_identity(scope, compact_scope=compact_scope)
+    if sources is not None:
+        for source in sources:
+            if source.provenance.get("model_currentness") != "current":
+                raise ValueError("trend envelopes require a current scope publication")
+            require_same_facts(source.provenance.get("confirmed_scope"), identity["current_scope"],
+                               "trend envelopes differ from the current scope")
+    expected = trend._build_group_trend_alignment_intrinsic(
+        scope.metric_scene, query=query, input_fingerprint="current-body", source_fingerprint=identity["id"],
+        recipe_fingerprint="group-trend/1", algorithm_version="group-trend/1", schema_version="group-trend/1")
     if sources is not None:
         # Cache IDs/provenance are not the authority: compare the full consumed
         # observations, member bindings, support, statuses and source inventory.
@@ -243,7 +249,10 @@ def current_grid_arguments(scope, *, grid=None, axes=None, groups=None, axis_env
         require_same_facts(reference_provenance, reference, "Grid reference provenance differs from current reference")
     if body_provenance is not None:
         require_same_facts(body_provenance, body, "Grid Body provenance differs from current scope")
-    trends = () if not axis_envelopes else normalize_envelopes(current_trend_sources(scope, axis_envelopes, query=query))
+    # Omission requests the current group directions. An explicit empty
+    # selection keeps the authored Grid usable without a direction channel.
+    supplied = None if axis_envelopes is None else tuple(axis_envelopes)
+    trends = () if supplied == () else normalize_envelopes(current_trend_sources(scope, supplied, query=query))
     return dict(grid=grid, axes=expected_axes, groups=expected_groups, axis_envelopes=trends,
                 query=query, source_identity=identity, reference_provenance=reference,
                 body_provenance=body, group_completeness=completeness, origin_offset=(0., 0.), **options)

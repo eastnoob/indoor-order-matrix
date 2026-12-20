@@ -60,6 +60,8 @@ def build_group_geometry_relation_envelopes_from_retained_facts(
         raise TypeError("query must be a FieldQuery")
     if query.plane != scene.context.analysis_plane:
         raise ValueError("query plane must equal the scene analysis plane")
+    if query.domain_id is not None or query.height_band is not None:
+        raise ValueError("Geometry Relation does not support domain_id or height_band filters")
 
     description = describe_group_relations(scene)
     if description.get("status") != "computed":

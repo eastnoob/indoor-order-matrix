@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from itertools import combinations
-from math import atan2, cos, degrees, hypot, isfinite, sin
+from itertools import combinations, pairwise
+from math import atan2, cos, degrees, fsum, hypot, isfinite, sin
 from typing import Any
 
 from .affordance.models import Rect
@@ -12,6 +12,11 @@ from .analysis_substitute_discovery import resolve_function_substitute
 from .neutral_scene_views import AnalysisSceneInput, analysis_scene_view, furniture_analysis_participation
 from ._authored_group_inventory import _build_authored_group_inventory
 from .scene_contract import NeutralSceneV2
+
+
+# Both the normalized eigenvalue gap and frame resultant are dimensionless.
+# A length/area tolerance would make the same shape change direction at scale.
+_DIRECTION_EPSILON = 1e-10
 
 
 def describe_group_relations(scene: AnalysisSceneInput) -> dict[str, object]:
@@ -359,7 +364,7 @@ def _trend_geometry(group, object_by_id, tolerance):
             continue
         trend_item = dict(item)
         trend_item["geometry_components"] = item.get("_trend_geometry_components", ())
-        geometry, reason = _member_geometry(trend_item, tolerance)
+        geometry, reason = _member_geometry(trend_item, tolerance, local_moments=True)
         if geometry is None:
             status = "not_available" if reason == "missing_geometry" else "invalid"
             statuses.append(status)
@@ -416,6 +421,7 @@ def _trend_descriptors(members, representative, status, tolerance, excluded, bin
         representative["covariance"],
         "area_weighted_total_covariance_pca",
         tolerance,
+        group_members=members,
     )
     layout = _covariance_axis(
         representative["between_member_covariance"],
@@ -440,7 +446,36 @@ def _trend_descriptors(members, representative, status, tolerance, excluded, bin
     }
 
 
-def _covariance_axis(covariance, basis, tolerance):
+def _whole_group_frame(members):
+    """Infer an orthogonal frame from the outline of the entire projected arrangement."""
+    from shapely.geometry import MultiPoint
+
+    # The convex hull retains spacing between disjoint members. Interior seams,
+    # duplicate projections and vertex density cannot vote for a direction.
+    hull = MultiPoint([point for member in members for point in member["points"]]).convex_hull
+    frame = {"basis": "whole_group_hull_edge_frame", "period_degrees": 90,
+             "angle": None, "strength": None, "direction_status": "undefined"}
+    if hull.geom_type != "Polygon" or not isfinite(hull.length) or hull.length <= 0.:
+        return frame
+    # Opposite and perpendicular edges agree at four times the angle. A
+    # rotationally balanced outline cancels instead of inheriting a first edge.
+    edges = [(hypot(x2 - x1, y2 - y1), 4. * atan2(y2 - y1, x2 - x1))
+             for (x1, y1), (x2, y2) in pairwise(hull.exterior.coords)]
+    x = fsum(length * cos(theta) for length, theta in edges)
+    y = fsum(length * sin(theta) for length, theta in edges)
+    coherence = min(1., hypot(x, y) / hull.length)
+    if coherence <= _DIRECTION_EPSILON:
+        return {**frame, "frame_coherence": 0.}
+    angle = degrees(atan2(y, x)) / 4. % 90.
+    if min(angle, 90. - angle) < _DIRECTION_EPSILON:
+        angle = 0.
+    # A square has a frame but no privileged major axis. Keep the original
+    # anisotropy weight zero rather than treating frame agreement as clarity.
+    return {**frame, "angle": angle, "strength": 0., "frame_coherence": coherence,
+            "direction_status": "computed"}
+
+
+def _covariance_axis(covariance, basis, tolerance, *, group_members=None):
     """Return a deterministic major-axis angle and eigenvalue anisotropy."""
     try:
         xx, xy, yy = float(covariance[0][0]), float(covariance[0][1]), float(covariance[1][1])
@@ -450,10 +485,14 @@ def _covariance_axis(covariance, basis, tolerance):
     delta = hypot(xx - yy, 2.0 * xy)
     # The closed-form 2x2 eigensystem keeps C and D deterministic without a
     # numerical dependency or an arbitrary direction for degenerate spread.
-    if not isfinite(trace) or not isfinite(delta) or trace <= tolerance:
+    if not isfinite(trace) or not isfinite(delta) or trace <= 0.:
         return {"angle": None, "strength": None, "direction_status": "undefined", "basis": basis}
     strength = delta / trace
-    if delta <= tolerance:
+    if group_members is not None:
+        if strength <= _DIRECTION_EPSILON:
+            return _whole_group_frame(group_members)
+    elif trace <= tolerance or delta <= tolerance:
+        # Keep centroid layout independent of the projected shape fallback.
         return {"angle": None, "strength": None, "direction_status": "undefined", "basis": basis}
     angle = degrees(atan2(2.0 * xy, xx - yy) / 2.0) % 180.0
     if abs(angle - 180.0) < 1e-12:
@@ -613,7 +652,7 @@ def _local_neighborhood(relations):
     return records
 
 
-def _member_geometry(item, tolerance):
+def _member_geometry(item, tolerance, *, local_moments=False):
     """Parse simple polygon components or an explicitly approved rectangle fallback."""
     if item.get("_furniture_analysis_participation") in ("excluded", "unknown"):
         return None, "furniture_analysis_" + item["_furniture_analysis_participation"]
@@ -627,6 +666,7 @@ def _member_geometry(item, tolerance):
                 component.get("exterior", ()),
                 tolerance,
                 component.get("holes", ()),
+                local_moments=local_moments,
             )
             if part is None:
                 return None, _polygon_reason(component.get("exterior", ()))
@@ -648,7 +688,7 @@ def _polygon_reason(points):
     return "non_finite_coordinates" if any(not isfinite(value) for value in values) else "invalid_polygon"
 
 
-def _polygon_moments(points, tolerance, holes=()):
+def _polygon_moments(points, tolerance, holes=(), *, local_moments=False):
     """Compute hole-aware area, centroid, and uniform-polygon covariance."""
     try:
         points = tuple((float(point[0]), float(point[1])) for point in points)
@@ -713,6 +753,13 @@ def _polygon_moments(points, tolerance, holes=()):
         return None
     if not polygon.is_valid or not polygon.exterior.is_simple:
         return None
+    # Small Analysis shapes far from the origin otherwise lose their equal
+    # eigenvalues to cancellation in E[x²] - E[x]². Retain the input outline.
+    original_points, original_holes = points, normalized_holes
+    if local_moments:
+        ox, oy = points[0]
+        points = tuple((x - ox, y - oy) for x, y in points)
+        normalized_holes = [tuple((x - ox, y - oy) for x, y in ring) for ring in normalized_holes]
     crosses = [
         points[i][0] * points[(i + 1) % len(points)][1]
         - points[(i + 1) % len(points)][0] * points[i][1]
@@ -765,11 +812,11 @@ def _polygon_moments(points, tolerance, holes=()):
     center = (first[0] / area, first[1] / area)
     return {
         "area": area,
-        "center": center,
+        "center": (center[0] + ox, center[1] + oy) if local_moments else center,
         "covariance": ((raw[0][0] / area - center[0] ** 2, raw[0][1] / area - center[0] * center[1]),
                        (raw[1][0] / area - center[0] * center[1], raw[1][1] / area - center[1] ** 2)),
-        "points": points,
-        "holes": tuple(tuple(hole) for hole in normalized_holes),
+        "points": original_points,
+        "holes": tuple(tuple(hole) for hole in original_holes),
     }
 
 
