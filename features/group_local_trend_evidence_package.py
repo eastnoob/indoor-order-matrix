@@ -15,6 +15,9 @@ import json
 from pathlib import Path
 
 from .confirmed_analysis_scope import ConfirmedAnalysisScope, _scene_content
+from .downstream_trend_cache import (
+    INHERIT_TREND_CACHE, local_trend_preparation_options, resolve_trend_cache_directory,
+)
 from .evidence_package_storage import (
     load_processed_entry, load_raw_entry, processed_cache_key, save_processed_output, save_raw_output,
 )
@@ -280,7 +283,8 @@ def _process_current_output(package, raw, context, *, cache_path, receipt_store)
 
 def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=None, analysis_context=None,
                                   package_planes=None, cache_path=None, output_processor=None,
-                                  require_raw_cache_hit=False, receipt_store=None, trend_cache_directory=None):
+                                  require_raw_cache_hit=False, receipt_store=None,
+                                  trend_cache_directory=INHERIT_TREND_CACHE):
     """Revalidate consent and facts before reusing raw and optional processed results.
 
     The owner must retain success/refusal reducer state in its revalidation port.
@@ -294,8 +298,12 @@ def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=No
     current = current_owner.revalidate_current_scope()
     if not isinstance(current, ConfirmedAnalysisScope):
         raise TypeError("current owner must return its revalidated final ConfirmedAnalysisScope")
+    inherited_trend_cache = trend_cache_directory is INHERIT_TREND_CACHE
+    trend_cache_directory = resolve_trend_cache_directory(
+        trend_cache_directory, cache_path=cache_path, receipt_store=receipt_store)
     # Owners with their own preparation path retain their existing one-argument port.
-    preparation = {} if trend_cache_directory is None else {"trend_cache_directory": trend_cache_directory}
+    preparation = local_trend_preparation_options(current_owner.prepare_local_trend_inputs,
+        trend_cache_directory, inherited=inherited_trend_cache)
     inputs = current_owner.prepare_local_trend_inputs(current, **preparation)
     _authenticate(current, inputs)
     if prepared_inputs is not None:

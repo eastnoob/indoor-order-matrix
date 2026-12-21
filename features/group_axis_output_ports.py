@@ -7,6 +7,7 @@ import json
 
 from . import group_axis_potential_field as potential
 from .cache_paths import CacheAddress
+from .downstream_trend_cache import INHERIT_TREND_CACHE, resolve_trend_cache_directory
 from .evidence_package_parameters import REQUIRED, ParameterSnapshot
 from .evidence_package_storage import processed_cache_key
 from .field_core import (
@@ -267,11 +268,14 @@ def run_group_axis_output_ports_from_retained_facts(envelopes, **options):
     return label_result(_run_group_axis_output_ports_intrinsic(envelopes, **options), "historical")
 
 
-def run_group_axis_output_ports(envelopes=None, *, current_owner, trend_cache_directory=None, **options):
+def run_group_axis_output_ports(envelopes=None, *, current_owner,
+                                trend_cache_directory=INHERIT_TREND_CACHE, **options):
     """Gate before any upstream modulation or pure-axis store read."""
     from .current_scope_entry import (current_distance_bundle, current_trend_sources,
         label_result, revalidate_entry_owner, require_same_facts, normalize_envelopes)
     scope = revalidate_entry_owner(current_owner)
+    trend_cache_directory = resolve_trend_cache_directory(
+        trend_cache_directory, store=options.get("store"))
     sources = normalize_envelopes(current_trend_sources(scope, envelopes, cache_directory=trend_cache_directory))
     parameters = options.get("parameters")
     if parameters is not None and parameters.effective_parameters.get("distance_modulation_enabled"):
