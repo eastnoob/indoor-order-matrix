@@ -46,13 +46,23 @@ Keep raw identity and all existing channels, including weighted support. Use `[0
 
 The repository run started before the last review fixes. Of 4,952 tests, 4,899 passed, 43 were skipped and 10 failed. All 18 Hierarchy cases collected by that run passed. The final dedicated run used `pixi run --frozen python -m pytest -q test/test_group_field_hierarchy_processing.py test/test_group_axis_current_owner.py` and passed 23 cases, including the changes made after collection.
 
-`db61d8fb` added a convenience import in the original Axis Potential publisher. The final change removes it so that existing code need not load the new processor and the publisher matches `b5a35631`. The only new production module is the explicitly imported processor. The original cache compatibility profile and all existing tests are unchanged.
+`db61d8fb` added a convenience import in the original Axis Potential publisher. `71a4959f` removes it so that existing code need not load the new processor and the publisher matches `b5a35631`. The only new production module is the explicitly imported processor. A separate integration fix below updates one entry in the existing cache compatibility profile.
 
 All ten failures reproduced when rerun together with the original publisher and without importing the new processor. The failing cases are recorded here for separate follow-up.
 
 | Area | Failures | Observation |
 | --- | ---: | --- |
-| Legacy profile | 1 | The registered Axis Potential file matches the revision preceding `c8f4a1b5`. That revision's Trend cache handoff changed the file before this work. |
+| Legacy profile | 1 | Resolved in `c6cb37d4`. The registered file predated the Trend cache handoff in `c8f4a1b5`. |
 | Cache migration and preflight | 4 | Two historical receipt reads and two process restart checks for Free Space and Blender failed. The cause of these four failures has not been isolated. |
 | Distance decay | 3 | Two pinned `decay_rows.json` files and one `owner-baseline.json` were absent in the local historical outputs. |
 | Private enclosure | 2 | The hole count was 0 instead of 1. The nested outer area was 116.25 instead of 116.09. |
+
+### Local acceptance
+
+The local line descends directly from the published acceptance `3b399068` through structure acceptance `2d12ba0e`, the pre-implementation checkpoint `b5a35631` and the two-field implementation `71a4959f`. Local bookmarks `codex/hierarchy-main-before` and `codex/hierarchy-main-accepted` mark the rollback point and the accepted tip. The historical release bookmarks stay fixed.
+
+An isolated JJ workspace at `3b399068` reproduced nine of the ten failures. The comparison used the same Pixi environment and OCTA dependency. Three files required their recorded line endings after checkout. Their text was identical after newline normalization and all 32 physical file pins matched before testing.
+
+The additional failure was a stale current-file pin. The reviewed Axis Potential diff only changes how the current runner obtains cached Trend directions and when it rejects unsupported modulation. `c6cb37d4` updates that one current entry. The original profile, executor checks and numerical dependency checks are unchanged. All 32 current files match their registered bytes.
+
+The final candidate passed 203 tests across analysis requests, Trend Alignment, current Axis Potential and the Hierarchy processor. A separate repeat of the ten failing cases passed the file-pin test and reproduced the same nine failures seen at `3b399068` with matching failure symptoms. These nine remain open. The entire repository suite was not rerun after the fix.
