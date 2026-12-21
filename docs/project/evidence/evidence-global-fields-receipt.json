@@ -1,0 +1,109 @@
+{
+  "model_currentness": "historical",
+  "processor_sha256": {
+    "group_form_scale_processing": "7ad7298303f9059193abcd25dc23a9d9d3b220dec53fd77946486dbd2f28d867",
+    "group_axis_repetition_processing": "6d69448dbd69bb5e21638c4f019777b88d99de2a40ea12b36aaf8a4ec7a40573",
+    "group_distance_processing": "2691aefe13a70b33b26e1fc2a8e1e80472e99f217430ebf9f5f4e123309be400"
+  },
+  "retained_ifc_sha256": "1c97e93d5c6f6e2f2430816aca2d2f72bb44fed1ac98afa3aed567ae905cc077",
+  "max_plan_centroid_discrepancy_m": 7.057398454618974e-07,
+  "input_sha256": {
+    "order_analyzer/outputs/design/group_trend_alignment_field_ifc/run_20261027T224335Z/source_manifest.json": "0dda960341a0d71d14439bb35042355d9a99eb557a8053d1792afaeecd55400c",
+    "order_analyzer/outputs/design/group_trend_alignment_field_ifc/run_20261027T224335Z/description.json": "d75d59a5d542c668d4a790248b49295ac2ef3b8189c902185b4b3985a77a04cd",
+    "order_analyzer/outputs/design/group_trend_alignment_field_ifc/run_20261027T224335Z/envelopes.json": "de0434b947e562b0ed9f486fe134da118e5d25b81199582dc9374903336534c0",
+    "order_analyzer/.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_ifc/category-paired-v7-algorithm-v3-20261201-full/source_manifest.json": "9875a1e4ba9e9295122af10e8317d629914b76919c46e0649af08d4c32de91dd",
+    "order_analyzer/.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_ifc/category-paired-v7-algorithm-v3-20261201-full/raw_output.json": "20468958eb474a97bc40e9543c52d15db034846bfb1fd42f7e7cc8ee6d122d10",
+    "order_analyzer/.worktrees/form-scale-label-priority-20261130/outputs/design/group_form_scale_ifc/category-paired-v7-algorithm-v3-20261201-full/raw_cache.json": "c8249aa68620b524bc41e16f8d7bd3a91f4c66fa4616533e4198cc3ea2faca94",
+    "order_analyzer_group_distance/outputs/design/group_distance_ifc/run_v2_corrected_domain/input_bundle.json": "76d772c8080ea8f3b43b5da5325faadcc453d2e4b877b0f93141e0ed6dcf279f"
+  },
+  "publications": {
+    "group-walk-distance": {
+      "version": "group-walk-distance-output/2",
+      "raw_output_identity": "bd4913800b674f59d0a5a482758c421f30d43cdb0146dded8545d6bbc590ef97",
+      "raw_payload_fingerprint": "67ff4b755aa3ad899ce66ff6fbfa7a6ffbee8a5a9b3e7e85decbb2939b3d9e31",
+      "processor_version": "group-mean-euclidean-distance/1",
+      "processing_identity": "9c6a17a03669c0582ee1be93492917846a3219032c9a50b2a3b7270f684b367d",
+      "raw_status_counts": {
+        "euclidean_distance/computed": 666
+      }
+    },
+    "group_form_scale": {
+      "version": "7",
+      "raw_output_identity": "afa5bfc6ae770e34952dea09717821c32b7cb392e95cf815031330aa078737a5",
+      "raw_payload_fingerprint": "fa0ca1962a89bfd936cfe8473f919ee32e35263b8d9a459748b789dd6c4cbd16",
+      "processor_version": "group-form-scale-repetition/1",
+      "processing_identity": "0b412e252159af50da8ae307059a0079e75b1371d2add3cc6cb7552bc54777c9",
+      "raw_status_counts": {
+        "composition_comparison/computed": 434,
+        "group_category_count_similarity/computed": 666,
+        "group_paired_furniture_similarity/computed": 666,
+        "member_form_scale_relations/partial": 666,
+        "spatial_context/not_available": 666,
+        "composition_comparison/partial": 232,
+        "group_description/computed": 37
+      },
+      "partial_composition_reasons": {
+        "one or more reliable type/effective-variant references are missing": 232
+      }
+    },
+    "group-axis-potential": {
+      "version": "axis-with-relations-v2",
+      "raw_output_identity": "b7c8dd2757492c425e075160238fd43ed9caa246e6fc73621152393878dbe695",
+      "raw_payload_fingerprint": "7dd16c2981bb4c8078fc065dbc9b9aa9f4f490a72646c06bbf035ee23f903efe",
+      "processor_version": "group-axis-repetition/1",
+      "processing_identity": "b53713b4a7acedf77e76a63367e05da093ac314754d6b9988dc8caa8ab44f6b1",
+      "raw_status_counts": {
+        "axis_angle_gap/computed": 666,
+        "clarity_similarity/computed": 666,
+        "clarity_support/computed": 666,
+        "direction_similarity/computed": 666,
+        "aggregate_direction/computed": 1,
+        "coverage/computed": 1,
+        "direction_coherence/computed": 1,
+        "excluded_axis_diagnostics/computed": 1,
+        "resultant_strength/computed": 1,
+        "non_self_profile/computed": 37,
+        "soft_view_direction/computed": 37,
+        "axis_field_support/computed": 1369
+      }
+    }
+  },
+  "independent_checks": {
+    "mean_euclidean_distance_m": {
+      "min": 5.200081187132506,
+      "max": 9.277383205332152,
+      "max_absolute_error": 0.0,
+      "status": {
+        "computed": 37
+      }
+    },
+    "category_count_repetition": {
+      "min": 0.8055555555555556,
+      "max": 0.8518518518518517,
+      "max_absolute_error": 0.0,
+      "status": {
+        "computed": 37
+      }
+    },
+    "whole_group_form_scale_repetition": {
+      "min": 0.7969171793087794,
+      "max": 0.8345781052184951,
+      "max_absolute_error": 0.0,
+      "status": {
+        "computed": 37
+      }
+    },
+    "axis_direction_repetition": {
+      "min": 0.2082805211889186,
+      "max": 0.705820463893664,
+      "max_absolute_error": 1.1102230246251565e-16,
+      "status": {
+        "computed": 37
+      }
+    }
+  },
+  "output_sha256": {
+    "evidence-global-fields.csv": "8e0fd4801bbe7ec52028521a2e0cd842ec2c54a1c59a3eb4ced3c82308309bce",
+    "evidence-global-fields.png": "710c7b6cbc2a32968ce98bd0e6f157f35feadb1f7fd6eb70db46b8e6f5b2e9d6"
+  }
+}

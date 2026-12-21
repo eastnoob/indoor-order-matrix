@@ -227,6 +227,8 @@ SPEC PASS／QUALITY Approved。根代理于 2026-12-04 02:01（柏林）启动�
 `group_local_trend_body_proof.py` 只负责完整源三角面及 binary32 转换证明。
 `render_group_local_trend_real_summary.py` 只读独立 pin 的保存发布，生成中文
 A/B 真实 Body 平面对照：组、墙、综合与等权方向一致性，未知墙向保留缺失。
+场景均值沿用保存的数值回执。图面同时标注有值、部分和缺值组数，按组展示
+`node_diagnostics` 里的参照覆盖。观测到零权重也算有记录。绘图不重新评分。
 实际运行、读数与图面的验收状态以本轮实施证据为准。
 
 **Task6 原生输出路径已本地验收（2026-12-03）。**JJ 提交
@@ -2610,6 +2612,32 @@ field. Three sampled reference views and a source/artifact manifest accompany
 the preview under `outputs/design/group_axis_potential_visual_preview/`.
 This presentation layer preserves the original matrix/profile/direction values
 and does not change production semantics, membership, or field-family behavior.
+
+### Whole-scene readings on the original furniture groups
+
+The [field definitions and examples](project/evidence/global-single-field-design.md)
+use one fixed scene and one reading per original group and channel. Each
+processor is opt-in. The caller selects a target **after** processing and reads
+`processed_output`. The underlying pair records remain available through the raw
+port. Each reading cites the evidence from its own publication.
+
+| Entry point | Processor | Output |
+|---|---|---|
+| `run_euclidean_processed_port` | [build_group_mean_distance_processor](../features/group_distance_processing.py) | `mean_euclidean_distance_m` in metres |
+| `run_group_form_scale_package` with `version="7"` | [build_group_form_scale_repetition_processor](../features/group_form_scale_processing.py) | `category_count_repetition` and `whole_group_form_scale_repetition` |
+| `run_group_axis_potential_package` | [build_group_axis_repetition_processor](../features/group_axis_repetition_processing.py) | `axis_direction_repetition` |
+
+The independent Euclidean port changes from pair targets to group targets
+only for the registered mean-distance recipe. On both save and load,
+`output_port_cache` checks the complete roster and the incident pair
+references against the raw geometry registration. Other recipes retain
+their existing address checks. The two v7 readings share the published
+category counts and pairing results. The direction processor uses angular
+gaps and keeps the support matrix and family measurements separate.
+
+Axis releases `axis-with-relations-v2` and `axis-with-hierarchy-v3` distinguish
+the sole positive contributor by identity. Perpendicular axes contribute
+exactly zero. This correction changes the raw cache identities in both modes.
 
 ### Group-field hierarchy / merge — IMPLEMENTED / RETAINED REPLAY AND OFFLINE OWNER ACCEPTED
 
