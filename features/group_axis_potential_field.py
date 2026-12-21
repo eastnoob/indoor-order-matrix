@@ -56,7 +56,7 @@ from .cache_store import CacheStore
 
 PACKAGE_ID = "group-axis-potential"
 OUTPUT_FUNCTION_ID = "aggregate_group_axis_potential"
-OUTPUT_FUNCTION_VERSION = "axis-with-relations-v1"
+OUTPUT_FUNCTION_VERSION = "axis-with-relations-v2"
 HIERARCHY_OUTPUT_FUNCTION_ID = "aggregate_group_axis_potential_with_hierarchy"
 AGGREGATE_TARGET = {
     "kind": "furniture_group_axis_potential_summary",
@@ -375,9 +375,11 @@ def _soft_view_result(cells: Iterable[Mapping[str, Any]]) -> tuple[dict[str, Any
         status, explanation = FieldResultStatus.COMPUTED, ""
     self_cell = next((item for item in valid_cells if item.get("self_reference")), None)
     self_weight = float(self_cell["axis_field_support"]) if self_cell is not None else None
+    # A zero-clarity anchor can leave a different group as the sole contributor.
+    anchor_only = direction is not None and len(positive_cells) == 1 and positive_cells[0] is self_cell
     observation = {
         "direction": direction,
-        "direction_status": "anchor_only" if len(positive_cells) == 1 and direction is not None else status.value,
+        "direction_status": "anchor_only" if anchor_only else status.value,
         "direction_coherence": coherence,
         "total_support": total_support,
         "valid_count": len(valid_cells),
@@ -469,7 +471,7 @@ def _source_axis_field_outputs(
                 }
             else:
                 delta = axis_angle_gap(float(target_observation["angle"]), float(anchor_observation["angle"]))
-                alignment = cos(radians(delta)) ** 2
+                alignment = _direction_alignment(delta)
                 support = float(target_observation["clarity"]) * alignment
                 status = FieldResultStatus.COMPUTED
                 cell = {
@@ -710,6 +712,11 @@ def axis_angle_gap(angle_a: float, angle_b: float) -> float:
     return min(difference, 180.0 - difference)
 
 
+def _direction_alignment(delta_degrees: float) -> float:
+    """Keep near-orthogonal support while excluding the cosine residual at exactly 90 degrees."""
+    return 0.0 if delta_degrees == 90.0 else cos(radians(delta_degrees)) ** 2
+
+
 def _valid_relation_number(value: Any, low: float, high: float) -> bool:
     """Return whether a relation endpoint contains a finite value in range."""
     return (
@@ -774,7 +781,7 @@ def build_axis_relation_records(
                         },
                         "direction_similarity": {
                             "status": angle_status,
-                            "value": cos(radians(gap)) ** 2 if gap is not None else None,
+                            "value": _direction_alignment(gap) if gap is not None else None,
                             "range": [0.0, 1.0],
                             "reason": angle_reason,
                         },

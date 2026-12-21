@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 
 from ..features import group_axis_potential_field as axis
+from ..features import group_field_hierarchy as hierarchy
 from ..features.field_core import FieldResultStatus as Status
 from ..features.group_field_hierarchy_processing import build_group_field_hierarchy_processor
 from ..features.current_scope_entry import current_trend_sources
@@ -150,7 +151,16 @@ def test_current_owner_reuses_both_ports_without_rebuilding_hierarchy(tmp_path, 
     """Enable the new recipe on a raw hit and then read its saved output exactly."""
     # The shared store and the directory receipt path have independent reuse logic.
     options = {"current_owner": _owner(), "scene_namespace": "fixture", cache_option: tmp_path}
+    processor = build_group_field_hierarchy_processor()
+    # Seed both old raw and processed receipts under the same namespace and sources.
+    with monkeypatch.context() as prior:
+        prior.setattr(axis, "OUTPUT_FUNCTION_VERSION", "axis-with-relations-v1")
+        prior.setattr(axis, "HIERARCHY_OUTPUT_FUNCTION_VERSION", "axis-with-hierarchy-v2")
+        prior.setattr(hierarchy, "OUTPUT_FUNCTION_VERSION", "axis-with-hierarchy-v2")
+        old = axis.run_group_axis_potential_package(**options, output_processor=processor)
     original = axis.run_group_axis_potential_package(**options)
+    assert not original["cache_hit"] and original["cache_key"] != old["cache_key"]
+    assert original["raw_output"].output_function_version == "axis-with-hierarchy-v3"
     assert original["processed_output"].error_code == "OUTPUT_FUNCTION_NOT_CONFIGURED"
 
     def forbidden(*args, **kwargs):
@@ -158,11 +168,12 @@ def test_current_owner_reuses_both_ports_without_rebuilding_hierarchy(tmp_path, 
         pytest.fail("recomputed a cached publication")
 
     monkeypatch.setattr(axis, "build_axis_field_hierarchy", forbidden)
-    processor = build_group_field_hierarchy_processor()
     first = axis.run_group_axis_potential_package(**options, output_processor=processor)
     assert first["cache_hit"] and first["cache_key"] == original["cache_key"]
     processed = first["processed_output"]
     assert processed.error_code is None and len(processed.outputs) == 4
+    assert processed.processing_identity != old["processed_output"].processing_identity
+    assert {out.channel for out in processed.outputs} == {"mean_family_alignment", "effective_family_count"}
     assert all(out.status is Status.COMPUTED for out in processed.outputs)
     repeat = axis.run_group_axis_potential_package(**options, output_processor=replace(processor, function=forbidden))
     assert repeat["processed_output"] == processed

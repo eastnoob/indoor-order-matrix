@@ -17,7 +17,7 @@ from .test_group_local_trend_evidence_package import _FixtureOwner, _api
 from .test_trend_core_checkpoint_1a import _binding
 
 
-def _owner(*, symmetric=(), third=False):
+def _owner(*, symmetric=(), third=False, right_angle=30):
     """Provide two distinct directions or replace selected Analysis shapes by regular octagons."""
     owner = _FixtureOwner(_api())
     if third:
@@ -47,8 +47,8 @@ def _owner(*, symmetric=(), third=False):
             mesh = replace(mesh, vertices=vertices, normals=((0., 0., 1.),) * 8,
                            triangle_indices=tuple((0, i, i + 1) for i in range(1, 7)))
         elif mesh.id == "analysis-right-mesh":
-            # A sub-90-degree tilt gives two singleton children and a common parent.
-            c, s = cos(radians(30)), sin(radians(30))
+            # Use an exact quarter turn so the geometry itself introduces no rounding error.
+            c, s = (0., 1.) if right_angle == 90 else (cos(radians(right_angle)), sin(radians(right_angle)))
             mesh = replace(mesh, vertices=tuple((c*x - s*y, s*x + c*y, z) for x, y, z in mesh.vertices))
         meshes.append(mesh)
     owner.scene = replace(owner.scene, geometries=tuple(meshes))
@@ -99,6 +99,31 @@ def test_current_hierarchy_links_children_and_reports_completeness():
             assert domains["non_anchor"]["known_mean"] is None
         else:
             assert domains["non_anchor"]["coverage"] == 1.0
+
+
+@pytest.mark.parametrize("angle,contributors,label", [(90.0, 1, "anchor_only"), (89.999999, 2, "computed")])
+def test_current_axis_preserves_only_real_cross_support(angle, contributors, label):
+    """Only an exact right angle removes the other rectangle from the positive contributors."""
+    result = potential.run_group_axis_potential_package(current_owner=_owner(right_angle=angle))
+    outputs = result["raw_output"].outputs
+    gap, = [item.observation["value"] for item in outputs if item.channel == "axis_angle_gap"]
+    similarity, = [item.observation["value"] for item in outputs if item.channel == "direction_similarity"]
+    assert gap == pytest.approx(angle, abs=1e-10)
+    cells = [item.observation for item in outputs if item.channel == "axis_field_support"
+             and not item.observation["self_reference"]]
+    views = [item.observation for item in outputs if item.channel == "soft_view_direction"]
+    assert len(cells) == len(views) == 2
+    for cell in cells:
+        assert cell["status"] == "computed"
+        assert cell["direction_alignment"] == similarity
+        if angle == 90.0:
+            assert gap == 90.0
+            assert similarity == cell["axis_field_support"] == 0.0
+        else:
+            assert 0.0 < cell["axis_field_support"] <= similarity < 1e-15
+    for view in views:
+        assert view["positive_weight_count"] == contributors
+        assert view["direction_status"] == label
 
 
 def test_orthogonal_frame_cannot_supply_a_unique_axis():

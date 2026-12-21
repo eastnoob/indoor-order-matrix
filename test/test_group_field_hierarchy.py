@@ -192,7 +192,7 @@ def test_namespace_and_freshness_are_explicit_and_independent():
     assert set(stale["affected_targets"]) == set(subset_contract["target_ids"]) | set(full_contract["target_ids"])
     assert restored["recompute_required"] is False
     assert full_contract["package_schema"] == "group-axis-field-hierarchy-output/v1"
-    assert full_contract["algorithm_version"] == "axis-with-hierarchy-v2"
+    assert full_contract["algorithm_version"] == "axis-with-hierarchy-v3"
 
 
 def test_empty_namespace_is_rejected():

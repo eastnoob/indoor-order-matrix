@@ -20,7 +20,7 @@ from .package_analysis_context import _query_plane
 
 
 RECIPE_ID = "source-axis-circular-arc-lt90-v1"
-OUTPUT_FUNCTION_VERSION = "axis-with-hierarchy-v2"
+OUTPUT_FUNCTION_VERSION = "axis-with-hierarchy-v3"
 OUTPUT_SCHEMA = "group-axis-field-hierarchy-output/v1"
 _DEGREE_90 = Fraction(90)
 _DEGREE_180 = Fraction(180)

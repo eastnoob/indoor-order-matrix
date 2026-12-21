@@ -247,6 +247,24 @@ def test_singleton_nonself_profile_is_unavailable_but_view_direction_is_anchor_o
     assert direction.observation["self_weight_fraction"] == pytest.approx(1.0)
 
 
+@pytest.mark.parametrize("self_weight,other_weight,angle,label", [
+    (0.0, 0.75, 30.0, "computed"),
+    (0.5, 0.0, 0.0, "anchor_only"),
+])
+def test_soft_view_identifies_the_only_positive_contributor(self_weight, other_weight, angle, label):
+    """A zero-weight anchor can describe a direction supported entirely by another group."""
+    cells = (
+        {"status": "computed", "self_reference": True, "axis_field_support": self_weight, "group_axis_angle": 0.0},
+        {"status": "computed", "self_reference": False, "axis_field_support": other_weight, "group_axis_angle": 30.0},
+    )
+    observation, status, _ = _soft_view_result(cells)
+    assert status is FieldResultStatus.COMPUTED
+    assert observation["direction"] == pytest.approx(angle)
+    assert observation["positive_weight_count"] == 1
+    assert observation["self_weight"] == self_weight
+    assert observation["direction_status"] == label
+
+
 def test_soft_view_math_distinguishes_zero_support_and_cancellation():
     """Pure vector checks cover unavailable support and doubled-angle cancellation."""
     zero = {"status": "computed", "axis_field_support": 0.0, "group_axis_angle": 0.0}
