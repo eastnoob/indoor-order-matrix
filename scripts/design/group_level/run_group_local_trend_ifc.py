@@ -20,6 +20,7 @@ if __package__.count(".") == 3:
     from ....adapters.ifc_local_trend_geometry import read_ifc_member_analysis, read_ifc_wall_axis
     from ....features._analysis_domain_handoff import _session
     from ....features.confirmed_analysis_scope import ConfirmedScopeError
+    from ....features.downstream_trend_cache import INHERIT_TREND_CACHE
     from ....features.group_local_trend_evidence_package import run_group_local_trend_package
     from ....features.group_local_trend_storage import LocalTrendObjectStore, LocalTrendReceiptStore, _absolute
 else:
@@ -29,6 +30,7 @@ else:
     from adapters.ifc_local_trend_geometry import read_ifc_member_analysis, read_ifc_wall_axis
     from features._analysis_domain_handoff import _session
     from features.confirmed_analysis_scope import ConfirmedScopeError
+    from features.downstream_trend_cache import INHERIT_TREND_CACHE
     from features.group_local_trend_evidence_package import run_group_local_trend_package
     from features.group_local_trend_storage import LocalTrendObjectStore, LocalTrendReceiptStore, _absolute
 
@@ -312,7 +314,7 @@ def _invalidate_changed_source(session, token, state):
 
 def run_current_ifc(*, scene_id, output, source=PINNED_SOURCE, provider=None, cache_path=None,
                     require_raw_cache_hit=False, compact_storage_root=None, use_raw_cache=True,
-                    trend_cache_directory=None):
+                    trend_cache_directory=INHERIT_TREND_CACHE):
     """Run only within a guarded current Bonsai transaction, publishing an immutable bundle."""
     if not isinstance(scene_id, str) or not scene_id.strip():
         raise ValueError("scene_id must explicitly identify the layout_scene")
@@ -324,6 +326,11 @@ def run_current_ifc(*, scene_id, output, source=PINNED_SOURCE, provider=None, ca
         destination = _absolute(output)
         if _absolute(compact_storage_root) not in (destination, destination.parent):
             raise ValueError("compact local trend storage must be the output directory or its parent")
+        if (trend_cache_directory is INHERIT_TREND_CACHE
+                and _absolute(compact_storage_root) == destination):
+            # Own-root publication admits only its compact cache pointer and object
+            # pool before the manifest; a Trend subdirectory would break that contract.
+            trend_cache_directory = None
     if cache_path is not None:
         cache = Path(cache_path).resolve()
         if (cache.suffix.lower() != ".json" or cache == PINNED_SOURCE.resolve()
