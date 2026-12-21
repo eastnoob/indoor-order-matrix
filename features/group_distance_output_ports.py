@@ -99,7 +99,11 @@ def _pair_scope(bundle):
     ids = tuple(sorted(group.group_id for group in bundle.groups))
     if len(set(ids)) != len(ids) or any(type(identity) is not str or not identity for identity in ids):
         raise ValueError("group identities must be unique nonempty strings")
-    source = _source_facts(bundle)["identity"]
+    return _pair_targets(ids, _source_facts(bundle)["identity"])
+
+
+def _pair_targets(ids, source):
+    """Use the same canonical addresses for publication and registered endpoint checks."""
     pairs = {pair: kernel._pair_id(pair, source) for pair in combinations(ids, 2)}
     return pairs or {(): "empty-scope:" + fingerprint_evidence_dependency(source)[:24]}
 

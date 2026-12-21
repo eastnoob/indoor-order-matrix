@@ -1,11 +1,13 @@
 """Independent semantic distance publication and verified-adoption contracts."""
 
 from dataclasses import replace
+import json
 
 import pytest
 
-from test.test_evidence_package_output import _package_context
-
+from features.field_core import FieldResultStatus
+from features.group_distance_processing import build_group_mean_distance_processor
+from features.output_port_cache import load_processed_port, serialize_processed_port_publication
 from features.cache_paths import CacheAddress
 from features.cache_store import CacheStore
 from features.evidence_package_storage import legacy_candidate_contract, serialize_raw_output_bytes
@@ -351,3 +353,248 @@ def test_move_port_cache_reuses_without_producers(tmp_path, monkeypatch):
     for store in (source, destination):
         assert {entry.address: (entry.receipt_path.read_bytes(), entry.payload_paths[0].read_bytes())
                 for entry in store.list()} == before
+
+
+def _run_processor(store, processor, bundle):
+    """Use the normal Euclidean entry to test both receipt validation paths."""
+    return ports.run_euclidean_processed_port_from_retained_facts(
+        bundle, store=store, parameters=_parameters(bundle), processor=processor,
+        analysis_context=_package_context())
+
+
+def test_mean_distance_accepts_exact_group_endpoints(tmp_path):
+    """A pair-addressed raw publication can support an original-group field."""
+    bundle, store = _bundle(), CacheStore(tmp_path)
+    processor = build_group_mean_distance_processor()
+    saved = _run_processor(store, processor, bundle).publication
+    assert {row.target["id"] for row in saved.processed_output.outputs} == {"a", "b", "c"}
+    assert all(row.observation is None and row.provenance["observed_count"] == 0
+               for row in saved.processed_output.outputs)
+    assert load_processed_port(store, saved.ref, processor=replace(processor, function=_forbidden),
+        current_raw_contract=ports.euclidean_port_contract(bundle, parameters=_parameters(bundle)),
+        requested_raw_parameters=_parameters(bundle)) == saved
+
+
+@pytest.mark.parametrize("fault", ["foreign", "missing", "wrong-pairs", "wrong-channel", "pair-targets",
+                                   "other-id", "other-version", "proximity"])
+def test_mean_distance_rejects_invalid_group_publications(tmp_path, fault):
+    """Only this recipe may switch scope, and only with complete incident lineage."""
+    bundle, store = _bundle(), CacheStore(tmp_path)
+
+    mean = build_group_mean_distance_processor()
+
+    def faulty(raw, parameters):
+        """Keep raw references valid so that only the target rule can reject the rows."""
+        rows = list(mean.function(raw, mean.parameters))
+        if fault == "foreign":
+            rows[0] = replace(rows[0], target={"kind": "furniture_group", "id": "x", "identity": "x"})
+        elif fault == "missing":
+            rows.pop()
+        elif fault == "wrong-pairs":
+            rows[0] = replace(rows[0], derived_from=rows[1].derived_from)
+        elif fault == "wrong-channel":
+            rows[0] = replace(rows[0], channel="euclidean_relative_proximity")
+        elif fault == "pair-targets":
+            rows = [replace(row, target=item.target) for row, item in zip(rows, raw.outputs)]
+        return rows
+
+    processor = replace(mean, function=faulty)
+    if fault == "other-id":
+        processor = replace(processor, function_id="other")
+    elif fault == "other-version":
+        processor = replace(processor, version="other")
+    elif fault == "proximity":
+        contract = ports.euclidean_port_contract(bundle, parameters=_parameters(bundle))
+        processor = replace(owner.build_euclidean_median_proximity_processor(
+            expected_target_ids=contract.target_ids), function=faulty)
+    with pytest.raises(ValueError):
+        _run_processor(store, processor, bundle)
+    assert [entry.address.layer for entry in store.list()] == ["raw"]
+
+
+@pytest.mark.parametrize("override", [{"function_id": "other"}, {"version": "other"}], ids=["id", "version"])
+@pytest.mark.parametrize("operation", ["write", "read"])
+def test_mean_distance_rejects_unregistered_recipe_on_id_collision(tmp_path, override, operation):
+    """A registered group sharing a pair's ID cannot bypass recipe selection."""
+    from .test_output_port_cache import _rewrite
+
+    bundle, store = _bundle(), CacheStore(tmp_path)
+    collision = ports.kernel._pair_id(("a", "b"), bundle.source_identity)
+    # The third group is 4 m and 5 m from a and b, respectively.
+    groups = []
+    for group, x, y in (("a", 0, 0), ("b", 3, 0), (collision, 0, 4)):
+        ring = ((x, y), (x + 1, y), (x + 1, y + 1), (x, y + 1))
+        groups.append(ports.kernel.GroupProjection(group, ({"exterior": ring},), (group,)))
+    bundle = replace(bundle, groups=tuple(groups))
+    mean = build_group_mean_distance_processor()
+
+    def select_collision(raw, parameters):
+        """Isolate the one address that passes an identity-only check."""
+        row = next(item for item in mean.function(raw, parameters) if item.target["identity"] == collision)
+        assert row.observation == 4.5 and row.target["kind"] == "furniture_group"
+        if operation == "read":
+            # Seed a pair-addressed receipt, then change only the target kind on disk.
+            pair = next(item for item in raw.outputs if item.target["identity"] == collision)
+            row = replace(row, target=pair.target)
+        return (row,)
+
+    processor = replace(mean, function=select_collision, **override)
+    if operation == "write":
+        with pytest.raises(ValueError, match="target"):
+            _run_processor(store, processor, bundle)
+        assert [entry.address.layer for entry in store.list()] == ["raw"]
+        return
+
+    saved = _run_processor(store, processor, bundle).publication
+    row, = saved.processed_output.outputs
+    group = replace(row, target={**row.target, "kind": "furniture_group"})
+    changed = replace(saved, processed_output=replace(saved.processed_output, outputs=(group,)))
+    entry = next(item for item in store.list() if item.address.layer == "processed")
+    _rewrite(entry, json.loads(serialize_processed_port_publication(changed)))
+    with pytest.raises(ValueError, match="target"):
+        load_processed_port(store, changed.ref, processor=replace(processor, function=_forbidden),
+            current_raw_contract=ports.euclidean_port_contract(bundle, parameters=_parameters(bundle)),
+            requested_raw_parameters=_parameters(bundle))
+
+
+def test_mean_distance_singleton_and_empty_scope(tmp_path):
+    """Only an actual group may cite the empty-pair record as evidence of no peers."""
+    store, processor = CacheStore(tmp_path), build_group_mean_distance_processor()
+    bundle = replace(_bundle(), groups=_bundle().groups[:1])
+    run = _run_processor(store, processor, bundle)
+    row, = run.publication.processed_output.outputs
+    assert row.target["identity"] == bundle.groups[0].group_id
+    assert row.status is FieldResultStatus.NOT_AVAILABLE and row.observation is None
+    assert row.provenance["denominator"] == row.provenance["observed_count"] == 0
+    assert len(row.derived_from) == 1 and row.derived_from[0].target_identity.startswith("empty-scope:")
+    assert _run_processor(store, replace(processor, function=_forbidden), bundle).cache_hit
+    empty = _run_processor(store, processor, replace(bundle, groups=()))
+    output = empty.publication.processed_output
+    assert empty.status == "unavailable" and not output.outputs and "empty" in output.explanation.lower()
+    assert [e.address for e in store.list() if e.address.layer == "processed"] == [run.publication.ref.address]
+
+
+@pytest.mark.parametrize("fault", ["foreign", "missing", "wrong-pairs", "wrong-kind", "extra-channel", "coverage", "singleton"])
+def test_mean_distance_rejects_invalid_readback_with_valid_digests(tmp_path, fault):
+    """A self-consistent stored receipt cannot redefine the roster or incident sources."""
+    from .test_output_port_cache import _rewrite
+
+    store, processor = CacheStore(tmp_path), build_group_mean_distance_processor()
+    bundle = _bundle()
+    # One original group deliberately shares its ID with a real pair target.
+    collision = ports.kernel._pair_id(("a", "b"), bundle.source_identity)
+    bundle = replace(bundle, groups=(replace(bundle.groups[0], group_id=collision), *bundle.groups[1:]))
+    if fault == "singleton":
+        bundle = replace(bundle, groups=bundle.groups[:1])
+    saved = _run_processor(store, processor, bundle).publication
+    output = saved.processed_output
+    rows = list(output.outputs)
+    index = next(i for i, row in enumerate(rows) if row.target["id"] == collision)
+    row = rows[index]
+    if fault == "foreign":
+        rows[index] = replace(row, target={"kind": "furniture_group", "id": "x", "identity": "x"})
+    elif fault == "missing":
+        rows.pop()
+    elif fault == "wrong-pairs":
+        rows[index] = replace(row, derived_from=rows[0].derived_from)
+    elif fault == "wrong-kind":
+        rows[index] = replace(row, target={**row.target, "kind": "furniture_group_pair"})
+    elif fault == "extra-channel":
+        rows.append(replace(row, channel="extra"))
+    elif fault == "coverage":
+        rows[index] = replace(row, provenance={**row.provenance, "denominator": 1})
+    elif fault == "singleton":
+        rows[index] = replace(row, status=FieldResultStatus.PARTIAL)
+    changed = replace(saved, processed_output=replace(output, outputs=tuple(rows)))
+    entry = next(item for item in store.list() if item.address.layer == "processed")
+    _rewrite(entry, json.loads(serialize_processed_port_publication(changed)))
+    with pytest.raises(ValueError, match="Mean distance|mean distance"):
+        load_processed_port(store, changed.ref, processor=replace(processor, function=_forbidden),
+            current_raw_contract=ports.euclidean_port_contract(bundle, parameters=_parameters(bundle)),
+            requested_raw_parameters=_parameters(bundle))
+
+
+def test_mean_distance_requires_registration_from_the_port_contract(tmp_path):
+    """Matching registration declarations inside the selected view alone are insufficient."""
+    bundle, store = _bundle(), CacheStore(tmp_path)
+    params = _parameters(bundle)
+    raw = ports.evaluate_euclidean_port_from_retained_facts(
+        bundle, parameters=params, analysis_context=_package_context())
+    contract = replace(raw.contract, input_fingerprints={**raw.contract.input_fingerprints, "registration": "x"})
+    raw = replace(raw, contract=contract)
+    ports.save_raw_port(store, raw)
+    package = owner.build_group_distance_evidence_package(output_processor=build_group_mean_distance_processor())
+    with pytest.raises(ValueError, match="registration"):
+        ports.run_port_processor(raw, package, store=store, current_raw_contract=contract,
+            requested_raw_parameters=params, analysis_context=_package_context())
+    assert [item.address.layer for item in store.list()] == ["raw"]
+
+
+def test_mean_distance_current_owner_reuses_raw_and_processed_without_routes(tmp_path, monkeypatch):
+    """Cold distance, recipe switch and warm read all use the current owner gate."""
+    from ..features import group_distance_output_ports as current_ports
+    from ..features.cache_store import CacheStore as CurrentStore
+    from ..features.current_scope_entry import current_distance_bundle
+    from ..features.group_distance_processing import build_group_mean_distance_processor as current_mean_processor
+    from .test_group_axis_current_owner import _owner
+
+    current = _owner(third=True)
+    bundle = current_distance_bundle(current.revalidate_current_scope())
+    store = CurrentStore(tmp_path)
+    parameters = current_ports.owner.build_group_distance_parameter_snapshot(bundle)
+    options = dict(current_owner=current, parameters=parameters, store=store)
+    processor = current_mean_processor()
+    monkeypatch.setattr(current_ports, "evaluate_path_port", _forbidden)
+    monkeypatch.setattr(current_ports, "_verify_free_space", _forbidden)
+    monkeypatch.setattr(current_ports.kernel, "calculate_group_pair_distances", _forbidden)
+    cold = current_ports.run_euclidean_processed_port(**options, processor=processor)
+    assert cold.status == "fresh" and not cold.cache_hit
+    assert cold.cache_status["model_currentness"] == "current"
+    rows = cold.publication.processed_output.outputs
+    assert {row.target["id"] for row in rows} == {group.group_id for group in bundle.groups}
+    assert all(row.observation > 0 and len(row.derived_from) == 2 for row in rows)
+
+    monkeypatch.setattr(current_ports.kernel, "_group_geometry", _forbidden)
+    monkeypatch.setattr(current_ports.kernel, "calculate_euclidean_pairs", _forbidden)
+    contract = current_ports.euclidean_port_contract(bundle, parameters=parameters)
+    proximity = current_ports.owner.build_euclidean_symmetric_reciprocal_proximity_processor(
+        expected_target_ids=contract.target_ids)
+    other = current_ports.run_euclidean_processed_port(**options, processor=proximity)
+    assert not other.cache_hit and other.status == "fresh"
+    assert other.publication.raw_ref == cold.publication.raw_ref
+    assert {row.target["id"] for row in other.publication.processed_output.outputs} == set(contract.target_ids)
+    warm = current_ports.run_euclidean_processed_port(**options, processor=replace(processor, function=_forbidden))
+    assert warm.cache_hit and warm.publication == cold.publication
+    assert current.events == ["revalidate"] * 4
+    assert len(store.list()) == 3
+
+    # A broken receipt only invalidates the mean; its raw and proximity siblings survive.
+    entry = next(item for item in store.list() if item.address == cold.publication.ref.address)
+    damaged = entry.payload_paths[0].read_bytes() + b" "
+    entry.payload_paths[0].write_bytes(damaged)
+    repaired = current_ports.run_euclidean_processed_port(**options, processor=processor)
+    assert not repaired.cache_hit and repaired.publication == cold.publication
+    assert [path.read_bytes() for path in (tmp_path / "quarantine").rglob("payload.json")] == [damaged]
+    assert {item.address for item in store.list()} == {
+        cold.publication.raw_ref.address, other.publication.ref.address, cold.publication.ref.address}
+
+
+def test_mean_distance_cannot_modulate_axis_proximity(tmp_path, monkeypatch):
+    """A valid mean-distance publication cannot substitute for the old pair scale."""
+    from ..features import group_distance_output_ports as current_ports
+    from ..features.group_axis_output_ports import run_group_axis_output_ports
+    from ..features.group_distance_processing import build_group_mean_distance_processor as current_mean_processor
+    from .test_group_axis_current_owner import _modulation_options, _owner
+
+    options = _modulation_options(_owner(third=True), tmp_path)
+    processor = current_mean_processor()
+    # Only distance cache reuse skips the producer. The axis owner independently
+    # checks current Body geometry before binding a processed channel.
+    with monkeypatch.context() as guard:
+        guard.setattr(current_ports.kernel, "calculate_euclidean_pairs", _forbidden)
+        mean = current_ports.run_euclidean_processed_port(current_owner=options["current_owner"],
+            parameters=options["requested_distance_parameters"], store=options["store"], processor=processor)
+    assert mean.publication.raw_ref == options["distance_raw"].ref
+    with pytest.raises(ValueError, match="symmetric reciprocal Euclidean proximity"):
+        run_group_axis_output_ports(**{**options, "distance_processor": processor,
+                                       "distance_processed": mean.publication})
