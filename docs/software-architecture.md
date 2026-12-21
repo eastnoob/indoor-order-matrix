@@ -10,6 +10,8 @@
 
 **[Trend Alignment 独立证据包](project/evidence/group-trend-alignment-field-package-v2.md)** 由 `features/group_trend_alignment_evidence_package.py` 的 `run_group_trend_alignment_package` 接收当前 owner。已核验本次范围的下游经 `current_scope_entry.current_trend_sources` 复用同一快照。指定共享目录后，在计算方向前核对组清单、几何与替身、平面、查询、容差和版本。命中时从同一发布恢复完整或精简的逐组记录。外部传入的记录仍须与当前结果一致。无持久化时可沿用进程内最近一次几何描述。
 
+**[第四项复核与缓存选择](project/evidence/evidence-reuse-implementation.md)**。`features/downstream_trend_cache.py` 为独立 Axis 和 Local Trend 解析方向缓存目录。省略时继承下游存储位置，显式目录优先，显式 `None` 关闭继承。Local Trend 对支持目录参数的 owner 转交该位置。`run_group_local_trend_ifc.run_current_ifc` 在关闭缓存或紧凑存储根与交付目录重合时停止自动继承。
+
 `group_self_description.describe_group_trends` 跳过成员对审计。Geometry Relation 继续提供成员对审计、诊断和实验数据，暂不增加独立包的运行与缓存管理。
 
 **Trend 引用约定。** 当前逐组记录的计算规则标识也要覆盖替身选择规则。无磁盘、首次计算和缓存读回三条路径应给出一致标识。切换规则后，旧 Axis 通道引用必须拒绝读取新发布。
@@ -17,6 +19,8 @@
 **[第二项结构复核](project/evidence/evidence-package-structure.md#第二项结构复核)。** Isovist 在 `contract.parameter_snapshot` 中保存本次生效设置及其来源。`cache_status` 解释查找时能否复用，`status` 说明最终发布状态。命中时，`cache_status.reuse_origin.calculated_parameter_sources` 记录上次计算的来源。旧缓存只按原有输入与计算记录恢复参数值，来源未记载时标为 `unknown`。`isovist_run_receipt.py` 将决定和受影响目标数写入摘要。
 
 Local Trend 仅在配置 `output_processor` 时加工。`group_local_trend_evidence_package.py` 先核对当前授权和原始发布，再按原始内容和配方读取独立加工回执。普通文件路径和 `group_local_trend_storage.LocalTrendReceiptStore` 的紧凑指针共用加工校验，`processed_cache_hit` 单独报告复用。仅支持原始记录的存储仍可在内存中加工。
+
+`group_local_trend_inputs._reuse_group_local_trend_facts` 仅覆盖一次准备与核验。当前范围、查询、方向记录和选定 Analysis 都是本次测量的原对象时可取回该次构造的组事实。独立快照重新测量，`SelectedMemberAnalysis.complete` 只接受布尔值。成功和拒绝都会退出该上下文。
 
 `FreeSpaceField` 用 Shapely `STRtree` 筛选可能与目标格相交的物理几何，但继续调用原精确中心覆盖或面积相交判据。索引不更改占用语义。
 
@@ -1307,6 +1311,13 @@ parameters affect reuse. Failed processing publishes no complete cache entry.
 `run_euclidean_processed_port` builds the independent Euclidean contract,
 reuses or calculates only that raw port, and invokes the existing distance
 package processor. It never requests route inputs or path work.
+Distance and Axis each create a private `_PortReadSession` in
+`features/output_port_cache.py` for one invocation. A successful typed decode
+can be reused only for identical bytes, address and validation context,
+including the canonical storage contract and, for processed results, the
+exact raw reference. The handoff between raw and processed locks still
+reopens the stored version. Deletion, replacement and upstream checks remain
+visible even when the decoder runs only once.
 
 `features/group_axis_output_ports.py` supplies `bind_port_distance_modulation`
 and `run_group_axis_output_ports`. The binder reopens exact raw and processed
@@ -1320,6 +1331,15 @@ Before cache lookup, the binder materializes adjacency iterables and reuses the
 core graph closure/cycle checks plus current/upstream declared-edge checks.
 It passes that normalized graph to evaluation, preserving the same admission
 on misses and hits without consuming one-shot adjacency twice.
+
+For current distance modulation, `features/group_distance_output_ports.py`
+retains two fingerprints from the last successful Euclidean calculation in
+this process. They identify the current input facts and declarations, and the
+complete raw publication. After checking current owner facts and admitting
+the stored dependencies, Axis can skip the numerical comparison only when
+both fingerprints match and the dependency is fresh. Reading disk or accepting
+a caller's publication cannot populate this slot. A restart or a different
+calculation requires a full comparison on the next applicable request.
 
 The pure `axis_potential` port selects no modulation-switch values or distance
 dependencies. Expected addresses are enumerated through existing target helpers

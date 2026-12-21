@@ -1,9 +1,9 @@
 # 家具组归属证据场实施计划
 
-**证据包第三项复核 · 全场读数**
+**证据包第三、四项复核 · 全场读数与缓存复用**
 
 - [x] 三包已通过加工出口提供平均质心距离、方向重复、类别件数重复、整套形态与尺度重复。每个指标按原家具组读数，切换选中组不改变计算。已修正 Axis 仅自身支持的判断，补全 Local Trend 缺失参照说明。435 项定向测试通过。见[实施记录](2026-12-15-evidence-global-fields.md)、[37 组历史四联图](../../project/evidence/evidence-global-fields.png)和[逐组读数](../../project/evidence/evidence-global-fields.csv)。
-- [ ] 第四项复核将检查重复计算、缓存读回成本、性能瓶颈和现成库的复用。轴网位置评价继续悬置，Geometry Relation 保留成员对审计用途。
+- [x] 第四项复核已完成。Distance、Axis、Local Trend 和 Trend Alignment 减少了重复解码、距离求解、组几何测量和跨进程方向计算。616 项定向测试通过，13 组受控对照的输出标识、内容指纹和命中状态一致。存储沿用现有格式。见[整改与验收记录](../../project/evidence/evidence-reuse-implementation.md)。轴网位置评价继续悬置，Geometry Relation 保留成员对审计用途。
 
 **轴网评价当前决定（阶段 2B.6b）**
 
