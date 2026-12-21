@@ -32,7 +32,8 @@ def test_warm_ports_read_each_selected_receipt_once(tmp_path, monkeypatch, mode)
     cold = run(**options)
     store = options["store"]
     original_get, original_decode = store.get, ports._decode_raw_port
-    reads, decodes = Counter(), Counter()
+    original_processed = ports._validated_processed_port
+    reads, decodes, processed_decodes = Counter(), Counter(), Counter()
 
     def read(address, **kwargs):
         """Count selected reads without replacing the real storage validator."""
@@ -45,8 +46,15 @@ def test_warm_ports_read_each_selected_receipt_once(tmp_path, monkeypatch, mode)
         decodes[publication.ref.address] += 1
         return publication
 
+    def decode_processed(payload, context, raw):
+        """Count typed processed validation separately from raw dependency reads."""
+        publication = original_processed(payload, context, raw)
+        processed_decodes[publication.ref.address] += 1
+        return publication
+
     monkeypatch.setattr(store, "get", read)
     monkeypatch.setattr(ports, "_decode_raw_port", decode)
+    monkeypatch.setattr(ports, "_validated_processed_port", decode_processed)
     warm = run(**options)
     assert warm.keys() == cold.keys()
     for key, original in cold.items():
@@ -55,10 +63,17 @@ def test_warm_ports_read_each_selected_receipt_once(tmp_path, monkeypatch, mode)
         assert reused.cache_location == original.cache_location
         assert reused.status == original.status and reused.cache_status == original.cache_status
         assert ports.serialize_raw_port_publication(reused.publication) == ports.serialize_raw_port_publication(original.publication)
-        # Modulation independently checks its pure upstream, even after the pure hit.
-        expected = 2 if mode == "modulated" and key == "axis_potential" else 1
+        # Storage still checks live upstream availability. Identical bytes in
+        # that second check must reuse this call's successful typed decode.
+        expected_reads = 2 if mode == "modulated" and key == "axis_potential" else 1
         address = original.publication.ref.address
-        assert (reads[address], decodes[address]) == (expected, expected)
+        assert (reads[address], decodes[address]) == (expected_reads, 1)
+    if mode == "modulated":
+        raw = options["distance_raw"].ref.address
+        processed = options["distance_processed"].ref.address
+        assert (reads[raw], decodes[raw]) == (2, 1)
+        assert reads[processed] == 2
+        assert processed_decodes[processed] == 1
 
 
 @pytest.mark.parametrize("modulated", [False, True])

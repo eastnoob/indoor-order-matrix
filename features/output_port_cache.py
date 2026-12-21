@@ -316,6 +316,37 @@ def _validated_raw_port(payload, context):
     return publication
 
 
+class _PortReadSession:
+    """Reuse typed decodes only after storage revalidates identical bytes in this call."""
+
+    def __init__(self):
+        """Keep successful decodes local to one public entry invocation."""
+        self._raw = {}
+        self._processed = {}
+
+    def raw(self, payload, context):
+        """Match the complete payload and validation context, never just an input ID."""
+        # Mirror the decoder's canonical contract check: Python equality alone
+        # would treat a changed bool/int declaration such as True and 1 as equal.
+        key = (context.address, payload, fingerprint_evidence_dependency(context.contract))
+        previous = self._raw.get(key)
+        if previous is not None and previous[0] == context:
+            return previous[1]
+        publication = _validated_raw_port(payload, context)
+        self._raw[key] = (context, publication)
+        return publication
+
+    def processed(self, payload, context, raw):
+        """Reuse a processed decode only for the same exact validated raw reference."""
+        key = (context.address, payload, raw.ref, fingerprint_evidence_dependency(context.contract))
+        previous = self._processed.get(key)
+        if previous is not None and previous[0] == context:
+            return previous[1]
+        publication = _validated_processed_port(payload, context, raw)
+        self._processed[key] = (context, publication)
+        return publication
+
+
 def validate_port_payload(payload: bytes, context: CacheValidationContext, *, raw_publication=None) -> None:
     """Validate saved structure/integrity without treating history as current intent."""
     if context.address.layer == "raw":
@@ -362,7 +393,7 @@ def _parameter_status(calculated, requested, selected_names):
             "reuse": "recompute_required" if recompute else "reuse_with_warning" if warnings else "exact"}
 
 
-def _validate_upstream_payload(payload, context, reference, *, store):
+def _validate_upstream_payload(payload, context, reference, *, store, _reads=None):
     """Verify exact referenced bytes without imposing a semantic codec on native entries."""
     try:
         document = json.loads(payload)
@@ -370,14 +401,15 @@ def _validate_upstream_payload(payload, context, reference, *, store):
         document = None
     schema = document.get("schema") if isinstance(document, dict) else None
     if isinstance(schema, str) and schema.startswith("semantic-output-receipt/"):
+        reads = _reads if _reads is not None else _PortReadSession()
         if reference.layer == "raw":
-            publication = _validated_raw_port(payload, context)
+            publication = reads.raw(payload, context)
         else:
             raw_ref = _decode_ref(document.get("raw_ref"))
-            raw = _load_referenced_raw(store, raw_ref)
+            raw = _load_referenced_raw(store, raw_ref, _reads=reads)
             if raw is None:
                 raise ValueError("processed upstream raw publication is unavailable")
-            publication = _validated_processed_port(payload, context, raw)
+            publication = reads.processed(payload, context, raw)
         if publication.ref != reference:
             raise ValueError("upstream semantic ref does not match selected payload")
     elif hashlib.sha256(payload).hexdigest() != reference.payload_fingerprint:
@@ -387,8 +419,13 @@ def _validate_upstream_payload(payload, context, reference, *, store):
 def load_raw_port(store: CacheStore, contract: OutputPortContract, *,
                   requested_parameters: ParameterSnapshot | None) -> RawPortPublication | None:
     """Admit a hit only against an independently supplied current contract and owner."""
+    return _read_raw_port(store, contract, requested_parameters=requested_parameters)
+
+
+def _read_raw_port(store, contract, *, requested_parameters, _reads=None):
+    """Share validated decodes inside an owning call without accepting public sessions."""
     try:
-        publication, _ = _load_raw_port(store, contract, requested_parameters=requested_parameters)
+        publication, _ = _load_raw_port(store, contract, requested_parameters=requested_parameters, _reads=_reads)
     except CacheValidationError:
         # Read-only callers leave rejected bytes intact. The owning runners
         # handle this exception themselves to retain corrupt versions before repair.
@@ -397,17 +434,18 @@ def load_raw_port(store: CacheStore, contract: OutputPortContract, *,
 
 
 def _load_raw_port(store: CacheStore, contract: OutputPortContract, *,
-                   requested_parameters: ParameterSnapshot | None) -> tuple[RawPortPublication | None, CacheEntry | None]:
+                   requested_parameters: ParameterSnapshot | None, _reads=None) -> tuple[RawPortPublication | None, CacheEntry | None]:
     """Return a publication and its storage provenance from the same validated read."""
     if not isinstance(contract, OutputPortContract):
         raise TypeError("contract must be an OutputPortContract")
     requested = _validated_snapshot(requested_parameters)
+    reads = _reads if _reads is not None else _PortReadSession()
     publication = None
 
     def validate(payload, context):
         """Keep the exact bytes B validated rather than rereading a mutable filesystem path."""
         nonlocal publication
-        publication = _validated_raw_port(payload, context)
+        publication = reads.raw(payload, context)
 
     address = CacheAddress(contract.source_fingerprint, contract.package_id,
                            contract.output_port, "raw", contract.identity)
@@ -425,7 +463,7 @@ def _load_raw_port(store: CacheStore, contract: OutputPortContract, *,
     for reference in contract.upstream_refs:
         def validate_upstream(payload, context):
             """Bind this exact upstream ref; numerical currentness stays with its owner."""
-            _validate_upstream_payload(payload, context, reference, store=store)
+            _validate_upstream_payload(payload, context, reference, store=store, _reads=reads)
 
         try:
             upstream = store.get(reference.address, validator=validate_upstream)
@@ -546,14 +584,15 @@ def _validated_processed_port(payload, context, raw):
     return publication
 
 
-def _load_referenced_raw(store, reference):
+def _load_referenced_raw(store, reference, *, _reads=None):
     """Resolve raw bytes for integrity validation; currentness stays with the caller's owner."""
     publication = None
+    reads = _reads if _reads is not None else _PortReadSession()
 
     def validate(payload, context):
         """Retain exactly the raw bytes validated by B for this immutable reference."""
         nonlocal publication
-        publication = _validated_raw_port(payload, context)
+        publication = reads.raw(payload, context)
         if publication.ref != reference:
             raise ValueError("processed upstream raw ref does not match stored selected bytes")
 
@@ -561,9 +600,9 @@ def _load_referenced_raw(store, reference):
     return None if entry is None else publication
 
 
-def _current_raw(store, contract, requested, *, expected_ref=None):
+def _current_raw(store, contract, requested, *, expected_ref=None, _reads=None):
     """Require independent current owner intent before processed reads or callbacks."""
-    raw = load_raw_port(store, contract, requested_parameters=requested)
+    raw = _read_raw_port(store, contract, requested_parameters=requested, _reads=_reads)
     if raw is None or (expected_ref is not None and raw.ref != expected_ref):
         raise ValueError("selected publication does not match the current raw contract")
     return raw
@@ -579,7 +618,7 @@ def _processor_status(output, processor):
     return compare_parameter_snapshots(saved, requested)
 
 
-def _load_processed_port(store, raw, processor, *, reference=None, quarantine_invalid=False):
+def _load_processed_port(store, raw, processor, *, reference=None, quarantine_invalid=False, _reads=None):
     """Read an exact selected recipe with zero producer or processor execution."""
     identity = processed_port_key(raw, processor)
     address = CacheAddress(raw.ref.source_fingerprint, raw.ref.package_id,
@@ -587,11 +626,12 @@ def _load_processed_port(store, raw, processor, *, reference=None, quarantine_in
     if reference is not None and reference.address != address:
         return None, None
     publication = None
+    reads = _reads if _reads is not None else _PortReadSession()
 
     def validate(payload, context):
         """Use the verified selected raw view for the existing strict inner decoder."""
         nonlocal publication
-        publication = _validated_processed_port(payload, context, raw)
+        publication = reads.processed(payload, context, raw)
 
     try:
         entry = store.get(address, validator=validate)
@@ -651,6 +691,15 @@ def run_port_processor(raw, package: EvidencePackage, *, store: CacheStore,
                        package_planes: Iterable[AnalysisPlane] | None = None,
                        allow_multiple_planes=False) -> PortRun:
     """Process verified current selected bytes only after an exact processed-cache miss."""
+    return _run_port_processor(raw, package, store=store,
+        current_raw_contract=current_raw_contract, requested_raw_parameters=requested_raw_parameters,
+        analysis_context=analysis_context, package_planes=package_planes,
+        allow_multiple_planes=allow_multiple_planes, _reads=_PortReadSession())
+
+
+def _run_port_processor(raw, package, *, store, current_raw_contract, requested_raw_parameters,
+                        analysis_context=None, package_planes=None, allow_multiple_planes=False, _reads):
+    """Share the original raw-source context and currentness gates before every processed lookup."""
     if not isinstance(raw, RawPortPublication) or not isinstance(package, EvidencePackage):
         raise TypeError("run_port_processor requires a raw publication and package")
     # A stored processed result still requires the same call selection as a cache miss.
@@ -658,7 +707,7 @@ def run_port_processor(raw, package: EvidencePackage, *, store: CacheStore,
         analysis_context=analysis_context, package_planes=package_planes,
         supports_multiple_planes=package.supports_multiple_planes,
         allow_multiple_planes=allow_multiple_planes)
-    verified = _current_raw(store, current_raw_contract, requested_raw_parameters, expected_ref=raw.ref)
+    verified = _current_raw(store, current_raw_contract, requested_raw_parameters, expected_ref=raw.ref, _reads=_reads)
     processor = package.output_processor
     if (verified.raw_view.package_id != package.package_id.strip()
             or verified.raw_view.output_function != package.output_function_id.strip()
@@ -678,7 +727,7 @@ def run_port_processor(raw, package: EvidencePackage, *, store: CacheStore,
     address = CacheAddress(verified.ref.source_fingerprint, verified.ref.package_id,
                            verified.ref.output_port, "processed", identity)
     with store.identity_lock(address):
-        publication, entry = _load_processed_port(store, verified, processor, quarantine_invalid=True)
+        publication, entry = _load_processed_port(store, verified, processor, quarantine_invalid=True, _reads=_reads)
         if publication is not None:
             return _processed_run(publication, entry, verified, requested_raw_parameters, processor, hit=True)
         output = package.process_output(verified.raw_view, package_freshness="fresh",

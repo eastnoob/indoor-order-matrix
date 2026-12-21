@@ -19,7 +19,8 @@ from .package_analysis_context import resolve_package_analysis_context
 from .group_distance_output_ports import project_port_parameters
 from .output_port_cache import (
     OutputPortContract, PortRun, ProcessedPortPublication, RawPortPublication,
-    _load_raw_port, _parameter_status, bind_raw_port, load_processed_port, load_raw_port,
+    _PortReadSession, _load_processed_port, _load_raw_port, _parameter_status, _read_raw_port,
+    bind_raw_port, load_processed_port, load_raw_port,
     processed_port_key, save_raw_port, validate_port_payload,
 )
 
@@ -33,6 +34,17 @@ def bind_port_distance_modulation(
     requested_raw_parameters, compatibility, dependency_graph,
 ):
     """Reopen independently current exact Euclidean bytes without producing upstreams."""
+    return _bind_port_distance_modulation(raw_port, processed_port, store=store,
+        processor=processor, current_raw_contract=current_raw_contract,
+        requested_raw_parameters=requested_raw_parameters, compatibility=compatibility,
+        dependency_graph=dependency_graph, _reads=_PortReadSession())
+
+
+def _bind_port_distance_modulation(
+    raw_port, processed_port, *, store, processor, current_raw_contract,
+    requested_raw_parameters, compatibility, dependency_graph, _reads,
+):
+    """Use the owning call's private decode session while retaining full storage admission."""
     if not isinstance(raw_port, RawPortPublication):
         raise TypeError("raw_port must be a RawPortPublication")
     if not isinstance(processed_port, ProcessedPortPublication):
@@ -60,8 +72,9 @@ def bind_port_distance_modulation(
     # Owner declarations are independent even when their selected value set is empty.
     _parameter_status(raw_port.parameter_snapshot, requested_raw_parameters,
                       raw_port.contract.parameter_projection["selected_names"])
-    current = load_raw_port(store, current_raw_contract,
-                            requested_parameters=requested_raw_parameters)
+    reads = _reads
+    current = _read_raw_port(store, current_raw_contract,
+                            requested_parameters=requested_raw_parameters, _reads=reads)
     if current is not None and current.ref != raw_port.ref:
         raise ValueError("current raw selected bytes differ from the supplied raw ref")
     if processed_port.raw_ref != raw_port.ref:
@@ -73,9 +86,10 @@ def bind_port_distance_modulation(
 
     saved_processed = None
     if current is not None:
-        saved_processed = load_processed_port(store, processed_port.ref,
-            current_raw_contract=current_raw_contract,
-            requested_raw_parameters=requested_raw_parameters, processor=processor)
+        # The raw was independently reopened just above. Its selected bytes
+        # bind the processed decoder directly; reopening raw here adds no fact.
+        saved_processed, _ = _load_processed_port(store, current, processor,
+            reference=processed_port.ref, _reads=reads)
         if saved_processed is not None and saved_processed.ref != processed_port.ref:
             raise ValueError("current processed selected bytes differ from the supplied ref")
     raw = raw_port.raw_view if current is None else current.raw_view
@@ -164,14 +178,14 @@ def _run_result(publication, entry, *, hit, parameters, freshness="fresh"):
                    None if entry is None else str(entry.payload_paths[0].parent))
 
 
-def _run_pure(sources, store, parameters, analysis_context, allow_multiple_planes=False):
+def _run_pure(sources, store, parameters, analysis_context, allow_multiple_planes=False, *, _reads=None):
     """Run the existing pure producer only after a miss under the shared identity lock."""
     contract = _axis_contract(sources, parameters)
     address = CacheAddress(contract.source_fingerprint, potential.PACKAGE_ID,
                             contract.output_port, "raw", contract.identity)
     with store.identity_lock(address):
         try:
-            publication, entry = _load_raw_port(store, contract, requested_parameters=parameters)
+            publication, entry = _load_raw_port(store, contract, requested_parameters=parameters, _reads=_reads)
         except (ValueError, TypeError) as exc:
             # Preserve the rejected bytes before the owning producer replaces this address.
             store.quarantine(address, reason=str(exc))
@@ -191,6 +205,7 @@ def _run_group_axis_output_ports_intrinsic(
     distance_processor=None, current_distance_contract=None,
     requested_distance_parameters=REQUIRED, compatibility=None, dependency_graph=None,
     analysis_context=None, package_planes=None, allow_multiple_planes=False,
+    _current_distance_inputs=None,
 ):
     """Reuse pure-axis evidence independently and optionally consume exact Euclidean processing."""
     if not isinstance(parameters, ParameterSnapshot):
@@ -204,16 +219,31 @@ def _run_group_axis_output_ports_intrinsic(
     analysis_context = resolve_package_analysis_context(sources, analysis_context=analysis_context,
         package_planes=package_planes, allow_multiple_planes=allow_multiple_planes)
     enabled = parameters.effective_parameters["distance_modulation_enabled"]
+    reads = _PortReadSession()
     modulation = None
     if enabled:
         if requested_distance_parameters is REQUIRED:
             raise ValueError("requested_distance_parameters is required when modulation is enabled")
-        modulation = bind_port_distance_modulation(distance_raw, distance_processed,
+        modulation = _bind_port_distance_modulation(distance_raw, distance_processed,
             store=store, processor=distance_processor, current_raw_contract=current_distance_contract,
             requested_raw_parameters=requested_distance_parameters, compatibility=compatibility,
-            dependency_graph=dependency_graph)
+            dependency_graph=dependency_graph, _reads=reads)
+        if _current_distance_inputs is not None:
+            from . import group_distance_output_ports as distance
+            from .current_scope_entry import require_same_facts
+            bundle, snapshot = _current_distance_inputs
+            checked = (modulation.dependency.package_freshness == "fresh"
+                and distance._matches_recent_euclidean_computation(distance_raw, bundle,
+                    parameters=snapshot, analysis_context=analysis_context))
+            if not checked:
+                # Disk bytes cannot create numerical proof. A missing recent
+                # calculation retains the original complete independent comparison.
+                actual = distance.evaluate_euclidean_port_from_retained_facts(bundle,
+                    parameters=snapshot, analysis_context=analysis_context)
+                require_same_facts(distance_raw, actual,
+                                   "modulation raw content differs from current Euclidean facts")
         potential._validate_distance_modulation(sources, modulation)
-    pure = _run_pure(sources, store, parameters, analysis_context, allow_multiple_planes)
+    pure = _run_pure(sources, store, parameters, analysis_context, allow_multiple_planes, _reads=reads)
     result = {"axis_potential": pure}
     if modulation is None:
         return result
@@ -240,7 +270,7 @@ def _run_group_axis_output_ports_intrinsic(
         publication = None
         if available:
             try:
-                publication, entry = _load_raw_port(store, contract, requested_parameters=parameters)
+                publication, entry = _load_raw_port(store, contract, requested_parameters=parameters, _reads=reads)
             except (ValueError, TypeError) as exc:
                 # The modulation owner retains corruption without touching reusable pure axes.
                 store.quarantine(address, reason=str(exc))
@@ -286,10 +316,7 @@ def run_group_axis_output_ports(envelopes=None, *, current_owner,
         expected = distance.euclidean_port_contract(bundle, parameters=snapshot)
         require_same_facts(options.get("current_distance_contract"), expected,
                            "modulation contract differs from independently current scope/Body")
-        raw = options.get("distance_raw")
-        # Check complete raw content against the current producer before store
-        # reads. The ordinary binder then authenticates processed bytes/recipe.
-        actual = distance.evaluate_euclidean_port_from_retained_facts(bundle, parameters=snapshot,
-            analysis_context=options.get("analysis_context"), package_planes=options.get("package_planes"))
-        require_same_facts(raw, actual, "modulation raw content differs from current Euclidean facts")
+        # Only this revalidated owner supplies current facts. The intrinsic path
+        # checks stored exact refs and all current numerical facts before reuse.
+        options["_current_distance_inputs"] = (bundle, snapshot)
     return label_result(_run_group_axis_output_ports_intrinsic(sources, **options), "current", scope)

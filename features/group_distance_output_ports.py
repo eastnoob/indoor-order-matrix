@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 import hashlib
 from itertools import combinations
+from threading import Lock
 
 from . import group_distance as kernel
 from . import group_distance_evidence_package as owner
@@ -19,7 +20,8 @@ from .field_core import (
     fingerprint_evidence_dependency,
 )
 from .output_port_cache import (
-    OutputPortContract, OutputPortRef, PortRun, _load_raw_port, _parameter_status,
+    OutputPortContract, OutputPortRef, PortRun, _PortReadSession,
+    _load_raw_port, _parameter_status, _read_raw_port, _run_port_processor,
     bind_raw_port, load_raw_port, run_port_processor, save_raw_port, validate_port_payload,
 )
 from .package_analysis_context import resolve_package_analysis_context
@@ -27,6 +29,8 @@ from .package_analysis_context import resolve_package_analysis_context
 _PORTS = {"euclidean_distance": "center_to_center_euclidean", "path_distance": "centroid_free_space_hybrid"}
 _PATH_PARAMETERS = ("grid", "query_context", "free_space_result_ref", "clearance_mode", "clearance_policy")
 _SOURCE_CHANNEL = "selected_group_distance_observation"
+_euclidean_computation_lock = Lock()
+_recent_euclidean_computation = None
 
 
 def _current_parameters(bundle, parameters):
@@ -248,13 +252,53 @@ def _selected_publication(bundle, parameters, contract, rows):
 def evaluate_euclidean_port_from_retained_facts(bundle, *, parameters, analysis_context=None, package_planes=None,
                             allow_multiple_planes=False):
     """Measure only group centroids and publish no route-dependent facts."""
-    resolve_package_analysis_context((bundle,), analysis_context=analysis_context,
+    context = resolve_package_analysis_context((bundle,), analysis_context=analysis_context,
         package_planes=package_planes,
         allow_multiple_planes=allow_multiple_planes)
     contract = euclidean_port_contract(bundle, parameters=parameters)
+    inputs = _euclidean_computation_fingerprint(bundle, parameters, contract, context)
     rows = tuple({"group_ids": item.group_ids, "center_to_center_euclidean": item.reading,
                   "geometry_audit": item.geometry_audit} for item in kernel.calculate_euclidean_pairs(bundle))
-    return _selected_publication(bundle, parameters, contract, rows)
+    publication = _selected_publication(bundle, parameters, contract, rows)
+    # Only this successful independent producer creates proof. Disk loads,
+    # caller publications and failed calculations never populate the slot.
+    proof = (inputs, fingerprint_evidence_dependency(publication))
+    global _recent_euclidean_computation
+    with _euclidean_computation_lock:
+        _recent_euclidean_computation = proof
+    return publication
+
+
+def _euclidean_computation_fingerprint(bundle, parameters, contract, context):
+    """Bind complete Euclidean inputs and declarations without visiting unused route data."""
+    # The producer consumes complete groups, source/registration and query/plane
+    # facts. Domain, occupancy and free-space detail belong only to the path port.
+    # The full parameter audit remains bound because it is part of publication.
+    return fingerprint_evidence_dependency({
+        "contract": contract, "groups": bundle.groups,
+        "registration": geometry_registration(bundle),
+        "analysis_plane": bundle.analysis_plane, "query": bundle.query,
+        "parameter_snapshot": parameters, "analysis_context": context,
+        "producer": (owner.PACKAGE_ID, owner.OUTPUT_FUNCTION_ID, owner.OUTPUT_FUNCTION_VERSION),
+    })
+
+
+def _matches_recent_euclidean_computation(publication, bundle, *, parameters, analysis_context=None):
+    """Match one recent independent calculation; storage admission remains mandatory.
+
+    Keep only two existing fingerprints from the latest successful producer.
+    A process restart or any input/content change requires the original full
+    producer comparison. Never hold this short slot lock during geometry work
+    or while acquiring a storage identity lock.
+    """
+    context = resolve_package_analysis_context((bundle,), analysis_context=analysis_context)
+    contract = euclidean_port_contract(bundle, parameters=parameters)
+    inputs = _euclidean_computation_fingerprint(bundle, parameters, contract, context)
+    with _euclidean_computation_lock:
+        proof = _recent_euclidean_computation
+    if proof is None or proof[0] != inputs:
+        return False
+    return proof[1] == fingerprint_evidence_dependency(publication)
 
 
 def evaluate_path_port(bundle, *, parameters, repaired_result=None, store=None,
@@ -387,18 +431,21 @@ def run_euclidean_processed_port_from_retained_facts(bundle, *, store, parameter
     contract = euclidean_port_contract(bundle, parameters=parameters)
     address = CacheAddress(contract.source_fingerprint, contract.package_id,
                            contract.output_port, "raw", contract.identity)
+    reads = _PortReadSession()
     with store.identity_lock(address):
-        raw = load_raw_port(store, contract, requested_parameters=parameters)
+        raw = _read_raw_port(store, contract, requested_parameters=parameters, _reads=reads)
         if raw is None:
             # Keep a rejected publication before rebuilding only this centroid version.
             store.quarantine(address, reason="selected Euclidean raw publication is unavailable")
             raw = evaluate_euclidean_port_from_retained_facts(bundle, parameters=parameters, analysis_context=analysis_context,
                                           allow_multiple_planes=allow_multiple_planes)
             save_raw_port(store, raw)
+    # Release the raw lock before processing can acquire its own identity lock.
+    # Recheck the handoff version; identical bytes reuse the successful decode.
     package = owner.build_group_distance_evidence_package(output_processor=processor)
-    return run_port_processor(raw, package, store=store,
-        current_raw_contract=contract, requested_raw_parameters=parameters,
-        analysis_context=analysis_context, allow_multiple_planes=allow_multiple_planes)
+    return _run_port_processor(raw, package, store=store,
+        current_raw_contract=contract, requested_raw_parameters=parameters, analysis_context=analysis_context,
+        allow_multiple_planes=allow_multiple_planes, _reads=reads)
 
 
 def evaluate_euclidean_port(bundle=None, *, current_owner, **options):
