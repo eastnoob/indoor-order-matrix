@@ -31,7 +31,9 @@ from .field_core import (
 from .group_local_trend_adaptation import (
     calculate_local_trend_adaptation, local_trend_adaptation_recipe,
 )
-from .group_local_trend_inputs import GroupLocalTrendFact, SelectedMemberAnalysis, build_group_local_trend_facts
+from .group_local_trend_inputs import (
+    GroupLocalTrendFact, SelectedMemberAnalysis, _reuse_group_local_trend_facts, build_group_local_trend_facts,
+)
 from .group_local_trend_wall_geometry import OriginalWallFact
 from .package_analysis_context import resolve_package_analysis_context
 
@@ -304,12 +306,15 @@ def run_group_local_trend_package(*, scene_id, current_owner, prepared_inputs=No
     # Owners with their own preparation path retain their existing one-argument port.
     preparation = local_trend_preparation_options(current_owner.prepare_local_trend_inputs,
         trend_cache_directory, inherited=inherited_trend_cache)
-    inputs = current_owner.prepare_local_trend_inputs(current, **preparation)
-    _authenticate(current, inputs)
-    if prepared_inputs is not None:
-        _authenticate(current, prepared_inputs)
-        if fingerprint_evidence_dependency(_input_payload(prepared_inputs)) != fingerprint_evidence_dependency(_input_payload(inputs)):
-            raise ValueError("prepared snapshot differs from independently current input contents")
+    # Preparation and verification may share only content-bound pure measurements;
+    # every scope, lineage and external-snapshot check still runs independently.
+    with _reuse_group_local_trend_facts():
+        inputs = current_owner.prepare_local_trend_inputs(current, **preparation)
+        _authenticate(current, inputs)
+        if prepared_inputs is not None:
+            _authenticate(current, prepared_inputs)
+            if fingerprint_evidence_dependency(_input_payload(prepared_inputs)) != fingerprint_evidence_dependency(_input_payload(inputs)):
+                raise ValueError("prepared snapshot differs from independently current input contents")
     if not _domain_source_ids(inputs.scope):
         return {"raw_output": None, "processed_output": None, "contract": None, "cache_key": None,
                 "cache_hit": False, "cache_status": None, "package_freshness": "unavailable",

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from math import cos, fsum, isfinite, radians, sin
 from types import MappingProxyType
@@ -117,8 +119,26 @@ class SelectedMemberAnalysis:
         """Freeze all analytical selection evidence at the adapter handoff."""
         if not isinstance(self.source_id, str) or not self.source_id.strip():
             raise ValueError("selected Analysis requires an original source product identity")
+        if type(self.complete) is not bool:
+            raise TypeError("selected Analysis complete must be a boolean")
         for name in ("meshes", "selected_refs", "parts", "failures"):
             object.__setattr__(self, name, _freeze(tuple(getattr(self, name))))
+
+
+_GROUP_FACT_REUSE: ContextVar[list[tuple[tuple, tuple[GroupLocalTrendFact, ...]]] | None] = ContextVar(
+    "local_trend_group_fact_reuse", default=None)
+
+
+@contextmanager
+def _reuse_group_local_trend_facts():
+    """Share only this invocation's pure measurements, never caller-supplied facts."""
+    # Every package invocation, including a nested one, owns a fresh lifetime.
+    # Reset on refusal as well as success so later current-owner gates remeasure.
+    token = _GROUP_FACT_REUSE.set([])
+    try:
+        yield
+    finally:
+        _GROUP_FACT_REUSE.reset(token)
 
 
 def _member_height(selection, up):
@@ -210,10 +230,6 @@ def build_group_local_trend_facts(
     scene = scope.metric_scene
     if not isinstance(scene, NeutralSceneV2) or scene.context.analysis_length_unit != "m":
         raise ValueError("local trend facts require metric neutral scene coordinates")
-    components_by_geometry = _components(scene)
-    meshes_by_geometry = {mesh.id: mesh for mesh in scene.geometries}
-    source_by_id = {source.id: source for source in scene.source_objects}
-    original_by_id = {source.id: source for source in scope.original_scene.source_objects}
     descriptions = {}
     for item in trend_envelopes:
         if not isinstance(item, FieldResultEnvelope):
@@ -224,6 +240,22 @@ def build_group_local_trend_facts(
     exact = {selection.member_id: selection for selection in selected_analysis}
     if len(exact) != len(selected_analysis):
         raise ValueError("duplicate exact Analysis selection for an original member")
+    reuse = _GROUP_FACT_REUSE.get()
+    key = None
+    if reuse is not None:
+        # Reuse only the original frozen input objects held by this invocation.
+        # A detached snapshot is independently measured even if Python considers
+        # its values equal (for example True and 1 in an evidence audit).
+        # The marker separates rosters while their ordering remains irrelevant.
+        key = (scope, trend_query, *(descriptions[identity] for identity in sorted(descriptions)),
+               None, *(exact[identity] for identity in sorted(exact)))
+        for previous, facts in reuse:
+            if len(key) == len(previous) and all(item is prior for item, prior in zip(key, previous)):
+                return facts
+    components_by_geometry = _components(scene)
+    meshes_by_geometry = {mesh.id: mesh for mesh in scene.geometries}
+    source_by_id = {source.id: source for source in scene.source_objects}
+    original_by_id = {source.id: source for source in scope.original_scene.source_objects}
     up = scene.context.analysis_plane.basis[2]
     result = []
     for group in sorted(scene.authored_groups, key=lambda item: item.id):
@@ -328,7 +360,10 @@ def build_group_local_trend_facts(
                       "centroid_source_ref": geometry.get("audit", {}).get("centroid_source_ref"),
                       "axis_lineage": axis_lineage, "scope_content_fingerprint": scope.content_fingerprint},
             failures=tuple(failures), source_ids=tuple(source_ids)))
-    return tuple(result)
+    facts = tuple(result)
+    if reuse is not None:
+        reuse.append((key, facts))
+    return facts
 
 
 __all__ = ["GroupLocalTrendFact", "SelectedMemberAnalysis", "build_group_local_trend_facts"]
