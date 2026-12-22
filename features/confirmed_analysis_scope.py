@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from functools import cached_property
 from math import isfinite
 
 from shapely.errors import GEOSException
@@ -85,6 +86,42 @@ class ConfirmedAnalysisScope:
         for name in ("scope_polygon", "binding", "session_state", "admitted_group_ids",
                      "group_admissions", "domain_geometries"):
             object.__setattr__(self, name, _freeze(getattr(self, name)))
+
+    @cached_property
+    def original_scene_fingerprint(self):
+        """Keep the established order-sensitive model identity for this immutable snapshot."""
+        return fingerprint_evidence_dependency(self.original_scene.to_dict())
+
+    @cached_property
+    def metric_scene_fingerprint(self):
+        """Bind the complete canonical admitted geometry, including installed substitutes."""
+        # Derived values are not dataclass fields: serialization never trusts a
+        # supplied digest and replace() starts fresh even when the label is reused.
+        return fingerprint_evidence_dependency(_scene_content(self.metric_scene))
+
+    @cached_property
+    def publication_reference(self):
+        """Address complete owner evidence without carrying mesh or footprint arrays per row."""
+        return _freeze({
+            "schema": "current-complete-original-scope/3",
+            # Owner labels need not be hashes. Keep all five addresses fixed-size.
+            "fingerprint": fingerprint_evidence_dependency(self.content_fingerprint),
+            "original_scene_fingerprint": self.original_scene_fingerprint,
+            "metric_scene_fingerprint": self.metric_scene_fingerprint,
+            # Bind the effective roster and domain as consumed, not just the owner's
+            # declaration: the two can diverge even when a label is unchanged.
+            "binding_fingerprint": fingerprint_evidence_dependency({
+                "binding": self.binding,
+                # The owner replays the event log before publication. Its action
+                # IDs and timestamps can change without changing the decision.
+                "session_state": {key: value for key, value in self.session_state.items() if key != "events"},
+                "domain": self.analysis_domain.to_dict(), "domain_geometries": self.domain_geometries,
+                "polygon": self.scope_polygon, "admitted_group_ids": sorted(self.admitted_group_ids),
+                "complete": self.complete, "status": self.status,
+            }),
+            "admissions_fingerprint": fingerprint_evidence_dependency(
+                sorted(self.group_admissions, key=lambda item: item.group_id)),
+        })
 
 
 def _scene_content(scene: NeutralSceneV2) -> dict:

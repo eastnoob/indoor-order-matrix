@@ -186,7 +186,7 @@ def _status_explanation(status: FieldResultStatus, raw: Mapping[str, Any]) -> st
     return f"distance kernel status is {raw.get('status', 'unknown')}"
 
 
-def _source_ids(observation: Any, bundle: GroupDistanceInput) -> tuple[str, ...]:
+def _source_ids(observation: Mapping, groups: Mapping) -> tuple[str, ...]:
     """Collect stable group and geometry source identifiers for one pair."""
     values: set[str] = set()
     if isinstance(observation, Mapping):
@@ -198,9 +198,8 @@ def _source_ids(observation: Any, bundle: GroupDistanceInput) -> tuple[str, ...]
                     refs = (refs,)
                 if isinstance(refs, Iterable):
                     values.update(str(value) for value in refs)
-    for group in bundle.groups:
-        if isinstance(observation, Mapping) and group.group_id not in tuple(observation.get("group_ids", ())):
-            continue
+    for group_id in observation["group_ids"]:
+        group = groups[group_id]
         values.add(group.group_id)
         refs = group.source_refs
         if isinstance(refs, (str, bytes)):
@@ -316,6 +315,7 @@ def _validated_result_scope(
     if len(known_groups) != len(bundle.groups):
         raise ValueError("input bundle contains duplicate group identities")
     pair_ids, group_pairs = set(), set()
+    pair_source = distance_kernel._pair_source(bundle)
     for observation in observations:
         ids = observation.group_ids if isinstance(observation, GroupPairDistanceObservation) else observation.get("group_ids", ())
         if isinstance(ids, (str, bytes, Mapping)) or not isinstance(ids, Iterable):
@@ -325,7 +325,7 @@ def _validated_result_scope(
                 or ids != tuple(sorted(set(ids))) or not set(ids).issubset(known_groups)):
             raise ValueError("distance pair contains invalid or foreign group identities")
         pair_id = observation.pair_id if isinstance(observation, GroupPairDistanceObservation) else observation.get("pair_id")
-        if pair_id != _pair_id(ids, bundle.source_identity):
+        if pair_id != _pair_id(ids, pair_source):
             raise ValueError("distance pair_id does not match its groups and source")
         if pair_id in pair_ids or ids in group_pairs:
             raise ValueError("distance result contains duplicate pair identities")
@@ -548,6 +548,7 @@ def _pair_source_envelope(
     observation: Any,
     result: GroupDistanceResult | Mapping[str, Any],
     bundle: GroupDistanceInput,
+    groups: Mapping,
     repair: Mapping[str, Any] | None = None,
     dependencies: Mapping[str, Any] | None = None,
     repair_policy: Mapping[str, Any] | None = None,
@@ -574,12 +575,13 @@ def _pair_source_envelope(
     channel_payloads = tuple(serialized[key] for _, key, _ in _DISTANCE_CHANNELS)
     statuses = tuple(_as_status(payload["status"]) for payload in channel_payloads)
     raw_status = _status_for_pair(statuses)
-    source_ids = _source_ids(serialized, bundle)
+    source_ids = _source_ids(serialized, groups)
     manifest = _result_manifest(result)
     free_space_result = manifest.get("free_space_result") or {}
     if not free_space_result and isinstance(bundle.free_space_samples, Mapping):
         free_space_result = {"result_ref": bundle.free_space_samples.get("result_ref")}
-    source_fingerprint = str(dependencies.get("source", fingerprint_evidence_dependency(bundle.source_identity)))
+    source_fingerprint = (str(dependencies["source"]) if "source" in dependencies
+                          else fingerprint_evidence_dependency(bundle.source_identity))
     input_fingerprint = fingerprint_evidence_dependency({
         "pair_observation": serialized,
         "dependency_fingerprints": dependencies,
@@ -696,11 +698,13 @@ def build_group_distance_source_envelopes(
         # A separate repaired result must participate in identity just as the
         # direct saved-result adapter does, while retaining baseline model refs.
         dependencies = {**dependencies, "repair_result": repair_dependencies["repair_result"]}
+    groups = {group.group_id: group for group in bundle.groups}
     envelopes = tuple(
         _pair_source_envelope(
             observation,
             result,
             bundle,
+            groups,
             repair_by_pair.get(tuple(observation.get("group_ids", ())) if isinstance(observation, Mapping)
                                else tuple(observation.group_ids))
             if repaired_result is not None else None,
@@ -748,7 +752,8 @@ def _empty_scope_source_envelope(
         query=bundle.query,
         channel_declarations=({"channel": SOURCE_CHANNEL, "polarity": "descriptive", "units": "m"},),
         input_fingerprint=fingerprint_evidence_dependency(raw),
-        source_fingerprint=str(dependencies.get("source", fingerprint_evidence_dependency(bundle.source_identity))),
+        source_fingerprint=(str(dependencies["source"]) if "source" in dependencies
+                            else fingerprint_evidence_dependency(bundle.source_identity)),
         recipe_fingerprint=fingerprint_evidence_dependency({"package_id": PACKAGE_ID, "empty_scope": True}),
         algorithm_version=SOURCE_ALGORITHM_VERSION,
         schema_version=SOURCE_SCHEMA_VERSION,
@@ -847,6 +852,9 @@ def _euclidean_proximity_scope(
     raw: EvidencePackageOutput, parameters: Mapping[str, Any],
 ) -> tuple[tuple[EvidenceOutputChannel, ...], list[float], tuple[EvidencePackageChannelReference, ...], tuple[str, ...]]:
     """Validate one complete metre scope and retain its shared raw-channel lineage."""
+    from .group_distance_registration import uses_shared_registration, validate_registration
+    if uses_shared_registration(raw):
+        validate_registration(raw)
     expected = parameters["expected_target_ids"]
     members = tuple(item for item in raw.outputs if item.channel == "euclidean_distance")
     identities = tuple(item.target["identity"] for item in members)
@@ -1082,8 +1090,9 @@ def _run_contract(bundle, repaired_result, *, parameter_sources=None):
         "channels": fingerprint_evidence_dependency(tuple(name for name, _, _ in _DISTANCE_CHANNELS))}
     # An accepted saved repair may publish a subset, including an empty-scope
     # diagnostic. Its already-validated contract owns those actual target IDs.
+    pair_source = distance_kernel._pair_source(bundle)
     targets = (tuple(saved_contract["target_ids"]) if repaired_result is not None else
-               tuple(_pair_id(ids, bundle.source_identity) for ids in combinations(groups, 2)))
+               tuple(_pair_id(ids, pair_source) for ids in combinations(groups, 2)))
     if not targets:
         constrained = bundle.clearance_policy is not None
         manifest = {"algorithm_version": distance_kernel.CLEARANCE_ALGORITHM_VERSION if constrained else distance_kernel.ALGORITHM_VERSION,

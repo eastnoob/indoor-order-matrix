@@ -12,7 +12,7 @@ from .evidence_package_storage import (
 from .field_core import (
     EvidenceChannelRecord, EvidenceChannelReference, EvidenceOutputChannel,
     EvidenceOutputProcessor, EvidenceOutputScale, EvidencePackage, FieldQuery,
-    FieldResultEnvelope, FieldResultStatus, _json_value,
+    FieldResultEnvelope, FieldResultStatus, _canonical_json, _json_value,
     build_evidence_package_contract, build_field_result_cache_identity,
     evaluate_evidence_package_freshness, fingerprint_evidence_dependency,
 )
@@ -47,6 +47,78 @@ def _geometry_inputs(source_envelopes: tuple[FieldResultEnvelope, ...]) -> tuple
     return tuple(records)
 
 
+def _registered_source(identity):
+    """Apply the shared-scene checks only to the owner's registered source format."""
+    scope = identity.get("current_scope") if isinstance(identity, Mapping) else None
+    return isinstance(scope, Mapping) and scope.get("schema") == "current-complete-original-scope/3"
+
+
+def _same_binding(actual, expected):
+    """Compare the wire representation so a boolean cannot replace a coordinate."""
+    return _canonical_json(actual) == _canonical_json(expected)
+
+
+def _group_bindings(inputs, pca_sources):
+    """Bind every channel to its own originals, adding Trend only to direction lineage."""
+    trends = {source.target["id"]: [] for source, _ in inputs}
+    for item in pca_sources:
+        trends[item.target["id"]].append(item)
+    bindings = {}
+    for source, _ in inputs:
+        identity = source.target["id"]
+        geometry = EvidenceChannelReference.from_envelope(source, SOURCE_CHANNEL)
+        directions = tuple(EvidenceChannelReference.from_envelope(item, "overall_group_axis")
+                           for item in trends[identity])
+        source_ids = tuple(sorted({ref for item in (source, *trends[identity]) for ref in item.source_ids}))
+        for channel in kernel.CHANNELS:
+            refs = (geometry, *directions) if channel.startswith("direction_") else (geometry,)
+            bindings[identity, channel] = source_ids, refs
+    return bindings
+
+
+def _output_bindings_match(raw, inputs):
+    """Check published Grid claims against independent geometry inputs without rerunning Grid."""
+    common = inputs[0][1]["context"]
+    registered = _registered_source(common["source_identity"])
+    query = inputs[0][0].query
+    # The complete input set was already authenticated. Membership in that set
+    # alone does not let one group reuse another group's otherwise valid refs.
+    expected = _group_bindings(inputs, (item for item in raw.source_envelopes if "overall_group_axis" in item.channel_set))
+    if {(row.target["identity"], row.channel) for row in raw.outputs} != expected.keys():
+        return False
+    reference = None
+    for row in raw.outputs:
+        # A valid payload digest does not establish that each output kept its
+        # input's current Body provenance or the selected authored Grid.
+        if (row.target["kind"] != "furniture_group" or row.target["id"] != row.target["identity"]
+                or row.provenance.get("algorithm_version") != kernel.ALGORITHM_VERSION
+                or not _same_binding(row.provenance.get("analysis_plane"), common["analysis_plane"])
+                or not _same_binding(row.provenance.get("query"), query)
+                or (registered and row.provenance.get("body_provenance") != common["body_provenance"])):
+            return False
+        if registered:
+            source_ids, refs = expected[row.target["id"], row.channel]
+            if row.source_ids != source_ids or set(row.derived_from) != set(refs):
+                return False
+            if row.channel == "direction_deviation" and isinstance(row.observation, Mapping) and "axis" in row.observation:
+                # A missing or ambiguous Trend has no single source to cite.
+                axis = row.observation["axis"]
+                direction = refs[1] if len(refs) == 2 else None
+                if not isinstance(axis, Mapping) or not _same_binding(axis.get("source_reference"), direction):
+                    return False
+        if row.channel == "grid_reference":
+            current = row.observation.get("reference") if isinstance(row.observation, Mapping) else None
+            if not isinstance(current, Mapping) or (reference is not None and not _same_binding(current, reference)):
+                return False
+            reference = current
+    return (reference is not None and reference.get("grid_id") == common["grid"]["id"]
+            and reference.get("source_id") == common["grid"]["source_id"]
+            and _same_binding(reference.get("analysis_plane"), common["analysis_plane"])
+            and _same_binding(reference.get("origin_offset"), common["origin_offset"])
+            and _same_binding(reference.get("selection_provenance"), common["reference_provenance"])
+            and _same_binding(reference.get("source_provenance"), common["grid"]["provenance"]))
+
+
 def _output_records(source_envelopes: tuple[FieldResultEnvelope, ...]) -> tuple[EvidenceOutputChannel, ...]:
     """Calculate six independent descriptive channels without replacing any input."""
     inputs = _geometry_inputs(source_envelopes)
@@ -65,12 +137,11 @@ def _output_records(source_envelopes: tuple[FieldResultEnvelope, ...]) -> tuple[
         integration_max_triangles=common["integration_max_triangles"],
     )
     outputs = []
-    for source, observation in inputs:
+    bindings = _group_bindings(inputs, pca_sources)
+    for source, _ in inputs:
         group = result["groups"][source.target["id"]]
-        geometry_ref = EvidenceChannelReference.from_envelope(source, SOURCE_CHANNEL)
-        direction_refs = tuple(EvidenceChannelReference.from_envelope(item, "overall_group_axis")
-                               for item in pca_sources if item.target["id"] == source.target["id"])
         for channel in kernel.CHANNELS:
+            source_ids, refs = bindings[source.target["id"], channel]
             reading = group["channels"][channel]
             status = FieldResultStatus(reading["status"])
             outputs.append(EvidenceOutputChannel(
@@ -78,10 +149,7 @@ def _output_records(source_envelopes: tuple[FieldResultEnvelope, ...]) -> tuple[
                 scale=EvidenceOutputScale(
                     meaning="Descriptive whole-group relationship; fields retain their own units and reference domains",
                 ),
-                derived_from=(geometry_ref,) + (direction_refs if channel.startswith("direction_") else ()),
-                source_ids=tuple(sorted(set(source.source_ids + tuple(
-                    ref for item in pca_sources if item.target["id"] == source.target["id"] for ref in item.source_ids
-                )))),
+                derived_from=refs, source_ids=source_ids,
                 provenance={"algorithm_version": kernel.ALGORITHM_VERSION, "schema_version": PACKAGE_SCHEMA,
                             "analysis_plane": plane.to_dict(), "query": _json_value(source.query),
                             "body_provenance": common["body_provenance"],
@@ -278,6 +346,9 @@ def _run_group_grid_alignment_intrinsic(
               if cache_path is not None else None)
     expected_sources = tuple(sorted(sources, key=lambda source: source.cache_identity["identity"]))
     cache_hit = cached is not None and cached.raw_output.source_envelopes == expected_sources
+    if cache_hit and _registered_source(source_identity):
+        cache_hit = (_same_binding(cached.raw_output.source_envelopes, expected_sources)
+                     and _output_bindings_match(cached.raw_output, _geometry_inputs(expected_sources)))
     if require_raw_cache_hit and not cache_hit:
         # Strict replay cannot calculate or publish replacement evidence for a rejected receipt.
         raise ValueError("Grid replay requires a current raw cache hit")

@@ -295,6 +295,65 @@ def _clearance_thresholds(policy: Any) -> tuple[float, float, float] | None:
     return tuple(float(value) for value in values)
 
 
+def _shared_registration(bundle: GroupDistanceInput) -> bool:
+    """Require matching compact scope claims without changing historical bundle semantics."""
+    scope = bundle.publication_scope
+    native = bundle.source_identity
+    declared = native.get("current_scope") if isinstance(native, Mapping) else None
+    if not any(isinstance(item, Mapping) and item.get("schema") == "current-complete-original-scope/3"
+               for item in (scope, declared)):
+        return False
+    from .current_scope_entry import validate_scope_reference
+    validate_scope_reference(scope)
+    if isinstance(native, Mapping) and "current_scope" in native and declared != scope:
+        raise ValueError("Distance source and publication scope differ")
+    return True
+
+
+def _factual_source_identity(bundle: GroupDistanceInput) -> dict:
+    """Project source facts without attaching locator or live session details to centroid IDs."""
+    source = bundle.source_identity
+    if not isinstance(source, Mapping):
+        raise ValueError("source_identity needs an explicit factual identity mapping")
+    if source.get("project_global_id") and source.get("frame"):
+        identity = {name: source[name] for name in ("project_global_id", "frame")}
+    elif isinstance(source.get("id"), str) and source["id"].strip():
+        identity = {"id": source["id"]}
+    elif (isinstance(source.get("sha256"), str) and len(source["sha256"]) == 64
+          and all(character in "0123456789abcdef" for character in source["sha256"])
+          and type(source.get("bytes")) is int and source["bytes"] >= 0):
+        identity = {name: source[name] for name in ("sha256", "bytes")}
+    else:
+        raise ValueError("source_identity has no supported explicit factual identity")
+    # Preserve the native identity used to authenticate exact free-space samples.
+    if bundle.publication_scope is not None:
+        identity["current_scope"] = _json_value(bundle.publication_scope)
+    elif "current_scope" in source:
+        identity["current_scope"] = _json_value(source["current_scope"])
+    return identity
+
+
+def geometry_registration(bundle: GroupDistanceInput) -> dict:
+    """Bind the two kernels and both semantic ports to the same endpoint registration."""
+    plane = _json_value(bundle.analysis_plane)
+    if plane is not None:
+        if not isinstance(plane, Mapping):
+            raise ValueError("analysis_plane must be a mapping or None")
+        plane = {name: plane[name] for name in (
+            "identity", "frame", "frame_id", "basis", "normal", "origin", "revision", "units") if name in plane}
+    return {"source": _factual_source_identity(bundle), "analysis_plane": plane,
+            "frame": bundle.query.frame, "origin_offset": bundle.origin_offset,
+            "members": {group.group_id: _ordered(group.source_refs)
+                        for group in sorted(bundle.groups, key=lambda item: item.group_id)}}
+
+
+def _pair_source(bundle: GroupDistanceInput) -> Any:
+    """Hash the current registration once per scope; retain native historical addresses."""
+    if _shared_registration(bundle):
+        return fingerprint_evidence_dependency(geometry_registration(bundle))
+    return bundle.source_identity
+
+
 def _pair_id(group_ids: tuple[str, str], source_identity: Any) -> str:
     """Derive a stable address without relying on separators in source identities."""
     return "group-pair:" + fingerprint_evidence_dependency({"source": source_identity, "group_ids": group_ids})[:24]
@@ -373,13 +432,14 @@ def _euclidean_pairs_with_geometry(bundle: GroupDistanceInput) -> tuple[tuple[Eu
     if len({group.group_id for group in groups}) != len(groups):
         raise ValueError("groups require unique nonempty GroupProjection identities")
     geometry = {group.group_id: _group_geometry(group) for group in groups}
+    pair_source = _pair_source(bundle)
     result = []
     for first, second in combinations(groups, 2):
         ids = (first.group_id, second.group_id)
         audit = {identity: geometry[identity].get("audit", {
             "status": geometry[identity]["status"], "explanation": geometry[identity].get("explanation", "")})
             for identity in ids}
-        result.append(EuclideanPairObservation(_pair_id(ids, bundle.source_identity), ids,
+        result.append(EuclideanPairObservation(_pair_id(ids, pair_source), ids,
                       _euclidean_reading(geometry[ids[0]], geometry[ids[1]]), audit))
     return tuple(result), geometry
 
@@ -1450,6 +1510,9 @@ def _calculate(bundle: GroupDistanceInput, groups: tuple, started: float, *, inc
         except (TypeError, ValueError, KeyError) as exc:
             global_status, global_explanation = "invalid", str(exc)
     observations, pair_index = [], []
+    pair_source = _pair_source(bundle)
+    # Pair lineage reads only its endpoints, never the entire group roster.
+    source_refs = {group.group_id: group.source_refs for group in groups}
     for ids in pairs:
         first, second = (geometry[identity] for identity in ids)
         audits = {identity: geometry[identity].get("audit", {"status": geometry[identity]["status"], "explanation": geometry[identity].get("explanation", "")}) for identity in ids}
@@ -1497,8 +1560,8 @@ def _calculate(bundle: GroupDistanceInput, groups: tuple, started: float, *, inc
             hybrid.update(source_centroid_to_access_offset=selected["arithmetic"]["source_offset"],
                           free_space_route_distance=selected["arithmetic"]["route_edge_sum"], target_access_to_centroid_offset=selected["arithmetic"]["target_offset"])
             selected = {**selected, "source_centroid": audits[ids[0]]["centroid"], "target_centroid": audits[ids[1]]["centroid"]}
-        pair_id = _pair_id(ids, bundle.source_identity)
-        lineage = {"group_source_refs": {group.group_id: group.source_refs for group in groups if group.group_id in ids},
+        pair_id = _pair_id(ids, pair_source)
+        lineage = {"group_source_refs": {identity: source_refs[identity] for identity in ids},
                    "failed_queries": failures,
                    "observed_query_refs": selected["support_query_refs"] if selected else (),
                    "optimistic_lower_bound": lower,

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import group_trend_alignment_field as trend
 from ._authored_group_inventory import _build_authored_group_inventory
-from .current_scope_entry import mark_envelopes, revalidate_entry_owner, scoped_identity
+from .current_scope_entry import REFERENCE_SCOPE, mark_envelopes, revalidate_entry_owner, scoped_identity
 from .evidence_package_storage import (
     load_processed_entry, load_raw_entry, processed_cache_key, save_processed_output, save_raw_output,
 )
@@ -192,10 +192,10 @@ def _process(package, raw, context, directory):
     return processed, False
 
 
-def _run_group_trend_for_scope(scope, *, query=None, cache_directory=None, compact_scope=False,
+def _run_group_trend_for_scope(scope, *, query=None, cache_directory=None, compact_scope=REFERENCE_SCOPE,
                                output_processor: EvidenceOutputProcessor | None = None):
     """Publish once for a snapshot already revalidated by this call's owner."""
-    if type(compact_scope) is not bool:
+    if compact_scope is not REFERENCE_SCOPE and type(compact_scope) is not bool:
         raise TypeError("compact scope binding must be a boolean")
     scene = scope.metric_scene
     query = _current_query(scene, query)
@@ -254,9 +254,9 @@ def _run_group_trend_for_scope(scope, *, query=None, cache_directory=None, compa
             "analysis_context": context, "package_freshness": status["freshness"], "model_currentness": "current"}
 
 
-def run_group_trend_alignment_package(*, current_owner, query=None, cache_directory=None, compact_scope=False,
+def run_group_trend_alignment_package(*, current_owner, query=None, cache_directory=None, compact_scope=REFERENCE_SCOPE,
                                       output_processor: EvidenceOutputProcessor | None = None):
-    """Revalidate live scope before any raw lookup, geometry calculation or optional transform."""
+    """Return references by default; explicit False/True retain the full /1 and local /2 views."""
     return _run_group_trend_for_scope(
         revalidate_entry_owner(current_owner), query=query, cache_directory=cache_directory,
         compact_scope=compact_scope, output_processor=output_processor)

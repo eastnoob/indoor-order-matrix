@@ -222,9 +222,10 @@ def build_group_trend_alignment_envelopes_from_retained_facts(scene, **options):
 
 def build_group_trend_alignment_envelopes(scene=None, *, current_owner, **options):
     """Revalidate current consent before describing complete admitted originals."""
-    from .current_scope_entry import mark_envelopes, scope_metric_scene
+    from .current_scope_entry import REFERENCE_SCOPE, mark_envelopes, scope_metric_scene
     scope, scene = scope_metric_scene(current_owner, scene)
-    return mark_envelopes(_build_group_trend_alignment_intrinsic(scene, **options), "current", scope)
+    return mark_envelopes(_build_group_trend_alignment_intrinsic(scene, **options), "current", scope,
+                          compact_scope=REFERENCE_SCOPE)
 
 
 __all__ = ["build_group_trend_alignment_envelopes", "build_group_trend_alignment_envelopes_from_retained_facts"]

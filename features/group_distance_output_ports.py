@@ -9,15 +9,21 @@ from threading import Lock
 
 from . import group_distance as kernel
 from . import group_distance_evidence_package as owner
+from .group_distance import geometry_registration
+from .group_distance_registration import (
+    LEGACY_SCHEMA as _LEGACY_SCHEMA, SHARED_SCHEMA as _SHARED_SCHEMA,
+    PAIR_CHANNEL as _SOURCE_CHANNEL, PORTS as _PORTS, SCENE_CHANNEL,
+    centroid_query, pair_identity, pair_members, pair_provenance,
+    pair_targets as _pair_targets, scene_source,
+)
 from .cache_paths import CacheAddress
 from .cache_store import CacheEntry, CacheStore
 from .evidence_package_parameters import ParameterImpact, ParameterSnapshot
 from .evidence_package_storage import load_raw_bytes
 from .field_core import (
     EvidenceChannelRecord, EvidenceChannelReference, EvidenceOutputChannel,
-    EvidenceOutputScale, EvidencePackageOutput, FieldQuery, FieldResultEnvelope,
-    _json_value, build_field_result_cache_identity,
-    fingerprint_evidence_dependency,
+    EvidenceOutputScale, EvidencePackageOutput, FieldResultEnvelope,
+    _json_value, fingerprint_evidence_dependency,
 )
 from .output_port_cache import (
     OutputPortContract, OutputPortRef, PortRun, _PortReadSession,
@@ -26,9 +32,7 @@ from .output_port_cache import (
 )
 from .package_analysis_context import resolve_package_analysis_context
 
-_PORTS = {"euclidean_distance": "center_to_center_euclidean", "path_distance": "centroid_free_space_hybrid"}
 _PATH_PARAMETERS = ("grid", "query_context", "free_space_result_ref", "clearance_mode", "clearance_policy")
-_SOURCE_CHANNEL = "selected_group_distance_observation"
 _euclidean_computation_lock = Lock()
 _recent_euclidean_computation = None
 
@@ -57,27 +61,7 @@ def project_port_parameters(snapshot, *, names, schema):
 
 def _source_facts(bundle):
     """Project recognized factual identities rather than guessing which strings are paths."""
-    source = bundle.source_identity
-    if not isinstance(source, Mapping):
-        raise ValueError("source_identity needs an explicit factual identity mapping")
-    if source.get("project_global_id") and source.get("frame"):
-        identity = {name: source[name] for name in ("project_global_id", "frame")}
-    elif isinstance(source.get("id"), str) and source["id"].strip():
-        identity = {"id": source["id"]}
-    elif (isinstance(source.get("sha256"), str) and len(source["sha256"]) == 64
-          and all(character in "0123456789abcdef" for character in source["sha256"])
-          and type(source.get("bytes")) is int and source["bytes"] >= 0):
-        identity = {name: source[name] for name in ("sha256", "bytes")}
-    else:
-        raise ValueError("source_identity has no supported explicit factual identity")
-    if "current_scope" in source:
-        # Scope is factual publication data consumed by both geometry and
-        # registration contracts; an arbitrary unrecognized source key is not.
-        identity = {**identity, "current_scope": _json_value(source["current_scope"])}
-    if bundle.publication_scope is not None:
-        # Consume scope in semantic-port geometry/registration while preserving
-        # the independent native source used by exact saved free-space samples.
-        identity = {**identity, "current_scope": _json_value(bundle.publication_scope)}
+    identity = kernel._factual_source_identity(bundle)
     return {"identity": identity, "groups": tuple({
         "group_id": group.group_id, "components": kernel._ordered(group.components),
         "source_refs": kernel._ordered(group.source_refs), "status": group.status,
@@ -85,31 +69,16 @@ def _source_facts(bundle):
     } for group in sorted(bundle.groups, key=lambda item: item.group_id))}
 
 
-def geometry_registration(bundle):
-    """Expose the member/plane/origin facts required to register centroid measurements."""
-    plane = _json_value(bundle.analysis_plane)
-    if plane is not None:
-        if not isinstance(plane, Mapping):
-            raise ValueError("analysis_plane must be a mapping or None")
-        plane = {name: plane[name] for name in ("identity", "frame", "frame_id", "basis", "normal", "origin", "revision", "units") if name in plane}
-    return {"source": _source_facts(bundle)["identity"], "analysis_plane": plane,
-            "frame": bundle.query.frame, "origin_offset": bundle.origin_offset,
-            "members": {group.group_id: kernel._ordered(group.source_refs)
-                        for group in sorted(bundle.groups, key=lambda item: item.group_id)}}
-
-
-def _pair_scope(bundle):
-    """Keep historical kernel IDs outside the selected canonical target namespace."""
+def _pair_scope(bundle, registration_fingerprint=None):
+    """Share current addresses with the kernel while retaining the v1 selected namespace."""
     ids = tuple(sorted(group.group_id for group in bundle.groups))
     if len(set(ids)) != len(ids) or any(type(identity) is not str or not identity for identity in ids):
         raise ValueError("group identities must be unique nonempty strings")
-    return _pair_targets(ids, _source_facts(bundle)["identity"])
-
-
-def _pair_targets(ids, source):
-    """Use the same canonical addresses for publication and registered endpoint checks."""
-    pairs = {pair: kernel._pair_id(pair, source) for pair in combinations(ids, 2)}
-    return pairs or {(): "empty-scope:" + fingerprint_evidence_dependency(source)[:24]}
+    if kernel._shared_registration(bundle):
+        source = registration_fingerprint or kernel._pair_source(bundle)
+    else:
+        source = kernel._factual_source_identity(bundle)
+    return _pair_targets(ids, source)
 
 
 def _require_repair_policy(parameters, repaired_result):
@@ -135,6 +104,7 @@ def _contract(bundle, parameters, port, *, repaired_result=None, free_space_ref=
         _require_repair_policy(parameters, repaired_result)
     source = _source_facts(bundle)
     registration = geometry_registration(bundle)
+    shared = kernel._shared_registration(bundle)
     inputs = {"geometry": fingerprint_evidence_dependency(source),
               "registration": fingerprint_evidence_dependency(registration)}
     upstreams = ()
@@ -147,6 +117,8 @@ def _contract(bundle, parameters, port, *, repaired_result=None, free_space_ref=
         if bundle.dependency_fingerprints and dict(bundle.dependency_fingerprints) != actual:
             raise ValueError("input bundle dependency fingerprints are stale")
         inputs.update({name: value for name, value in actual.items() if name not in {"source", "groups", "analysis_plane"}})
+        if shared:
+            inputs["selected_query"] = fingerprint_evidence_dependency(bundle.query)
         inputs["repair"] = fingerprint_evidence_dependency(repaired_result)
         names = _PATH_PARAMETERS
         version = {"algorithm": kernel.CLEARANCE_ALGORITHM_VERSION if bundle.clearance_policy is not None else kernel.ALGORITHM_VERSION,
@@ -162,10 +134,10 @@ def _contract(bundle, parameters, port, *, repaired_result=None, free_space_ref=
         names = ()
         version = {"algorithm": "group-union-centroid-euclidean/1", "shapely": kernel.shapely.__version__}
     inputs["recipe"] = fingerprint_evidence_dependency(version)
-    return OutputPortContract(owner.PACKAGE_ID, port, fingerprint_evidence_dependency(source), inputs,
+    return OutputPortContract(owner.PACKAGE_ID, port, inputs["geometry"], inputs,
         project_port_parameters(parameters, names=names, schema=f"group-distance/{'euclidean' if not names else 'path'}-parameters/1"),
-        upstreams, f"group-distance-{port}/1", "group-distance-semantic/v1",
-        tuple((target, port) for target in _pair_scope(bundle).values()))
+        upstreams, f"group-distance-{port}/{2 if shared else 1}", _SHARED_SCHEMA if shared else _LEGACY_SCHEMA,
+        tuple((target, port) for target in _pair_scope(bundle, inputs["registration"]).values()))
 
 
 def euclidean_port_contract(bundle, *, parameters):
@@ -197,13 +169,27 @@ def _verify_free_space(bundle, store, reference, validator):
 def _selected_publication(bundle, parameters, contract, rows):
     """Build fresh typed sources and lineage containing only the selected measurement."""
     port, raw_key = contract.output_port, _PORTS[contract.output_port]
-    targets = _pair_scope(bundle)
+    targets = _pair_scope(bundle, contract.input_fingerprints["registration"])
     registration = geometry_registration(bundle)
-    query = (FieldQuery("group-centroid-scope", frame=bundle.query.frame, plane=registration["analysis_plane"], revision="centroid/1")
-             if port == "euclidean_distance" else bundle.query)
+    query = centroid_query(registration) if port == "euclidean_distance" else bundle.query
     if not rows:
         rows = ({"group_ids": (), raw_key: {"status": "not_available", "value": None, "units": "m", "reason": "pair scope is empty"}, "geometry_audit": {}},)
     sources, outputs = [], []
+    # Keep a single roster in v2. Each independent measurement keeps its own
+    # query, endpoint audit and lineage to the registered geometry source.
+    scene_refs = ()
+    if contract.schema_version == _SHARED_SCHEMA:
+        scene = scene_source(registration, query, port, contract.input_fingerprints,
+                             contract.parameter_projection["values"])
+        sources.append(scene)
+        scene_refs = (EvidenceChannelReference.from_envelope(scene, SCENE_CHANNEL),)
+        provenance = pair_provenance(scene)
+    else:
+        provenance = {"method": "independent_group_distance", "algorithm_version": contract.algorithm_version,
+            "schema_version": contract.schema_version, "analysis_plane": registration["analysis_plane"],
+            "geometry_registration": registration, "dependency_fingerprints": contract.input_fingerprints}
+        if port == "path_distance":
+            provenance.update(query_context=bundle.query_context, free_space_result_ref=(bundle.free_space_samples or {}).get("result_ref"))
     for original in rows:
         ids = tuple(original["group_ids"])
         pair_id = targets[ids]
@@ -218,17 +204,9 @@ def _selected_publication(bundle, parameters, contract, rows):
                     identity: kernel._ordered(refs) for identity, refs in selected["lineage"]["group_source_refs"].items()}}
         target = {"kind": "furniture_group_pair", "id": pair_id, "identity": pair_id}
         status = owner._as_status(raw["status"])
-        refs = tuple(sorted({str(ref) for group in bundle.groups if group.group_id in ids for ref in group.source_refs})) or ("group-distance-input",)
-        provenance = {"method": "independent_group_distance", "algorithm_version": contract.algorithm_version,
-            "schema_version": contract.schema_version, "analysis_plane": registration["analysis_plane"],
-            "geometry_registration": registration, "dependency_fingerprints": contract.input_fingerprints}
-        if port == "path_distance":
-            provenance.update(query_context=bundle.query_context, free_space_result_ref=(bundle.free_space_samples or {}).get("result_ref"))
-        identity = build_field_result_cache_identity(target=target, query=query,
-            channel_declarations=({"channel": _SOURCE_CHANNEL, "polarity": "descriptive", "units": "m"},),
-            input_fingerprint=fingerprint_evidence_dependency({"selected": selected, "inputs": contract.input_fingerprints}),
-            source_fingerprint=contract.source_fingerprint, recipe_fingerprint=contract.input_fingerprints["recipe"],
-            algorithm_version=contract.algorithm_version, schema_version=contract.schema_version)
+        refs = pair_members(ids, registration["members"])
+        identity = pair_identity(target, query, selected, contract.input_fingerprints,
+                                 contract.algorithm_version, contract.schema_version)
         explanation = owner._status_explanation(status, raw)
         record = EvidenceChannelRecord(channel=_SOURCE_CHANNEL, required=True, polarity="descriptive",
             observation=selected, units="m", status=status, source_ids=refs,
@@ -242,7 +220,7 @@ def _selected_publication(bundle, parameters, contract, rows):
                          "pair_id": pair_id, "group_ids": ids, "distance": raw}, status=status,
             scale=EvidenceOutputScale(meaning="Centroid-to-centroid Euclidean distance" if port == "euclidean_distance" else "Centroid offsets plus selected discrete free-space route length",
                                       units="m", normalization_method="identity; raw metric distance"),
-            derived_from=(EvidenceChannelReference.from_envelope(source, _SOURCE_CHANNEL),),
+            derived_from=(EvidenceChannelReference.from_envelope(source, _SOURCE_CHANNEL), *scene_refs),
             source_ids=refs, provenance=provenance, explanation=explanation))
     # Keep the existing processor admission contract; selected source/port identities carry the split.
     view = EvidencePackageOutput(owner.PACKAGE_ID, owner.OUTPUT_FUNCTION_ID, owner.OUTPUT_FUNCTION_VERSION, tuple(sources), tuple(outputs))
@@ -412,10 +390,11 @@ def run_group_distance_ports_from_retained_facts(bundle, *, store, parameters, r
             entry = save_raw_port(store, publication)
             if legacy_entry is not None:
                 store.record_reuse_origin(address, "legacy_adopted")
+                pair_source = kernel._pair_source(bundle)
                 store.record_lookup_binding(address, legacy_entry.address, attestation={
                     "profile": "group-distance-semantic-adoption/1",
                     "payload_sha256": hashlib.sha256(legacy_entry.payload_paths[0].read_bytes()).hexdigest(),
-                    "target_mapping": {kernel._pair_id(ids, bundle.source_identity): target for ids, target in _pair_scope(bundle).items()}})
+                    "target_mapping": {kernel._pair_id(ids, pair_source): target for ids, target in _pair_scope(bundle).items()}})
             result[port] = _run_result(publication, entry, hit=legacy_entry is not None, parameters=parameters,
                                        reuse="legacy_adopted" if legacy_entry is not None else "computed")
     return result

@@ -105,6 +105,12 @@ def _authenticate(current, inputs):
     # saved readers repeat the same join against the retained full scope source.
     compact_bindings = [source.provenance.get("confirmed_scope") for source in inputs.trend_envelopes]
     compact_bindings.append(inputs.source_identity.get("current_scope"))
+    # A live-only reference has no resolver in the standalone saved reader.
+    # Historical owners may omit bindings; reject unsupported claims before saving.
+    if any(binding is not None and (not isinstance(binding, Mapping) or binding.get("schema") not in
+           ("current-complete-original-scope/1", "current-complete-original-scope/2"))
+           for binding in compact_bindings):
+        raise ValueError("Unsupported Local Trend compact scope binding; use compact_scope=True")
     has_compact = any(isinstance(binding, Mapping)
         and binding.get("schema") == "current-complete-original-scope/2" for binding in compact_bindings)
     if has_compact:

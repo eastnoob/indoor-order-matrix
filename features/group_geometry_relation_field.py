@@ -261,12 +261,12 @@ def build_group_geometry_relation_envelopes(
     scene=None, *, current_owner, overlap_area_tolerance_m2=_OMITTED, **options,
 ):
     """Revalidate before building any original-group geometry observations."""
-    from .current_scope_entry import mark_envelopes, scope_metric_scene
+    from .current_scope_entry import REFERENCE_SCOPE, mark_envelopes, scope_metric_scene
     scope, scene = scope_metric_scene(current_owner, scene)
     envelopes = _build_group_geometry_relation_intrinsic(
         scene, overlap_area_tolerance_m2=overlap_area_tolerance_m2, **options,
     )
-    return mark_envelopes(envelopes, "current", scope)
+    return mark_envelopes(envelopes, "current", scope, compact_scope=REFERENCE_SCOPE)
 
 
 __all__ = [

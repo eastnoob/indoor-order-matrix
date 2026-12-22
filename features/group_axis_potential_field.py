@@ -172,14 +172,18 @@ def _validate_distance_modulation(
     source_envelopes: tuple[FieldResultEnvelope, ...], modulation: DistanceModulationInput,
 ) -> tuple[EvidencePackageChannelReference, ...]:
     """Bind every declared processed pair to the current axis group and recipe facts."""
+    from .group_distance_registration import LEGACY_SCHEMA, uses_shared_registration, validate_registration
+
     groups = tuple(sorted(str(source.target["id"]) for source in source_envelopes))
+    group_set = set(groups)
     raw = modulation.dependency.source_output
-    semantic = all(item.channel == "euclidean_distance"
-                   and item.provenance.get("schema_version") == "group-distance-semantic/v1"
-                   and "geometry_registration" in item.provenance for item in raw.outputs)
+    shared = uses_shared_registration(raw)
+    semantic = shared or all(item.channel == "euclidean_distance"
+                             and item.provenance.get("schema_version") == LEGACY_SCHEMA
+                             and "geometry_registration" in item.provenance for item in raw.outputs)
     facts = (project_distance_geometry_registration(modulation.compatibility)
              if semantic else modulation.compatibility)
-    if (len(set(groups)) != len(groups) or tuple(sorted(facts.get("group_ids", ()))) != groups
+    if (len(group_set) != len(groups) or tuple(sorted(facts.get("group_ids", ()))) != groups
             or any(source.target["id"] != source.target["identity"] for source in source_envelopes)):
         raise ValueError("distance compatibility group scope differs from axis source scope")
     if facts.get("axis_source_sha256") != facts.get("original_source_sha256"):
@@ -198,8 +202,19 @@ def _validate_distance_modulation(
     distance_refs = facts.get("distance_member_refs")
     if not isinstance(axis_refs, Mapping) or not isinstance(distance_refs, Mapping):
         raise ValueError("distance compatibility must bind actual axis and distance member refs")
-    if set(axis_refs) != set(groups) or set(distance_refs) != set(groups):
+    if set(axis_refs) != group_set or set(distance_refs) != group_set:
         raise ValueError("member refs must cover exactly the current group scope")
+    if shared:
+        # Direct package calls can bypass the semantic-port binder. Authenticate
+        # the shared roster and plane once, before checking processed references.
+        registration = validate_registration(raw)
+        if (_json_value(registration) != facts.get("distance_geometry_registration")
+                or _json_value(registration["analysis_plane"]) != facts.get("distance_plane")
+                or tuple(registration["origin_offset"]) != (0.0, 0.0)):
+            raise ValueError("distance geometry registration differs from compatibility binding")
+        if ({group: sorted(refs) for group, refs in registration["members"].items()}
+                != {group: sorted(refs) for group, refs in distance_refs.items()}):
+            raise ValueError("distance member refs differ from compatibility binding")
     for source in source_envelopes:
         group_id = source.target["id"]
         if source.cache_identity["input_fingerprint"] != facts["axis_source_sha256"]:
@@ -222,9 +237,9 @@ def _validate_distance_modulation(
         if raw_channel is None or processed_channel is None:
             raise ValueError("distance modulation reference address is not published")
         group_ids = tuple(raw_channel.observation.get("group_ids", ())) if isinstance(raw_channel.observation, Mapping) else ()
-        if len(group_ids) != 2 or group_ids[0] == group_ids[1] or any(group_id not in groups for group_id in group_ids):
+        if len(group_ids) != 2 or group_ids[0] == group_ids[1] or any(group_id not in group_set for group_id in group_ids):
             raise ValueError("distance modulation reference lacks two valid group identities")
-        if semantic:
+        if semantic and not shared:
             registration = raw_channel.provenance["geometry_registration"]
             if _json_value(registration) != facts.get("distance_geometry_registration"):
                 raise ValueError("distance geometry registration differs from compatibility binding")
@@ -232,7 +247,7 @@ def _validate_distance_modulation(
                 "distance_plane": raw_channel.provenance.get("analysis_plane")})
             if projected["distance_plane"] != facts.get("distance_plane"):
                 raise ValueError("distance projection plane differs from compatibility binding")
-        else:
+        elif not semantic:
             if raw_channel.provenance.get("analysis_plane") != facts.get("distance_plane"):
                 raise ValueError("distance projection plane differs from compatibility binding")
             if raw_channel.provenance.get("query_context") != facts.get("distance_query"):
@@ -245,9 +260,9 @@ def _validate_distance_modulation(
             source_record = next((record for record in source.value["channels"]
                                   if isinstance(record.observation, Mapping)
                                   and "geometry_audit" in record.observation), None)
-        if semantic and (source.provenance.get("geometry_registration") != registration
-                         or source_record is None
-                         or source_record.provenance.get("geometry_registration") != registration):
+        if semantic and not shared and (source.provenance.get("geometry_registration") != registration
+                                        or source_record is None
+                                        or source_record.provenance.get("geometry_registration") != registration):
             raise ValueError("distance source registration differs from its selected channel")
         audit_map = source_record.observation.get("geometry_audit", {}) if source_record else {}
         for group_id in group_ids:

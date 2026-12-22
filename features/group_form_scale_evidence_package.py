@@ -894,7 +894,7 @@ def run_group_form_scale_package_from_retained_facts(groups, members, **options)
 
 def run_group_form_scale_package(groups=None, members=None, *, current_owner, **options):
     """Revalidate Body admission before obtaining Analysis members or planning pairs."""
-    from .current_scope_entry import label_result, revalidate_entry_owner, require_same_facts, scoped_identity
+    from .current_scope_entry import REFERENCE_SCOPE, label_result, revalidate_entry_owner, require_same_facts, scoped_identity
     from .group_form_scale_scene_input import _form_scale_scene_inputs_intrinsic
     scope = revalidate_entry_owner(current_owner)
     if options.get("analysis_context") is None and options.get("package_planes") is None:
@@ -917,7 +917,7 @@ def run_group_form_scale_package(groups=None, members=None, *, current_owner, **
     if members is not None:
         require_same_facts(members, expected_members, "Form + Scale Analysis members differ from current facts")
     supplied_identity = options.pop("source_identity", None)
-    identity = scoped_identity(scope)
+    identity = scoped_identity(scope, compact_scope=REFERENCE_SCOPE)
     if options.get("version") in ("4", "5", "6", "7"):
         # A scene fingerprint binds this evaluation, whereas category and
         # family assertions belong to the independently observed source model.

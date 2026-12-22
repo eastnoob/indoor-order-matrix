@@ -1,5 +1,6 @@
 """Publish per-group means over one registered independent Euclidean distance view."""
 
+from collections import Counter
 from collections.abc import Mapping
 import math
 
@@ -7,11 +8,13 @@ from .field_core import (
     EvidenceOutputChannel, EvidenceOutputProcessor, EvidenceOutputScale,
     EvidencePackageChannelReference, FieldResultStatus as Status, fingerprint_evidence_dependency,
 )
+from .group_distance_registration import (
+    LEGACY_SCHEMA, SHARED_SCHEMA, pair_targets, uses_shared_registration, validate_registration,
+)
 
 _FUNCTION_ID = "group_mean_euclidean_distance"
 _VERSION = "group-mean-euclidean-distance/1"
 _CHANNEL = "mean_euclidean_distance_m"
-_SCHEMA = "group-distance-semantic/v1"
 _SCALE = EvidenceOutputScale(
     meaning="Mean Euclidean centroid distance to all other original groups",
     units="m", scale_id=_VERSION, normalization_method="Arithmetic mean over N - 1 peers",
@@ -21,7 +24,7 @@ _SCALE = EvidenceOutputScale(
 def is_group_mean_distance_recipe(contract, output):
     """Limit the change of target kind to the registered independent distance recipe."""
     return (contract.package_id == "group-walk-distance" and contract.output_port == "euclidean_distance"
-            and contract.schema_version == _SCHEMA and output.processor_id == _FUNCTION_ID
+            and contract.schema_version in (LEGACY_SCHEMA, SHARED_SCHEMA) and output.processor_id == _FUNCTION_ID
             and output.processor_version == _VERSION)
 
 
@@ -30,9 +33,8 @@ def _metres(value):
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
-def _incident_pairs(raw, *, contract=None):
-    """Bind every raw pair once to both endpoints of the independently registered roster."""
-    from .group_distance_output_ports import _pair_targets
+def _legacy_members(raw, contract):
+    """Validate the inline roster and addresses in historical independent publications."""
     from .group_distance_evidence_package import _as_status
 
     registration = raw.outputs[0].provenance.get("geometry_registration")
@@ -50,11 +52,10 @@ def _incident_pairs(raw, *, contract=None):
         raise ValueError("Euclidean source queries differ from the registered plane or frame")
     # Derive the complete pair addresses before reading observations. A missing row
     # must never shrink the roster or let two measurements trade endpoints.
-    expected = _pair_targets(sorted(members), registration["source"])
-    incident = {group: {} for group in members}
+    expected = pair_targets(sorted(members), registration["source"])
     for row in raw.outputs:
         provenance, observation = row.provenance, row.observation
-        if (row.channel != "euclidean_distance" or provenance.get("schema_version") != _SCHEMA
+        if (row.channel != "euclidean_distance" or provenance.get("schema_version") != LEGACY_SCHEMA
                 or provenance.get("geometry_registration") != registration
                 or provenance.get("analysis_plane") != registration["analysis_plane"]
                 or provenance.get("dependency_fingerprints", {}).get("registration") != fingerprint):
@@ -72,12 +73,26 @@ def _incident_pairs(raw, *, contract=None):
                 or (value is not None and (status != "computed" or not _metres(value)))
                 or (not pair and (status != "not_available" or value is not None))):
             raise ValueError("Inconsistent Euclidean distance status or value")
-        reference = EvidencePackageChannelReference(raw.package_id, raw.output_identity, address, row.channel)
-        # The singleton's empty-pair record provides lineage but never a peer.
-        for group in pair or members:
-            incident[group][reference] = value
     if expected:
         raise ValueError("Incomplete Euclidean pair scope")
+    return members
+
+
+def _incident_pairs(raw, *, contract=None):
+    """Bind every validated raw measurement once to both incident groups."""
+    if uses_shared_registration(raw) or (contract is not None and contract.schema_version == SHARED_SCHEMA):
+        members = validate_registration(raw, contract)["members"]
+    else:
+        members = _legacy_members(raw, contract)
+    if not members:
+        raise ValueError("Empty scope: no registered furniture groups for mean distance")
+    incident = {group: {} for group in members}
+    for row in raw.outputs:
+        reference = EvidencePackageChannelReference(raw.package_id, raw.output_identity,
+                                                    row.target["identity"], row.channel)
+        # The singleton's empty-pair record provides lineage but never a peer.
+        for group in row.observation["group_ids"] or members:
+            incident[group][reference] = row.observation["value"]
     return members, incident
 
 
@@ -96,6 +111,7 @@ def _group_means(raw, _parameters):
     """Accumulate both ends of each measurement without changing a missing peer's weight."""
     members, incident = _incident_pairs(raw)
     group_ids = tuple(sorted(members))
+    membership_counts = Counter(member for refs in members.values() for member in set(refs))
     source_ids = tuple(sorted({source for row in raw.outputs for source in row.source_ids}))
     for group, readings in incident.items():
         status, coverage = _coverage(group_ids, readings)
@@ -106,8 +122,7 @@ def _group_means(raw, _parameters):
         else:
             value, reason = math.fsum(readings.values()) / coverage["denominator"], ""
         # Shared originals remain distinct registered groups, with their dependence visible.
-        shared = set(members[group]).intersection(
-            member for peer in members if peer != group for member in members[peer])
+        shared = {member for member in members[group] if membership_counts[member] > 1}
         if shared:
             reason = (reason + " Groups sharing members are not independent.").strip()
         yield EvidenceOutputChannel(

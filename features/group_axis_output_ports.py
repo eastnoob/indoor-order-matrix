@@ -17,6 +17,7 @@ from .field_core import (
 )
 from .package_analysis_context import resolve_package_analysis_context
 from .group_distance_output_ports import project_port_parameters
+from .group_distance_registration import LEGACY_SCHEMA, SHARED_SCHEMA, validate_registration
 from .output_port_cache import (
     OutputPortContract, PortRun, ProcessedPortPublication, RawPortPublication,
     _PortReadSession, _load_processed_port, _load_raw_port, _parameter_status, _read_raw_port,
@@ -52,7 +53,7 @@ def _bind_port_distance_modulation(
     if (raw_port.contract.package_id != "group-walk-distance"
             or raw_port.contract.output_port != "euclidean_distance"
             or raw_port.contract.channels != ("euclidean_distance",)
-            or raw_port.contract.schema_version != "group-distance-semantic/v1"):
+            or raw_port.contract.schema_version not in (LEGACY_SCHEMA, SHARED_SCHEMA)):
         raise ValueError("distance modulation requires the euclidean_distance semantic port")
     if not isinstance(current_raw_contract, OutputPortContract):
         raise TypeError("current_raw_contract must be an OutputPortContract")
@@ -101,15 +102,19 @@ def _bind_port_distance_modulation(
         raise ValueError("distance modulation requires symmetric reciprocal Euclidean proximity")
     if {item.target["identity"] for item in processed.outputs} != set(raw_port.contract.target_ids):
         raise ValueError("processed Euclidean publication has an incomplete target scope")
-    registrations = [item.provenance.get("geometry_registration") for item in raw.outputs]
-    if (not registrations or registrations[0] is None
-            or any(item != registrations[0] for item in registrations)
-            or any(item.provenance.get("schema_version") != "group-distance-semantic/v1"
-                   for item in raw.outputs)):
-        raise ValueError("Euclidean publication requires one known geometry registration")
-    registration = registrations[0]
-    if fingerprint_evidence_dependency(registration) != current_raw_contract.input_fingerprints.get("registration"):
-        raise ValueError("Euclidean geometry registration differs from current inputs")
+    if current_raw_contract.schema_version == SHARED_SCHEMA:
+        # An unavailable dependency uses the caller's view to build redacted
+        # outputs. It still needs the same registered endpoints as a store hit.
+        registration = validate_registration(raw, current_raw_contract)
+    else:
+        registrations = [item.provenance.get("geometry_registration") for item in raw.outputs]
+        if (not registrations or registrations[0] is None
+                or any(item != registrations[0] for item in registrations)
+                or any(item.provenance.get("schema_version") != LEGACY_SCHEMA for item in raw.outputs)):
+            raise ValueError("Euclidean publication requires one known geometry registration")
+        registration = registrations[0]
+        if fingerprint_evidence_dependency(registration) != current_raw_contract.input_fingerprints.get("registration"):
+            raise ValueError("Euclidean geometry registration differs from current inputs")
     facts = potential.project_distance_geometry_registration(compatibility)
     if (potential.project_distance_geometry_registration({**compatibility,
             "distance_plane": registration.get("analysis_plane")})["distance_plane"]
@@ -178,6 +183,20 @@ def _run_result(publication, entry, *, hit, parameters, freshness="fresh"):
                    None if entry is None else str(entry.payload_paths[0].parent))
 
 
+def _load_axis_port(store, contract, parameters, sources, reads):
+    """Bind a saved Axis port to the independently supplied Trend evidence before any hit."""
+    from .current_scope_entry import require_same_facts
+
+    publication, entry = _load_raw_port(store, contract, requested_parameters=parameters, _reads=reads)
+    if publication is not None:
+        # The package sorts its sources by result identity. Compare the full
+        # ordered evidence, since a re-sealed source can retain both IDs.
+        expected = tuple(sorted(sources, key=lambda source: source.cache_identity["identity"]))
+        require_same_facts(publication.raw_view.source_envelopes, expected,
+                           "Axis port sources differ from the selected Trend evidence")
+    return publication, entry
+
+
 def _run_pure(sources, store, parameters, analysis_context, allow_multiple_planes=False, *, _reads=None):
     """Run the existing pure producer only after a miss under the shared identity lock."""
     contract = _axis_contract(sources, parameters)
@@ -185,7 +204,7 @@ def _run_pure(sources, store, parameters, analysis_context, allow_multiple_plane
                             contract.output_port, "raw", contract.identity)
     with store.identity_lock(address):
         try:
-            publication, entry = _load_raw_port(store, contract, requested_parameters=parameters, _reads=_reads)
+            publication, entry = _load_axis_port(store, contract, parameters, sources, _reads)
         except (ValueError, TypeError) as exc:
             # Preserve the rejected bytes before the owning producer replaces this address.
             store.quarantine(address, reason=str(exc))
@@ -270,7 +289,7 @@ def _run_group_axis_output_ports_intrinsic(
         publication = None
         if available:
             try:
-                publication, entry = _load_raw_port(store, contract, requested_parameters=parameters, _reads=reads)
+                publication, entry = _load_axis_port(store, contract, parameters, sources, reads)
             except (ValueError, TypeError) as exc:
                 # The modulation owner retains corruption without touching reusable pure axes.
                 store.quarantine(address, reason=str(exc))

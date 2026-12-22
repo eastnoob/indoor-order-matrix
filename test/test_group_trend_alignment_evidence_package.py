@@ -53,6 +53,7 @@ def test_disk_reuse_keeps_exact_regular_and_compact_results(shape, tmp_path, mon
     monkeypatch.setattr(geometry, "_group_relations", _forbidden)
     scope = owner.revalidate_current_scope()
     expected = current_trend_sources(scope)
+    full = current_trend_sources(scope, compact_scope=False)
     compact = current_trend_sources(scope, compact_scope=True)
     owner.events.clear()
     monkeypatch.setattr(trend, "_last_description", None)
@@ -79,7 +80,7 @@ def test_disk_reuse_keeps_exact_regular_and_compact_results(shape, tmp_path, mon
     # The process cache and the direction producer must both be unnecessary on a hit.
     monkeypatch.setattr(trend, "_last_description", None)
     monkeypatch.setattr(trend, "_trend_description", _forbidden)
-    for mode, original in ((True, compact), (False, expected)):
+    for mode, original in ((True, compact), (False, full)):
         warm = package.run_group_trend_alignment_package(**options, compact_scope=mode)
         assert warm["cache_hit"] and not warm["cache_status"]["recompute_required"]
         assert warm["envelopes"] == original and warm["raw_output"] == raw

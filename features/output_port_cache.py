@@ -300,6 +300,12 @@ def _decode_raw_port(payload):
     reference = _decode_ref(document["ref"])
     if reference != publication.ref:
         raise ValueError("semantic ref does not match contract or selected payload fingerprint")
+    if contract.package_id == "group-walk-distance":
+        from .group_distance_registration import SHARED_SCHEMA, uses_shared_registration, validate_registration
+        # Re-sealing the transport digests cannot replace the registered scene
+        # or exchange two endpoint sources under otherwise valid addresses.
+        if contract.schema_version == SHARED_SCHEMA or uses_shared_registration(raw):
+            validate_registration(raw, contract)
     return publication
 
 

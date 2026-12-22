@@ -8,10 +8,12 @@ from dataclasses import replace
 
 from .field_core import _json_value, fingerprint_evidence_dependency
 
-from .confirmed_analysis_scope import ConfirmedAnalysisScope, _scene_content
+from .confirmed_analysis_scope import ConfirmedAnalysisScope
 
 
 UNSPECIFIED = object()
+# Preserve the historical booleans: False requests full /1 and True the Local Trend /2 view.
+REFERENCE_SCOPE = object()
 
 
 def revalidate_entry_owner(current_owner: Any) -> ConfirmedAnalysisScope:
@@ -41,11 +43,36 @@ def scope_metric_scene(current_owner: Any, scene: Any) -> tuple[ConfirmedAnalysi
     return scope, scope.metric_scene
 
 
+def scope_reference(scope):
+    """Return a detached address; the owner retains the actual full snapshot."""
+    return dict(scope.publication_reference)
+
+
+def validate_scope_reference(reference):
+    """Check the closed reference format; only a fresh owner can establish currentness."""
+    digests = {"fingerprint", "metric_scene_fingerprint", "original_scene_fingerprint",
+               "binding_fingerprint", "admissions_fingerprint"}
+    if (not isinstance(reference, Mapping) or set(reference) != digests | {"schema"}
+            or reference["schema"] != "current-complete-original-scope/3"
+            or any(not isinstance(reference[key], str) or len(reference[key]) != 64
+                   or any(char not in "0123456789abcdef" for char in reference[key]) for key in digests)):
+        raise ValueError("Invalid current scope reference")
+
+
+def resolve_scope_reference(reference, *, current_owner):
+    """Reopen a reference only against a newly confirmed, independently matching source."""
+    validate_scope_reference(reference)
+    scope = revalidate_entry_owner(current_owner)
+    require_same_facts(reference, scope_reference(scope), "Reference differs from current scope")
+    return scope
+
+
 def scope_binding(scope, *, compact=False):
     """Bind complete scope content, optionally retaining its full-scene digest."""
+    if compact is REFERENCE_SCOPE:
+        return scope_reference(scope)
     if type(compact) is not bool:
         raise TypeError("compact scope binding must be a boolean")
-    metric_scene = _scene_content(scope.metric_scene) if compact else scope.metric_scene.to_dict()
     binding = {"schema": "current-complete-original-scope/2" if compact else "current-complete-original-scope/1",
                "fingerprint": scope.content_fingerprint, "binding": _json_value(scope.binding),
                "admissions": _json_value(sorted(scope.group_admissions, key=lambda item: item.group_id)
@@ -54,15 +81,15 @@ def scope_binding(scope, *, compact=False):
     # source. Per-group provenance can bind that exact content without copying
     # every mesh into every envelope; no currentness or geometry check is skipped.
     if compact:
-        binding["metric_scene_fingerprint"] = fingerprint_evidence_dependency(metric_scene)
+        binding["metric_scene_fingerprint"] = scope.metric_scene_fingerprint
     else:
-        binding["metric_scene"] = metric_scene
+        binding["metric_scene"] = scope.metric_scene.to_dict()
     return binding
 
 
 def scoped_identity(scope, *, compact_scope=False):
     """Derive the factual source namespace from independently observed scene content."""
-    return {"id": "current-scene:" + fingerprint_evidence_dependency(scope.original_scene.to_dict()),
+    return {"id": "current-scene:" + scope.original_scene_fingerprint,
             "current_scope": scope_binding(scope, compact=compact_scope)}
 
 
@@ -70,7 +97,7 @@ def label_result(result, currentness, scope=None):
     """Annotate an outer result without rewriting retained producer receipt bytes."""
     audit = {"model_currentness": currentness}
     if scope is not None:
-        audit["confirmed_scope"] = scope_binding(scope)
+        audit["confirmed_scope"] = scope_reference(scope)
     if isinstance(result, dict):
         # Port dictionaries have no raw_output key. Label each outer PortRun.
         if result and all(hasattr(value, "cache_status") for value in result.values()):
@@ -131,7 +158,7 @@ def require_same_facts(supplied, expected, message):
         raise ValueError(message)
 
 
-def current_trend_sources(scope, supplied=None, *, query=None, compact_scope=False, cache_directory=None):
+def current_trend_sources(scope, supplied=None, *, query=None, compact_scope=REFERENCE_SCOPE, cache_directory=None):
     """Resolve directions for one validated snapshot and authenticate supplied facts."""
     from . import group_trend_alignment_field as trend
     from .field_core import FieldQuery
@@ -197,7 +224,7 @@ def current_distance_bundle(scope, supplied=None, *, path=False, current_owner=N
     else:
         plane = scope.metric_scene.context.analysis_plane
         query = FieldQuery(frame="world", plane=plane)
-        bundle = GroupDistanceInput(scoped_identity(scope), plane.to_dict(), None,
+        bundle = GroupDistanceInput(scoped_identity(scope, compact_scope=REFERENCE_SCOPE), plane.to_dict(), None,
             GridDescriptor("centroid-only", "world", (0., 0.), 1., 1, 1), groups,
             (), (), (), query, {}, (0., 0.), {})
         if supplied is not None:
@@ -210,7 +237,7 @@ def current_distance_bundle(scope, supplied=None, *, path=False, current_owner=N
             bundle = replace(supplied, groups=groups)
     # Native exact samples bind source/query/domain verbatim. Scope is a separate
     # consumed publication dependency, never an extra key in their native source.
-    bundle = replace(bundle, publication_scope=scope_binding(scope), dependency_fingerprints={})
+    bundle = replace(bundle, publication_scope=scope_reference(scope), dependency_fingerprints={})
     return replace(bundle, dependency_fingerprints=group_distance_input_fingerprints(bundle))
 
 
@@ -246,12 +273,12 @@ def current_grid_arguments(scope, *, grid=None, axes=None, groups=None, axis_env
         require_same_facts(group_completeness, completeness, "Grid completeness differs from current Body")
     if tuple(origin_offset) != (0., 0.):
         raise ValueError("current Grid requires exact common-plane registration")
-    identity = scoped_identity(scope)
+    identity = scoped_identity(scope, compact_scope=REFERENCE_SCOPE)
     if source_identity is not None:
         require_same_facts(source_identity, identity, "Grid source identity differs from current scene")
     reference = {"method": "current_authored_grid", "grid": grid.to_dict(),
-                 "axes": [axis.to_dict() for axis in expected_axes], "current_scope": scope_binding(scope)}
-    body = {"method": "complete_original_body", "current_scope": scope_binding(scope)}
+                 "axes": [axis.to_dict() for axis in expected_axes], "current_scope": scope_reference(scope)}
+    body = {"method": "complete_original_body", "current_scope": scope_reference(scope)}
     if reference_provenance is not None:
         require_same_facts(reference_provenance, reference, "Grid reference provenance differs from current reference")
     if body_provenance is not None:
@@ -266,4 +293,4 @@ def current_grid_arguments(scope, *, grid=None, axes=None, groups=None, axis_env
                 body_provenance=body, group_completeness=completeness, origin_offset=(0., 0.), **options)
 
 
-__all__ = ["UNSPECIFIED", "revalidate_entry_owner", "scope_metric_scene"]
+__all__ = ["UNSPECIFIED", "REFERENCE_SCOPE", "resolve_scope_reference", "revalidate_entry_owner", "scope_metric_scene"]

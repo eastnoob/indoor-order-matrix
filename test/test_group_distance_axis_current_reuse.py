@@ -147,6 +147,8 @@ def test_resealed_stored_euclidean_forgery_is_not_current_evidence(tmp_path, mon
     raw = options["distance_raw"]
     rows = []
     for source in raw.raw_view.source_envelopes:
+        if source.target["kind"] == "layout_scene":
+            continue
         selected = source.value["channels"][0].observation
         reading = dict(selected["center_to_center_euclidean"])
         audits = {key: dict(value) for key, value in selected["geometry_audit"].items()}
@@ -232,9 +234,14 @@ def test_decode_reuse_never_hides_different_bytes_at_the_same_address(tmp_path):
     store, reads = options["store"], ports._PortReadSession()
     arguments = dict(requested_parameters=options["requested_distance_parameters"], _reads=reads)
     assert ports._read_raw_port(store, original.contract, **arguments) == original
-    row, *rest = original.raw_view.outputs
-    changed = replace(original, raw_view=replace(original.raw_view, outputs=(
-        replace(row, observation={**row.observation, "value": row.observation["value"] + 1.}), *rest)))
+    # Re-publish a different measurement consistently in both the source and
+    # output. A scalar that contradicts its source is never a valid replacement.
+    bundle = current_distance_bundle(options["current_owner"].revalidate_current_scope())
+    rows = [dict(source.value["channels"][0].observation) for source in original.raw_view.source_envelopes
+            if source.target["kind"] == "furniture_group_pair"]
+    reading = rows[0]["center_to_center_euclidean"]
+    rows[0]["center_to_center_euclidean"] = {**reading, "value": reading["value"] + 1.}
+    changed = distance_ports._selected_publication(bundle, arguments["requested_parameters"], original.contract, rows)
     # An explicit replacement models a same-address version transition. The
     # semantic reader must decode it; current numerical admission is separate.
     store.quarantine(original.ref.address, reason="test explicit version replacement")
@@ -406,7 +413,7 @@ def test_distance_handoff_rejects_a_replaced_raw_version(tmp_path, monkeypatch):
     original = options["distance_raw"]
     row, *rest = original.raw_view.outputs
     changed = replace(original, raw_view=replace(original.raw_view, outputs=(
-        replace(row, observation={**row.observation, "value": row.observation["value"] + 1.}), *rest)))
+        replace(row, explanation="replacement version"), *rest)))
     store, original_get = options["store"], options["store"].get
     calls = 0
 

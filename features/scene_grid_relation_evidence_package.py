@@ -18,7 +18,8 @@ from .field_core import (
     build_evidence_package_contract, build_field_result_cache_identity, evaluate_evidence_package_freshness,
     fingerprint_evidence_dependency, serialize_evidence_package_output,
 )
-from .group_distance import GroupProjection
+from .group_distance import GroupProjection, _pair_source
+from .group_distance_registration import pair_targets
 from .package_analysis_context import resolve_package_analysis_context
 from .scene_contract import AnalysisPlane, AuthoredGrid, AuthoredGridAxis
 
@@ -105,27 +106,95 @@ def _authenticate(grid_result, current_grid_sources, current_grid_contract, cont
             or current_grid_contract["schema_version"] != upstream.PACKAGE_SCHEMA
             or set(current_grid_contract["target_ids"]) != {group.group_id for group in groups}):
         raise ValueError("upstream Grid contract does not bind supplied current facts")
-    expected_keys = {(group.group_id, channel) for group in groups for channel in upstream.kernel.CHANNELS}
-    if {(output.target["identity"], output.channel) for output in raw.outputs} != expected_keys:
-        raise ValueError("upstream Grid output must retain the complete group/channel scope")
-    for output in raw.outputs:
-        if (output.target["kind"] != "furniture_group" or output.target["id"] != output.target["identity"]
-                or output.provenance.get("algorithm_version") != upstream.kernel.ALGORITHM_VERSION
-                or _json_value(output.provenance.get("analysis_plane")) != plane.to_dict()
-                or _json_value(output.provenance.get("query")) != _json_value(query)):
-            raise ValueError("upstream Grid output source/plane/query binding is invalid")
-    grid_references = tuple(output.observation["reference"] for output in raw.outputs
-                            if output.channel == "grid_reference")
-    reference = grid_references[0]
-    if (any(item != reference for item in grid_references)
-            or reference["grid_id"] != common["grid"]["id"]
-            or reference["source_id"] != common["grid"]["source_id"]
-            or _json_value(reference["analysis_plane"]) != _json_value(common["analysis_plane"])
-            or reference["origin_offset"] != common["origin_offset"]
-            or reference["selection_provenance"] != common["reference_provenance"]
-            or reference["source_provenance"] != common["grid"]["provenance"]):
-        raise ValueError("upstream finite Grid reference differs from the current context")
+    if not upstream._output_bindings_match(raw, inputs):
+        raise ValueError("upstream Grid output scope or reference differs from the current context")
     return raw, sources, groups, completeness, {**_json_value(common), "query": _json_value(query)}
+
+
+def _pair_bindings_match(pairs, groups, grid_context, lineage, anchors):
+    """Recover only the Distance addresses, never the centroid or distance measurements."""
+    if not isinstance(pairs, tuple) or len(pairs) != len(groups) * (len(groups) - 1) // 2:
+        return False
+    if not pairs:
+        # Scene Grid has no synthetic empty-scope edge, even for a single group.
+        return True
+    targets = pair_targets(sorted(lineage), _pair_source(kernel._distance_bundle(groups, grid_context)))
+    for pair, (ids, address) in zip(pairs, targets.items(), strict=True):
+        if (not isinstance(pair, Mapping) or pair.get("group_ids") != ids or pair.get("pair_id") != address
+                or pair.get("lineage") != {identity: lineage[identity] for identity in ids}):
+            return False
+        # Endpoint audit copies must refer to those same nodes, even when a
+        # missing centroid leaves only an unavailable status and explanation.
+        audits = {identity: anchors[identity]["audit"] or {
+            "status": anchors[identity]["status"], "explanation": anchors[identity]["reason"]} for identity in ids}
+        if (not upstream._same_binding(pair.get("geometry_audit"), audits)
+                or not upstream._same_binding(pair.get("centroid_endpoints_xy"),
+                                              [anchors[identity]["centroid_xy"] for identity in ids])):
+            return False
+        reading = pair.get("euclidean_reading")
+        refs = tuple(audits[identity].get("centroid_source_ref") for identity in ids)
+        if not isinstance(reading, Mapping) or reading.get("centroid_source_refs") != (refs if all(refs) else None):
+            return False
+    return True
+
+
+def _scene_bindings_match(raw, scene_source, scene_facts, grid_context, groups, completeness, references):
+    """Compare saved scope claims to this run's independent domain and authenticated Grid."""
+    if len(raw.outputs) != 1:
+        return False
+    row, = raw.outputs
+    relation = row.observation
+    expected = {"domain_binding": kernel._published_domain(scene_facts["domain_binding"]),
+                "source_scope": kernel._source_scope(groups, grid_context), "grid_context": grid_context,
+                "upstream_grid_output": scene_facts["upstream"]}
+    if (row.target != scene_source.target or row.channel != kernel.CHANNEL
+            or row.status is not FieldResultStatus.COMPUTED or not isinstance(relation, Mapping)
+            or row.source_ids != scene_source.source_ids
+            or set(row.derived_from) != {EvidenceChannelReference.from_envelope(scene_source, SOURCE_CHANNEL), *references}
+            or not upstream._same_binding(row.provenance.get("analysis_plane"), grid_context["analysis_plane"])
+            or not upstream._same_binding(row.provenance.get("query"), grid_context["query"])
+            or any(not upstream._same_binding(relation.get(key), value) for key, value in expected.items())):
+        return False
+
+    # The full Grid copy now matches the trusted producer. All groups have
+    # the same verified Grid reference; check the scene's copy only once.
+    channels = {group.group_id: {} for group in groups}
+    refs = {group.group_id: [] for group in groups}
+    for output, ref in zip(relation["upstream_grid_output"]["outputs"], references, strict=True):
+        channels[ref.target_identity][ref.channel] = output
+        refs[ref.target_identity].append(_json_value(ref))
+    reference = channels[groups[0].group_id]["grid_reference"]["observation"]["reference"]
+    if not upstream._same_binding(relation.get("grid_reference"), reference):
+        return False
+    nodes = relation.get("groups")
+    if not isinstance(nodes, tuple) or len(nodes) != len(groups):
+        return False
+    lineage, anchors = {}, {}
+    for node, group in zip(nodes, sorted(groups, key=lambda item: item.group_id)):
+        identity = group.group_id
+        origin = kernel._group_lineage(group, tuple(refs[identity]))
+        complete = completeness[identity] and group.status != "partial"
+        if (not isinstance(node, Mapping) or node.get("group_id") != identity
+                or node.get("body_complete") is not complete
+                or node.get("body_fingerprint") != origin["body_fingerprint"]
+                or not upstream._same_binding(node.get("body"), group)
+                or not upstream._same_binding(node.get("grid_channels"), channels[identity])
+                or node.get("grid_channel_refs") != origin["grid_channel_refs"]):
+            return False
+        anchor = node.get("centroid_anchor")
+        if not isinstance(anchor, Mapping) or not {"audit", "centroid_xy", "reason", "status"} <= anchor.keys():
+            return False
+        audit = anchor["audit"]
+        if audit is None:
+            if anchor["status"] == "computed" or anchor["centroid_xy"] is not None:
+                return False
+        elif (not isinstance(audit, Mapping) or audit.get("source_refs") != tuple(group.source_refs)
+              or not isinstance(audit.get("centroid_source_ref"), str) or not audit["centroid_source_ref"]
+              or not upstream._same_binding(audit.get("centroid"), anchor["centroid_xy"])):
+            return False
+        anchors[identity] = anchor
+        lineage[identity] = {**origin, "source_refs": tuple(group.source_refs)}
+    return _pair_bindings_match(relation.get("pairs"), groups, grid_context, lineage, anchors)
 
 
 def build_scene_grid_relation_evidence_package(*, scene_id, grid_output, grid_context,
@@ -225,7 +294,7 @@ def _run_scene_grid_relation_intrinsic(grid_result, *, scene_id, current_grid_so
         dependencies={"scene": fingerprint_evidence_dependency(grid_context["source_identity"]),
             "model": fingerprint_evidence_dependency({"grid_context": grid_context, "groups": groups,
                                                        "complete": completeness, "domain_binding": domain_binding}),
-            "source": fingerprint_evidence_dependency({"raw": serialize_evidence_package_output(raw),
+            "source": fingerprint_evidence_dependency({"raw": scene_facts["upstream"],
                                                        "current_contract": current_grid_contract}),
             "plane": fingerprint_evidence_dependency(context.primary_plane.to_dict()),
             "query": fingerprint_evidence_dependency(grid_context["query"]),
@@ -235,6 +304,10 @@ def _run_scene_grid_relation_intrinsic(grid_result, *, scene_id, current_grid_so
     cached = load_raw_entry(cache_path, cache_key=cache_key, contract=contract, package=package) if cache_path is not None else None
     cache_hit = (cached is not None and cached.raw_output.source_envelopes == sources
                  and cached.raw_output.dependencies == (replace(dependency, source_output=None),))
+    if cache_hit and upstream._registered_source(grid_context["source_identity"]):
+        cache_hit = (upstream._same_binding(cached.raw_output.source_envelopes, sources)
+                     and _scene_bindings_match(cached.raw_output, scene_source, scene_facts, grid_context,
+                                               groups, completeness, references))
     if require_raw_cache_hit and not cache_hit:
         # Strict replay cannot replace rejected raw evidence or enter processing.
         raise ValueError("scene Grid replay requires a current raw cache hit")
@@ -290,7 +363,7 @@ def run_scene_grid_relation_package(grid_result=None, *, current_owner, scene_id
         current_grid_sources=None, current_grid_contract=None, grid_options=None, **options):
     """Revalidate before independently rebuilding expected Grid source/contract facts."""
     from .current_scope_entry import (current_grid_arguments, label_result, revalidate_entry_owner,
-                                     require_same_facts, scope_binding)
+                                     require_same_facts, scope_reference)
     scope = revalidate_entry_owner(current_owner)
     if options.get("analysis_context") is None and options.get("package_planes") is None:
         options["analysis_context"] = scope.metric_scene.context
@@ -304,7 +377,7 @@ def run_scene_grid_relation_package(grid_result=None, *, current_owner, scene_id
         grid_result = label_result(grid_result, "current", scope)
     if grid_result.get("model_currentness") != "current":
         raise ValueError("historical Grid publication cannot authorize current scene relation")
-    require_same_facts(grid_result.get("confirmed_scope"), scope_binding(scope),
+    require_same_facts(grid_result.get("confirmed_scope"), scope_reference(scope),
                        "Grid publication differs from current confirmed scope")
     # Expected preparation invokes no Grid numerical kernel or cache. This is
     # independent of whatever source/contract the supplied receipt claims.
@@ -324,7 +397,7 @@ def run_scene_grid_relation_package(grid_result=None, *, current_owner, scene_id
         authenticate(scope, grid_result, expected_sources, expected_contract)
     options.pop("domain_binding", None)
     domain = {"status": "authenticated", "domain_id": scope.analysis_domain.id,
-              "source_identity": arguments["source_identity"], "provenance": scope_binding(scope)}
+              "source_identity": arguments["source_identity"], "provenance": scope_reference(scope)}
     return label_result(_run_scene_grid_relation_intrinsic(grid_result, scene_id=scene_id,
         current_grid_sources=expected_sources, current_grid_contract=expected_contract,
         domain_binding=domain, **options), "current", scope)

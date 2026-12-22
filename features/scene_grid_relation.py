@@ -17,6 +17,42 @@ CHANNEL = "scene_grid_relation"
 MEASUREMENT_SCOPE = {"centroid_anchor": True, "full_body_relation": False}
 
 
+def _source_scope(groups, grid_context):
+    """Describe the registered source manifest independently of centroid computation."""
+    return {"source_identity": grid_context["source_identity"],
+            "analysis_plane": grid_context["analysis_plane"], "query": grid_context["query"],
+            "grid_id": grid_context["grid"]["id"],
+            "group_members": [{"group_id": group.group_id, "member_ids": sorted(group.source_refs)}
+                              for group in sorted(groups, key=lambda item: item.group_id)],
+            "algorithm_version": ALGORITHM_VERSION, "schema_version": SCHEMA_VERSION}
+
+
+def _published_domain(domain_binding):
+    """Keep an absent domain explicit for structural-only retained publications."""
+    return ({"status": "absent", "purpose": "structural_descriptive"}
+            if domain_binding is None else domain_binding)
+
+
+def _distance_bundle(groups, grid_context):
+    """Register the same endpoints for measurement and address-only replay."""
+    # Reuse Grid's authenticated source; no occupancy or route facts participate
+    # in centroid registration. Unscoped historical sources keep their old IDs.
+    source = grid_context["source_identity"]
+    return GroupDistanceInput(
+        source_identity=source, analysis_plane=grid_context["analysis_plane"],
+        domain=None, grid=None, groups=groups, physical_occupancy=None,
+        unresolved_source_ids=(), unresolved_supports=None, query=FieldQuery(**_json_value(grid_context["query"])),
+        query_context=None, origin_offset=tuple(grid_context.get("origin_offset", (0, 0))),
+        dependency_fingerprints={}, publication_scope=source.get("current_scope") if isinstance(source, Mapping) else None,
+    )
+
+
+def _group_lineage(group, references):
+    """Bind a node and each of its incident edges to the same original Body and Grid."""
+    return {"body_fingerprint": fingerprint_evidence_dependency(group), "source_refs": group.source_refs,
+            "grid_channel_refs": references}
+
+
 def calculate_scene_grid_relation(groups, grid_output, *, grid_context, group_completeness,
                                   domain_binding=None) -> dict:
     """Describe an authenticated Grid handoff without re-estimating its observations.
@@ -45,7 +81,6 @@ def calculate_scene_grid_relation(groups, grid_output, *, grid_context, group_co
         raise TypeError("grid_output must be an EvidencePackageOutput or None")
     if domain_binding is not None and not isinstance(domain_binding, Mapping):
         raise TypeError("domain_binding must be an explicit mapping or None")
-    query = FieldQuery(**_json_value(grid_context["query"]))
     channels = {identity: {} for identity in identities}
     references = {identity: [] for identity in identities}
     if grid_output is not None:
@@ -62,14 +97,7 @@ def calculate_scene_grid_relation(groups, grid_output, *, grid_context, group_co
     distance_groups = tuple(group if complete[group.group_id] else replace(
         group, status="not_available", explanation=group.explanation or "complete_group_body_is_not_available")
         for group in groups)
-    # The existing Euclidean path consumes only groups/source identity. No domain,
-    # lattice, occupancy or route state exists for this centroid-only measurement.
-    bundle = GroupDistanceInput(
-        source_identity=grid_context["source_identity"], analysis_plane=grid_context["analysis_plane"],
-        domain=None, grid=None, groups=distance_groups, physical_occupancy=None,
-        unresolved_source_ids=(), unresolved_supports=None, query=query, query_context=None,
-        origin_offset=tuple(grid_context.get("origin_offset", (0, 0))), dependency_fingerprints={},
-    )
+    bundle = _distance_bundle(distance_groups, grid_context)
     # Each node and all its incident edges must report the very same endpoint
     # audit. Keep the original Body for provenance, even on unavailable edges.
     observations, geometries = _euclidean_pairs_with_geometry(bundle)
@@ -80,13 +108,11 @@ def calculate_scene_grid_relation(groups, grid_output, *, grid_context, group_co
         audit = geometry.get("audit")
         anchor = {"status": geometry["status"], "reason": geometry.get("explanation", ""),
                   "centroid_xy": None if audit is None else audit["centroid"], "audit": audit}
-        fingerprint = fingerprint_evidence_dependency(group)
+        lineage[identity] = _group_lineage(group, references[identity])
         nodes[identity] = {"group_id": identity, "body": _json_value(group),
-                           "body_fingerprint": fingerprint, "body_complete": complete[identity],
+                           "body_fingerprint": lineage[identity]["body_fingerprint"], "body_complete": complete[identity],
                            "centroid_anchor": anchor, "grid_channels": channels[identity],
                            "grid_channel_refs": references[identity]}
-        lineage[identity] = {"body_fingerprint": fingerprint, "source_refs": group.source_refs,
-                             "grid_channel_refs": references[identity]}
     pairs = []
     for pair in observations:
         first, second = (nodes[identity]["centroid_anchor"] for identity in pair.group_ids)
@@ -105,14 +131,9 @@ def calculate_scene_grid_relation(groups, grid_output, *, grid_context, group_co
                       if output.channel == "grid_reference"), None) if grid_output is not None else None
     return _json_value({"algorithm_version": ALGORITHM_VERSION, "schema_version": SCHEMA_VERSION,
         "estimand_scope": "structural_descriptive", "measurement_scope": MEASUREMENT_SCOPE,
-        "source_scope": {"source_identity": grid_context["source_identity"],
-            "analysis_plane": grid_context["analysis_plane"], "query": grid_context["query"],
-            "grid_id": grid_context["grid"]["id"],
-            "group_members": [{"group_id": group.group_id, "member_ids": sorted(group.source_refs)} for group in groups],
-            "algorithm_version": ALGORITHM_VERSION, "schema_version": SCHEMA_VERSION},
+        "source_scope": _source_scope(groups, grid_context),
         "grid_context": grid_context, "grid_reference": reference,
-        "domain_binding": {"status": "absent", "purpose": "structural_descriptive"}
-            if domain_binding is None else domain_binding,
+        "domain_binding": _published_domain(domain_binding),
         "groups": list(nodes.values()), "pairs": pairs,
         "upstream_grid_output": None if grid_output is None else serialize_evidence_package_output(grid_output)})
 
