@@ -483,10 +483,11 @@ def begin_analysis_capture(*, bpy_context, scene_token, batch_size=5,
     ids = [entity.GlobalId for entity in entities]
     if len(set(ids)) != len(ids) or any(not value for value in ids):
         raise ValueError("ambiguous IFC GlobalId identity")
-    from .ifc_bonsai import _native_group_records
+    from .ifc_bonsai import _native_group_records, capture_native_grid_facts
     identity = {"project_global_id": projects[0].GlobalId, "ifc_source_identity": str(Path(store.path).resolve()) if store.path else "unsaved:" + projects[0].GlobalId,
                 "schema": model.schema, "capture_version": CAPTURE_VERSION,
-                "authored_groups": [group.to_dict() for group in _native_group_records(model)]}
+                "authored_groups": [group.to_dict() for group in _native_group_records(model)],
+                **capture_native_grid_facts(model)}
     dependencies = dict(external_dependencies or {})
     if store.path and Path(store.path).is_file():
         dependencies["linked_ifc"] = sha256(Path(store.path).read_bytes()).hexdigest()
@@ -550,6 +551,10 @@ def numeric_capture_source_fingerprint(identity, records, diagnostics, observati
         if row.get("ifc_class") == "IfcAnnotation" and row.get("native_camera") is not None:
             continue
         physical.append(row)
+    from .ifc_bonsai import GRID_CAPTURE_FIELDS
+    # Grid declarations are measured by the Grid package, never occupancy.
+    # Preserve every historic product row, including any evaluated Grid mesh.
+    identity = {key: value for key, value in identity.items() if key not in GRID_CAPTURE_FIELDS}
     return capture_source_fingerprint(identity, physical, diagnostics, observation)
 
 
@@ -687,10 +692,14 @@ def _check_final_capture(job, records):
         if (not store.path or not Path(store.path).is_file()
                 or sha256(Path(store.path).read_bytes()).hexdigest() != dependencies["linked_ifc"]):
             raise ValueError("linked IFC bytes changed during capture")
-    from .ifc_bonsai import _native_group_records
+    from .ifc_bonsai import _native_group_records, capture_native_grid_facts, GRID_CAPTURE_FIELDS
     if [group.to_dict() for group in _native_group_records(job.model)] != plain(job.identity.get("authored_groups", [])):
         job.stage = "invalidated"
         raise ValueError("authored group membership changed during capture")
+    current_grids = capture_native_grid_facts(job.model)
+    if any(current_grids[name] != plain(job.identity.get(name)) for name in GRID_CAPTURE_FIELDS):
+        job.stage = "invalidated"
+        raise ValueError("authored Grid facts changed during capture")
     current = {(entity.id(), entity.GlobalId) for entity in job.model.by_type("IfcProduct")}
     if current != {(row["step_id"], row["global_id"]) for row in records}:
         job.stage = "invalidated"
@@ -723,6 +732,9 @@ def finalize_capture_steps(job):
     for name in ("identity", "records", "diagnostics", "observation"):
         frozen[name] = yield from freeze_steps(getattr(job, name))
     # Timer yields permit edits; verify against the detached facts, not mutable source rows.
+    if plain(frozen["identity"]) != job.identity:
+        job.stage = "invalidated"
+        raise ValueError("capture identity changed while freezing source facts")
     _check_final_capture(job, frozen["records"])
     return CanonicalCaptureInput._from_frozen(
         identity=frozen["identity"], records=frozen["records"],

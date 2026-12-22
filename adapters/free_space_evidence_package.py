@@ -146,7 +146,7 @@ def _portable_source_facts(scene):
 
 
 def _numeric_scene_facts(scene):
-    """Retain complete numerical scene data while omitting unused native cameras."""
+    """Retain numerical facts while omitting unused cameras and authored reference grids."""
     facts = scene.to_dict()
     projected = numeric_source_facts(scene)
     facts["context"] = projected["context"]
@@ -154,6 +154,10 @@ def _numeric_scene_facts(scene):
     facts["geometries"] = projected["geometries"]
     facts["openings"] = projected["openings"]
     facts["authored_groups"] = projected["authored_groups"]
+    # Reference axes affect directional evidence, never physical occupancy.
+    # They remain in the full current capture and its independent owner guards.
+    facts.pop("authored_grids", None)
+    facts.pop("authored_grid_axes", None)
     return facts
 
 
@@ -175,6 +179,27 @@ def _canonical_free_space_scene(scene, binding):
     world = dict(context.world_coordinate_system)
     world["ifc_source_identity"] = binding.canonical_source_identity
     return replace(scene, context=replace(context, world_coordinate_system=world))
+
+
+def _source_scene_for_document(scene, request, document):
+    """Match exact current facts to original calculation order without rebinding evidence."""
+    saved = document["tables"]["snapshot"]
+    expected = (saved["source_fingerprint"], saved["semantic_key"])
+    if requests._run_identity(scene, request)[:2] == expected:
+        return scene
+    # The former Distance handoff removed the confirmed domain meshes and
+    # appended them in domain-ref order. Recreate only that documented ordering
+    # from the complete current scene; the numerical key alone cannot admit it.
+    domain = request.domain
+    meshes = {mesh.id: mesh for mesh in scene.geometries}
+    if (domain is not None and len(meshes) == len(scene.geometries)
+            and set(domain.geometry_refs) <= meshes.keys()):
+        historical = replace(scene,
+            geometries=tuple(mesh for mesh in scene.geometries if mesh.id not in domain.geometry_refs)
+            + tuple(meshes[reference] for reference in domain.geometry_refs))
+        if requests._run_identity(historical, request)[:2] == expected:
+            return historical
+    raise ValueError("free-space calculation source differs from the complete current scene")
 
 
 def _resolve_free_space_store(scene, *, cache_directory, model_path, temporary_cache_root):
@@ -800,10 +825,10 @@ def _run_free_space_package_store(scene, request, *, store, binding, output_proc
         if lookup is not None:
             project = lookup.document["identity"]["project_source_identity"]
             if project == original_scene.context.world_coordinate_system:
-                return result, original_scene
+                return result, _source_scene_for_document(original_scene, request, document)
             if project != scene.context.world_coordinate_system:
                 raise ValueError("free-space source differs from the current model")
-        return result, scene
+        return result, _source_scene_for_document(scene, request, document)
 
 
 def run_free_space_package(scene, request, *, cache_directory=None, output_processor=None,
@@ -826,7 +851,10 @@ def run_free_space_package(scene, request, *, cache_directory=None, output_proce
             scene, request, cache_directory=cache_directory, output_processor=output_processor,
             analysis_context=context, allow_multiple_planes=allow_multiple_planes,
         )
-        return (result, scene) if return_source_scene else result
+        if not return_source_scene:
+            return result
+        document = result["raw_output"].source_envelopes[0].value["channels"][0].observation["document"]
+        return result, _source_scene_for_document(scene, request, document)
     store, binding = _resolve_free_space_store(
         scene, cache_directory=cache_directory, model_path=model_path,
         temporary_cache_root=temporary_cache_root,

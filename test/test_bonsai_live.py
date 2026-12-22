@@ -1,6 +1,7 @@
 """Canonical live identities and independent structural facts."""
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -19,7 +20,9 @@ def capture(*roles):
                         {"wall": "IfcWall", "slab": "IfcSlab", "door": "IfcDoor"}.get(role, "IfcFurniture"),
                         "role": role, "properties": {}, "status": "extracted",
                         "mesh": mesh.to_dict(), "binding_verified": True})
-    return CanonicalCaptureInput(identity={"project_global_id": "project", "ifc_source_identity": "source", "schema": "IFC4"},
+    from ..adapters.ifc_bonsai import capture_native_grid_facts
+    return CanonicalCaptureInput(identity={"project_global_id": "project", "ifc_source_identity": "source", "schema": "IFC4",
+                                 **capture_native_grid_facts(SimpleNamespace(by_type=lambda _kind: []))},
                                  records=records, diagnostics=(), observation={"scene_token": "session"})
 
 

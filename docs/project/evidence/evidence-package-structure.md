@@ -33,6 +33,8 @@ repository coupling/quality audit and does not call for an OOP rewrite.
 
 新增或调整出口时，按最小规范说明[哪些计算与来源可以共享](../../superpowers/specs/2026-10-30-evidence-package-minimal-standard.md#共享计算与来源)，并用[复用验收](../../superpowers/specs/2026-10-30-evidence-package-minimal-standard.md#复用验收)核实命中时跳过了哪些计算、上游变化时哪些出口会失效。
 
+涉及 BIM 输入或几何判断时，按[IFC 事实交接与建筑尺度容差](../../superpowers/specs/2026-10-30-evidence-package-minimal-standard.md#ifc-facts-and-tolerances)核对每一层实际收到的事实，以及所选容差对读数的影响。
+
 ### 第二项结构复核
 
 按上表检查 11 项。Free Space、Grid / Frame、Distance、Axis Potential、Hierarchy、Form + Scale 和 Scene Grid 没有待修的结构问题。Geometry Relation 只承担成员对审计，保持现状。[Trend Alignment](group-trend-alignment-field-package-v2.md) 独立发布，负责给下游提供可追溯的逐组方向。

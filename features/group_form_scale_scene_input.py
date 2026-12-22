@@ -142,14 +142,22 @@ def form_scale_scene_inputs_from_retained_facts(scene, *, geometry_qualification
     return _form_scale_scene_inputs_intrinsic(scene, geometry_qualification=geometry_qualification)
 
 
+def _current_form_scale_inputs(current_owner, scope):
+    """Read one atomic Form-only view, retaining older source-owner integrations."""
+    prepare = getattr(current_owner, "prepare_form_scale_inputs", None)
+    if callable(prepare):
+        return prepare(scope)
+    prepare = getattr(current_owner, "prepare_form_scale_qualification", None)
+    if not callable(prepare):
+        raise ValueError("current Form + Scale requires source-owned Analysis qualification")
+    return scope.metric_scene, prepare(scope)
+
+
 def form_scale_scene_inputs(scene=None, *, current_owner, geometry_qualification=None):
     """Admit on original Body before requesting owned Analysis qualification."""
     from .current_scope_entry import scope_metric_scene, require_same_facts
     scope, scene = scope_metric_scene(current_owner, scene)
-    prepare = getattr(current_owner, "prepare_form_scale_qualification", None)
-    if not callable(prepare):
-        raise ValueError("current Form + Scale requires source-owned Analysis qualification")
-    expected = prepare(scope)
+    scene, expected = _current_form_scale_inputs(current_owner, scope)
     if geometry_qualification is not None:
         require_same_facts(geometry_qualification, expected, "Analysis qualification differs from current owner")
     return _form_scale_scene_inputs_intrinsic(scene, geometry_qualification=expected)

@@ -60,6 +60,26 @@ def channel(result, name, target=PAIR):
                 if item.target["id"] == target and item.channel == name)
 
 
+def test_typed_plane_and_mapping_plane_share_verified_warm_receipt(tmp_path, monkeypatch):
+    """Typed query planes survive JSON readback without bypassing source checks."""
+    cache = tmp_path / "typed-plane.json"
+    cold = run(cache_path=cache, query=replace(QUERY, plane=PLANE))
+
+    def forbidden(*args, **kwargs):
+        """A verified representation-only change must reuse the saved computation."""
+        raise AssertionError("warm readback unexpectedly recalculated Form")
+
+    monkeypatch.setattr(package.kernel, "calculate_group_form_scale", forbidden)
+    warm = run(cache_path=cache, query=QUERY, require_raw_cache_hit=True)
+    assert warm["cache_hit"] is True
+    assert warm["raw_output"] == cold["raw_output"]
+    typed_warm = run(cache_path=cache, query=replace(QUERY, plane=PLANE), require_raw_cache_hit=True)
+    assert typed_warm["cache_hit"] and typed_warm["raw_output"] == cold["raw_output"]
+    with pytest.raises(ValueError, match="current raw cache hit"):
+        run(cache_path=cache, query=QUERY, source_identity={**SOURCE, "sha256": "b" * 64},
+            require_raw_cache_hit=True)
+
+
 def test_exact_channels_and_scalar_df_contract():
     """Keep original groups public and all member relationships nested in pairs."""
     result = run(groups=(group("B", "b"), group("A", "a", "shared")),

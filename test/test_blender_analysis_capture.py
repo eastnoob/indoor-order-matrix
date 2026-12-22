@@ -28,7 +28,7 @@ def runtime(monkeypatch):
     project = Entity(99, "project-guid", "IfcProject")
     def by_type(cls):
         """Return the complete inventory independently of Blender visibility."""
-        return [project] if cls == "IfcProject" else entities
+        return [project] if cls == "IfcProject" else entities if cls == "IfcProduct" else []
     def by_guid(guid):
         """Resolve a current entity by its authoritative GUID."""
         return next(entity for entity in entities if entity.GlobalId == guid)
@@ -425,7 +425,11 @@ def test_capture_session_relocation_preserves_result_and_rejects_changed_ifc_byt
     source = first["content_cache"]["source_fingerprint"]
     sidecar = model.with_suffix(".order_analyzer")
     store = CacheStore(sidecar)
-    binding = store.get_source_binding(source)
+    # Relocation authenticates every captured fact, even when the numerical
+    # cache has a narrower source projection that omits authored Grid metadata.
+    full_source = capture.capture_source_fingerprint(captured.identity, captured.records,
+        captured.diagnostics, captured.observation)
+    binding = store.get_source_binding(full_source)
     entry, = store.list(package_id="blender-analysis")
     receipt_bytes, payload_bytes = entry.receipt_path.read_bytes(), entry.payload_paths[0].read_bytes()
 

@@ -49,7 +49,7 @@ _HIGHS_VERSION = ".".join(str(getattr(_highs_core, f"HIGHS_VERSION_{part}"))
 
 @dataclass(frozen=True)
 class FormScaleRecipe:
-    """Required reproducible controls; tolerances are numerical, not form thresholds.
+    """Reproducible controls with an adjustable architectural dimension resolution.
 
     SciPy HiGHS supports feasibility tolerances >=1e-10. Smaller requested
     transport tolerances are rejected instead of silently using backend defaults.
@@ -63,7 +63,9 @@ class FormScaleRecipe:
     transport_tolerance: float
     transport_max_iterations: int
     rectangle_area_relative_tolerance: float
-    dimension_tolerance_m: float
+    # Millimetre resolution concerns furniture dimensions only; solver and
+    # rectangle-area precision remain separately specified numerical controls.
+    dimension_tolerance_m: float = .001
 
     def __post_init__(self) -> None:
         """Reject incomplete, nonfinite and unsupported backend execution controls."""

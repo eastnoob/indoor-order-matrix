@@ -1,5 +1,17 @@
 # 软件架构
 
+**IFC 读取与建筑尺度容差。** 按[证据包开发规范](superpowers/specs/2026-10-30-evidence-package-minimal-standard.md#ifc-facts-and-tolerances)，文件直读与 Bonsai 采集共用事实提取规则，逐项验证原始声明、场景还原和包输入。`adapters` 负责识别来源与归一化，当前 owner 核实用途和范围，证据包按测量目的解析容差。
+
+| 已接入的接口 | 输入、返回和校验责任 |
+| --- | --- |
+| `ifc_bonsai.capture_native_grid_facts` → `CanonicalCaptureInput` → `load_bonsai_capture` | 复用原生轴网读取。记录声明、单位、放置、轴线及失败原因。终检与重开原文件核对事实，还原为 `AuthoredGrid` 和 `AuthoredGridAxis`。未采过轴网要补采。完整指纹覆盖轴网，结构参照和实际占用只读取各自需要的内容。原文件摘要变化依然失效。 |
+| `ifc_form_scale` → `BonsaiConfirmedScopeOwner.prepare_form_scale_inputs` | 跨成员核实族、类型和类别。可传与该 IFC 摘要相符的类别映射。类型和类别跟随原件，复用已选 Analysis 网格，为 Form 单独验证替身。返回专用场景和资格，保留 Trend 自己的资格。Form 入缓存前统一平面表示，含身份与版本。 |
+| `CurrentFreeSpaceDistanceSource` → `prepare_distance_inputs` → `run_group_distance_ports` | 把来源安装到 `owner.distance_source`。有支撑时验证楼板及生效请求。无支撑时按 Isovist 的完整场景顺序交接。共享 Free Space 生产器核实计算身份，旧版域网格后置顺序仅能按当前完整场景重建并精确匹配。核对逐格结果，保留原始请求、支撑与计算引用。显式提供的引用必须等于当前引用。 |
+
+`FormScaleRecipe.dimension_tolerance_m` 默认 `0.001`，可覆盖。它处理外接框尺寸差异，保留实际测量值。点校验、求解器、面积、身份及缓存核验各有独立合同。Scene Grid 位置评价继续悬置。见 [G5 三项验证与适用范围](project/evidence/g5-ifc-repair-20261222.md)。
+
+验收时可在文件直读和现场采集之间故意移除一根已读轴、交换两件家具的类型引用，或只换一份上游结果。即使对象总数不变，也应能定位到具体来源、交接环节和受影响的出口。
+
 **[共用确认范围与距离登记](project/evidence/evidence-reuse-implementation.md#共享来源与墙高修复)。** `ConfirmedAnalysisScope` 在不可变快照上缓存场景指纹，`current_scope_entry.scope_reference` 用 `/3` 的五个定长摘要绑定来源标识、原场景、计算场景、有效确认范围和完整准入记录。范围含实际组清单、几何和生效会话状态。确认事件先由 owner 重放和核验，审计日志不参与数值地址。`resolve_scope_reference` 必须向当前 owner 重验，摘要本身不能恢复场景或授权。
 
 - Trend 的默认逐组返回、Axis、Form + Scale、Grid / Frame、Scene Grid、Distance 及 Geometry Relation 成员审计使用紧凑引用。Grid 读回核对原组及其直接来源，Scene Grid 同时核对上游、确认域和组对。只改变来源绑定和读回校验，轴网位置评价继续悬置。

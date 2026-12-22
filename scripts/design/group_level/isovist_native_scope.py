@@ -126,7 +126,7 @@ def _current_capture(source, receipt_path, receipt_sha):
     import ifcopenshell
     from adapters.blender_analysis_capture import CanonicalCaptureInput
     from adapters.bonsai_confirmed_scope_owner import ifc_model_digest
-    from adapters.ifc_bonsai import _native_group_records
+    from adapters.ifc_bonsai import _native_group_records, capture_native_grid_facts, GRID_CAPTURE_FIELDS
 
     model = ifcopenshell.open(source["path"])
     model_sha = ifc_model_digest(model)
@@ -144,6 +144,9 @@ def _current_capture(source, receipt_path, receipt_sha):
             or identity["schema"] != model.schema or inventory != records
             or identity["authored_groups"] != [g.to_dict() for g in _native_group_records(model)]):
         raise ValueError("live product or group inventory does not match the current IFC")
+    current_grids = capture_native_grid_facts(model)
+    if any(identity.get(name) != current_grids[name] for name in GRID_CAPTURE_FIELDS):
+        raise ValueError("native Grid inventory does not match the current IFC; recapture required")
     # This digest belongs to the independently reopened file handle. The linked
     # IFC hash above ties it to the same immutable file read by portable Blender.
     identity["isovist_model_sha256"] = model_sha

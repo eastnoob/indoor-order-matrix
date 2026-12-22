@@ -680,6 +680,9 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity, numer
         raise ValueError("query must name the explicit common frame")
     if _json_value(query.plane) != plane.to_dict() or query.domain_id is not None or query.height_band is not None:
         raise ValueError("query must bind the exact selected plane and complete Analysis substitute scope")
+    # Store the same validated value representation on cold and JSON-restored
+    # paths. Typed plane equality must not discard an otherwise exact receipt.
+    query = replace(query, plane=plane.to_dict())
     vector = np.asarray(up, dtype=float)
     if vector.shape != (3,) or not np.isfinite(vector).all() or abs(float(np.linalg.norm(vector)) - 1) > 1e-12:
         raise ValueError("up must be an explicit finite unit vector")
@@ -907,11 +910,10 @@ def run_group_form_scale_package(groups=None, members=None, *, current_owner, **
     query = options.get("query")
     if not isinstance(query, FieldQuery) or _json_value(query.plane) != plane.to_dict():
         raise ValueError("Form + Scale query plane differs from current scope plane")
-    prepare = getattr(current_owner, "prepare_form_scale_qualification", None)
-    if not callable(prepare):
-        raise ValueError("current Form + Scale requires source-owned Analysis qualification")
+    from .group_form_scale_scene_input import _current_form_scale_inputs
+    form_scene, qualification = _current_form_scale_inputs(current_owner, scope)
     expected_groups, expected_members = _form_scale_scene_inputs_intrinsic(
-        scope.metric_scene, geometry_qualification=prepare(scope))
+        form_scene, geometry_qualification=qualification)
     if groups is not None:
         require_same_facts(tuple(groups), expected_groups, "Form + Scale groups differ from current originals")
     if members is not None:

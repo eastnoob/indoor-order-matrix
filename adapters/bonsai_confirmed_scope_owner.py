@@ -145,6 +145,7 @@ class BonsaiConfirmedScopeOwner:
         self._prepared = None
         self._observation = None
         self._grid_publications = {}
+        self._form_scale_inputs = None
 
     def revalidate_current_scope(self):
         """Capture, derive, replay and persist before any metric/cache transaction."""
@@ -214,6 +215,7 @@ class BonsaiConfirmedScopeOwner:
                 raise ConfirmedScopeError("current_scope_session_changed_during_observation")
             self._scope, self._scope_token = scope, committed if scope is not None else None
             self._selections, self._prepared, self._observation = selections, prepared, observation
+            self._form_scale_inputs = None
 
     def _require_snapshot(self, scope):
         """Read coherent preparation only while the exact scope still owns the session."""
@@ -248,10 +250,31 @@ class BonsaiConfirmedScopeOwner:
 
     def prepare_form_scale_qualification(self, scope):
         """Read only admitted owned Analysis evidence or preserve honest unavailability."""
-        self._require_snapshot(scope)
-        if self.analysis_source is None or not hasattr(self.analysis_source, "read_current_form_scale_qualification"):
-            return {}
-        return self.analysis_source.read_current_form_scale_qualification(scope)
+        return self.prepare_form_scale_inputs(scope)[1]
+
+    def prepare_form_scale_inputs(self, scope):
+        """Prepare Form facts on demand without expanding another consumer's scene."""
+        # The cache belongs to the scope installed under this same session lock.
+        # Validate and select a cached value atomically with snapshot replacement.
+        with self.session._lock:
+            selections, _, _ = self._require_snapshot(scope)
+            if self._form_scale_inputs is not None:
+                return self._form_scale_inputs
+        prepare = getattr(self.analysis_source, "read_current_form_scale_inputs", None)
+        if callable(prepare):
+            result = prepare(scope, selected_analysis=selections)
+        else:
+            qualification = getattr(self.analysis_source, "read_current_form_scale_qualification", None)
+            result = (scope.metric_scene, qualification(scope) if callable(qualification) else {})
+        # Native extraction and detachment may outlive the scope, so finish both
+        # without blocking newer observations before checking publication authority.
+        detached = (result[0], freeze(result[1]))
+        with self.session._lock:
+            self._require_snapshot(scope)
+            # Preserve any preparation another reader published for this scope.
+            if self._form_scale_inputs is None:
+                self._form_scale_inputs = detached
+            return self._form_scale_inputs
 
     def prepare_form_scale_namespace(self, scope):
         """Read the source namespace observed alongside this exact Body capture."""
@@ -280,7 +303,9 @@ class BonsaiConfirmedScopeOwner:
         _, _, observation = self._require_snapshot(scope)
         if self.distance_source is None:
             raise ValueError("current confirmed free-space source is unavailable")
-        return self.distance_source.prepare_current_distance_inputs(scope, observation)
+        result = self.distance_source.prepare_current_distance_inputs(scope, observation)
+        self._require_snapshot(scope)
+        return result
 
     def prepare_isovist_inputs(self, scope, *, observation_sampling_mode="cell_center",
                                **free_space_options):

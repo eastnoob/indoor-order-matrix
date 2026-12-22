@@ -1,5 +1,7 @@
 # Indoor Layout Matrix Architecture Memory
 
+**长期原则。** 研究对象是建筑空间。用实际要分辨的尺寸选择空间容差，保留原始精度，避免微小导出差异使整组读数失效。数值求解、来源身份和缓存验证各按自身规则处理。IFC 文件直读和现场采集共用事实提取规则，能区分模型本来没有、读取失败和交接丢失。见[证据包开发规范](superpowers/specs/2026-10-30-evidence-package-minimal-standard.md#ifc-facts-and-tolerances)。
+
 [BIM 标注笔记](superpowers/specs/2026-12-18-bim-ifc-minimal-tags-design.md)集中维护 IFC 原生表达和既有 OM 的使用范围。每项事实只维护一次。
 
 **[Isovist 通用原则 §30](project/isovist_3d_visibility_research_note_20261208.md#isovist-defaults)。** 先确认基本事实，常规情况免填，例外只改变对应部分。区分可省略的属性和影响结论的关键证据。`.6f` 在分析侧应用默认规则和局部例外；核心算法面向任意可归一化来源，IFC 只是当前适配器和验证样例。缺失范围仅在身份、坐标系、放置和变换后坐标均可验证时局部化。`run_isovist_package` 支持同源缓存与回读。两类目标均保存已见和未决面积，分别核查通用算法与指定 IFC。见[实测与复跑](project/evidence/isovist-ifc-20261215.md)。

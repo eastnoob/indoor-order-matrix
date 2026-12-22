@@ -439,6 +439,19 @@ def run_group_distance_ports(bundle=None, *, current_owner, **options):
     from .current_scope_entry import current_distance_bundle, label_result, revalidate_entry_owner
     scope = revalidate_entry_owner(current_owner)
     current = current_distance_bundle(scope, bundle, path=True, current_owner=current_owner)
+    source = getattr(current_owner, "distance_source", None)
+    reference = getattr(source, "free_space_ref", None)
+    validator = getattr(source, "free_space_validator", None)
+    if reference is not None and callable(validator):
+        supplied_reference = options.get("free_space_ref")
+        if supplied_reference is not None and supplied_reference != reference:
+            raise ValueError("supplied free-space reference differs from the current owner reference")
+        # A prior callable can validate its own bytes successfully. The current
+        # provider owns both the exact reference and its independent read intent.
+        options["free_space_ref"] = reference
+        options["free_space_validator"] = validator
+    if options.get("parameters") is None:
+        options["parameters"] = owner.build_group_distance_parameter_snapshot(current)
     return label_result(run_group_distance_ports_from_retained_facts(current, **options), "current", scope)
 
 

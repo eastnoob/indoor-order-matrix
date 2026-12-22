@@ -284,6 +284,8 @@ def source_capture_fingerprint(scene):
     """Bind stable full factual identity and geometry without occupancy plane state."""
     return digest({"identity": dict(scene.context.world_coordinate_system),
                    "authored_groups": [group.to_dict() for group in sorted(scene.authored_groups, key=lambda group: group.id)],
+                   "authored_grids": [grid.to_dict() for grid in sorted(scene.authored_grids, key=lambda grid: grid.id)],
+                   "authored_grid_axes": [axis.to_dict() for axis in sorted(scene.authored_grid_axes, key=lambda axis: axis.id)],
                    "sources": [source.to_dict() for source in sorted(scene.source_objects, key=lambda source: source.id)],
                    "openings": [opening.to_dict() for opening in sorted(scene.openings, key=lambda opening: opening.id)],
                    "geometries": [mesh.to_dict() for mesh in sorted(scene.geometries, key=lambda mesh: mesh.id)]})
@@ -536,6 +538,24 @@ def load_bonsai_capture(capture, *, plane, support_binding=None, legacy_bindings
         raise ValueError("IFC identity requires project and source")
     seen, steps, sources, meshes, identity_map = set(), set(), [], [], {}
     diagnostics = list(plain(capture.diagnostics))
+    from .ifc_bonsai import restore_captured_grid_facts, GRID_CAPTURE_FIELDS
+    if any(name in identity for name in GRID_CAPTURE_FIELDS):
+        grids, grid_axes = restore_captured_grid_facts(identity)
+        grid_inventory = identity["authored_grid_inventory"]
+        # Extraction and unit receipts belong to their authored reference, not
+        # the world-coordinate frame consumed by unrelated geometry adapters.
+        grids = tuple(replace(grid, provenance={**grid.provenance,
+                      "capture_inventory": grid_inventory}) for grid in grids)
+        diagnostics.extend(grid_inventory.get("uncertainties", ()))
+        if grid_inventory["status"] == "failed":
+            diagnostics.append({"code": "authored_grid_inventory_failed",
+                                "operation": "bonsai_live_capture", "details": grid_inventory})
+    else:
+        grids, grid_axes = (), ()
+        grid_inventory = {"status": "not_captured"}
+        diagnostics.append({"code": "authored_grid_inventory_not_captured",
+                            "operation": "bonsai_live_capture", "recompute_required": True,
+                            "message": "The historical capture requires native Grid recapture."})
     for row in capture.records:
         guid, step = row.get("global_id"), row.get("step_id")
         if (not isinstance(guid, str) or not guid or guid in seen or type(step) is not int or step <= 0
@@ -623,6 +643,7 @@ def load_bonsai_capture(capture, *, plane, support_binding=None, legacy_bindings
     sources = [replace(source, opening_refs=tuple(opening_refs.get(source.id, ()))) for source in sources]
     scene = NeutralSceneV2(context=context, analysis_domain=None, source_objects=tuple(sources),
                            geometries=tuple(meshes), openings=tuple(openings),
+                           authored_grids=grids, authored_grid_axes=grid_axes,
                            authored_groups=tuple(AuthoredGroup.from_dict(group) for group in identity.get("authored_groups", ())))
     scene, legacy_map, legacy_diagnostics = _enroll_legacy(scene, legacy_bindings)
     identity_map.update(legacy_map)

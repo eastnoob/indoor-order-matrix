@@ -407,6 +407,212 @@ def test_source_owned_exact_analysis_qualifies_form_scale_without_weakening_guar
     assert members["ifc-object:g3"].provenance["qualification_reason"] is None
 
 
+def test_form_prepared_view_preserves_original_type_without_changing_trend_scope():
+    """Form consumes its own same-snapshot view, leaving other consumers intact."""
+    from ..features.group_form_scale_scene_input import form_scale_scene_inputs
+
+    class FormSource:
+        """Supply factual metadata in a view owned only by the Form consumer."""
+
+        def read_current_member_analysis(self, scope):
+            """Leave this fixture without a Trend Analysis selection."""
+            return ()
+
+        def read_current_form_scale_inputs(self, scope, *, selected_analysis):
+            """Resolve the original type from the current native observation."""
+            assert selected_analysis == ()
+            scene = scope.metric_scene
+            objects = tuple(replace(item, type_ref="ifc-type:source-type")
+                            if item.id == "ifc-object:g3" else item for item in scene.source_objects)
+            return replace(scene, source_objects=objects), {}
+
+    owner, observed, data = _owner()
+    data["identity"]["authored_groups"] = [{"id": "ifc-group:G", "source_id": "G",
+        "member_refs": ["ifc-object:g3"], "group_role": "furniture_group", "provenance": {}}]
+    observed[0] = replace(observed[0], capture=CanonicalCaptureInput(**data))
+    owner.analysis_source = FormSource()
+    _, members = form_scale_scene_inputs(current_owner=owner)
+    assert members["ifc-object:g3"].type_ref == "ifc-type:source-type"
+    original = next(item for item in owner._scope.metric_scene.source_objects if item.id == "ifc-object:g3")
+    assert original.type_ref is None
+
+
+def test_form_owner_detaches_cached_qualification_from_mutable_provider_result():
+    """A later caller/provider mutation cannot rewrite an already qualified snapshot."""
+    from types import SimpleNamespace
+    owner, _, _ = _owner()
+    qualification = {"ifc-object:g3": {"complete": True}}
+    owner.analysis_source = SimpleNamespace(read_current_member_analysis=lambda scope: (),
+        read_current_form_scale_qualification=lambda scope: qualification)
+    scope = owner.revalidate_current_scope()
+    retained = owner.prepare_form_scale_qualification(scope)
+    qualification["ifc-object:g3"]["complete"] = False
+    assert retained["ifc-object:g3"]["complete"] is True
+    with pytest.raises(TypeError):
+        retained["ifc-object:g3"]["complete"] = False
+
+
+def test_obsolete_form_freeze_cannot_overwrite_newer_preparation(monkeypatch):
+    """A real interleaving during freeze cannot publish an old view into a new scope."""
+    import importlib
+    from threading import Event, Thread, current_thread
+    from types import SimpleNamespace
+
+    data = capture("space", "wall", "furniture").to_dict()
+    data["identity"]["authored_groups"] = [{
+        "id": "ifc-group:G", "source_id": "G", "member_refs": ["ifc-object:g3"],
+        "group_role": "furniture_group", "provenance": {}}]
+    owner, _, _ = _owner(data)
+    module = importlib.import_module("..adapters.bonsai_confirmed_scope_owner", __package__)
+    version = ["old"]
+    reads = []
+
+    def facts(scope, *, selected_analysis):
+        """Return distinguishable facts while retaining the exact source scope context."""
+        reads.append(version[0])
+        scene = scope.metric_scene
+        objects = tuple(replace(item, type_ref=f"ifc-type:{version[0]}")
+                        if item.id == "ifc-object:g3" else item for item in scene.source_objects)
+        return replace(scene, source_objects=objects), {}
+
+    owner.analysis_source = SimpleNamespace(read_current_member_analysis=lambda scope: (),
+        read_current_form_scale_inputs=facts)
+    old_scope = owner.revalidate_current_scope()
+    reached, release = Event(), Event()
+    saved_freeze, outcome = module.freeze, {}
+
+    def paused_freeze(value):
+        """Pause real detachment at the old publication gap, without changing its result."""
+        if current_thread().name == "old-form-freeze":
+            reached.set()
+            assert release.wait(5), "new snapshot did not release the old preparation"
+        return saved_freeze(value)
+
+    def prepare_old():
+        """Capture whether the obsolete operation was explicitly rejected."""
+        try:
+            outcome["returned"] = owner.prepare_form_scale_inputs(old_scope)
+        except Exception as error:
+            outcome["error"] = error
+
+    monkeypatch.setattr(module, "freeze", paused_freeze)
+    thread = Thread(target=prepare_old, name="old-form-freeze")
+    thread.start()
+    try:
+        assert reached.wait(5), "old preparation did not reach freeze"
+        version[0] = "new"
+        new_scope = owner.revalidate_current_scope()
+        new_inputs = owner.prepare_form_scale_inputs(new_scope)
+    finally:
+        release.set()
+        thread.join(5)
+    assert not thread.is_alive()
+    current_inputs = owner.prepare_form_scale_inputs(new_scope)
+    current_type = next(item.type_ref for item in current_inputs[0].source_objects
+                        if item.id == "ifc-object:g3")
+    assert current_type == "ifc-type:new"
+    assert current_inputs is new_inputs and reads == ["old", "new"]
+    assert isinstance(outcome.get("error"), ValueError)
+    assert "exact final current scope" in str(outcome["error"])
+
+
+def test_form_cache_hit_cannot_return_a_newer_scopes_inputs():
+    """A scope switch after releasing its fence cannot change the selected cache hit."""
+    from threading import Event, Thread, current_thread, local
+    from types import SimpleNamespace
+
+    owner, _, _ = _owner()
+    owner.analysis_source = SimpleNamespace(read_current_member_analysis=lambda scope: (),
+        read_current_form_scale_inputs=lambda scope, **kwargs: (scope.metric_scene, {}))
+    old_scope = owner.revalidate_current_scope()
+    old_inputs = owner.prepare_form_scale_inputs(old_scope)
+    released, resume = Event(), Event()
+    held, underlying = local(), owner.session._lock
+    outcome = {}
+
+    class PausedOutermostRelease:
+        """Keep real locking and pause an old reader only after its lock fully exits."""
+
+        def __enter__(self):
+            """Track reentrant depth while delegating actual exclusion to the session lock."""
+            underlying.__enter__()
+            held.depth = getattr(held, "depth", 0) + 1
+            return self
+
+        def __exit__(self, *arguments):
+            """Let a new scope commit at the first boundary no longer protected by the lock."""
+            held.depth -= 1
+            result = underlying.__exit__(*arguments)
+            if current_thread().name == "old-form-hit" and held.depth == 0 and not released.is_set():
+                released.set()
+                assert resume.wait(5), "new snapshot did not release the cached reader"
+            return result
+
+    def read_old():
+        """Read the real cache branch with a controlled release boundary."""
+        try:
+            outcome["returned"] = owner.prepare_form_scale_inputs(old_scope)
+        except Exception as error:
+            outcome["error"] = error
+
+    owner.session._lock = PausedOutermostRelease()
+    thread = Thread(target=read_old, name="old-form-hit")
+    thread.start()
+    try:
+        assert released.wait(5), "cached reader did not release its scope fence"
+        new_scope = owner.revalidate_current_scope()
+        new_inputs = owner.prepare_form_scale_inputs(new_scope)
+    finally:
+        resume.set()
+        thread.join(5)
+        owner.session._lock = underlying
+    assert not thread.is_alive()
+    assert "error" not in outcome
+    assert outcome["returned"] is old_inputs
+    assert outcome["returned"] is not new_inputs
+    assert owner.prepare_form_scale_inputs(new_scope) is new_inputs
+
+
+def test_pinned_native_form_handoff_reuses_exact_mesh_and_keeps_trend_exclusive(monkeypatch):
+    """The real pinned source preserves type/category and grants Form independent qualification."""
+    from types import SimpleNamespace
+    from ..scripts.design.group_level import run_group_local_trend_ifc as runner
+    from ..features.group_form_scale_scene_input import form_scale_scene_inputs
+    from ..features.analysis_substitute_discovery import resolve_function_substitute
+    from .test_group_form_scale_ifc import fake_rep, native_family_occurrence
+
+    data = capture("space", "wall", "furniture").to_dict()
+    group = {"id": "ifc-group:G", "source_id": "G", "member_refs": ["ifc-object:g3"],
+             "group_role": "furniture_group", "provenance": {}}
+    data["identity"].update(authored_groups=[group], external_dependencies={"linked_ifc": "a" * 64})
+    owner, observed, data = _owner(data)
+    product = native_family_occurrence("g3", "native-type", "Family-A")
+    product.is_a = lambda: "IfcFurniture"
+    product.PredefinedType = "CHAIR"
+    product.Representation = SimpleNamespace(Representations=[fake_rep(11, "Analysis")])
+    native = SimpleNamespace(by_id=lambda step: product if step == 3 else None,
+                             by_type=lambda kind: [product] if kind == "IfcProduct" else [])
+    monkeypatch.setattr(runner.ifc_bonsai, "_native_length_unit", lambda _: ("mm", .001, True, {}))
+    monkeypatch.setattr(runner.ifc_bonsai, "_native_group_records", lambda _: ())
+    monkeypatch.setattr(runner.ifc_bonsai, "_native_world_transform", lambda *_: (
+        ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)), None))
+    owner.analysis_source = runner._PinnedMetricSource(native, {"project_global_id": "project", "sha256": "a" * 64})
+    _, members = form_scale_scene_inputs(current_owner=owner)
+    member = members["ifc-object:g3"]
+    assert member.type_ref == "ifc-type:native-type"
+    assert member.provenance["form_scale_category"]["category_id"] == "chair"
+    assert member.provenance["form_scale_family"]["nominal_model_id"] == "Family-A"
+    assert member.complete and len(member.meshes) == 1
+    selection = owner._selections[0]
+    assert member.meshes[0] is selection.meshes[0]
+    qualification = member.provenance["geometry_qualification"]
+    assert qualification["consumer"] == "group_form_scale"
+    assert qualification["substitute_object_id"] != selection.substitute_id
+    trend = resolve_function_substitute(owner._scope.metric_scene, member.member_id, "trend")
+    assert trend["status"] == "accepted" and trend["substitute_source_object_id"] == selection.substitute_id
+    assert not any(item.id == qualification["substitute_object_id"] for item in owner._scope.metric_scene.source_objects)
+
+
 def test_current_form_scale_v7_uses_independent_capture_namespace(tmp_path):
     """Only matching current source and member assertions qualify the category count."""
     from ..features import group_form_scale_evidence_package as package

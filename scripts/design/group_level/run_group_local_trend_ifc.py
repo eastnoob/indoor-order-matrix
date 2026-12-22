@@ -12,12 +12,14 @@ from pathlib import Path
 from typing import Callable
 
 from .group_local_trend_saved import SOURCE_IFC, body_mesh_digest, json_bytes, save_local_trend
+from .verified_form_scale_categories import category_mapping_for_revision
 
 if __package__.count(".") == 3:
     from ....adapters import ifc_bonsai
     from ....adapters.blender_analysis_capture import CanonicalCaptureInput, digest, freeze, plain
     from ....adapters.bonsai_confirmed_scope_owner import BonsaiConfirmedScopeOwner, BonsaiScopeObservation, BonsaiScopeSession
     from ....adapters.ifc_local_trend_geometry import read_ifc_member_analysis, read_ifc_wall_axis
+    from ....adapters.ifc_form_scale import prepare_form_scale_scene
     from ....features._analysis_domain_handoff import _session
     from ....features.confirmed_analysis_scope import ConfirmedScopeError
     from ....features.downstream_trend_cache import INHERIT_TREND_CACHE
@@ -28,6 +30,7 @@ else:
     from adapters.blender_analysis_capture import CanonicalCaptureInput, digest, freeze, plain
     from adapters.bonsai_confirmed_scope_owner import BonsaiConfirmedScopeOwner, BonsaiScopeObservation, BonsaiScopeSession
     from adapters.ifc_local_trend_geometry import read_ifc_member_analysis, read_ifc_wall_axis
+    from adapters.ifc_form_scale import prepare_form_scale_scene
     from features._analysis_domain_handoff import _session
     from features.confirmed_analysis_scope import ConfirmedScopeError
     from features.downstream_trend_cache import INHERIT_TREND_CACHE
@@ -136,9 +139,12 @@ def _verify_live_identity(identity, source):
 class _PinnedMetricSource:
     """Read exact admitted Analysis and original wall axes from the checked native IFC."""
 
-    def __init__(self, native, source):
+    def __init__(self, native, source, *, form_scale_category_map=None):
         """Hold the immutable opened model for this observation and metric run."""
         self.native, self.source = native, source
+        # The designated runner owns its reviewed vocabulary; the generic IFC
+        # adapter has no labels tied to any particular product or source model.
+        self.form_scale_category_map = None if form_scale_category_map is None else freeze(form_scale_category_map)
 
     def _resolve(self, *, identity, guid, step, ifc_class):
         """Verify original occurrence addresses before using IFC representation data."""
@@ -235,6 +241,30 @@ class _PinnedMetricSource:
                 world_transform=transform, plane=scene.context.analysis_plane,
                 placement_error=failure, angular_scale=angular_scale))
         return tuple(records)
+
+    def read_current_form_scale_inputs(self, scope, *, selected_analysis):
+        """Read native original facts under this capture and qualify a Form-only view."""
+        _verify_live_identity(scope.original_scene.context.world_coordinate_system, self.source)
+        scene = scope.metric_scene
+        # Include the entire authored furniture scope before checking families;
+        # filtering to admitted occurrences first could hide type conflicts.
+        roster = {member.removeprefix("ifc-object:") for group in
+                  ifc_bonsai._native_group_records(self.native) for member in group.member_refs}
+        roster.update(item.source_id for item in scene.source_objects
+                      if any(item.id in group.member_refs for group in scene.authored_groups))
+        products = {ifc_bonsai._native_source_id(item): item for item in self.native.by_type("IfcProduct")
+                    if ifc_bonsai._native_source_id(item) in roster}
+        for original in scene.source_objects:
+            if any(original.id in group.member_refs for group in scene.authored_groups):
+                self._original(original)
+        category_mapping = self.form_scale_category_map
+        if category_mapping is None:
+            category_mapping = {"source_sha256": self.source["sha256"], "categories":
+                                category_mapping_for_revision(self.source["sha256"])}
+        result = prepare_form_scale_scene(scene, products=products, namespace=self.source["sha256"],
+            selected_analysis=selected_analysis, category_mapping=category_mapping)
+        _verify_live_identity(scope.original_scene.context.world_coordinate_system, self.source)
+        return result
 
 
 def _current_owner(provider, native, source):

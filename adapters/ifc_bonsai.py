@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 import importlib
+from hashlib import sha256
+import json
 import math
 from pathlib import Path
 from typing import Any
@@ -49,6 +51,8 @@ else:
 
 
 IFC_ADAPTER_VERSION = "ifc4-bonsai-adapter/0.1.0"
+GRID_CAPTURE_VERSION = "ifc-authored-grid-capture/1"
+GRID_CAPTURE_FIELDS = ("authored_grids", "authored_grid_axes", "authored_grid_inventory")
 OM_FACT_REGISTRY = {
     "OM_Layout": frozenset({"Role"}),
     "OM_AnalysisProxy": frozenset(
@@ -855,6 +859,114 @@ def _native_grid_records(
             )
         )
     return tuple(grids), tuple(axes), tuple(uncertainties)
+
+
+def _grid_capture_digest(facts: Mapping[str, object]) -> str:
+    """Bind the complete Grid handoff without hashing its own receipt field."""
+    inventory = dict(facts["authored_grid_inventory"])
+    inventory.pop("content_sha256", None)
+    payload = {"authored_grids": facts["authored_grids"],
+               "authored_grid_axes": facts["authored_grid_axes"],
+               "authored_grid_inventory": inventory}
+    return sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                             allow_nan=False, default=dict).encode()).hexdigest()
+
+
+def capture_native_grid_facts(source: object) -> dict[str, object]:
+    """Read native Grid facts independently of furniture tessellation or Blender.
+
+    The same extraction is used at capture start, finalization and file reopen.
+    An unavailable unit or failed inventory never becomes an observed absence.
+    """
+    inventory = {"version": GRID_CAPTURE_VERSION, "status": "failed",
+                 "declared_grid_source_ids": [], "source_unit": None,
+                 "uncertainties": []}
+    facts = {"authored_grids": [], "authored_grid_axes": [],
+             "authored_grid_inventory": inventory}
+    try:
+        declared = tuple(source.by_type("IfcGrid"))
+        inventory["declared_grid_source_ids"] = [_native_source_id(grid) for grid in declared]
+        if declared:
+            token, scale, present, metadata = _native_length_unit(source)
+            inventory["source_unit"] = {"token": token, "scale_to_metres": scale,
+                                        "declared": present, "metadata": metadata}
+            if not present:
+                raise ValueError("authored Grid requires a declared IFC length unit")
+            grids, axes, uncertainties = _native_grid_records(source, scale, _load_ifcopenshell())
+            facts["authored_grids"] = [grid.to_dict() for grid in grids]
+            facts["authored_grid_axes"] = [axis.to_dict() for axis in axes]
+            inventory["uncertainties"] = [item.to_dict() for item in uncertainties]
+            inventory["status"] = "complete"
+        else:
+            inventory["status"] = "absent"
+        # A native parser can return individually typed records that conflict
+        # as a handoff, for example when IFC repeats one axis declaration.
+        # Apply the consumer's exact checks before certifying this inventory.
+        inventory["content_sha256"] = _grid_capture_digest(facts)
+        restore_captured_grid_facts(facts)
+    except Exception as error:
+        # Keep a failed source inventory explicit so unrelated physical analysis
+        # can continue without certifying an empty or metre-guessed Grid.
+        if facts["authored_grids"] or facts["authored_grid_axes"]:
+            inventory["rejected_facts"] = {"authored_grids": facts["authored_grids"],
+                                           "authored_grid_axes": facts["authored_grid_axes"]}
+        facts["authored_grids"], facts["authored_grid_axes"] = [], []
+        inventory["status"] = "failed"
+        inventory["error"] = {"failure_type": type(error).__name__,
+                              "failure_message": str(error)}
+    inventory["content_sha256"] = _grid_capture_digest(facts)
+    return facts
+
+
+def restore_captured_grid_facts(facts: Mapping[str, object]) -> tuple[
+    tuple[AuthoredGrid, ...], tuple[AuthoredGridAxis, ...]
+]:
+    """Validate a complete detached Grid handoff before restoring typed records."""
+    if any(name not in facts for name in GRID_CAPTURE_FIELDS):
+        raise ValueError("authored Grid capture inventory is incomplete")
+    inventory = facts["authored_grid_inventory"]
+    if (not isinstance(inventory, Mapping) or inventory.get("version") != GRID_CAPTURE_VERSION
+            or inventory.get("status") not in {"complete", "absent", "failed"}
+            or inventory.get("content_sha256") != _grid_capture_digest(facts)):
+        raise ValueError("authored Grid capture inventory differs from its content receipt")
+    grids = tuple(AuthoredGrid.from_dict(item) for item in facts["authored_grids"])
+    axes = tuple(AuthoredGridAxis.from_dict(item) for item in facts["authored_grid_axes"])
+    grid_ids, axis_ids = [grid.id for grid in grids], [axis.id for axis in axes]
+    if len(set(grid_ids)) != len(grid_ids) or len(set(axis_ids)) != len(axis_ids):
+        raise ValueError("authored Grid capture contains duplicate identities")
+    if inventory["status"] != "complete":
+        if grids or axes or (inventory["status"] == "absent" and inventory.get("declared_grid_source_ids")):
+            raise ValueError("unavailable authored Grid inventory contains usable records")
+        return grids, axes
+    unit = inventory.get("source_unit")
+    if (not isinstance(unit, Mapping) or unit.get("declared") is not True
+            or type(unit.get("scale_to_metres")) not in (int, float)
+            or not math.isfinite(unit["scale_to_metres"]) or unit["scale_to_metres"] <= 0):
+        raise ValueError("authored Grid capture requires verified source units")
+    if tuple(grid.source_id for grid in grids) != tuple(inventory.get("declared_grid_source_ids", ())):
+        raise ValueError("authored Grid inventory differs from its source declarations")
+    by_id = {axis.id: axis for axis in axes}
+    referenced = []
+    for grid in grids:
+        declarations = grid.provenance.get("declared_axes")
+        if not isinstance(declarations, Mapping):
+            raise ValueError("authored Grid capture is missing axis declarations")
+        computed = []
+        for family in ("UAxes", "VAxes", "WAxes"):
+            for declaration in declarations.get(family, ()):
+                if declaration.get("extraction_status") != "computed":
+                    continue
+                axis = by_id.get(declaration.get("axis_id"))
+                if (axis is None or axis.source_id != declaration.get("source_id")
+                        or axis.list_identifier != family):
+                    raise ValueError("authored Grid capture lost a declared axis")
+                computed.append(axis.id)
+        if tuple(computed) != grid.axis_refs:
+            raise ValueError("authored Grid axis references differ from its declarations")
+        referenced.extend(grid.axis_refs)
+    if sorted(referenced) != sorted(axis_ids):
+        raise ValueError("authored Grid capture contains unbound axes")
+    return grids, axes
 
 
 def _native_opening_records(

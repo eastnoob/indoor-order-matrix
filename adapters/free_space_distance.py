@@ -9,17 +9,27 @@ from itertools import chain
 
 from . import blender_analysis_result_wire as wire
 from .bonsai_live import _mesh
-from features.field_core import FieldQuery, _json_value, fingerprint_evidence_dependency
-from features.cache_store import CacheValidationContext
-from features.geometry_substitutes import mass_patch_from_mesh
-from features.geometry_views import plan_projection
-from features.group_distance import (GridDescriptor, GroupDistanceInput, GroupProjection,
-                                     group_distance_input_fingerprints)
-from features.scene_contract import (AnalysisContext, AnalysisDomain, AnalysisPlane,
-                                    MeshGeometry3D, NeutralSceneV2, NEUTRAL_SCENE_V2)
+if "." in (__package__ or ""):
+    from ..features.field_core import FieldQuery, _json_value, fingerprint_evidence_dependency
+    from ..features.cache_store import CacheValidationContext
+    from ..features.geometry_substitutes import mass_patch_from_mesh
+    from ..features.geometry_views import plan_projection
+    from ..features.group_distance import (GridDescriptor, GroupDistanceInput, GroupProjection,
+                                          group_distance_input_fingerprints)
+    from ..features.scene_contract import (AnalysisContext, AnalysisDomain, AnalysisPlane,
+                                         MeshGeometry3D, NeutralSceneV2, NEUTRAL_SCENE_V2)
+else:
+    from features.field_core import FieldQuery, _json_value, fingerprint_evidence_dependency
+    from features.cache_store import CacheValidationContext
+    from features.geometry_substitutes import mass_patch_from_mesh
+    from features.geometry_views import plan_projection
+    from features.group_distance import (GridDescriptor, GroupDistanceInput, GroupProjection,
+                                         group_distance_input_fingerprints)
+    from features.scene_contract import (AnalysisContext, AnalysisDomain, AnalysisPlane,
+                                        MeshGeometry3D, NeutralSceneV2, NEUTRAL_SCENE_V2)
 
 
-def _domain_meshes(capture, request, provenance, raw_meshes):
+def _domain_meshes(capture, request, provenance, raw_meshes, *, calculation_source_identity=None):
     """Authenticate exact domain mesh bytes using the producer's domain audit."""
     if (not raw_meshes or len({mesh["id"] for mesh in raw_meshes}) != len(raw_meshes)
             or {mesh["id"] for mesh in raw_meshes} != set(request["domain"]["geometry_refs"])):
@@ -28,8 +38,9 @@ def _domain_meshes(capture, request, provenance, raw_meshes):
     plane = AnalysisPlane.from_dict(wire.plain(request["plane"]))
     context = AnalysisContext(contract_version=NEUTRAL_SCENE_V2, source_schema=identity.get("schema", "IFC"),
         adapter_version="bonsai-live/1", source_length_unit="m", analysis_length_unit="m",
-        world_coordinate_system={"frame": "world", "project_global_id": identity["project_global_id"],
-                                 "ifc_source_identity": identity["ifc_source_identity"]},
+        world_coordinate_system=(calculation_source_identity or
+            {"frame": "world", "project_global_id": identity["project_global_id"],
+             "ifc_source_identity": identity["ifc_source_identity"]}),
         level_references=(), analysis_plane=plane, geometry_tolerance=request["geometry_tolerance"],
         topology_tolerance=request["topology_tolerance"], walking_body_profiles=(), visual_height_bands=(),
         capability_flags={"has_3d_geometry": any(row.get("mesh") is not None for row in capture["records"])},
@@ -108,7 +119,8 @@ def _distance_sample_handoff(snapshot, native_request):
     if request["geometry_query"]["kind"] not in {"whole_height_projection", "finite_height_band"}:
         raise ValueError("group distance requires a planar mass-projection result")
     plane = AnalysisPlane.from_dict(wire.plain(request["plane"]))
-    meshes = _domain_meshes(capture, request, saved["provenance"], native_request["domain_geometries"])
+    meshes = _domain_meshes(capture, request, saved["provenance"], native_request["domain_geometries"],
+        calculation_source_identity=native_request["job_binding"].get("calculation_source_identity"))
     # These exact confirmed support meshes define the domain. Display fragments,
     # board meshes and colors cannot supply or repair its geometry.
     components = tuple(component for mesh in meshes for component in plan_projection(
@@ -200,7 +212,9 @@ def distance_input_from_current_free_space(snapshot, native_request, *, scope):
     if not isinstance(scope, ConfirmedAnalysisScope):
         raise TypeError("current free-space handoff requires a validated scope snapshot")
     bundle = _distance_sample_handoff(snapshot, native_request)
-    if (_json_value(bundle.analysis_plane) != scope.metric_scene.context.analysis_plane.to_dict()
+    current_plane = scope.metric_scene.context.analysis_plane
+    expected_plane = {**current_plane.to_dict(), "normal": current_plane.basis[2], "units": "m"}
+    if (_json_value(bundle.analysis_plane) != _json_value(expected_plane)
             or bundle.domain.get("id") != scope.analysis_domain.id
             or _json_value(bundle.domain.get("confirmation_binding")) != _json_value(scope.session_state["current_binding"])):
         raise ValueError("free-space domain/plane/confirmation differs from current scope")

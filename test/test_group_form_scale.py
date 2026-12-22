@@ -15,6 +15,18 @@ from features.group_form_scale import (
 from features.scene_contract import AuthoredGroup, MeshGeometry3D
 
 
+def test_furniture_dimension_default_is_adjustable_without_changing_solver_controls():
+    """Architectural dimension ambiguity uses millimetres, independently of solver precision."""
+    controls = dict(sample_count=8, yaw_steps=4, sampling_seed=0,
+                    point_validation_tolerance=1e-10, transport_tolerance=1e-9,
+                    transport_max_iterations=100, rectangle_area_relative_tolerance=1e-12)
+    default = FormScaleRecipe(**controls)
+    assert default.dimension_tolerance_m == .001
+    assert replace(default, dimension_tolerance_m=1e-8).dimension_tolerance_m == 1e-8
+    assert default.point_validation_tolerance == 1e-10
+    assert default.rectangle_area_relative_tolerance == 1e-12
+
+
 def recipe(**changes):
     """Supply explicit mathematical-control parameters without production defaults."""
     values = dict(sample_count=32, yaw_steps=8, sampling_seed=11,
