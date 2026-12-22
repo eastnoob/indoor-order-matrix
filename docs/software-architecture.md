@@ -4,6 +4,7 @@
 
 - Trend 的默认逐组返回、Axis、Form + Scale、Grid / Frame、Scene Grid、Distance 及 Geometry Relation 成员审计使用紧凑引用。Grid 读回核对原组及其直接来源，Scene Grid 同时核对上游、确认域和组对。只改变来源绑定和读回校验，轴网位置评价继续悬置。
 - `group_distance_registration.py` 在当前欧氏和路径两个独立原始出口各登记一次范围引用、成员、平面和原点。`group-distance-semantic/v2` 每对同时引用本对观测与登记；均值、接近度和 Axis 核对相同来源。路径仍须有匹配的原生 Free Space 证据。旧发布按原合同读取。
+- [欧氏接近度的共享来源](project/evidence/evidence-reuse-implementation.md#接近度加工的共享来源)只改变加工缓存的存法。中位数、线性、对称倒数三种接近度可各自共用一份全场组对引用和成员来源。读取任一组对仍能看到完整依据；逻辑指纹和 Axis 的依赖地址沿用原值。
 - `geometry_views.projected_triangle_components` 统一正式轮廓与 `ifc_local_trend_geometry` 独立验高的逐网格投影规则。轮廓须严格相等，局部高度取自完整三维面与支撑段的接触。墙高策略升至 `related_body_longitudinal_projection_surface_up/2`。
 
 **证据包复核补充。** [修复计划中的三项跟进](project/evidence-package-semantic-repair-plan-20261220.md#follow-up-implementation-three-residual-defects-2026-12-20)约定以下接口。
@@ -1315,6 +1316,22 @@ nothing and retain damaged bytes; the owning runner quarantines a damaged
 version before recalculating it. Raw and processed warning comparisons retain
 the complete historical/requested audit while only declared selected raw
 parameters affect reuse. Failed processing publishes no complete cache entry.
+
+The processed storage envelope `semantic-output-receipt/v2` is reserved for
+the three Euclidean proximity recipes with shared global lineage. Its
+`euclidean-proximity-shared-lineage/v1` view stores one `shared_lineage`
+with `derived_from` and `source_ids`; each output addresses it by `lineage_ref`.
+The reader checks these sets against the verified raw port and restores
+complete channels. The store checksums the physical bytes. The inner digest
+and `OutputPortRef` still identify the full logical v1 view, so Axis and
+other consumers need no migration. Existing v1 entries remain readable in
+place. Raw publications and group means keep their original encoding.
+`features/group_distance_proximity_storage.py` streams the v1 digests with
+pre-encoded shared arrays. Only verified, decoded proximity publications
+retain the derived reference. A constructed or replaced object calculates
+its own. `field_core` preserves an already canonical immutable lineage tuple;
+adjacent rows sharing that tuple can reuse the source check only when status
+and observation presence agree. Every row still checks its own value range.
 
 `run_euclidean_processed_port` builds the independent Euclidean contract,
 reuses or calculates only that raw port, and invokes the existing distance
