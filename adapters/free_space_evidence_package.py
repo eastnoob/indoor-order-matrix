@@ -126,9 +126,12 @@ class _FreeSpaceIdentityReuse:
             return requests._run_identity(scene, request)
         versions = requests._backend_versions()
         for previous_scene, previous_request, result in self._entries:
+            # Only the admitted base constructors guarantee frozen nested data.
+            # Reusing those same instances needs no second dense-mesh traversal;
+            # detached inputs still receive the complete typed comparison.
             if (_same_scene_value(result[2], versions)
-                    and _same_scene_value(previous_request, request)
-                    and _same_scene_value(previous_scene, scene)):
+                    and (previous_request is request or _same_scene_value(previous_request, request))
+                    and (previous_scene is scene or _same_scene_value(previous_scene, scene))):
                 # Registry rules can change independently of backend files.
                 # Rebind the verified source fingerprint to current request
                 # semantics instead of retaining an earlier request key.

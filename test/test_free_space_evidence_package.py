@@ -71,6 +71,38 @@ def test_free_space_key_builds_numeric_scene_projection_once_without_changing_id
     assert calls[0]["context"]["analysis_plane"] == plane.to_dict()
 
 
+@pytest.mark.parametrize("detached_scene", [False, True])
+@pytest.mark.parametrize("detached_request", [False, True])
+def test_identity_reuse_avoids_rewalking_identical_frozen_records(
+        monkeypatch, detached_scene, detached_request):
+    """Same frozen instances skip dense comparisons; independent records retain them."""
+    from ..features import analysis_requests
+    from ..features.scene_contract import NeutralSceneV2
+
+    _, adapter = _modules()
+    scene = _scene(_object("chair"))
+    request = _request(scene)
+    reuse = adapter._FreeSpaceIdentityReuse()
+    initial = adapter._run_identity(scene, request, reuse)
+    current_scene = NeutralSceneV2.from_dict(scene.to_dict()) if detached_scene else scene
+    current_request = replace(request) if detached_request else request
+    compared_scenes, compared_requests = [], []
+    original = adapter._same_scene_value
+
+    def measured(left, right):
+        """Observe real full-record comparison without bypassing its typed equality guards."""
+        if isinstance(left, NeutralSceneV2):
+            compared_scenes.append((left, right))
+        if isinstance(left, analysis_requests.AnalysisRequest):
+            compared_requests.append((left, right))
+        return original(left, right)
+
+    monkeypatch.setattr(adapter, "_same_scene_value", measured)
+    assert adapter._run_identity(current_scene, current_request, reuse) == initial
+    assert len(compared_scenes) == int(detached_scene)
+    assert len(compared_requests) == int(detached_request)
+
+
 @pytest.mark.parametrize("change", ["bool", "float", "negative-zero", "order", "request", "backend"])
 def test_invocation_identity_reuse_rechecks_complete_typed_inputs_and_versions(monkeypatch, change):
     """Equal detached inputs reuse work; every changed complete input or version is rechecked."""
