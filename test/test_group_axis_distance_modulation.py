@@ -662,12 +662,13 @@ def test_mixed_port_cache_migrates_original_owner_codecs_without_producers(lifec
     assert store.get_source_binding(source_id) == graph["store"].get_source_binding(source_id)
     legacy_facade_calls = []
 
-    def process_unconfigured(package, raw, *, package_freshness, analysis_context):
+    def process_unconfigured(package, raw, *, package_freshness, analysis_context, allow_multiple_planes):
         """Allow only the legacy empty status facade while numerical processing stays forbidden."""
         assert package.output_processor is None
+        assert allow_multiple_planes is False
         legacy_facade_calls.append(package_freshness)
         return original_process_output(package, raw, package_freshness=package_freshness,
-            analysis_context=analysis_context)
+            analysis_context=analysis_context, allow_multiple_planes=allow_multiple_planes)
 
     with monkeypatch.context() as legacy_patch:
         legacy_patch.setattr(field_core.EvidencePackage, "process_output", process_unconfigured)

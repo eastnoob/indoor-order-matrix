@@ -637,7 +637,7 @@ class EvidenceOutputChannel:
         object.__setattr__(self, "channel", self.channel.strip())
         object.__setattr__(self, "observation", _freeze(self.observation))
         object.__setattr__(self, "status", status)
-        object.__setattr__(self, "derived_from", tuple(sorted(
+        ordered = tuple(sorted(
             lineage,
             key=lambda ref: (
                 getattr(ref, "result_identity", getattr(ref, "output_identity", "")),
@@ -646,7 +646,10 @@ class EvidenceOutputChannel:
                 getattr(ref, "port", "raw"),
                 getattr(ref, "processing_identity", None) or "",
             ),
-        )))
+        ))
+        # Scope-wide processors supply one immutable tuple for every channel.
+        # Preserve it when already canonical, instead of retaining N sorted copies.
+        object.__setattr__(self, "derived_from", lineage if ordered == lineage else ordered)
         object.__setattr__(self, "source_ids", source_ids)
         object.__setattr__(self, "provenance", provenance)
 
@@ -950,11 +953,17 @@ def _validate_processed_channels(
     raw_identity = raw_output.output_identity
     # Index exact target/channel addresses once; channel names alone are ambiguous.
     raw_channels = raw_output._channels_by_address
+    previous = None
     for output in outputs:
         if (output.observation is not None
                 and output.status not in {FieldResultStatus.COMPUTED, FieldResultStatus.PARTIAL}):
             raise ValueError("processed observations require computed or partial status")
-        for reference in output.derived_from:
+        # A shared immutable lineage has identical source constraints only for
+        # the same status and presence of an observation. Check each range below.
+        same_binding = (previous is not None and output.derived_from is previous.derived_from
+                        and output.status is previous.status
+                        and (output.observation is None) == (previous.observation is None))
+        for reference in (() if same_binding else output.derived_from):
             if not isinstance(reference, EvidencePackageChannelReference) or reference.port != "raw":
                 raise ValueError("processed lineage must reference a raw package channel")
             if (reference.package_id != raw_output.package_id
@@ -971,6 +980,7 @@ def _validate_processed_channels(
                 or source.status not in {FieldResultStatus.COMPUTED, FieldResultStatus.PARTIAL}
             ):
                 raise ValueError("processing cannot create an observation from an unusable raw channel")
+        previous = output
         if output.scale.value_range is not None and isinstance(output.observation, (int, float)):
             lower, upper = output.scale.value_range
             if not lower <= output.observation <= upper:

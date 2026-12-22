@@ -8,6 +8,7 @@ import hashlib
 import json
 from typing import Any, Literal
 
+from . import group_distance_proximity_storage as proximity
 from .cache_paths import CacheAddress
 from .cache_store import (
     CacheEntry, CacheStore, CacheValidationContext, CacheValidationError,
@@ -503,8 +504,14 @@ def selected_processed_bytes(processed_output: EvidenceProcessedOutput) -> bytes
     return _canonical_json(serialize_evidence_processed_output(processed_output)).encode("utf-8")
 
 
+class _ProcessedReference:
+    """Keep a verified reference out of dataclass fields, snapshots and dataclasses.replace()."""
+
+    __slots__ = ("_verified_ref",)
+
+
 @dataclass(frozen=True, slots=True)
-class ProcessedPortPublication:
+class ProcessedPortPublication(_ProcessedReference):
     """Bind one explicit transformation to its immutable selected raw reference."""
 
     raw_ref: OutputPortRef
@@ -522,13 +529,22 @@ class ProcessedPortPublication:
         if self.identity != fingerprint_evidence_dependency(_processed_storage_contract(self)):
             raise ValueError("processed semantic identity does not match recipe")
 
+    def _ref_for_digest(self, fingerprint):
+        """Bind a computed logical v1 digest to the immutable semantic address."""
+        raw = self.raw_ref
+        return OutputPortRef(raw.source_fingerprint, raw.package_id, raw.output_port,
+            self.identity, "processed", fingerprint, self.processed_output.processing_identity)
+
     @property
     def ref(self) -> OutputPortRef:
         """Expose the semantic processed address and unchanged inner processing identity."""
-        raw = self.raw_ref
-        return OutputPortRef(raw.source_fingerprint, raw.package_id, raw.output_port,
-            self.identity, "processed", hashlib.sha256(selected_processed_bytes(
-                self.processed_output)).hexdigest(), self.processed_output.processing_identity)
+        verified = getattr(self, "_verified_ref", None)
+        if verified is not None:
+            return verified
+        fingerprint = (proximity.encode(self.processed_output).selected_fingerprint
+                       if proximity.is_proximity(self.raw_ref, self.processed_output)
+                       else hashlib.sha256(selected_processed_bytes(self.processed_output)).hexdigest())
+        return self._ref_for_digest(fingerprint)
 
 
 def _processed_storage_contract(publication):
@@ -539,12 +555,20 @@ def _processed_storage_contract(publication):
 
 
 def serialize_processed_port_publication(publication: ProcessedPortPublication) -> bytes:
-    """Wrap the existing processed wire format without copying raw geometry."""
+    """Store repeated Euclidean lineage once while retaining the exact logical v1 ref."""
     if not isinstance(publication, ProcessedPortPublication):
         raise TypeError("publication must be a ProcessedPortPublication")
-    return _canonical_json({"schema": "semantic-output-receipt/v1", "layer": "processed",
-        "raw_ref": publication.raw_ref, "ref": publication.ref,
-        "processed_view": serialize_evidence_processed_output(publication.processed_output),
+    if proximity.is_proximity(publication.raw_ref, publication.processed_output):
+        schema = proximity.RECEIPT_SCHEMA
+        encoding = proximity.encode(publication.processed_output)
+        view = encoding.view
+        reference = publication._ref_for_digest(encoding.selected_fingerprint)
+    else:
+        schema = "semantic-output-receipt/v1"
+        view = serialize_evidence_processed_output(publication.processed_output)
+        reference = publication.ref
+    return _canonical_json({"schema": schema, "layer": "processed",
+        "raw_ref": publication.raw_ref, "ref": reference, "processed_view": view,
     }).encode("utf-8")
 
 
@@ -559,16 +583,22 @@ def _validated_processed_port(payload, context, raw):
     if type(document) is not dict or set(document) != {
             "schema", "layer", "raw_ref", "ref", "processed_view"}:
         raise ValueError("processed semantic envelope fields do not match")
-    if document["schema"] != "semantic-output-receipt/v1":
-        raise ValueError("schema must be semantic-output-receipt/v1")
+    compact = document["schema"] == proximity.RECEIPT_SCHEMA
+    if not compact and document["schema"] != "semantic-output-receipt/v1":
+        raise ValueError("unknown processed semantic-output-receipt schema")
     if document["layer"] != "processed":
         raise ValueError("semantic envelope layer must be processed")
-    if _decode_ref(document["raw_ref"]) != raw.ref:
+    raw_ref = raw.ref
+    if _decode_ref(document["raw_ref"]) != raw_ref:
         raise ValueError("processed raw ref does not match selected raw publication")
-    output = deserialize_evidence_processed_output(document["processed_view"], raw_output=raw.raw_view)
+    view = document["processed_view"]
+    output = (proximity.decode(view, raw) if compact
+              else deserialize_evidence_processed_output(view, raw_output=raw.raw_view))
     # Select by recipe first: original group IDs can also be valid raw pair IDs.
     if is_group_mean_distance_recipe(raw.contract, output):
         validate_group_mean_distance_targets(raw, output)
+    elif proximity.is_proximity(raw_ref, output):
+        proximity.validate_scope(raw, output)
     elif raw.contract.package_id == "group-walk-distance" and raw.contract.output_port == "euclidean_distance":
         # Other Euclidean recipes must retain the raw target kind even when IDs collide.
         raw_targets = {(row.target["identity"], row.target["kind"]) for row in raw.raw_view.outputs}
@@ -578,15 +608,28 @@ def _validated_processed_port(payload, context, raw):
         raw_targets = set(raw.contract.target_ids)
         if any(item.target["identity"] not in raw_targets for item in output.outputs):
             raise ValueError("processed target address is outside the selected raw scope")
-    contract = _processing_contract(raw.ref, output.processor_id, output.processor_version,
+    contract = _processing_contract(raw_ref, output.processor_id, output.processor_version,
                                    output.parameters, output.parameter_snapshot)
-    publication = ProcessedPortPublication(raw.ref, output, fingerprint_evidence_dependency(contract))
-    if _decode_ref(document["ref"]) != publication.ref:
+    publication = ProcessedPortPublication(raw_ref, output, fingerprint_evidence_dependency(contract))
+    # Exact canonical comparison also detects noncanonical or missing fields,
+    # bool/int substitutions and changes normalized away by typed constructors.
+    if compact:
+        encoding = proximity.encode(output)
+        if _canonical_json(view) != _canonical_json(encoding.view):
+            raise ValueError("processed view does not match its logical v1 content or identity")
+        reference = publication._ref_for_digest(encoding.selected_fingerprint)
+    else:
+        reference = publication.ref
+    if _decode_ref(document["ref"]) != reference:
         raise ValueError("processed ref does not match recipe or selected bytes")
-    if context.address != publication.ref.address:
+    if context.address != reference.address:
         raise ValueError("processed address does not match storage address")
     if fingerprint_evidence_dependency(context.contract) != fingerprint_evidence_dependency(contract):
         raise ValueError("processed storage contract does not match recipe")
+    if proximity.is_proximity(raw_ref, output):
+        # Only the strict JSON decoder produces a known deeply immutable tree.
+        # Arbitrary callback data or a replacement must derive its own digest.
+        object.__setattr__(publication, "_verified_ref", reference)
     return publication
 
 
@@ -744,7 +787,10 @@ def _run_port_processor(raw, package, *, store, current_raw_contract, requested_
 
         def validate(payload, context):
             """Bind B publication and competing writers to this exact selected raw view."""
-            _validated_processed_port(payload, context, verified)
+            if proximity.is_proximity(verified.contract, output):
+                _reads.processed(payload, context, verified)
+            else:
+                _validated_processed_port(payload, context, verified)
 
         entry = store.put(address, contract=_processed_storage_contract(publication),
             payload=serialize_processed_port_publication(publication), payload_format="json",
