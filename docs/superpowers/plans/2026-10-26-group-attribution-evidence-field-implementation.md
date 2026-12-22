@@ -4,6 +4,10 @@
 
 - [x] 三包已通过加工出口提供平均质心距离、方向重复、类别件数重复、整套形态与尺度重复。每个指标按原家具组读数，切换选中组不改变计算。已修正 Axis 仅自身支持的判断，补全 Local Trend 缺失参照说明。435 项定向测试通过。见[实施记录](2026-12-15-evidence-global-fields.md)、[37 组历史四联图](../../project/evidence/evidence-global-fields.png)和[逐组读数](../../project/evidence/evidence-global-fields.csv)。
 - [x] 第四项复核已完成。Distance、Axis、Local Trend 和 Trend Alignment 减少了重复解码、距离求解、组几何测量和跨进程方向计算。616 项定向测试通过，13 组受控对照的输出标识、内容指纹和命中状态一致。存储沿用现有格式。见[整改与验收记录](../../project/evidence/evidence-reuse-implementation.md)。轴网位置评价继续悬置，Geometry Relation 保留成员对审计用途。
+- [x] **指定 IFC：Distance 完整场景重复。** 欧氏原始发布只登记一次，37 组、666 对实测 3.56 MB。首次、同进程暖读和新进程完整快照回放的五份结果指纹分别一致。666 对、37 个均值、1,332 个非自身调制值独立核对无差异。新进程 Axis 仍独立核验距离。见[计时与峰值内存](../../project/evidence/evidence-reuse-implementation.md#指定-ifc-复测)。
+- [x] **跨包复用同一场景来源。** Geometry Relation 审计、Trend 默认返回、Axis、Form + Scale、Grid 和 Scene Grid 已使用可重验的引用。2、3、4 组对照未再展开完整计算场景。已验证同组来源、跨组错绑拒绝与历史回放。见[跨包复核](../../project/evidence/evidence-reuse-implementation.md#共享来源与墙高修复)。轴网位置评价继续悬置。
+- [x] **Local Trend 墙高核验。** 共用逐网格的正式投影规则，保留独立轮廓与三维接触核验。指定 IFC 的 B4 范围内该墙恢复为 4.5 m，37 组综合 A/B 从 `partial` 恢复为 `computed`。见[单墙对照](../../project/evidence/evidence-reuse-implementation.md#共享来源与墙高修复)。G5 保持开放。
+- [ ] **接近度加工的来源清单去重。** 37 组、666 条接近度共 95.75 MB，其中约 94.84 MB 是重复引用和成员来源。评估只保存一次共同清单，仍保留每条结果的全场依赖、旧版读回和 Axis 绑定。见[实测与边界](../../project/evidence/evidence-reuse-implementation.md#接近度加工的后续优化)。
 
 **轴网评价当前决定（阶段 2B.6b）**
 

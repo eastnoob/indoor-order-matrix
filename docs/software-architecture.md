@@ -1,5 +1,11 @@
 # 软件架构
 
+**[共用确认范围与距离登记](project/evidence/evidence-reuse-implementation.md#共享来源与墙高修复)。** `ConfirmedAnalysisScope` 在不可变快照上缓存场景指纹，`current_scope_entry.scope_reference` 用 `/3` 的五个定长摘要绑定来源标识、原场景、计算场景、有效确认范围和完整准入记录。范围含实际组清单、几何和生效会话状态。确认事件先由 owner 重放和核验，审计日志不参与数值地址。`resolve_scope_reference` 必须向当前 owner 重验，摘要本身不能恢复场景或授权。
+
+- Trend 的默认逐组返回、Axis、Form + Scale、Grid / Frame、Scene Grid、Distance 及 Geometry Relation 成员审计使用紧凑引用。Grid 读回核对原组及其直接来源，Scene Grid 同时核对上游、确认域和组对。只改变来源绑定和读回校验，轴网位置评价继续悬置。
+- `group_distance_registration.py` 在当前欧氏和路径两个独立原始出口各登记一次范围引用、成员、平面和原点。`group-distance-semantic/v2` 每对同时引用本对观测与登记；均值、接近度和 Axis 核对相同来源。路径仍须有匹配的原生 Free Space 证据。旧发布按原合同读取。
+- `geometry_views.projected_triangle_components` 统一正式轮廓与 `ifc_local_trend_geometry` 独立验高的逐网格投影规则。轮廓须严格相等，局部高度取自完整三维面与支撑段的接触。墙高策略升至 `related_body_longitudinal_projection_surface_up/2`。
+
 **证据包复核补充。** [修复计划中的三项跟进](project/evidence-package-semantic-repair-plan-20261220.md#follow-up-implementation-three-residual-defects-2026-12-20)约定以下接口。
 
 - `BonsaiConfirmedScopeOwner.prepare_form_scale_namespace()` 在已确认的采集快照中读取 `identity.external_dependencies.linked_ifc`，同时核对已有顶层来源。冲突或无合格来源时，Form + Scale 保留类别证据缺失。
@@ -307,7 +313,7 @@ Task6 真实当前 IFC／域／图面与感知验收仍未完成，主目录未�
 | `scripts/design/group_level/run_group_local_trend_real_model.py`、`capture_group_local_trend_real_model.py`、`group_local_trend_body_proof.py` | 独立便携 Blender 事务、完整源 Body 三角面及 binary32 转换证明、发布后的原生身份／几何后检查；不写源 IFC。 |
 | `scripts/design/group_level/group_local_trend_real_worker.py` | 从新捕获与新确认重验既有空间意图，经 current provider／owner 执行冷算、暖缓存和无缓存重算，释放不再参与计算的临时完整对象。 |
 | `scripts/design/group_level/render_group_local_trend_real_summary.py` | 只读独立 pin 的真实发布，生成组／墙／综合／等权方向一致性四张中文 A/B 完整 Body 平面。 |
-| `current_scope_entry.py`、本地趋势 owner／发布层及 saved reader 的 `/2` 接缝 | 本地趋势专用 opt-in 紧凑绑定摘要覆盖完整 canonical metric scene；唯一 scope 来源保留两份完整场景，当前认证与保存端独立重建相同绑定，混合／遗漏／未知声明拒绝；默认 `/1` 保持既有行为。 |
+| `current_scope_entry.py`、本地趋势 owner／发布层及 saved reader 的 `/2` 接缝 | Local Trend 显式请求 `compact_scope=True`，唯一 scope 来源各保留一份原场景和计算场景，保存端能独立重建 `/2`；拒绝仅能由当前 owner 解析的 `/3`。底层 `scope_binding` 默认及显式 `False` 保留 `/1`，Trend 默认逐组交接用 `/3`。 |
 
 方向事实来自既有趋势源；距离使用本核的完整 Body 并集质心路径，没有另接外部距离
 发布消费口。raw 的数学派生量仍是主发布结果，包外长表／图面只读它们。features
@@ -1271,9 +1277,11 @@ preserving the full historical audit. Native upstreams retain their owner codec.
 `features/group_distance_output_ports.py` supplies the opt-in independent
 distance entry points: `euclidean_port_contract`, `distance_port_contracts`,
 `evaluate_euclidean_port`, `evaluate_path_port`, `run_group_distance_ports` and
-`project_verified_distance_ports`. Its factual source/geometry registration
-and canonical semantic pair IDs exclude locator/session and route-only facts
-from Euclidean views. Historical combined IDs and APIs remain unchanged;
+`project_verified_distance_ports`. For current `/3` inputs, each selected
+port stores one `layout_scene` registration. Pair IDs use its digest and
+the ordered endpoints. The Euclidean registration binds effective scope
+state, excluding audit events and route-only facts. Historical v1 inline
+registrations and combined IDs and APIs remain unchanged;
 adoption reopens an exact B entry through its original owner before projecting
 new selected views without producers. Old-to-new target mappings stay in
 external adoption provenance. Automatic combined fallback is checked after a
