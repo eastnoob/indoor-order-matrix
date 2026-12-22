@@ -2666,17 +2666,33 @@ processor is opt-in. The caller selects a target **after** processing and reads
 `processed_output`. The underlying pair records remain available through the raw
 port. Each reading cites the evidence from its own publication.
 
+The shared [read_evidence_field](../features/evidence_field_reader.py) consumer
+selects one published channel and target kind from the raw or explicitly
+supplied processed output. It verifies the raw binding once, then indexes the
+existing freshness-gated channel records by target identity. It does not
+derive a third publication, infer coordinates or combine channels. This also
+keeps Isovist floor cells and furniture groups distinct on the same channel.
+
 | Entry point | Processor | Output |
 |---|---|---|
 | `run_euclidean_processed_port` | [build_group_mean_distance_processor](../features/group_distance_processing.py) | `mean_euclidean_distance_m` in metres |
+| `run_path_processed_port` | [build_group_mean_path_distance_processor](../features/group_distance_processing.py) | `mean_path_distance_m` in metres, including both centroid access offsets |
+| [run_distance_fields](../features/group_distance_output_ports.py) with `port="euclidean_distance"` or `port="path_distance"` | Select `include_mean=True` by default and `include_relative=True` on request | Separate `PortRun` entries for `mean` and `relative`. The latter publishes `group_relative_euclidean_proximity` or `group_relative_path_proximity`. |
 | `run_group_form_scale_package` with `version="7"` | [build_group_form_scale_repetition_processor](../features/group_form_scale_processing.py) | `category_count_repetition` and `whole_group_form_scale_repetition` |
 | `run_group_axis_potential_package` | [build_group_axis_repetition_processor](../features/group_axis_repetition_processing.py) | `axis_direction_repetition` |
 
-The independent Euclidean port changes from pair targets to group targets
-only for the registered mean-distance recipe. On both save and load,
-`output_port_cache` checks the complete roster and the incident pair
-references against the raw geometry registration. Other recipes retain
-their existing address checks. The two v7 readings share the published
+Distance permits original group targets only for the registered mean and
+relative recipes of the selected port. Both reuse the same raw publication
+and a lazy per-call summary. `output_port_cache` verifies the roster against
+the geometry registration. A mean cites its incident pairs. A relative reading
+cites every pair in the port because its reference is the median of all
+complete group means. `group_distance_proximity_storage` stores their shared
+sources once in `group-relative-proximity-shared-lineage/v1`. The separate
+pair proximity format consumed by Axis retains its own scope and schema.
+The [package inventory](project/evidence/field-output-chain-next-steps-20261223.md)
+identifies direct fields, optional processors and remaining design questions.
+
+The two v7 readings share the published
 category counts and pairing results. The direction processor uses angular
 gaps and keeps the support matrix and family measurements separate.
 

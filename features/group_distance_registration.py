@@ -111,10 +111,14 @@ def _validate_scene(scene, port, contract):
         values = {}
     else:
         query = scene.query
-        if (contract is None or fingerprint_evidence_dependency(query) != inputs.get("selected_query")
+        if (fingerprint_evidence_dependency(query) != inputs.get("selected_query")
                 or fingerprint_evidence_dependency(scope) != inputs.get("publication_scope")):
             raise ValueError("Path registration differs from the selected query or scope")
-        values = contract.parameter_projection["values"]
+        if contract is None:
+            values = {name: scene.provenance.get(name)
+                      for name in ("query_context", "free_space_result_ref")}
+        else:
+            values = contract.parameter_projection["values"]
         if not {"query_context", "free_space_result_ref"} <= values.keys():
             raise ValueError("Path registration lacks query or free-space reference")
     # Python equality merges booleans with numbers. Compare the actual wire
@@ -171,21 +175,21 @@ def _check_reading(port, row, source, record):
         raise ValueError("Distance value differs from its source measurement")
 
 
-def validate_registration(raw, contract=None):
+def validate_registration(raw, contract=None, *, port=None):
     """Check scene, pair membership, addresses and exact lineage without remeasuring distances."""
     from . import group_distance_evidence_package as owner
 
     if (raw.package_id != owner.PACKAGE_ID or raw.output_function != owner.OUTPUT_FUNCTION_ID
             or raw.output_function_version != owner.OUTPUT_FUNCTION_VERSION or raw.dependencies):
         raise ValueError("Invalid Distance publication owner")
-    port = contract.output_port if contract is not None else "euclidean_distance"
-    if port not in PORTS:
+    selected_port = contract.output_port if contract is not None else port or "euclidean_distance"
+    if selected_port not in PORTS or (port is not None and port != selected_port):
         raise ValueError("Unknown registered Distance port")
     scenes = [source for source in raw.source_envelopes if source.target["kind"] == "layout_scene"]
     if len(scenes) != 1 or len(raw.source_envelopes) != len(raw.outputs) + 1:
         raise ValueError("Distance requires one scene registration and a source for every pair")
     scene = scenes[0]
-    registration, inputs = _validate_scene(scene, port, contract)
+    registration, inputs = _validate_scene(scene, selected_port, contract)
     members = registration["members"]
     expected = pair_targets(sorted(members), inputs["registration"])
     scene_ref = EvidenceChannelReference.from_envelope(scene, SCENE_CHANNEL)
@@ -203,7 +207,7 @@ def validate_registration(raw, contract=None):
         source = sources.pop(address, None)
         if (source is None or source.channel_set != (PAIR_CHANNEL,) or len(source.value["channels"]) != 1
                 or row.target != {"kind": "furniture_group_pair", "id": address, "identity": address}
-                or row.channel != port or obs.get("pair_id") != address or source.target != row.target):
+                or row.channel != selected_port or obs.get("pair_id") != address or source.target != row.target):
             raise ValueError("Distance pair or source address differs from registration")
         record = source.value["channels"][0]
         selected = record.observation
@@ -218,8 +222,8 @@ def validate_registration(raw, contract=None):
                 or source.cache_identity != pair_identity(row.target, scene.query, selected, inputs,
                                                           provenance["algorithm_version"], SHARED_SCHEMA)):
             raise ValueError("Distance pair source or registration reference differs")
-        _check_endpoints(selected, ids, members, port)
-        _check_reading(port, row, source, record)
+        _check_endpoints(selected, ids, members, selected_port)
+        _check_reading(selected_port, row, source, record)
     if expected or sources:
         raise ValueError("Incomplete registered Distance pair scope")
     return registration

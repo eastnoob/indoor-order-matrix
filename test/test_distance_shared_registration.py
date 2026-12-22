@@ -50,6 +50,105 @@ def _route_input(bundle):
     return replace(bundle, dependency_fingerprints=ports.kernel.group_distance_input_fingerprints(bundle))
 
 
+@pytest.mark.parametrize("port", ["euclidean_distance", "path_distance"])
+def test_distance_fields_share_one_calculation_and_repair_only_the_missing_recipe(tmp_path, monkeypatch, port):
+    """Two cold fields share a summary and a new store can reuse both without measuring again."""
+    from ..features import group_distance_processing as processing
+
+    owner = _owner(third=True)
+    bundle = current_distance_bundle(owner.revalidate_current_scope())
+    if port == "path_distance":
+        bundle = _route_input(bundle)
+    store = cache.CacheStore(tmp_path)
+    options = dict(parameters=ports.owner.build_group_distance_parameter_snapshot(bundle),
+                   port=port, include_relative=True, analysis_context=owner.scene.context)
+    calls = []
+    name = "_group_path_means" if port == "path_distance" else "_group_means"
+    original = getattr(processing, name)
+
+    def count(*args, **kwargs):
+        """Count complete passes over the peer set, including partially available scopes."""
+        calls.append(args[0])
+        return original(*args, **kwargs)
+
+    def forbidden(*args, **kwargs):
+        """A changed recipe cannot require another occupancy or distance calculation."""
+        pytest.fail("An available raw publication was recomputed")
+
+    monkeypatch.setattr(processing, name, count)
+    run = ports.run_distance_fields_from_retained_facts
+    cold = run(bundle, store=store, **options)
+    assert len(calls) == 1
+    assert cold.keys() == {"mean", "relative"}
+    assert all(not item.cache_hit and item.status == "fresh" for item in cold.values())
+    assert cold["mean"].publication.raw_ref == cold["relative"].publication.raw_ref
+    if port == "path_distance":
+        assert sum(row.observation is None for row in cold["mean"].publication.processed_output.outputs) == 2
+        assert all(row.observation is None for row in cold["relative"].publication.processed_output.outputs)
+    monkeypatch.setattr(ports, "evaluate_path_port", forbidden)
+    monkeypatch.setattr(ports, "evaluate_euclidean_port_from_retained_facts", forbidden)
+    warm = run(bundle, store=cache.CacheStore(tmp_path), **options)
+    assert len(calls) == 1
+    assert all(item.cache_hit and item.publication == cold[key].publication for key, item in warm.items())
+    for index, missing in enumerate(("relative", "mean"), start=2):
+        entry, = (item for item in store.list() if item.address == cold[missing].publication.ref.address)
+        entry.payload_paths[0].write_bytes(b"broken")
+        repaired = run(bundle, store=store, **options)
+        assert len(calls) == index
+        assert {key for key, item in repaired.items() if not item.cache_hit} == {missing}
+        assert all(item.publication == cold[key].publication for key, item in repaired.items())
+
+
+def test_current_distance_fields_default_to_metres_and_keep_the_raw_reference(tmp_path):
+    """Use the current centroid owner without route hooks and add only the explicitly requested field."""
+    owner = _owner(third=True)
+    bundle = current_distance_bundle(owner.revalidate_current_scope())
+    options = dict(current_owner=owner, store=cache.CacheStore(tmp_path), port="euclidean_distance",
+                   parameters=ports.owner.build_group_distance_parameter_snapshot(bundle))
+    first = ports.run_distance_fields(**options)
+    assert first.keys() == {"mean"} and first["mean"].cache_status["model_currentness"] == "current"
+    assert len(options["store"].list()) == 2
+    added = ports.run_distance_fields(**options, include_relative=True)
+    assert added["mean"].cache_hit and not added["relative"].cache_hit
+    assert first["mean"].publication.raw_ref == added["relative"].publication.raw_ref
+    assert len(options["store"].list()) == 3
+
+
+def test_historical_whole_height_paths_allow_omitted_query_plane_but_not_a_foreign_one(tmp_path):
+    """The planar occupancy query uses the registered frame without selecting a height plane."""
+    from ..features.group_distance_processing import build_group_mean_path_distance_processor
+
+    owner = _owner(third=True)
+    strip = _route_input(current_distance_bundle(owner.revalidate_current_scope()))
+    historical = replace(strip, publication_scope=None, source_identity={"id": "historical"},
+                         dependency_fingerprints={})
+    historical = replace(historical, dependency_fingerprints=ports.kernel.group_distance_input_fingerprints(historical))
+    assert historical.query.plane is None and historical.analysis_plane
+    options = dict(parameters=ports.owner.build_group_distance_parameter_snapshot(historical),
+                   port="path_distance", include_relative=True, analysis_context=owner.scene.context)
+    cold = ports.run_distance_fields_from_retained_facts(historical, store=cache.CacheStore(tmp_path), **options)
+    assert all(item.status == "fresh" for item in cold.values())
+    means = cold["mean"].publication.processed_output.outputs
+    assert [row.observation for row in means if row.status is FieldResultStatus.COMPUTED] == pytest.approx([2])
+    assert sum(row.status is FieldResultStatus.PARTIAL for row in means) == 2
+    assert all(row.observation is None for row in cold["relative"].publication.processed_output.outputs)
+    warm = ports.run_distance_fields_from_retained_facts(historical, store=cache.CacheStore(tmp_path), **options)
+    assert all(item.cache_hit and item.publication == cold[key].publication for key, item in warm.items())
+
+    raw = _publish(historical, path=True).raw_view
+    source, *others = raw.source_envelopes
+    foreign = replace(source, query=replace(source.query, plane={"identity": "foreign"}))
+    package = ports.owner.build_group_distance_evidence_package(output_processor=build_group_mean_path_distance_processor())
+    rejected = package.process_output(replace(raw, source_envelopes=(foreign, *others)), package_freshness="fresh",
+                                      analysis_context=owner.scene.context)
+    assert rejected.error_code == "OUTPUT_PROCESSING_FAILED" and not rejected.outputs
+    first, second, *rest = raw.outputs
+    swapped = replace(raw, outputs=(replace(first, derived_from=second.derived_from),
+                                    replace(second, derived_from=first.derived_from), *rest))
+    rejected = package.process_output(swapped, package_freshness="fresh", analysis_context=owner.scene.context)
+    assert rejected.error_code == "OUTPUT_PROCESSING_FAILED" and not rejected.outputs
+
+
 @pytest.mark.parametrize("path", [False, True])
 def test_registered_pairs_share_one_scene_and_keep_legacy_measurements(path, monkeypatch):
     """Both selected ports keep every kernel measurement but bind only one roster."""

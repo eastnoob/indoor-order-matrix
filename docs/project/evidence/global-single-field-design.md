@@ -30,9 +30,13 @@ Local Trend 的邻居贡献随位置变化，规则全场一致。Isovist 的两
 
 ### Distance · 到其余各组平均有多远
 
-[原始距离](../../../features/group_distance.py)取每组投影并集的面积质心，在同一平面上计算两质心的欧氏距离。这里只读 [euclidean_distance](../../../features/group_distance_output_ports.py)，不依赖路径读数，也不混入接近度转换。
+[原始距离](../../../features/group_distance.py)取每组投影并集的面积质心。`euclidean_distance` 是两质心在同一平面上的直线距离。`path_distance` 是两端质心接入偏移加上所选离散自由空间路线的长度，受采样和通行条件影响。两个端口各自以米输出，单独请求直线距离不需要寻路。
 
-`Dᵢ = Σⱼ≠ᵢ dᵢⱼ / (N−1)`，单位 m。每个无序组对只读一次，将距离记入两端各一次。到其余五组分别为 1、11、11、11、11 米，读数为 9 米。若最远一组再远 5 米，读数增加 1 米。最近邻或覆盖半数同伴所需的半径会漏掉这次变化。任一必要距离未知时，全场均值留空，已知部分可供核查。
+`Dᵢ = Σⱼ≠ᵢ dᵢⱼ / (N−1)`，单位 m。每个无序组对只读一次，将距离记入两端各一次。到其余五组分别为 1、11、11、11、11 米，读数为 9 米。若最远一组再远 5 米，读数增加 1 米。某对缺测、不可达或只有条件性路径时，这两组的均值留空，其他组仍按各自所需的组对判断。单组没有同伴，实测零距离仍算一个同伴。
+
+需要同一范围内的相对远近时，在[距离入口](../../../features/group_distance_output_ports.py)调用 `run_distance_fields(..., port="path_distance", include_relative=True)`。默认返回 `mean`，显式启用后另有 `relative`。只取后者可传 `include_mean=False`。直线距离换用 `port="euclidean_distance"`。这两种加工从同一份原始组对分别发布，结果按 `runs[key].publication.processed_output.outputs` 读取。
+
+选定端口后，令 `M = median(D₁, …, Dₙ)`。`Cᵢ = M / (M + Dᵢ)` 越大表示相对越近。三对距离为 2、4、6 米时，先得逐组均值 3、4、5 米，再以 4 米为参照得到 `4/7、1/2、4/9`。0.5 表示距离等于中位数。任一组均值缺失或中位数为零时，这一端口的相对值全部留空。均值引用本组相关的原始组对，相对值引用全部原始组对。保留 Axis 使用的组对接近度，两种参照范围分别登记。
 
 ### Form + Scale v7 · 这套家具在全场重复了多少
 
@@ -302,17 +306,20 @@ readings = {(r.target["identity"], r.channel): r for r in fields.outputs}
 
 [成员对记录](../../../features/group_geometry_relation_field.py)继续回答谁和谁相隔、接触或交叠，组级合并保持 `deferred`。不增加独立证据包或全场冲突分。
 
-## 四场的接入与验证
+## 加工场的接入与验证
 
 三包沿用现有入口。默认不启用新配方。调用例见[三包共用一个受控场景的测试](../../../test/test_group_global_fields_acceptance.py)。同一发布按 `(target.identity, channel)` 读取，切换选中组不改变分母。原始组对始终可查。
 
 | 使用方式 | 加工结果 | 配方版本 |
 |---|---|---|
 | `run_euclidean_processed_port` 传入 `processor=build_group_mean_distance_processor()` | `run.publication.processed_output` 中的 `mean_euclidean_distance_m` | [group-mean-euclidean-distance/1](../../../features/group_distance_processing.py) |
+| `run_path_processed_port` 传入 `processor=build_group_mean_path_distance_processor()` | `mean_path_distance_m` | `group-mean-path-distance/1` |
+| 直线端口 `build_group_relative_distance_processor()` | `group_relative_euclidean_proximity` | `group-relative-euclidean-proximity/1` |
+| 路径端口 `build_group_relative_path_distance_processor()` | `group_relative_path_proximity` | `group-relative-path-proximity/1` |
 | `run_group_form_scale_package` 指定 `version="7"` 和 `output_processor=build_group_form_scale_repetition_processor()` | `run["processed_output"]` 中的 `category_count_repetition` 与 `whole_group_form_scale_repetition` | [group-form-scale-repetition/1](../../../features/group_form_scale_processing.py) |
 | `run_group_axis_potential_package` 传入 `output_processor=build_group_axis_repetition_processor()` | `run["processed_output"]` 中的 `axis_direction_repetition` | [group-axis-repetition/1](../../../features/group_axis_repetition_processing.py) |
 
-缺证时不缩小分母。依赖缺失证据的完整均值留空，可证明的区间保存在 `provenance` 中。没有同伴时无值。已知零、结构上不适用、未知和覆盖不全分别记录。组间共享成员会影响独立性，参见各项来源明细。距离端口只允许登记的均值配方将原始组对转成原组，保存与读回均核对原始清单、来源和目标类型。
+缺证时不缩小分母。依赖缺失证据的完整均值留空，可证明的区间保存在 `provenance` 中。没有同伴时无值。已知零、结构上不适用、未知和覆盖不全分别记录。组间共享成员会影响独立性，参见各项来源明细。距离端口只允许登记的逐组均值和相对接近度配方将原始组对转成原组，保存与读回均核对原始清单、来源和目标类型。
 
 ![同一批家具的平均距离、方向重复、类别件数重复和整套家具重复](evidence-global-fields.png)
 

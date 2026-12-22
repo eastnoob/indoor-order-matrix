@@ -97,7 +97,8 @@ axes, not a fixed two-result limit for every package.
 `features/output_port_cache.py` supplies `OutputPortContract`, `OutputPortRef`
 and publication/run records. Each contract selects exact target/channel
 addresses, parameter names and actual upstream references. Distance entries are
-`run_group_distance_ports` and `run_euclidean_processed_port` in
+`run_group_distance_ports`, `run_euclidean_processed_port`,
+`run_path_processed_port` and `run_distance_fields` in
 `features/group_distance_output_ports.py`; axis/modulation uses
 `run_group_axis_output_ports` in `features/group_axis_output_ports.py`.
 They reuse B's `CacheStore`, addressed by

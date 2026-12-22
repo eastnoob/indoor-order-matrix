@@ -24,7 +24,10 @@ from .field_core import (
     fingerprint_evidence_dependency, serialize_evidence_package_output,
     serialize_evidence_processed_output,
 )
-from .group_distance_processing import is_group_mean_distance_recipe, validate_group_mean_distance_targets
+from .group_distance_processing import (
+    is_group_mean_distance_recipe, is_group_mean_path_distance_recipe,
+    validate_group_mean_distance_targets, validate_group_mean_path_distance_targets,
+)
 from .package_analysis_context import PackageAnalysisContext, resolve_package_analysis_context
 from .scene_contract import AnalysisContext, AnalysisPlane
 
@@ -597,13 +600,17 @@ def _validated_processed_port(payload, context, raw):
     # Select by recipe first: original group IDs can also be valid raw pair IDs.
     if is_group_mean_distance_recipe(raw.contract, output):
         validate_group_mean_distance_targets(raw, output)
+    elif is_group_mean_path_distance_recipe(raw.contract, output):
+        validate_group_mean_path_distance_targets(raw, output)
     elif proximity.is_proximity(raw_ref, output):
+        if not compact and proximity.is_group_proximity(raw_ref, output):
+            raise ValueError("Group relative distance requires shared lineage storage")
         proximity.validate_scope(raw, output)
-    elif raw.contract.package_id == "group-walk-distance" and raw.contract.output_port == "euclidean_distance":
-        # Other Euclidean recipes must retain the raw target kind even when IDs collide.
+    elif raw.contract.package_id == "group-walk-distance" and raw.contract.output_port in {"euclidean_distance", "path_distance"}:
+        # Other Distance recipes must retain the raw target kind even when IDs collide.
         raw_targets = {(row.target["identity"], row.target["kind"]) for row in raw.raw_view.outputs}
         if any((row.target["identity"], row.target["kind"]) not in raw_targets for row in output.outputs):
-            raise ValueError("processed Euclidean target does not match the raw target identity and kind")
+            raise ValueError("processed Distance target does not match the raw target identity and kind")
     else:
         raw_targets = set(raw.contract.target_ids)
         if any(item.target["identity"] not in raw_targets for item in output.outputs):

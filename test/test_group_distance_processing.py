@@ -1,10 +1,12 @@
 """Check the original-group field using only the independent centroid publication."""
 
 from dataclasses import replace
+from itertools import combinations
 
 import pytest
 
 from features import group_distance_output_ports as ports
+from features import group_distance_processing as processing
 from features.field_core import FieldResultStatus as Status
 from features.group_distance import GroupProjection
 from features.group_distance_evidence_package import build_group_distance_evidence_package
@@ -13,8 +15,8 @@ from .test_evidence_package_output import _package_context
 from .test_group_distance_output_ports import _bundle, _parameters
 
 
-def _raw(*centres, shared=False):
-    """Place unit squares around known centroids and publish actual Euclidean pairs."""
+def _centroid_bundle(*centres, shared=False):
+    """Place unit-square group projections around known centroids."""
     groups = []
     for group, (x, y) in zip("abcdef", centres):
         ring = tuple((x + dx, y + dy) for dx, dy in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5)))
@@ -22,7 +24,12 @@ def _raw(*centres, shared=False):
         if shared and group in ("a", "b"):
             members += ("shared-member",)
         groups.append(GroupProjection(group, ({"exterior": ring},), members))
-    bundle = replace(_bundle(), groups=tuple(reversed(groups)))
+    return replace(_bundle(), groups=tuple(reversed(groups)))
+
+
+def _raw(*centres, shared=False):
+    """Publish actual Euclidean pairs for the known centroid fixture."""
+    bundle = _centroid_bundle(*centres, shared=shared)
     return ports.evaluate_euclidean_port_from_retained_facts(
         bundle, parameters=_parameters(bundle), analysis_context=_package_context()).raw_view
 
@@ -131,3 +138,140 @@ def test_stale_distance_has_no_usable_output():
     """A cached raw identity still needs a fresh package declaration."""
     result = _process(_raw((0, 0), (1, 0)), freshness="stale")
     assert result.error_code == "OUTPUT_SOURCE_NOT_FRESH" and result.outputs == ()
+
+
+def _synthetic_path_raw(readings):
+    """Build a typed Distance path publication around declared metre readings."""
+    groups = []
+    for group, (x, y) in zip("abc", ((0, 0), (3, 0), (0, 4)), strict=True):
+        ring = tuple((x + dx, y + dy) for dx, dy in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5)))
+        groups.append(GroupProjection(group, ({"exterior": ring},), ("member:" + group,)))
+    bundle = replace(_bundle(), groups=tuple(groups))
+    parameters = _parameters(bundle)
+    contract = ports.distance_port_contracts(bundle, parameters=parameters)["path_distance"]
+    registration = ports.geometry_registration(bundle)
+    members = registration["members"]
+    rows = []
+    for group_ids, (raw_status, value) in zip(combinations(sorted(members), 2), readings, strict=True):
+        reason = "" if raw_status == "computed" else f"synthetic {raw_status} route evidence"
+        rows.append({
+            "group_ids": group_ids,
+            "centroid_free_space_hybrid": {
+                "status": raw_status, "value": value, "units": "m", "reason": reason,
+            },
+            "geometry_audit": {
+                group: {"status": "computed", "source_refs": members[group]} for group in group_ids
+            },
+            "lineage": {"group_source_refs": {group: members[group] for group in group_ids}},
+        })
+    return ports._selected_publication(bundle, parameters, contract, tuple(rows)).raw_view
+
+
+def test_path_mean_processor_averages_every_registered_peer():
+    """A complete route-distance triangle yields one metre-valued mean per group."""
+    factory = getattr(processing, "build_group_mean_path_distance_processor", None)
+    assert callable(factory), "Distance needs an explicit path-mean processor"
+    raw = _synthetic_path_raw((("computed", 3.0), ("computed", 4.0), ("computed", 5.0)))
+    package = build_group_distance_evidence_package(output_processor=factory())
+    result = package.process_output(raw, package_freshness="fresh", analysis_context=_package_context())
+    assert result.error_code is None, result.explanation
+    assert result.processor_id == "group_mean_path_distance"
+    assert result.processor_version == "group-mean-path-distance/1"
+    assert {row.channel for row in result.outputs} == {"mean_path_distance_m"}
+    groups = {row.target["identity"]: row for row in result.outputs}
+    assert {group: row.observation for group, row in groups.items()} == {"a": 3.5, "b": 4.0, "c": 4.5}
+    for group, row in groups.items():
+        assert row.status is Status.COMPUTED and row.scale.units == "m"
+        assert row.provenance["denominator"] == row.provenance["observed_count"] == 2
+        assert {reference.channel for reference in row.derived_from} == {"path_distance"}
+        assert {reference.output_identity for reference in row.derived_from} == {raw.output_identity}
+        assert len(row.derived_from) == 2
+
+
+@pytest.mark.parametrize(
+    ("raw_status", "value"),
+    [
+        ("partial", 3.0),
+        ("unknown", None),
+        ("unreachable", None),
+        ("invalid", None),
+        ("outside", None),
+        ("not_available", None),
+    ],
+)
+def test_path_mean_keeps_fixed_peer_scope_when_a_route_is_incomplete(raw_status, value):
+    """A non-computed route cannot become a smaller-denominator numeric mean."""
+    factory = getattr(processing, "build_group_mean_path_distance_processor")
+    raw = _synthetic_path_raw(((raw_status, value), ("computed", 4.0), ("computed", 5.0)))
+    package = build_group_distance_evidence_package(output_processor=factory())
+    result = package.process_output(raw, package_freshness="fresh", analysis_context=_package_context())
+    assert result.error_code is None, result.explanation
+    groups = {row.target["identity"]: row for row in result.outputs}
+    assert groups["c"].observation == 4.5 and groups["c"].status is Status.COMPUTED
+    expected_pair = next(row.target["identity"] for row in raw.outputs
+                         if row.observation["raw_status"] == raw_status)
+    for group in ("a", "b"):
+        row = groups[group]
+        assert row.status is Status.PARTIAL and row.observation is None
+        assert row.provenance["denominator"] == 2
+        assert row.provenance["observed_count"] == 1
+        assert row.provenance["incomplete_pair_ids"] == (expected_pair,)
+        assert expected_pair in row.explanation
+        assert {reference.target_identity for reference in row.derived_from} == {
+            pair.target["identity"] for pair in raw.outputs if group in pair.observation["group_ids"]}
+
+
+def _relative(raw):
+    """Exercise independent opt-in processors through the normal package handoff."""
+    factory = (processing.build_group_relative_path_distance_processor
+               if raw.outputs[0].channel == "path_distance" else processing.build_group_relative_distance_processor)
+    package = build_group_distance_evidence_package(output_processor=factory())
+    result = package.process_output(raw, package_freshness="fresh", analysis_context=_package_context())
+    assert result.error_code is None, result.explanation
+    return {row.target["id"]: row for row in result.outputs}
+
+
+@pytest.mark.parametrize("port", ["euclidean_distance", "path_distance"])
+def test_relative_distance_uses_median_of_group_means_and_complete_pair_lineage(port):
+    """Two-, four- and six-metre pairs yield 3, 4, 5 before converting to relative readings."""
+    raw = (_raw((0, 0), (2, 0), (-4, 0)) if port == "euclidean_distance" else
+           _synthetic_path_raw((("computed", 2.), ("computed", 4.), ("computed", 6.))))
+    rows = _relative(raw)
+    assert {key: row.observation for key, row in rows.items()} == pytest.approx(
+        {"a": 4 / 7, "b": .5, "c": 4 / 9})
+    for key, row in rows.items():
+        assert row.provenance["median_m"] == 4 and row.provenance["group_ids"] == ("a", "b", "c")
+        assert row.provenance["mean_m"] == {"a": 3, "b": 4, "c": 5}[key]
+        assert row.scale.value_range == (0, 1)
+        assert {ref.target_identity for ref in row.derived_from} == {r.target["id"] for r in raw.outputs}
+        assert all(ref.channel == port and ref.output_identity == raw.output_identity for ref in row.derived_from)
+
+
+def test_moving_a_peer_can_change_the_common_ruler_while_own_mean_stays_fixed():
+    """The ruler uses all group means, independently of the median over raw pairs."""
+    old, moved = (_relative(_raw((0, 0), (x, 0), (4, 0), (9, 0)))["a"] for x in (1, -1))
+    assert old.provenance["mean_m"] == moved.provenance["mean_m"] == 14 / 3
+    assert old.provenance["median_m"] == pytest.approx(13 / 3)
+    assert moved.provenance["median_m"] == 5
+    assert old.observation == pytest.approx(13 / 27)
+    assert moved.observation == pytest.approx(15 / 29)
+
+
+@pytest.mark.parametrize("reason", ["no_peers", "incomplete_reference", "zero_scale"])
+def test_undefined_relative_ruler_keeps_every_target_and_its_reason(reason):
+    """A plausible partial route or an absent reference cannot become a zero score."""
+    if reason == "incomplete_reference":
+        raw = _synthetic_path_raw((("partial", 2.), ("computed", 4.), ("computed", 6.)))
+    else:
+        raw = _raw((0, 0)) if reason == "no_peers" else _raw((0, 0), (0, 0))
+    rows = _relative(raw)
+    assert len(rows) == {"no_peers": 1, "zero_scale": 2, "incomplete_reference": 3}[reason]
+    assert all(row.observation is None and row.status is Status.NOT_AVAILABLE
+               and row.provenance["reason"] == reason for row in rows.values())
+
+
+def test_extreme_finite_path_means_and_ruler_remain_finite():
+    """A finite sum divided by its count and a finite ratio must survive intermediate overflow."""
+    raw = _synthetic_path_raw((("computed", 1.7e308),) * 3)
+    assert all(row.observation == .5 and row.provenance["median_m"] == 1.7e308
+               for row in _relative(raw).values())

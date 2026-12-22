@@ -404,27 +404,76 @@ def run_euclidean_processed_port_from_retained_facts(bundle, *, store, parameter
                                  analysis_context=None, package_planes=None,
                                  allow_multiple_planes=False):
     """Process the independent centroid port without requesting route inputs or work."""
+    _, run = _selected_runner(bundle, store=store, parameters=parameters, port="euclidean_distance",
+        analysis_context=analysis_context, package_planes=package_planes, allow_multiple_planes=allow_multiple_planes)
+    return run(processor)
+
+
+def run_path_processed_port_from_retained_facts(bundle, *, store, parameters, processor,
+                             repaired_result=None, free_space_ref=None, free_space_validator=None,
+                             analysis_context=None, package_planes=None, allow_multiple_planes=False):
+    """Process the selected path port after validating its exact Free Space dependency."""
+    _, run = _selected_runner(bundle, store=store, parameters=parameters, port="path_distance",
+        repaired_result=repaired_result, free_space_ref=free_space_ref, free_space_validator=free_space_validator,
+        analysis_context=analysis_context, package_planes=package_planes, allow_multiple_planes=allow_multiple_planes)
+    return run(processor)
+
+
+def _selected_runner(bundle, *, store, parameters, port, repaired_result=None, free_space_ref=None,
+                     free_space_validator=None, analysis_context=None, package_planes=None, allow_multiple_planes=False):
+    """Open one selected raw port, then recheck its exact reference on each processed lookup."""
+    if port not in _PORTS:
+        raise ValueError("Unknown Distance field port")
     analysis_context = resolve_package_analysis_context((bundle,), analysis_context=analysis_context,
-        package_planes=package_planes,
-        allow_multiple_planes=allow_multiple_planes)
-    contract = euclidean_port_contract(bundle, parameters=parameters)
+        package_planes=package_planes, allow_multiple_planes=allow_multiple_planes)
+    path = port == "path_distance"
+    if path:
+        contract = _contract(bundle, parameters, port, repaired_result=repaired_result, free_space_ref=free_space_ref)
+        _verify_free_space(bundle, store, free_space_ref, free_space_validator)
+    else:
+        contract = euclidean_port_contract(bundle, parameters=parameters)
     address = CacheAddress(contract.source_fingerprint, contract.package_id,
                            contract.output_port, "raw", contract.identity)
     reads = _PortReadSession()
     with store.identity_lock(address):
         raw = _read_raw_port(store, contract, requested_parameters=parameters, _reads=reads)
         if raw is None:
-            # Keep a rejected publication before rebuilding only this centroid version.
-            store.quarantine(address, reason="selected Euclidean raw publication is unavailable")
-            raw = evaluate_euclidean_port_from_retained_facts(bundle, parameters=parameters, analysis_context=analysis_context,
-                                          allow_multiple_planes=allow_multiple_planes)
+            store.quarantine(address, reason=f"selected {port} raw publication is unavailable")
+            options = dict(parameters=parameters, analysis_context=analysis_context,
+                           allow_multiple_planes=allow_multiple_planes)
+            if path:
+                raw = evaluate_path_port(bundle, repaired_result=repaired_result, store=store,
+                    free_space_ref=free_space_ref, free_space_validator=free_space_validator, **options)
+            else:
+                raw = evaluate_euclidean_port_from_retained_facts(bundle, **options)
             save_raw_port(store, raw)
-    # Release the raw lock before processing can acquire its own identity lock.
-    # Recheck the handoff version; identical bytes reuse the successful decode.
-    package = owner.build_group_distance_evidence_package(output_processor=processor)
-    return _run_port_processor(raw, package, store=store,
-        current_raw_contract=contract, requested_raw_parameters=parameters, analysis_context=analysis_context,
-        allow_multiple_planes=allow_multiple_planes, _reads=reads)
+
+    def run(processor):
+        """Acquire the recipe lock only after releasing the raw lock."""
+        package = owner.build_group_distance_evidence_package(output_processor=processor)
+        return _run_port_processor(raw, package, store=store,
+            current_raw_contract=contract, requested_raw_parameters=parameters, analysis_context=analysis_context,
+            allow_multiple_planes=allow_multiple_planes, _reads=reads)
+
+    return raw, run
+
+
+def run_distance_fields_from_retained_facts(bundle, *, store, parameters, port, include_mean=True,
+                                            include_relative=False, **options):
+    """Read the mean in metres by default, with an independent optional within-scope ruler."""
+    from .group_distance_processing import run_group_field_processors
+    if type(include_mean) is not bool or type(include_relative) is not bool or not (include_mean or include_relative):
+        raise ValueError("Select at least one Distance field using boolean flags")
+    raw, run = _selected_runner(bundle, store=store, parameters=parameters, port=port, **options)
+    return run_group_field_processors(raw, run, include_mean=include_mean, include_relative=include_relative)
+
+
+def run_distance_fields(bundle=None, *, current_owner, port, **options):
+    """Revalidate current Body geometry and the requested port before any stored field lookup."""
+    from .current_scope_entry import current_distance_bundle, label_result, revalidate_entry_owner
+    scope = revalidate_entry_owner(current_owner)
+    current = current_distance_bundle(scope, bundle, path=port == "path_distance", current_owner=current_owner)
+    return label_result(run_distance_fields_from_retained_facts(current, port=port, **options), "current", scope)
 
 
 def evaluate_euclidean_port(bundle=None, *, current_owner, **options):
@@ -448,3 +497,12 @@ def run_euclidean_processed_port(bundle=None, *, current_owner, **options):
     scope = revalidate_entry_owner(current_owner)
     return label_result(run_euclidean_processed_port_from_retained_facts(
         current_distance_bundle(scope, bundle), **options), "current", scope)
+
+
+def run_path_processed_port(bundle=None, *, current_owner, **options):
+    """Revalidate the current owner before reading its path or Free Space publications."""
+    from .current_scope_entry import current_distance_bundle, label_result, revalidate_entry_owner
+    scope = revalidate_entry_owner(current_owner)
+    current = current_distance_bundle(scope, bundle, path=True, current_owner=current_owner)
+    return label_result(run_path_processed_port_from_retained_facts(current, **options),
+                        "current", scope)

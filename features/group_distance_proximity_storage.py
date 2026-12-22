@@ -1,9 +1,10 @@
-"""Store the complete Euclidean ruler once without changing its logical v1 bytes."""
+"""Store shared Distance lineage once while preserving the complete logical v1 bytes."""
 
 from dataclasses import fields
 import hashlib
 from typing import NamedTuple
 
+from . import group_distance_processing as processing
 from .field_core import (
     EvidenceOutputChannel, EvidenceOutputScale, EvidencePackageChannelReference,
     EvidenceProcessedOutput, FieldResultStatus, _canonical_json, _snapshot_record,
@@ -13,6 +14,7 @@ from .field_core import (
 
 RECEIPT_SCHEMA = "semantic-output-receipt/v2"
 _VIEW_SCHEMA = "euclidean-proximity-shared-lineage/v1"
+_GROUP_VIEW_SCHEMA = "group-relative-proximity-shared-lineage/v1"
 _CHANNELS = {
     ("euclidean_median_relative_proximity", "euclidean-median-relative-proximity/1"):
         "euclidean_relative_proximity",
@@ -24,15 +26,27 @@ _CHANNELS = {
 }
 
 
+def is_group_proximity(raw_ref, output):
+    """Select successful group proximity recipes only on their own raw port."""
+    return (output.error_code is None and output.parameter_snapshot is None
+            and processing.is_group_relative_distance_recipe(raw_ref, output))
+
+
 def is_proximity(raw_ref, output):
-    """Select only the three successful pair processors, never means or custom ports."""
-    return (raw_ref.package_id == "group-walk-distance" and raw_ref.output_port == "euclidean_distance"
-            and output.error_code is None and output.parameter_snapshot is None
-            and (output.processor_id, output.processor_version) in _CHANNELS)
+    """Allow shared storage only for registered pair or group proximity readings."""
+    return is_group_proximity(raw_ref, output) or (
+        raw_ref.package_id == "group-walk-distance" and raw_ref.output_port == "euclidean_distance"
+        and output.error_code is None and output.parameter_snapshot is None
+        and (output.processor_id, output.processor_version) in _CHANNELS)
 
 
 def validate_scope(raw, output):
     """Bind both historical and compact readings to every original raw pair and member."""
+    if is_group_proximity(raw.contract, output):
+        # Every group cites every pair, but only the registered roster determines
+        # how many rows there are and when the common reference is unavailable.
+        return processing.validate_group_relative_distance_targets(raw, output)
+
     from .group_distance_evidence_package import _euclidean_proximity_scope
 
     # Reuse the producer's scope admission, without calculating a normalization
@@ -104,21 +118,24 @@ def encode(output):
     for row in output.outputs:
         # Never choose a representative if the declared dependencies diverge.
         if row.derived_from != first.derived_from or row.source_ids != first.source_ids:
-            raise ValueError("Euclidean proximity rows must cite the same complete lineage")
+            raise ValueError("Proximity rows must cite the same complete lineage")
         rows.append({f.name: getattr(row, f.name) for f in fields(row) if f.name not in shared})
     header = {f.name: getattr(output, f.name) for f in fields(output)
               if f.name not in ("outputs", "parameter_snapshot")}
     header.update(schema="evidence-processed-output/v1", processing_identity=output.processing_identity)
     inner, selected = _v1_fingerprints(header, rows, shared)
-    view = {**header, "schema": _VIEW_SCHEMA, "payload_fingerprint": inner,
+    # The caller admits only registered recipes. Select their wire format by
+    # recipe, independent of any caller-supplied target kind or number of rows.
+    schema = _VIEW_SCHEMA if (output.processor_id, output.processor_version) in _CHANNELS else _GROUP_VIEW_SCHEMA
+    view = {**header, "schema": schema, "payload_fingerprint": inner,
             "shared_lineage": shared, "outputs": [{**row, "lineage_ref": 0} for row in rows]}
     return Encoding(view, selected)
 
 
 def decode(view, raw):
     """Restore typed channels with shared immutable references; the caller verifies re-encoding."""
-    if type(view) is not dict or view.get("schema") != _VIEW_SCHEMA:
-        raise ValueError("Invalid shared Euclidean proximity schema")
+    if type(view) is not dict or view.get("schema") not in (_VIEW_SCHEMA, _GROUP_VIEW_SCHEMA):
+        raise ValueError("Invalid shared proximity schema")
     data = dict(view)
     # Neither supplied digest is authoritative. The complete view, including
     # both declarations, must match the canonical encoding of the typed result.
@@ -127,9 +144,13 @@ def decode(view, raw):
     shared = data.pop("shared_lineage", None)
     if (type(shared) is not dict or shared.keys() != {"derived_from", "source_ids"}
             or type(shared["derived_from"]) is not list or type(shared["source_ids"]) is not list):
-        raise ValueError("Invalid shared Euclidean proximity lineage")
+        raise ValueError("Invalid shared proximity lineage")
     data = _snapshot_record(data, EvidenceProcessedOutput)
-    if len(data["outputs"]) != len(raw.raw_view.outputs):
+    # Both formats cite the entire raw scope. Only the pair format has one
+    # output per raw measurement; group coverage is checked against registration.
+    if len(shared["derived_from"]) != len(raw.raw_view.outputs):
+        raise ValueError("Proximity lineage must cover every original pair")
+    if view["schema"] == _VIEW_SCHEMA and len(data["outputs"]) != len(raw.raw_view.outputs):
         raise ValueError("Euclidean proximity must cover every original pair")
     lineage = tuple(EvidencePackageChannelReference(**_snapshot_record(ref, EvidencePackageChannelReference))
                     for ref in shared["derived_from"])
@@ -138,7 +159,7 @@ def decode(view, raw):
     for item in data["outputs"]:
         if (type(item) is not dict or type(item.get("lineage_ref")) is not int
                 or item["lineage_ref"] != 0 or item.keys() & shared.keys()):
-            raise ValueError("Euclidean proximity row requires only lineage_ref 0")
+            raise ValueError("Proximity row requires only lineage_ref 0")
         row = {**item, **shared}
         del row["lineage_ref"]
         row = _snapshot_record(row, EvidenceOutputChannel)
@@ -147,7 +168,8 @@ def decode(view, raw):
         rows.append(EvidenceOutputChannel(**row))
     data["outputs"] = tuple(rows)
     output = EvidenceProcessedOutput(**data)
-    if not is_proximity(raw.contract, output):
-        raise ValueError("Shared lineage requires a registered Euclidean proximity processor")
+    if (not is_proximity(raw.contract, output)
+            or is_group_proximity(raw.contract, output) != (view["schema"] == _GROUP_VIEW_SCHEMA)):
+        raise ValueError("Shared proximity schema does not match its registered port and processor")
     _validate_processed_binding(output, raw.raw_view)
     return output

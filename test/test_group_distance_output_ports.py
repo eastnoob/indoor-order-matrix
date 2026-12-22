@@ -375,6 +375,99 @@ def test_mean_distance_accepts_exact_group_endpoints(tmp_path):
         requested_raw_parameters=_parameters(bundle)) == saved
 
 
+def test_path_mean_processing_has_an_independent_warm_cache_entry(tmp_path):
+    """The path processor must reuse only its path raw publication and exact recipe."""
+    from features import group_distance_processing as processing
+
+    factory = getattr(processing, "build_group_mean_path_distance_processor", None)
+    runner = getattr(ports, "run_path_processed_port_from_retained_facts", None)
+    assert callable(factory) and callable(runner), "Distance needs a path-only processed entry point"
+    bundle, store = _bundle(), CacheStore(tmp_path)
+    processor = factory()
+    options = dict(bundle=bundle, store=store, parameters=_parameters(bundle),
+                   analysis_context=_package_context())
+    first = runner(**options, processor=processor)
+    assert first.publication.raw_ref.output_port == "path_distance"
+    assert {row.target["id"] for row in first.publication.processed_output.outputs} == {"a", "b", "c"}
+    assert all(row.status is FieldResultStatus.PARTIAL and row.observation is None
+               and row.provenance["denominator"] == 2 for row in first.publication.processed_output.outputs)
+    second = runner(**options, processor=replace(processor, function=_forbidden))
+    assert second.cache_hit and second.publication == first.publication
+    assert {entry.address.layer for entry in store.list()} == {"raw", "processed"}
+
+
+def test_path_mean_cache_rejects_pair_targets_after_valid_receipt_rewrite(tmp_path):
+    """A self-consistent processed receipt cannot turn a group target into a pair."""
+    from features import group_distance_processing as processing
+    from .test_output_port_cache import _rewrite
+
+    factory = getattr(processing, "build_group_mean_path_distance_processor")
+    runner = getattr(ports, "run_path_processed_port_from_retained_facts")
+    bundle, store = _bundle(), CacheStore(tmp_path)
+    processor = factory()
+    parameters = _parameters(bundle)
+    saved = runner(bundle, store=store, parameters=parameters, processor=processor,
+                   analysis_context=_package_context()).publication
+    output = saved.processed_output
+    first, *rest = output.outputs
+    changed_row = replace(first, target={**first.target, "kind": "furniture_group_pair"})
+    changed = replace(saved, processed_output=replace(output, outputs=(changed_row, *rest)))
+    entry = next(item for item in store.list() if item.address.layer == "processed")
+    _rewrite(entry, json.loads(serialize_processed_port_publication(changed)))
+    contract = ports.distance_port_contracts(bundle, parameters=parameters)["path_distance"]
+    with pytest.raises(ValueError, match="Invalid mean path distance group target or channel"):
+        load_processed_port(store, changed.ref, processor=replace(processor, function=_forbidden),
+            current_raw_contract=contract, requested_raw_parameters=parameters)
+
+
+def test_path_mean_runner_requires_the_selected_free_space_raw_reference(tmp_path):
+    """Saved Free Space samples cannot enter the path mean without their exact upstream port."""
+    from features import group_distance_processing as processing
+
+    factory = getattr(processing, "build_group_mean_path_distance_processor")
+    runner = getattr(ports, "run_path_processed_port_from_retained_facts")
+    bundle = replace(_bundle(), free_space_samples={"result_ref": "saved-free-space-result"})
+    with pytest.raises(ValueError, match="saved samples require an exact raw free_space_ref"):
+        runner(bundle, store=CacheStore(tmp_path), parameters=_parameters(bundle),
+               processor=factory(), analysis_context=_package_context())
+
+
+def test_path_mean_current_entry_revalidates_before_path_publication(tmp_path):
+    """The path field uses the current complete Body and owner-authenticated route inputs."""
+    from ..features.cache_store import CacheStore as CurrentStore
+    from ..features.current_scope_entry import current_distance_bundle
+    from ..features.field_core import FieldResultStatus as CurrentStatus
+    from ..features.group_distance_evidence_package import build_group_distance_parameter_snapshot
+    from ..features.group_distance_processing import build_group_mean_path_distance_processor
+    from ..features.group_distance_output_ports import run_path_processed_port
+    from .test_group_current_scope_gate import FixtureOwner
+
+    class CurrentPathOwner(FixtureOwner):
+        """Provide the route input preparation hook expected by the current owner gate."""
+
+        def prepare_distance_inputs(self, scope):
+            """Reuse the current Body projections while leaving route evidence unavailable."""
+            return current_distance_bundle(scope)
+
+    current = CurrentPathOwner()
+    scope = current.revalidate_current_scope()
+    bundle = current_distance_bundle(scope, path=True, current_owner=current)
+    result = run_path_processed_port(current_owner=current,
+        parameters=build_group_distance_parameter_snapshot(bundle), store=CurrentStore(tmp_path),
+        processor=build_group_mean_path_distance_processor(),
+        analysis_context=current.scene.context)
+    assert result.status == "fresh"
+    assert result.cache_status["model_currentness"] == "current"
+    assert result.publication.raw_ref.output_port == "path_distance"
+    assert {row.target["id"] for row in result.publication.processed_output.outputs} == {
+        group.group_id for group in bundle.groups}
+    assert len(bundle.groups) == 1
+    row, = result.publication.processed_output.outputs
+    assert row.status is CurrentStatus.NOT_AVAILABLE and row.observation is None
+    assert row.provenance["denominator"] == row.provenance["observed_count"] == 0
+    assert row.explanation == "No other group to compare."
+
+
 @pytest.mark.parametrize("fault", ["foreign", "missing", "wrong-pairs", "wrong-channel", "pair-targets",
                                    "other-id", "other-version", "proximity"])
 def test_mean_distance_rejects_invalid_group_publications(tmp_path, fault):
