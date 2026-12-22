@@ -16,7 +16,8 @@
 
 - `adapters/ifc_grid_reading.py` 负责原生轴线、曲线、声明及采集还原。`ifc_bonsai` 保留已有入口，提供来源、单位及放置变换。新模块列入 Blender 运行时的 `RESOURCE_PATHS`，其独立修改不改变物理占用实现指纹。物理适配器、原始 IFC、计算版本和影响占用的事实继续参与失效判断。轴网事实本身改变时仍要重验采集、楼板确认和依赖完整范围的下游结果。
 - `CurrentFreeSpaceDistanceSource` 在一次读取内共用场景身份计算，按完整记录比较原始与计算场景，保留顺序和标量类型。选定楼板由 `_prepare_live_analysis` 一次核验，过期时拒绝。`free_space_cache_key` 复用同次计算生成的数值场景，物理缓存键与完整采集指纹仍各自独立。请求键继续绑定当前替身规则和后端版本。原生结果首次交给距离包时仍需独立核对格子和来源。
-- `free_space_evidence_package._FreeSpaceIdentityReuse` 只保留已知构造器冻结的场景与请求记录。嵌套的自定义记录可能增加可变字段，遇到它们便按完整输入重算身份。增加嵌套记录字段时，同步更新 `_IDENTITY_RECORD_CHILDREN` 和子类回归用例。
+- `free_space_evidence_package._FreeSpaceIdentityReuse` 仅在一次调用内保留已知构造器冻结的场景与请求。通过嵌套类型检查后，同一实例可省去逐项比较，其他副本仍须完整比较。后端版本和替身规则每次都核对。自定义记录可能增加可变字段，遇到它们便按完整输入重算身份。增加嵌套记录字段时，同步更新 `_IDENTITY_RECORD_CHILDREN` 和子类回归用例。
+- `free_space_distance._FrozenDistanceNativeRequest` 在本次发布前深拷贝并冻结原生输入，从该副本计算采集摘要。距离输入交接和首次存储校验共用这份副本及摘要，各自核对来源、域、网格和逐格样本。存储校验从实际字节重新打开结果。对外的 `native_request` 仍为普通只读映射，外部传来的映射和自定义子类均需重新核对采集摘要。磁盘格式和引用规则不变。
 - `features/output_port_cache.py` 对解码并核验过的不可变 `RawPortPublication` 复用结果引用。新建、替换或可能含可变内容的对象重新求引用。`save_raw_port` 仅在这次保存内对相同字节和相同核验上下文复用成功的解码。`CacheStore` 继续读取和检查暂存及最终文件。引用缓存不进入发布格式或跨调用的读取权限。
 
 **[共用确认范围与距离登记](project/evidence/evidence-reuse-implementation.md#共享来源与墙高修复)。** `ConfirmedAnalysisScope` 在不可变快照上缓存场景指纹，`current_scope_entry.scope_reference` 用 `/3` 的五个定长摘要绑定来源标识、原场景、计算场景、有效确认范围和完整准入记录。范围含实际组清单、几何和生效会话状态。确认事件先由 owner 重放和核验，审计日志不参与数值地址。`resolve_scope_reference` 必须向当前 owner 重验，摘要本身不能恢复场景或授权。

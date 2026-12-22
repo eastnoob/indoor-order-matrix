@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import asdict, replace
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 from itertools import chain
+from types import MappingProxyType
 
 from . import blender_analysis_result_wire as wire
 from .bonsai_live import _mesh
@@ -27,6 +29,40 @@ else:
                                          group_distance_input_fingerprints)
     from features.scene_contract import (AnalysisContext, AnalysisDomain, AnalysisPlane,
                                         MeshGeometry3D, NeutralSceneV2, NEUTRAL_SCENE_V2)
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class _FrozenDistanceNativeRequest(Mapping):
+    """Own one deeply detached native request and its independently computed capture digest."""
+
+    payload: Mapping
+    capture_digest: str
+
+    def __init__(self, native_request):
+        """Freeze complete caller facts once; never accept a caller-provided digest as proof."""
+        payload = wire.freeze(native_request)
+        capture_digest = wire.document_digest(payload["canonical_capture"])
+        binding = payload["job_binding"]
+        if "capture_digest" in binding and binding["capture_digest"] != capture_digest:
+            raise ValueError("native capture digest differs from its independent binding")
+        # The current provider creates its binding before publishing the result.
+        # Reuse only this constructor-owned immutable capture, not arbitrary
+        # mapping proxies whose nested values may still belong to a caller.
+        binding = MappingProxyType({**binding, "capture_digest": capture_digest})
+        object.__setattr__(self, "payload", MappingProxyType({**payload, "job_binding": binding}))
+        object.__setattr__(self, "capture_digest", capture_digest)
+
+    def __getitem__(self, key):
+        """Expose the ordinary native request vocabulary without copying dense capture facts."""
+        return self.payload[key]
+
+    def __iter__(self):
+        """Iterate the same serialized field names as an ordinary native request."""
+        return iter(self.payload)
+
+    def __len__(self):
+        """Report the complete native field inventory for mapping consumers."""
+        return len(self.payload)
 
 
 def _domain_meshes(capture, request, provenance, raw_meshes, *, calculation_source_identity=None):
@@ -109,8 +145,12 @@ def _distance_sample_handoff(snapshot, native_request):
     capture = native_request["canonical_capture"]
     identity = capture["identity"]
     source = document["identity"]["project_source_identity"]
+    # Only this exact internal constructor owns both the detached capture and
+    # its computed digest. Every ordinary external mapping is audited afresh.
+    capture_digest = (native_request.capture_digest
+        if type(native_request) is _FrozenDistanceNativeRequest else wire.document_digest(capture))
     if (capture.get("capture_complete") is not True
-            or wire.document_digest(capture) != binding.get("capture_digest")
+            or capture_digest != binding.get("capture_digest")
             or identity.get("project_global_id") != source.get("project_global_id")
             or identity.get("ifc_source_identity") != source.get("ifc_source_identity")
             or wire.plain(identity.get("authored_groups")) != wire.plain(binding.get("authored_groups"))):
@@ -239,7 +279,10 @@ def build_distance_free_space_validator(bundle, *, native_request, context):
     if not isinstance(bundle, GroupDistanceInput) or not isinstance(context, wire.ResultReadContext):
         raise TypeError("bundle and independent ResultReadContext are required")
     reference = wire.ResultRef(**wire.plain((bundle.free_space_samples or {}).get("result_ref", {})))
-    native_request = wire.freeze(native_request)
+    # Preserve this call's constructor-owned frozen input; ordinary requests,
+    # including mapping proxies and subclasses, still need independent detachment.
+    if type(native_request) is not _FrozenDistanceNativeRequest:
+        native_request = wire.freeze(native_request)
     validated_digest = None
 
     def validate(payload, storage_context):

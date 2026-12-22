@@ -328,6 +328,210 @@ def test_current_source_validates_selected_support_only_once(tmp_path, monkeypat
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize("model_sidecar", [False, True])
+def test_current_source_freezes_native_capture_and_computes_its_digest_once(
+        tmp_path, monkeypatch, model_sidecar):
+    """Each call independently owns one capture audit while retaining both exact handoffs."""
+    from collections.abc import Mapping
+    from ..adapters import free_space_distance as bridge
+    from ..features import analysis_requests
+
+    owner, observed, _ = _current_owner()
+    scope = owner.revalidate_current_scope()
+    options = {"model_path": tmp_path / "native.ifc"} if model_sidecar else {}
+    source = _source(tmp_path, **options)
+    source.prepare_current_distance_inputs(scope, observed[0])
+    reference, samples = source.free_space_ref, source.bundle.free_space_samples
+    digests, freezes, handoffs = [], [], []
+    original_digest, original_freeze = wire.document_digest, wire.freeze
+    original_handoff = bridge._distance_sample_handoff
+
+    def measured_digest(document):
+        """Count independently computed capture summaries rather than other wire digests."""
+        if isinstance(document, Mapping) and {"capture_id", "records", "identity"} <= document.keys():
+            digests.append(document)
+        return original_digest(document)
+
+    def measured_freeze(value):
+        """Count dense capture detachment through the real recursive freezer."""
+        if isinstance(value, Mapping) and {"capture_id", "records", "identity"} <= value.keys():
+            freezes.append(value)
+        return original_freeze(value)
+
+    def measured_handoff(snapshot, native_request):
+        """Preserve the independent first consumer and first stored-byte sample checks."""
+        handoffs.append(snapshot.ref)
+        return original_handoff(snapshot, native_request)
+
+    monkeypatch.setattr(wire, "document_digest", measured_digest)
+    monkeypatch.setattr(wire, "freeze", measured_freeze)
+    monkeypatch.setattr(bridge, "_distance_sample_handoff", measured_handoff)
+    monkeypatch.setattr(analysis_requests, "execute_analysis_request", _forbid_occupancy)
+    for invocation in range(1, 3):
+        source.prepare_current_distance_inputs(scope, observed[0])
+        assert source.cache_hit is True
+        assert source.free_space_ref == reference
+        assert source.bundle.free_space_samples == samples
+        assert len(handoffs) == invocation * 2
+        assert len(digests) == invocation
+        assert len(freezes) == invocation
+
+
+@pytest.mark.parametrize("wrapper", ["dict", "mapping-proxy", "deep-frozen", "subclass"])
+def test_external_native_requests_recompute_capture_digest_on_every_read(tmp_path, monkeypatch, wrapper):
+    """Ordinary proxies and subclasses cannot inherit an internal capture audit."""
+    from types import MappingProxyType
+    from ..adapters import free_space_distance as bridge
+
+    owner, observed, _ = _current_owner()
+    scope = owner.revalidate_current_scope()
+    source = _source(tmp_path)
+    source.prepare_current_distance_inputs(scope, observed[0])
+    raw = wire.plain(source.native_request)
+    if wrapper == "mapping-proxy":
+        native = MappingProxyType(raw)
+    elif wrapper == "deep-frozen":
+        native = wire.freeze(raw)
+    elif wrapper == "subclass":
+        class ExternalRequest(bridge._FrozenDistanceNativeRequest):
+            """Represent an unrecognized caller subclass rather than internal authority."""
+
+        native = ExternalRequest(raw)
+    else:
+        native = raw
+    digests = []
+    original = wire.document_digest
+
+    def measured(document):
+        """Keep the actual independent digest calculation visible to each public read."""
+        if "capture_id" in document and "records" in document:
+            digests.append(document)
+        return original(document)
+
+    monkeypatch.setattr(wire, "document_digest", measured)
+    for invocation in range(1, 3):
+        actual = bridge.distance_input_from_current_free_space(source.snapshot, native, scope=scope)
+        assert actual == source.bundle
+        assert len(digests) == invocation
+    if wrapper in {"dict", "mapping-proxy"}:
+        raw["canonical_capture"]["capture_id"] = "changed-external-capture"
+        with pytest.raises(ValueError, match="native capture"):
+            bridge.distance_input_from_current_free_space(source.snapshot, native, scope=scope)
+        assert len(digests) == 3
+
+
+def test_internal_native_request_detaches_facts_and_rejects_supplied_wrong_digest(tmp_path):
+    """Constructor-owned frozen facts preserve JSON semantics and reject conflicting summaries."""
+    from collections.abc import Mapping
+    from types import MappingProxyType
+    from ..adapters import free_space_distance as bridge
+
+    owner, observed, _ = _current_owner()
+    scope = owner.revalidate_current_scope()
+    source = _source(tmp_path)
+    source.prepare_current_distance_inputs(scope, observed[0])
+    assert isinstance(source.native_request, Mapping)
+    assert type(source.native_request) is MappingProxyType
+    raw = wire.plain(source.native_request)
+    before = wire.canonical_json(raw)
+    internal = bridge._FrozenDistanceNativeRequest(raw)
+    assert wire.canonical_json(internal) == before
+    assert internal.capture_digest == raw["job_binding"]["capture_digest"]
+    assert internal.capture_digest == wire.document_digest(internal["canonical_capture"])
+    raw["canonical_capture"]["capture_id"] = "caller-mutated-after-detachment"
+    raw["request"]["request_id"] = "caller-mutated-request"
+    assert wire.canonical_json(internal) == before
+    assert bridge.distance_input_from_current_free_space(source.snapshot, internal, scope=scope) == source.bundle
+    raw = wire.plain(source.native_request)
+    raw["job_binding"]["capture_digest"] = "0" * 64
+    with pytest.raises(ValueError, match="native capture digest"):
+        bridge._FrozenDistanceNativeRequest(raw)
+
+
+@pytest.mark.parametrize("fault", ["capture", "request", "binding", "domain", "source"])
+def test_native_input_optimization_rejects_replaced_external_facts(tmp_path, fault):
+    """Replaced inputs cannot become valid by entering the internal frozen-request path."""
+    from ..adapters import free_space_distance as bridge
+
+    owner, observed, _ = _current_owner()
+    scope = owner.revalidate_current_scope()
+    source = _source(tmp_path)
+    source.prepare_current_distance_inputs(scope, observed[0])
+    native = wire.plain(source.native_request)
+    if fault == "capture":
+        native["canonical_capture"]["records"][1]["properties"]["changed_fact"] = True
+    elif fault == "request":
+        native["request"]["request_id"] = "different-request"
+    elif fault == "binding":
+        native["job_binding"]["capture_digest"] = "0" * 64
+    elif fault == "domain":
+        native["domain_geometries"][0]["vertices"][0][0] += .125
+    else:
+        native["canonical_capture"]["identity"]["ifc_source_identity"] = "different-source"
+    with pytest.raises(ValueError):
+        bridge.distance_input_from_current_free_space(source.snapshot, native, scope=scope)
+    with pytest.raises(ValueError):
+        internal = bridge._FrozenDistanceNativeRequest(native)
+        bridge.distance_input_from_current_free_space(source.snapshot, internal, scope=scope)
+
+
+@pytest.mark.parametrize("fault", ["sample", "query", "lattice", "currentness"])
+def test_first_stored_byte_validation_still_checks_independent_samples_and_context(tmp_path, fault):
+    """A constructor-owned capture never replaces the initial stored-byte/sample protocol."""
+    from ..adapters import free_space_distance as bridge
+    from ..features.cache_store import CacheValidationContext
+
+    owner, observed, _ = _current_owner()
+    scope = owner.revalidate_current_scope()
+    source = _source(tmp_path)
+    source.prepare_current_distance_inputs(scope, observed[0])
+    document = source.snapshot.payload
+    context = wire.ResultReadContext(expected=wire.plain(document["identity"]),
+        backend_versions=wire.plain(document["backend_versions"]), require_current=True,
+        require_confirmed_domain=True, current_observation=wire.plain(source.current_observation))
+    bundle = source.bundle
+    if fault == "sample":
+        samples = wire.plain(bundle.free_space_samples)
+        samples["cells"][0]["value"] = not samples["cells"][0]["value"]
+        bundle = replace(bundle, free_space_samples=samples)
+    elif fault == "query":
+        bundle = replace(bundle, query=replace(bundle.query, revision="other-current-query"))
+    elif fault == "lattice":
+        bundle = replace(bundle, grid=replace(bundle.grid, spacing=2))
+    else:
+        context = replace(context, current_observation=None)
+    native = bridge._FrozenDistanceNativeRequest(source.native_request)
+    validator = bridge.build_distance_free_space_validator(bundle, native_request=native, context=context)
+    storage_context = CacheValidationContext(source.free_space_ref.address, None, None, {})
+    with pytest.raises(ValueError):
+        validator(wire.canonical_json(document).encode("utf-8"), storage_context)
+
+
+def test_next_current_capture_gets_new_native_identity_and_rejects_previous_validator(tmp_path):
+    """A physical cache hit across requests cannot reuse the previous capture's native authority."""
+    from ..features.cache_store import CacheValidationContext
+
+    owner, observed, _ = _current_owner()
+    source = _source(tmp_path)
+    owner.distance_source = source
+    source.run_distance_ports(current_owner=owner)
+    previous_ref, previous_validator = source.free_space_ref, source.free_space_validator
+    previous_digest = source.native_request["job_binding"]["capture_digest"]
+    previous_cells = [(cell["status"], cell["value"]) for cell in source.bundle.free_space_samples["cells"]]
+    observed[0] = replace(observed[0], capture=replace(observed[0].capture, capture_id="next-current-capture"))
+    source.run_distance_ports(current_owner=owner)
+    assert source.cache_hit is True
+    assert source.free_space_ref != previous_ref
+    assert source.native_request["job_binding"]["capture_digest"] != previous_digest
+    assert source.native_request["canonical_capture"]["capture_id"] == "next-current-capture"
+    assert [(cell["status"], cell["value"]) for cell in source.bundle.free_space_samples["cells"]] == previous_cells
+    payload = wire.canonical_json(source.snapshot.payload).encode("utf-8")
+    storage_context = CacheValidationContext(source.free_space_ref.address, None, None, {})
+    source.free_space_validator(payload, storage_context)
+    with pytest.raises(ValueError):
+        previous_validator(payload, storage_context)
+
+
 def test_unbound_current_source_does_not_hash_scene_for_absent_support(tmp_path, monkeypatch):
     """An unselected support cannot require an otherwise unused whole-scene digest."""
     from ..adapters import blender_analysis_session

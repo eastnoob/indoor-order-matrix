@@ -20,7 +20,8 @@ from .bonsai_live import (load_bonsai_capture, structural_b4_view, structural_so
 from .blender_analysis_capture import digest
 from .free_space_isovist import _publication, _samples, free_space_scene
 from .free_space_distance import (distance_input_from_current_free_space,
-                                  build_distance_free_space_validator)
+                                  build_distance_free_space_validator,
+                                  _FrozenDistanceNativeRequest)
 
 if "." in (__package__ or ""):
     from ..features import analysis_requests as requests
@@ -127,7 +128,6 @@ class CurrentFreeSpaceDistanceSource:
             "canonical_structural_fingerprint": digest({"sources": structural_source_facts(structural),
                                                         "context": observation.context.to_dict()}),
             "canonical_full_fingerprint": live.full_fingerprint,
-            "capture_digest": wire.document_digest(capture),
             "plane_uuid": plane.identity, "plane_revision": plane.revision,
             "structural_frame_key": observation.context.structural_frame_key,
             "structural_context": observation.context.to_dict(),
@@ -141,6 +141,14 @@ class CurrentFreeSpaceDistanceSource:
             "operation": effective.operation, "query_key": effective.geometry_query.to_dict(),
             "backend_versions": versions,
             "frame_key": requests._request_query(effective, semantic_key).frame}
+        # Detach the independently captured native input once before its first
+        # consumer. Its own computed digest binds publication and storage checks;
+        # no supplied summary can stand in for the complete captured facts.
+        native = _FrozenDistanceNativeRequest({"kind": "free_space_run", "job_binding": binding,
+            "canonical_capture": capture, "request": effective.to_dict(),
+            "domain_geometries": [mesh.to_dict() for mesh in scope.domain_geometries]})
+        binding = wire.plain(native["job_binding"])
+        facts["capture_digest"] = native.capture_digest
         # This is a new publication from verified samples, with the original
         # calculation reference retained rather than changing historical flags.
         run = session._cached_run(saved, effective, versions)
@@ -163,8 +171,6 @@ class CurrentFreeSpaceDistanceSource:
             "content_key": publication["cache_key"], "origin_result_ref": origin}
         document["digest"] = wire.document_digest(document)
         wire.validate_document(document)
-        native = {"kind": "free_space_run", "job_binding": binding, "canonical_capture": capture,
-            "request": effective.to_dict(), "domain_geometries": [mesh.to_dict() for mesh in scope.domain_geometries]}
         observation_receipt = {"digest": document["digest"], "binding": binding, "verified": True,
             "capture_digest": facts["capture_digest"], "scope_fingerprint": scope.content_fingerprint,
             "shared_result_ref": origin}
@@ -191,7 +197,7 @@ class CurrentFreeSpaceDistanceSource:
         self.bundle, self.snapshot = bundle, snapshot
         self.current_observation = wire.freeze(observation_receipt)
         self.issued_request, self.effective_request = issued, effective
-        self.native_request, self.cache_hit = wire.freeze(native), publication["cache_hit"]
+        self.native_request, self.cache_hit = native.payload, publication["cache_hit"]
         return bundle
 
     def run_distance_ports(self, *, current_owner, **options):
