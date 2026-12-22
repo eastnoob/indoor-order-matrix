@@ -51,14 +51,17 @@ def _body_wall(inputs, shape):
     return wall
 
 
-def _attach_body_wall(owner, shape, *, legacy_policy=False):
+def _attach_body_wall(owner, shape, *, legacy_policy=None):
     """Use the actual wall adapter output as the current owner's package input."""
     def prepare(inputs):
         """Retain every produced wall field and only vary the recorded legacy policy."""
         wall = _body_wall(inputs, shape)
-        if legacy_policy:
+        if legacy_policy is not None:
             coverage = dict(wall.coverage)
-            coverage.pop("wall_geometry_policy")
+            if legacy_policy == "unversioned":
+                coverage.pop("wall_geometry_policy")
+            else:
+                coverage["wall_geometry_policy"] = legacy_policy
             wall = replace(wall, coverage=coverage)
         return replace(inputs, walls=(wall,))
 
@@ -78,7 +81,7 @@ def test_body_wall_reaches_public_package_positive_weights_and_warm_cache(shape,
     assert wall.coverage["scope_status"] == "admitted"
     assert wall.height_m == pytest.approx(4.5)
     assert wall.carriers[0].kind == "estimated_surface_pca_wall_longitudinal_axis"
-    assert wall.coverage["wall_geometry_policy"] == "related_body_longitudinal_projection_surface_up/1"
+    assert wall.coverage["wall_geometry_policy"] == "related_body_longitudinal_projection_surface_up/2"
     expected = shape_geometry(cold["scope"].scope_polygon).bounds
     assert wall.supported_length_m == pytest.approx((expected[2] - expected[0]) / 2)
     rows = _rows(cold["raw_output"])
@@ -100,12 +103,13 @@ def test_body_wall_reaches_public_package_positive_weights_and_warm_cache(shape,
     assert warm["raw_output"] == cold["raw_output"]
 
 
-def test_wall_geometry_policy_invalidates_public_package_cache_with_equal_geometry(tmp_path):
+@pytest.mark.parametrize("legacy_policy", ("unversioned", "related_body_longitudinal_projection_surface_up/1"))
+def test_wall_geometry_policy_invalidates_public_package_cache_with_equal_geometry(tmp_path, legacy_policy):
     """The durable Body policy invalidates old receipts even when scalar facts agree."""
     api = _api()
     owner = _FixtureOwner(api)
     cache = tmp_path / "wall-policy.json"
-    _attach_body_wall(owner, "window", legacy_policy=True)
+    _attach_body_wall(owner, "window", legacy_policy=legacy_policy)
     legacy = _run(api, owner, cache_path=cache)
     _attach_body_wall(owner, "window")
     current = _run(api, owner, cache_path=cache)

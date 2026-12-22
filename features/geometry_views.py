@@ -275,6 +275,20 @@ def plan_projection(
     return result
 
 
+def projected_triangle_components(
+    vertices: tuple[tuple[float, float, float], ...],
+    triangle_indices: Iterable[tuple[int, int, int]],
+    analysis_plane: object | None = None,
+) -> tuple[dict[str, object], ...]:
+    """Project one mesh, using its supplied coordinates directly if already plane-local."""
+    # Keep independent geometry checks on the same face eligibility, topology
+    # retry and ring normalization path as an ordinary whole-height footprint.
+    return _polygon_components(
+        tuple(_project_to_plane(vertices[index], analysis_plane)[:2] for index in (first, second, third))
+        for first, second, third in triangle_indices
+    )
+
+
 def _plan_projection_uncached(
     patch: MassPatch,
     analysis_plane: object | None = None,
@@ -290,17 +304,7 @@ def _plan_projection_uncached(
     plane = analysis_plane
     clipped_polygons = []
     if height_band is None:
-        # Face union preserves disconnected solids and holes; joining unique
-        # vertices in source order can fabricate edges across empty space.
-        projected_polygons = []
-        for first, second, third in patch.triangle_indices:
-            projected_polygons.append(
-                tuple(
-                    _project_to_plane(patch.vertices[index], plane)[:2]
-                    for index in (first, second, third)
-                )
-            )
-        components = _polygon_components(projected_polygons)
+        components = projected_triangle_components(patch.vertices, patch.triangle_indices, plane)
     else:
         if not _patch_overlaps_height_band(
             patch,
@@ -339,15 +343,7 @@ def _plan_projection_uncached(
             # A closed shell may expose only vertical faces at a thin slice;
             # use its footprint only when the requested band actually crosses
             # the patch. This avoids promoting a low seat into an eye blocker.
-            footprint_polygons = []
-            for first, second, third in patch.triangle_indices:
-                footprint_polygons.append(
-                    tuple(
-                        _project_to_plane(patch.vertices[index], plane)[:2]
-                        for index in (first, second, third)
-                    )
-                )
-            components = _polygon_components(footprint_polygons)
+            components = projected_triangle_components(patch.vertices, patch.triangle_indices, plane)
     points = list(components[0]["exterior"]) if components else []
     uncertainty = None if points else "no_vertices_in_height_band"
     if height_band is not None and components and not clipped_polygons:

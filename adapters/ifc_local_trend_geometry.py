@@ -23,6 +23,7 @@ if __package__ == "adapters":
     from features.analysis_substitute_discovery import resolve_function_substitute
     from features.confirmed_analysis_scope import ConfirmedAnalysisScope
     from features.field_core import fingerprint_evidence_dependency
+    from features.geometry_views import _project_to_plane, projected_triangle_components
     from features.group_local_trend_inputs import SelectedMemberAnalysis, _components
     from features._semantic_enclosure import _kind, _source_uncertainty_refusal
     from features.scene_contract import AnalysisPlane
@@ -34,6 +35,7 @@ else:
     from ..features.analysis_substitute_discovery import resolve_function_substitute
     from ..features.confirmed_analysis_scope import ConfirmedAnalysisScope
     from ..features.field_core import fingerprint_evidence_dependency
+    from ..features.geometry_views import _project_to_plane, projected_triangle_components
     from ..features.group_local_trend_inputs import SelectedMemberAnalysis, _components
     from ..features._semantic_enclosure import _kind, _source_uncertainty_refusal
     from ..features.scene_contract import AnalysisPlane
@@ -434,6 +436,35 @@ def _closed_convex_body(triangles):
     return True
 
 
+def _wall_body_outline(component_groups):
+    """Combine complete per-mesh footprints, refusing missing or invalid components."""
+    parts = []
+    for components in component_groups:
+        if not components:
+            return None
+        parts.extend(Polygon(part["exterior"], part["holes"]) for part in components)
+    if not parts or not all(part.is_valid and part.area > 0 for part in parts):
+        return None
+    return unary_union(parts)
+
+
+def _mesh_outline_matches(vertices, faces, face_counts, body):
+    """Reconstruct the official footprint independently from the actual plane-local mesh."""
+    # The neutral view projects each source separately before the wall union.
+    # Preserve those overlay boundaries, including any per-mesh precision retry.
+    if (not isinstance(face_counts, (tuple, list))
+            or any(type(count) is not int or count <= 0 for count in face_counts)
+            or sum(face_counts) != len(faces)):
+        return False
+    groups = []
+    start = 0
+    for count in face_counts:
+        groups.append(projected_triangle_components(vertices, faces[start:start + count]))
+        start += count
+    outline = _wall_body_outline(groups)
+    return outline is not None and outline.equals(body)
+
+
 def _related_line_height(mesh, plane_record, body, body_ref, carriers, mapped_contacts):
     """Measure related source-surface up span without imposing global solid convexity."""
     if not (body is not None and _height_source_in_frame(mesh, plane_record)
@@ -454,10 +485,12 @@ def _related_line_height(mesh, plane_record, body, body_ref, carriers, mapped_co
     if (len({frozenset(face) for face in triangles}) != len(triangles)
             or any(_triangle_plane(face) is None for face in triangles)):
         return None
-    projected = tuple(MultiPoint(tuple(point[:2] for point in face)).convex_hull for face in triangles)
-    if not unary_union([part for part in projected if part.area > 0]).equals(body):
+    if not _mesh_outline_matches(vertices, faces, mesh.get("body_face_counts", (len(faces),)), body):
         return None
 
+    # The plan filter qualifies only the footprint. Even a vertical line or a
+    # sub-threshold sliver can supply a genuine extremum over a mapped contact.
+    projected = tuple(MultiPoint(tuple(point[:2] for point in face)).convex_hull for face in triangles)
     values = []
     seen = set()
     for _, _, piece in mapped_contacts:
@@ -523,7 +556,7 @@ def _finish_wall(record, raw, *, scope, coverage, body=None, body_ref=None, mapp
                              "total_supported_length_m": sum(item.length for item in union) if support_status == "computed" else None,
                              "height_status": "computed" if height is not None else "not_available", "height_source_ref": height_source,
                              "height_proof": height_proof,
-                              "wall_geometry_policy": "related_body_longitudinal_projection_surface_up/1",
+                              "wall_geometry_policy": "related_body_longitudinal_projection_surface_up/2",
                               "height_measurement": "related_source_surface_up_span",
                               "direction_source_diagnostics": tuple(direction_diagnostics),
                              # Canonical JSON erases NumPy scalar identity; this
@@ -856,10 +889,10 @@ def prepare_confirmed_wall_support_roster(scope, *, source_directions=(), enclos
         uncertainties = source.uncertainties + tuple(item for item in scene.uncertainties if source.id in item.source_refs)
         if (refs and _kind(source) == "wall" and not _source_uncertainty_refusal(uncertainties)
                 and all(meshes.get(ref) is not None and meshes[ref].units == "m" and body_projections.get(ref) for ref in refs)):
-            parts = tuple(Polygon(part["exterior"], part["holes"]) for ref in refs for part in body_projections[ref])
-            if all(part.is_valid and part.area > 0 for part in parts):
+            outline = _wall_body_outline(body_projections[ref] for ref in refs)
+            if outline is not None:
                 body_ref = f"{source.id}:whole-height-body"
-                record["body_projection"] = {"source_ref": body_ref, "geometry": mapping(unary_union(parts))}
+                record["body_projection"] = {"source_ref": body_ref, "geometry": mapping(outline)}
             else:
                 body_ref = None
             # Reuse complete source triangles in the common frame. Strict proof
@@ -868,8 +901,11 @@ def prepare_confirmed_wall_support_roster(scope, *, source_directions=(), enclos
             for ref in refs:
                 mesh = meshes[ref]
                 faces.extend(tuple(index + len(vertices) for index in face) for face in mesh.triangle_indices)
-                vertices.extend(tuple(np.asarray(plane.basis) @ (np.asarray(point) - plane.origin)) for point in mesh.vertices)
+                # Use the same accumulation order as the official projection:
+                # a second matrix implementation can shift a tilted edge by one ulp.
+                vertices.extend(_project_to_plane(point, plane) for point in mesh.vertices)
             record["mesh"] = {"vertices": tuple(vertices), "faces": tuple(faces), "source_ref": f"{source.id}:body-mesh",
+                              "body_face_counts": tuple(len(meshes[ref].triangle_indices) for ref in refs),
                               "body_projection_ref": body_ref, "analysis_plane": plane.to_dict(), "units": "m"}
         if rows is not None:
             row = rows.get(source.id)
