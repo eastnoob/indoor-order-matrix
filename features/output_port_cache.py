@@ -176,8 +176,14 @@ def _validate_projection(contract, snapshot):
         raise ValueError("parameter projection does not match selected recompute values/contracts")
 
 
+class _RawReference:
+    """Keep decode-only proof outside serialization, equality and replacement."""
+
+    __slots__ = ("_verified_ref",)
+
+
 @dataclass(frozen=True, slots=True)
-class RawPortPublication:
+class RawPortPublication(_RawReference):
     """Keep a package-projected typed view beside its semantic contract."""
 
     contract: OutputPortContract
@@ -240,6 +246,12 @@ def selected_raw_bytes(raw_view: EvidencePackageOutput) -> bytes:
 
 def raw_port_ref(publication: RawPortPublication) -> OutputPortRef:
     """Bind semantic input identity to exact immutable selected payload bytes."""
+    # An external subclass can expose a namesake attribute without ever being
+    # decoded. Only the exact record constructed below can retain this proof.
+    verified = (getattr(publication, "_verified_ref", None)
+                if type(publication) is RawPortPublication else None)
+    if verified is not None:
+        return verified
     contract = publication.contract
     return OutputPortRef(contract.source_fingerprint, contract.package_id, contract.output_port,
                          contract.identity, "raw",
@@ -307,6 +319,12 @@ def _decode_raw_port(payload):
         # or exchange two endpoint sources under otherwise valid addresses.
         if contract.schema_version == SHARED_SCHEMA or uses_shared_registration(raw):
             validate_registration(raw, contract)
+    # Fixed JSON constructors freeze nested data, except that legacy computed
+    # source envelopes can retain a non-string explanation. Keep those objects
+    # on the original reference path rather than changing their public values.
+    # External construction and replacement never inherit this decoder proof.
+    if all(type(source.explanation) is str for source in raw.source_envelopes):
+        object.__setattr__(publication, "_verified_ref", reference)
     return publication
 
 
@@ -364,11 +382,19 @@ def validate_port_payload(payload: bytes, context: CacheValidationContext, *, ra
 
 def save_raw_port(store: CacheStore, publication: RawPortPublication):
     """Publish selected bytes through the sole authoritative cache store."""
+    reads = _PortReadSession()
+
+    def validate(payload, context):
+        """Reuse only successful decoding of these exact bytes and wrapper facts."""
+        # CacheStore still reads and checks each staged/final payload. Keeping
+        # the session inside this save cannot authorize a later publication.
+        reads.raw(payload, context)
+
     return store.put(
         publication.ref.address, contract=_storage_contract(publication),
         payload=serialize_raw_port_publication(publication), payload_format="json",
         upstream_refs=tuple(ref.address for ref in publication.contract.upstream_refs),
-        validator=validate_port_payload,
+        validator=validate,
     )
 
 

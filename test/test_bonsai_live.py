@@ -77,6 +77,25 @@ def test_unbound_floor_remains_occupancy():
     assert any(source.source_role == "slab" for source in result.scene.source_objects)
 
 
+def test_capture_reuses_its_exact_full_fingerprint_for_support_audit(monkeypatch):
+    """One validated capture must not hash its identical complete scene twice."""
+    from ..adapters import bonsai_live
+
+    calls = []
+    original = bonsai_live.source_capture_fingerprint
+
+    def measured(scene):
+        """Count actual complete-scene hashing without replacing its result."""
+        calls.append(scene)
+        return original(scene)
+
+    monkeypatch.setattr(bonsai_live, "source_capture_fingerprint", measured)
+    result = load_bonsai_capture(capture(), plane=_plane())
+    assert result.full_fingerprint == result.capture_fingerprint
+    assert result.domain_support_audit["status"] == "unbound"
+    assert len(calls) == 1
+
+
 def test_selected_ifcspace_domain_keeps_source_identity_and_storey():
     """A verified IfcSpace can be exposed as an authored domain without changing inventory."""
     data = capture("space", "slab", "furniture").to_dict()

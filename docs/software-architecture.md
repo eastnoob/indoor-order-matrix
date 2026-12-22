@@ -12,6 +12,13 @@
 
 验收时可在文件直读和现场采集之间故意移除一根已读轴、交换两件家具的类型引用，或只换一份上游结果。即使对象总数不变，也应能定位到具体来源、交接环节和受影响的出口。
 
+**距离包与自由空间的复用边界**
+
+- `adapters/ifc_grid_reading.py` 负责原生轴线、曲线、声明及采集还原。`ifc_bonsai` 保留已有入口，提供来源、单位及放置变换。新模块列入 Blender 运行时的 `RESOURCE_PATHS`，其独立修改不改变物理占用实现指纹。物理适配器、原始 IFC、计算版本和影响占用的事实继续参与失效判断。轴网事实本身改变时仍要重验采集、楼板确认和依赖完整范围的下游结果。
+- `CurrentFreeSpaceDistanceSource` 在一次读取内共用场景身份计算，按完整记录比较原始与计算场景，保留顺序和标量类型。选定楼板由 `_prepare_live_analysis` 一次核验，过期时拒绝。`free_space_cache_key` 复用同次计算生成的数值场景，物理缓存键与完整采集指纹仍各自独立。请求键继续绑定当前替身规则和后端版本。原生结果首次交给距离包时仍需独立核对格子和来源。
+- `free_space_evidence_package._FreeSpaceIdentityReuse` 只保留已知构造器冻结的场景与请求记录。嵌套的自定义记录可能增加可变字段，遇到它们便按完整输入重算身份。增加嵌套记录字段时，同步更新 `_IDENTITY_RECORD_CHILDREN` 和子类回归用例。
+- `features/output_port_cache.py` 对解码并核验过的不可变 `RawPortPublication` 复用结果引用。新建、替换或可能含可变内容的对象重新求引用。`save_raw_port` 仅在这次保存内对相同字节和相同核验上下文复用成功的解码。`CacheStore` 继续读取和检查暂存及最终文件。引用缓存不进入发布格式或跨调用的读取权限。
+
 **[共用确认范围与距离登记](project/evidence/evidence-reuse-implementation.md#共享来源与墙高修复)。** `ConfirmedAnalysisScope` 在不可变快照上缓存场景指纹，`current_scope_entry.scope_reference` 用 `/3` 的五个定长摘要绑定来源标识、原场景、计算场景、有效确认范围和完整准入记录。范围含实际组清单、几何和生效会话状态。确认事件先由 owner 重放和核验，审计日志不参与数值地址。`resolve_scope_reference` 必须向当前 owner 重验，摘要本身不能恢复场景或授权。
 
 - Trend 的默认逐组返回、Axis、Form + Scale、Grid / Frame、Scene Grid、Distance 及 Geometry Relation 成员审计使用紧凑引用。Grid 读回核对原组及其直接来源，Scene Grid 同时核对上游、确认域和组对。只改变来源绑定和读回校验，轴网位置评价继续悬置。

@@ -74,9 +74,11 @@ def _publication(free_space, context):
     return free_space, source, document
 
 
-def _samples(raw, source, document, scene, request, scope):
+def _samples(raw, source, document, scene, request, scope, *, _identity_reuse=None):
     """Reconcile each published locator against the current query and its exact wire sample."""
-    fingerprint, key, versions = requests._run_identity(scene, request)
+    from .free_space_evidence_package import _run_identity
+
+    fingerprint, key, versions = _run_identity(scene, request, _identity_reuse)
     query = requests._request_query(request, key)
     expected = {"domain_identity": request.domain.to_dict(), "frame_key": query.frame,
                 "request_source_fingerprint": fingerprint, "semantic_key": key,

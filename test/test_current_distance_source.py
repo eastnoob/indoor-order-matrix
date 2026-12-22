@@ -267,3 +267,104 @@ def test_explicit_prior_capture_reference_cannot_substitute_current_source(tmp_p
     with pytest.raises(ValueError, match="current.*reference|reference.*current"):
         source.run_distance_ports(current_owner=owner, free_space_ref=reference,
                                   free_space_validator=validator)
+
+
+def test_warm_current_source_reuses_complete_scene_identity_without_json_comparisons(tmp_path, monkeypatch):
+    """Warm preparation checks full inputs once without serializing scene pairs for equality."""
+    from collections.abc import Mapping
+    from ..features import analysis_requests
+
+    owner, observed, _ = _current_owner()
+    scope = owner.revalidate_current_scope()
+    source = _source(tmp_path)
+    source.prepare_current_distance_inputs(scope, observed[0])
+    expected_samples = source.bundle.free_space_samples
+    expected_ref = source.free_space_ref
+    identities, scene_json = [], []
+    original_identity, original_json = analysis_requests._run_identity, wire.canonical_json
+
+    def measured_identity(scene, request):
+        """Count real numerical identities rather than substitute their facts."""
+        result = original_identity(scene, request)
+        identities.append(result[:2])
+        return result
+
+    def measured_json(value):
+        """Observe only whole NeutralScene encodings in the real adapter flow."""
+        if isinstance(value, Mapping) and {"context", "source_objects", "geometries"} <= value.keys():
+            scene_json.append(None)
+        return original_json(value)
+
+    monkeypatch.setattr(analysis_requests, "_run_identity", measured_identity)
+    monkeypatch.setattr(analysis_requests, "execute_analysis_request", _forbid_occupancy)
+    monkeypatch.setattr(wire, "canonical_json", measured_json)
+    source.prepare_current_distance_inputs(scope, observed[0])
+    assert source.cache_hit is True
+    assert source.free_space_ref == expected_ref
+    assert source.bundle.free_space_samples == expected_samples
+    assert len(identities) == 1
+    assert scene_json == []
+
+
+def test_current_source_validates_selected_support_only_once(tmp_path, monkeypatch):
+    """Rejecting a stale floor and applying a valid floor share one authoritative audit."""
+    from ..adapters import bonsai_live
+
+    owner = _supported_b4_owner()
+    scope = owner.revalidate_current_scope()
+    binding = _floor_binding(scope, owner._observation)
+    calls = []
+    original = bonsai_live.geometry_digest
+
+    def measured(scene, selected):
+        """Keep the real floor digest while counting selected-floor geometry audits."""
+        calls.append(selected)
+        return original(scene, selected)
+
+    monkeypatch.setattr(bonsai_live, "geometry_digest", measured)
+    source = _source(tmp_path, support_binding=binding)
+    source.prepare_current_distance_inputs(scope, owner._observation)
+    assert source.effective_request.domain.source_id == "floor"
+    assert len(calls) == 1
+
+
+def test_unbound_current_source_does_not_hash_scene_for_absent_support(tmp_path, monkeypatch):
+    """An unselected support cannot require an otherwise unused whole-scene digest."""
+    from ..adapters import blender_analysis_session
+
+    owner, observed, _ = _current_owner()
+    scope = owner.revalidate_current_scope()
+
+    def forbidden(scene):
+        """Catch complete support-only hashing when there is no support to validate."""
+        pytest.fail("unbound preparation hashed a nonexistent support")
+
+    monkeypatch.setattr(blender_analysis_session, "source_capture_fingerprint", forbidden)
+    source = _source(tmp_path)
+    source.prepare_current_distance_inputs(scope, observed[0])
+    assert source.snapshot.freshness == "current"
+
+
+@pytest.mark.parametrize("change", ["bool", "float", "negative-zero", "order", "geometry"])
+def test_complete_scene_comparison_preserves_json_type_and_order_guards(tmp_path, change):
+    """Typed in-memory comparison must reject changes that canonical JSON distinguished."""
+    from ..features.scene_contract import NeutralSceneV2
+
+    _, _, data = _current_owner()
+    data["records"][1]["properties"]["typed_audit"] = 0.0 if change == "negative-zero" else 1
+    owner, observed, _ = _owner(data)
+    scope = owner.revalidate_current_scope()
+    changed = scope.original_scene.to_dict()
+    if change == "order":
+        changed["geometries"].reverse()
+    elif change == "geometry":
+        changed["geometries"][1]["vertices"][0][0] += .125
+    else:
+        changed["source_objects"][1]["factual_properties"]["typed_audit"] = {
+            "bool": True, "float": 1.0, "negative-zero": -0.0}[change]
+    scope = replace(scope, original_scene=NeutralSceneV2.from_dict(changed))
+    # The capture remains independently frozen and does not inherit the edited scope facts.
+    with pytest.raises(ValueError, match="capture.*scope"):
+        _source(tmp_path).prepare_current_distance_inputs(scope, observed[0])
+
+

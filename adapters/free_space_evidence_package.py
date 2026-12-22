@@ -13,12 +13,13 @@ import tempfile
 
 from . import blender_analysis_result_wire as wire
 from . import blender_analysis_session as session
-from .blender_analysis_session import serialize_analysis_result, _content_cache_key, _cached_run
-from .bonsai_live import numeric_source_facts
+from .blender_analysis_session import serialize_analysis_result, _cached_run
+from .bonsai_live import numeric_source_facts, _same_scene_value
 
 if "." in (__package__ or ""):
     from ..features import analysis_requests as requests
     from ..features import free_space_evidence_package as package
+    from ..features import scene_contract
     from ..features.field_core import (fingerprint_evidence_dependency, evaluate_evidence_package_freshness,
         serialize_evidence_processed_output, deserialize_evidence_processed_output, _freeze,
         _validate_evidence_package_contract)
@@ -36,6 +37,7 @@ if "." in (__package__ or ""):
 else:
     from features import analysis_requests as requests
     from features import free_space_evidence_package as package
+    from features import scene_contract
     from features.field_core import (fingerprint_evidence_dependency, evaluate_evidence_package_freshness,
         serialize_evidence_processed_output, deserialize_evidence_processed_output, _freeze,
         _validate_evidence_package_contract)
@@ -72,6 +74,82 @@ class AuthenticatedFreeSpaceLookup:
 CACHE_SCHEMA = "free-space-evidence-cache/v1"
 
 
+_IDENTITY_RECORD_CHILDREN = {
+    scene_contract.NeutralSceneV2: ("context", "analysis_domain", "source_objects", "geometries",
+        "materials", "surfaces", "authored_groups", "authored_grids", "authored_grid_axes",
+        "authored_affordances", "openings", "uncertainties"),
+    scene_contract.AnalysisContext: ("analysis_plane",),
+    scene_contract.AnalysisDomain: ("uncertainties",),
+    scene_contract.SourceObject: ("uncertainties",),
+    scene_contract.MaterialFact: ("uncertainties",),
+    scene_contract.SurfaceFact: ("uncertainties",),
+    scene_contract.AuthoredAffordanceZone: ("uncertainties",),
+    scene_contract.SourceOpening: ("uncertainties",),
+    scene_contract.AnalysisPlane: (),
+    scene_contract.MeshGeometry3D: (),
+    scene_contract.UncertaintyRecord: (),
+    scene_contract.AuthoredGroup: (),
+    scene_contract.AuthoredGrid: (),
+    scene_contract.AuthoredGridAxis: (),
+    requests.AnalysisRequest: ("plane", "domain", "sampling", "geometry_query"),
+    requests.GridSampling: (),
+    requests.GeometryQuery: (),
+}
+
+
+def _builtin_identity_records(record):
+    """Admit only known base constructors throughout the nested record topology."""
+    if record is None:
+        return True
+    if type(record) is tuple:
+        return all(_builtin_identity_records(item) for item in record)
+    children = _IDENTITY_RECORD_CHILDREN.get(type(record))
+    # Exact base constructors freeze their own JSON and numeric fields, but a
+    # subclass may add mutable serialized state. Inspect only record handoffs;
+    # do not repeat the complete equality traversal over dense mesh arrays.
+    return children is not None and all(
+        _builtin_identity_records(getattr(record, name)) for name in children)
+
+
+class _FreeSpaceIdentityReuse:
+    """Reuse exact immutable scene/request identities only within one owning call."""
+
+    def __init__(self):
+        """Keep a bounded set of validated frozen inputs, never external digests."""
+        self._entries = ()
+
+    def run_identity(self, scene, request):
+        """Recheck all factual inputs and current versions before reusing an identity."""
+        if not isinstance(scene, requests.NeutralSceneV2) or not isinstance(request, requests.AnalysisRequest):
+            raise TypeError("identity reuse requires immutable scene and request records")
+        if not (_builtin_identity_records(scene) and _builtin_identity_records(request)):
+            return requests._run_identity(scene, request)
+        versions = requests._backend_versions()
+        for previous_scene, previous_request, result in self._entries:
+            if (_same_scene_value(result[2], versions)
+                    and _same_scene_value(previous_request, request)
+                    and _same_scene_value(previous_scene, scene)):
+                # Registry rules can change independently of backend files.
+                # Rebind the verified source fingerprint to current request
+                # semantics instead of retaining an earlier request key.
+                return result[0], requests._request_key(result[0], request, versions), wire.plain(result[2])
+        fingerprint, key, actual_versions = requests._run_identity(scene, request)
+        result = (fingerprint, key, wire.freeze(actual_versions))
+        # The admitted base constructors freeze their data. Unsupported nested
+        # record types bypass retention rather than gaining identity authority.
+        self._entries = (*self._entries[-3:], (scene, request, result))
+        return fingerprint, key, wire.plain(result[2])
+
+
+def _run_identity(scene, request, reuse=None):
+    """Use the bounded private identity owner, or perform the ordinary full check."""
+    if reuse is None:
+        return requests._run_identity(scene, request)
+    if type(reuse) is not _FreeSpaceIdentityReuse:
+        raise TypeError("an internal free-space identity owner is required")
+    return reuse.run_identity(scene, request)
+
+
 def _publication_cache_key(scene, request):
     """Preserve the original deterministic native publication identity independently of storage."""
     request_data = request.to_dict()
@@ -100,9 +178,11 @@ def free_space_cache_key(scene, request):
     del request_data["request_id"]
     # The legacy key also binds registry bytes and numerical backends, but omits
     # scope/uncertainty facts. Complete scene data closes that cache boundary.
+    content_key, projected = session._content_cache_key_and_projection(
+        normalized_scene, normalized_request, {}, None)
     return fingerprint_evidence_dependency({
-        "scene": _numeric_scene_facts(normalized_scene), "request": request_data,
-        "executor_key": _content_cache_key(normalized_scene, normalized_request, {}, None)[0],
+        "scene": _numeric_scene_facts_from_projection(normalized_scene, projected), "request": request_data,
+        "executor_key": content_key[0],
         "package": {"id": package.PACKAGE_ID, "schema": package.PACKAGE_SCHEMA,
                     "algorithm_version": package.ALGORITHM_VERSION,
                     "function": package.OUTPUT_FUNCTION_ID, "function_version": package.OUTPUT_FUNCTION_VERSION},
@@ -147,8 +227,15 @@ def _portable_source_facts(scene):
 
 def _numeric_scene_facts(scene):
     """Retain numerical facts while omitting unused cameras and authored reference grids."""
-    facts = scene.to_dict()
-    projected = numeric_source_facts(scene)
+    return _numeric_scene_facts_from_projection(scene, numeric_source_facts(scene))
+
+
+def _numeric_scene_facts_from_projection(scene, projected):
+    """Compose the same complete scene facts without copying overridden mesh inventories."""
+    # The numerical projection already serialized these large inventories.
+    # Serialize only the remaining complete scene fields before composing them.
+    facts = replace(scene, source_objects=(), geometries=(), openings=(), authored_groups=(),
+                    authored_grids=(), authored_grid_axes=()).to_dict()
     facts["context"] = projected["context"]
     facts["source_objects"] = projected["sources"]
     facts["geometries"] = projected["geometries"]
@@ -181,11 +268,11 @@ def _canonical_free_space_scene(scene, binding):
     return replace(scene, context=replace(context, world_coordinate_system=world))
 
 
-def _source_scene_for_document(scene, request, document):
+def _source_scene_for_document(scene, request, document, *, _identity_reuse=None):
     """Match exact current facts to original calculation order without rebinding evidence."""
     saved = document["tables"]["snapshot"]
     expected = (saved["source_fingerprint"], saved["semantic_key"])
-    if requests._run_identity(scene, request)[:2] == expected:
+    if _run_identity(scene, request, _identity_reuse)[:2] == expected:
         return scene
     # The former Distance handoff removed the confirmed domain meshes and
     # appended them in domain-ref order. Recreate only that documented ordering
@@ -197,7 +284,7 @@ def _source_scene_for_document(scene, request, document):
         historical = replace(scene,
             geometries=tuple(mesh for mesh in scene.geometries if mesh.id not in domain.geometry_refs)
             + tuple(meshes[reference] for reference in domain.geometry_refs))
-        if requests._run_identity(historical, request)[:2] == expected:
+        if _run_identity(historical, request, _identity_reuse)[:2] == expected:
             return historical
     raise ValueError("free-space calculation source differs from the complete current scene")
 
@@ -610,7 +697,7 @@ def _run_free_space_package_legacy(scene, request, *, cache_directory=None, outp
 
 def _run_free_space_package_store(scene, request, *, store, binding, output_processor=None,
                                   analysis_context=None, allow_multiple_planes=False,
-                                  return_source_scene=False):
+                                  return_source_scene=False, _identity_reuse=None):
     """Run the authenticated package through one model-side CacheStore namespace."""
     # Both numerical projections strip ifc_source_identity, the only difference
     # between these scenes. One current key serves the sidecar and flat receipts.
@@ -825,15 +912,17 @@ def _run_free_space_package_store(scene, request, *, store, binding, output_proc
         if lookup is not None:
             project = lookup.document["identity"]["project_source_identity"]
             if project == original_scene.context.world_coordinate_system:
-                return result, _source_scene_for_document(original_scene, request, document)
+                return result, _source_scene_for_document(original_scene, request, document,
+                    _identity_reuse=_identity_reuse)
             if project != scene.context.world_coordinate_system:
                 raise ValueError("free-space source differs from the current model")
-        return result, _source_scene_for_document(scene, request, document)
+        return result, _source_scene_for_document(scene, request, document, _identity_reuse=_identity_reuse)
 
 
 def run_free_space_package(scene, request, *, cache_directory=None, output_processor=None,
                            model_path=None, temporary_cache_root=None, analysis_context=None,
-                           package_planes=None, allow_multiple_planes=False, return_source_scene=False):
+                           package_planes=None, allow_multiple_planes=False, return_source_scene=False,
+                           _identity_reuse=None):
     """Optionally pair the publication with its current, independently derived source scene."""
     if not isinstance(request, requests.AnalysisRequest):
         raise TypeError("free-space computation requires AnalysisRequest")
@@ -854,7 +943,7 @@ def run_free_space_package(scene, request, *, cache_directory=None, output_proce
         if not return_source_scene:
             return result
         document = result["raw_output"].source_envelopes[0].value["channels"][0].observation["document"]
-        return result, _source_scene_for_document(scene, request, document)
+        return result, _source_scene_for_document(scene, request, document, _identity_reuse=_identity_reuse)
     store, binding = _resolve_free_space_store(
         scene, cache_directory=cache_directory, model_path=model_path,
         temporary_cache_root=temporary_cache_root,
@@ -863,4 +952,5 @@ def run_free_space_package(scene, request, *, cache_directory=None, output_proce
         scene, request, store=store, binding=binding, output_processor=output_processor,
         analysis_context=context, allow_multiple_planes=allow_multiple_planes,
         return_source_scene=return_source_scene,
+        _identity_reuse=_identity_reuse,
     )

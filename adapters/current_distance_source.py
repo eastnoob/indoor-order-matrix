@@ -16,7 +16,7 @@ from . import blender_analysis_result_wire as wire
 from . import blender_analysis_session as session
 from . import free_space_evidence_package as producer
 from .bonsai_live import (load_bonsai_capture, structural_b4_view, structural_source_facts,
-                          validate_support_binding, source_capture_fingerprint)
+                          _same_scene_value)
 from .blender_analysis_capture import digest
 from .free_space_isovist import _publication, _samples, free_space_scene
 from .free_space_distance import (distance_input_from_current_free_space,
@@ -67,7 +67,7 @@ class CurrentFreeSpaceDistanceSource:
         capture = observation.capture.to_dict()
         plane = scope.metric_scene.context.analysis_plane
         live = load_bonsai_capture(observation.capture, plane=plane)
-        if wire.canonical_json(live.scene.to_dict()) != wire.canonical_json(scope.original_scene.to_dict()):
+        if not _same_scene_value(live.scene, scope.original_scene):
             raise ValueError("current capture differs from the exact confirmed scope source")
         confirmation = wire.plain(scope.binding["confirmation"])
         token = digest({"scope": scope.content_fingerprint, "capture": capture,
@@ -85,15 +85,10 @@ class CurrentFreeSpaceDistanceSource:
             support = support(scope, observation)
         elif support is None:
             support = getattr(observation.isovist, "support_binding", None)
-        if support is not None:
-            audit = validate_support_binding(scope.original_scene, support,
-                capture_fingerprint=source_capture_fingerprint(scope.original_scene))
-            if audit["status"] != "validated":
-                raise ValueError("selected support binding differs from the current source")
         # Always prepare from the issued request. Reusing the effective request
         # would apply support twice and change its exact domain provenance.
         child, effective = session._prepare_live_analysis(scope.original_scene, request=issued,
-            domain_geometries=scope.domain_geometries, support_binding=support)
+            domain_geometries=scope.domain_geometries, support_binding=support, require_current_support=True)
         previous_child = child
         if support is None:
             # Isovist retains the full capture's mesh order when no floor is
@@ -101,8 +96,9 @@ class CurrentFreeSpaceDistanceSource:
             # moving an existing domain mesh changes the wire source identity.
             child = replace(child, geometries=free_space_scene(scope).geometries)
         context = resolve_package_analysis_context(analysis_context=child.context)
+        identity_reuse = producer._FreeSpaceIdentityReuse()
         options = dict(cache_directory=self.cache_directory, model_path=self.model_path,
-                       return_source_scene=True, analysis_context=context)
+                       return_source_scene=True, analysis_context=context, _identity_reuse=identity_reuse)
         publication, calculation_scene = producer.run_free_space_package(child, effective, **options)
         # Older Distance publications used the validated preparation order.
         # Both candidates come from this complete capture, never saved source facts.
@@ -111,17 +107,18 @@ class CurrentFreeSpaceDistanceSource:
             source_binding = producer._free_space_source_binding(child, model_path=self.model_path, root=None)
             expected_scenes.extend(producer._canonical_free_space_scene(candidate, source_binding)
                                    for candidate in (child, previous_child))
-        if not any(wire.canonical_json(calculation_scene.to_dict()) == wire.canonical_json(candidate.to_dict())
+        if not any(_same_scene_value(calculation_scene, candidate)
                    for candidate in expected_scenes):
             raise ValueError("shared free-space source scene differs from independently current inputs")
         raw, source, saved = _publication(publication, context)
         # Verify request, source, versions, every Boolean output and every exact
         # wire sample before a historical calculation can support this run.
-        tuple(_samples(raw, source, saved, calculation_scene, effective, scope))
+        tuple(_samples(raw, source, saved, calculation_scene, effective, scope,
+                       _identity_reuse=identity_reuse))
         # JSON storage sorts mapping keys; normalize both cold and warm inputs
         # before reference-table encoding so equivalent samples keep one ref.
         saved = wire.load_json(wire.canonical_json(saved))
-        fingerprint, semantic_key, versions = requests._run_identity(calculation_scene, effective)
+        fingerprint, semantic_key, versions = producer._run_identity(calculation_scene, effective, identity_reuse)
         if saved["tables"]["snapshot"]["source_fingerprint"] != fingerprint:
             raise ValueError("shared free-space source differs from current observation")
         structural = structural_b4_view(live.scene, context=observation.context)

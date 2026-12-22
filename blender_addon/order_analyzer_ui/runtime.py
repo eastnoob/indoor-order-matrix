@@ -34,6 +34,7 @@ RESOURCE_PATHS = ("pixi.toml", "pixi.lock", "adapters/blender_analysis_session.p
     "blender_addon/order_analyzer_ui/board.py", "blender_addon/order_analyzer_ui/palettes.py",
     "blender_addon/order_analyzer_ui/overlay.py",
     "adapters/bonsai_analysis_plane.py", "adapters/bonsai_space_authoring.py", "adapters/ifc_bonsai.py",
+    "adapters/ifc_grid_reading.py",
     "adapters/blender_analysis_result_wire.py", "adapters/blender_analysis_capture.py", "adapters/bonsai_live.py",
     "features/analysis_requests.py", "features/package_analysis_context.py", "features/field_core.py", "features/free_space_field.py",
     "features/_analysis_domain_handoff.py", "features/scene_contract.py", "features/section_views.py",

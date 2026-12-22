@@ -1,6 +1,6 @@
 """Free-space package preservation, explicit semantics, and authenticated cache reuse."""
 
-from dataclasses import replace
+from dataclasses import dataclass, fields, make_dataclass, replace
 import importlib
 import json
 
@@ -26,6 +26,206 @@ def _open(document):
     """Authenticate exact fixture bytes with declared historical consumer expectations."""
     ref = wire.ResultRef(document["kind"], document["result_id"], document["digest"])
     return wire.open_analysis_result([document], result_ref=ref, context=_read_context(document))
+
+
+def test_free_space_key_builds_numeric_scene_projection_once_without_changing_identity(monkeypatch):
+    """Sharing complete numerical facts must keep the original key and its context intact."""
+    from ..adapters import blender_analysis_session as session, bonsai_live
+    from ..features.field_core import fingerprint_evidence_dependency
+
+    _, adapter = _modules()
+    scene = _scene(_object("chair"))
+    request = _request(scene)
+    plane = replace(request.plane, name="__calculation_plane__", revision=1)
+    normalized_request = replace(request, plane=plane)
+    normalized_scene = replace(scene, context=replace(scene.context, analysis_plane=plane))
+    facts = normalized_scene.to_dict()
+    projected = bonsai_live.numeric_source_facts(normalized_scene)
+    for key, projection_key in (("context", "context"), ("source_objects", "sources"),
+            ("geometries", "geometries"), ("openings", "openings"), ("authored_groups", "authored_groups")):
+        facts[key] = projected[projection_key]
+    facts.pop("authored_grids")
+    facts.pop("authored_grid_axes")
+    parameters = normalized_request.to_dict()
+    parameters.pop("request_id")
+    expected = fingerprint_evidence_dependency({"scene": facts, "request": parameters,
+        "executor_key": session._content_cache_key(normalized_scene, normalized_request, {}, None)[0],
+        "package": {"id": package_module.PACKAGE_ID, "schema": package_module.PACKAGE_SCHEMA,
+            "algorithm_version": package_module.ALGORITHM_VERSION,
+            "function": package_module.OUTPUT_FUNCTION_ID,
+            "function_version": package_module.OUTPUT_FUNCTION_VERSION},
+        "wire": {"schema": wire.SCHEMA_VERSION, "algorithm": wire.ALGORITHM_VERSION}})
+    calls = []
+    original = bonsai_live.numeric_source_facts
+
+    def measured(current):
+        """Count actual complete numerical projections through both participating adapters."""
+        value = original(current)
+        calls.append(value)
+        return value
+
+    monkeypatch.setattr(adapter, "numeric_source_facts", measured)
+    monkeypatch.setattr(session, "numeric_source_facts", measured)
+    assert adapter.free_space_cache_key(scene, request) == expected
+    assert len(calls) == 1
+    assert calls[0]["context"]["analysis_plane"] == plane.to_dict()
+
+
+@pytest.mark.parametrize("change", ["bool", "float", "negative-zero", "order", "request", "backend"])
+def test_invocation_identity_reuse_rechecks_complete_typed_inputs_and_versions(monkeypatch, change):
+    """Equal detached inputs reuse work; every changed complete input or version is rechecked."""
+    from ..features import analysis_requests
+    from ..features.scene_contract import NeutralSceneV2
+
+    _, adapter = _modules()
+    scene = _scene(_object("chair"), _object("table", (2, 2, 0, 3, 3, 1)))
+    source = replace(scene.source_objects[0], factual_properties={"audit": 1, "zero": 0.0})
+    scene = replace(scene, source_objects=(source, *scene.source_objects[1:]))
+    request = _request(scene)
+    reuse = adapter._FreeSpaceIdentityReuse()
+    calls = []
+    original = analysis_requests._run_identity
+
+    def measured(current_scene, current_request):
+        """Observe full identity computation while preserving its actual backend and facts."""
+        calls.append(None)
+        return original(current_scene, current_request)
+
+    monkeypatch.setattr(analysis_requests, "_run_identity", measured)
+    initial = adapter._run_identity(scene, request, reuse)
+    detached = NeutralSceneV2.from_dict(scene.to_dict())
+    assert adapter._run_identity(detached, replace(request), reuse) == initial
+    assert len(calls) == 1
+    if change in {"bool", "float", "negative-zero"}:
+        values = {**source.factual_properties}
+        values["zero" if change == "negative-zero" else "audit"] = {
+            "bool": True, "float": 1.0, "negative-zero": -0.0}[change]
+        detached = replace(detached, source_objects=(replace(source, factual_properties=values),
+                                                    *detached.source_objects[1:]))
+    elif change == "order":
+        detached = replace(detached, geometries=tuple(reversed(detached.geometries)))
+    elif change == "request":
+        request = replace(request, geometry_tolerance=request.geometry_tolerance * 2)
+    else:
+        versions = analysis_requests._backend_versions()
+        versions["packages"]["numpy"] = "identity-version-negative-control"
+        monkeypatch.setattr(analysis_requests, "_backend_versions", lambda: versions)
+    adapter._run_identity(detached, request, reuse)
+    assert len(calls) == 2
+    adapter._run_identity(scene, request, adapter._FreeSpaceIdentityReuse())
+    assert len(calls) == 3
+
+
+def test_identity_reuse_cannot_trust_frozen_mesh_subclass_mutable_state(monkeypatch):
+    """A nested frozen subclass may retain mutable fields included in its identity."""
+    from ..features import analysis_requests
+    from ..features.scene_contract import MeshGeometry3D
+
+    @dataclass(frozen=True)
+    class MeshWithAudit(MeshGeometry3D):
+        """Add caller-owned state that the base mesh constructor does not freeze."""
+
+        audit: object = None
+
+    _, adapter = _modules()
+    scene = _scene(_object("chair"))
+    audit = {"steps": ["first"]}
+    mesh = MeshWithAudit(**scene.geometries[1].to_dict(), audit=audit)
+    scene = replace(scene, geometries=(scene.geometries[0], mesh))
+    request = _request(scene)
+    reuse = adapter._FreeSpaceIdentityReuse()
+    calls = []
+    original = analysis_requests._run_identity
+
+    def measured(current_scene, current_request):
+        """Count full calculations without treating the independent oracle as reuse."""
+        calls.append(None)
+        return original(current_scene, current_request)
+
+    monkeypatch.setattr(analysis_requests, "_run_identity", measured)
+    initial = adapter._run_identity(scene, request, reuse)
+    audit["steps"].append("changed")
+    oracle = original(scene, request)
+    assert oracle != initial
+    assert adapter._run_identity(scene, request, reuse) == oracle
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("path", [
+    (0,), (0, "context"), (0, "context", "analysis_plane"),
+    (0, "analysis_domain"), (0, "analysis_domain", "uncertainties", 0),
+    (0, "source_objects", 0), (0, "source_objects", 0, "uncertainties", 0),
+    (0, "geometries", 0), (0, "materials", 0), (0, "materials", 0, "uncertainties", 0),
+    (0, "surfaces", 0), (0, "surfaces", 0, "uncertainties", 0),
+    (0, "authored_groups", 0), (0, "authored_grids", 0), (0, "authored_grid_axes", 0),
+    (0, "authored_affordances", 0), (0, "authored_affordances", 0, "uncertainties", 0),
+    (0, "openings", 0), (0, "openings", 0, "uncertainties", 0), (0, "uncertainties", 0),
+    (1,), (1, "plane"), (1, "domain"), (1, "domain", "uncertainties", 0),
+    (1, "sampling"), (1, "geometry_query"),
+])
+def test_identity_reuse_falls_back_for_every_nested_record_subclass(monkeypatch, path):
+    """All accepted record positions bypass reuse when their subclass adds mutable state."""
+    from ..features import analysis_requests
+    from .test_scene_contract import _representative_scene
+
+    _, adapter = _modules()
+    scene = _representative_scene()
+    warning = scene.uncertainties[0]
+    scene = replace(scene, analysis_domain=replace(scene.analysis_domain, uncertainties=(warning,)),
+        **{name: (replace(getattr(scene, name)[0], uncertainties=(warning,)),)
+           for name in ("surfaces", "authored_affordances", "openings")})
+    audit = {"steps": ["first"]}
+
+    def with_subclass(value, remaining):
+        """Replace one real record position while preserving all base-constructor checks."""
+        if not remaining:
+            custom_type = make_dataclass("RecordWithAudit", [("audit", object, None)],
+                bases=(type(value),), frozen=True,
+                namespace={"__doc__": "Accepted record subclass with caller-owned audit state."})
+            return custom_type(**{item.name: getattr(value, item.name) for item in fields(value)}, audit=audit)
+        head, *tail = remaining
+        if isinstance(head, int):
+            values = list(value)
+            values[head] = with_subclass(values[head], tail)
+            return tuple(values)
+        return replace(value, **{head: with_subclass(getattr(value, head), tail)})
+
+    scene, request = with_subclass((scene, _request(scene)), path)
+    reuse = adapter._FreeSpaceIdentityReuse()
+    calls = []
+    original = analysis_requests._run_identity
+
+    def measured(current_scene, current_request):
+        """Count the fallback through the original full-identity implementation."""
+        calls.append(None)
+        return original(current_scene, current_request)
+
+    monkeypatch.setattr(analysis_requests, "_run_identity", measured)
+    assert adapter._run_identity(scene, request, reuse) == original(scene, request)
+    assert not reuse._entries
+    audit["steps"].append("changed")
+    assert adapter._run_identity(scene, request, reuse) == original(scene, request)
+    assert len(calls) == 2
+    assert not reuse._entries
+
+
+def test_invocation_identity_reuse_rebinds_current_registry_rules(monkeypatch):
+    """An unchanged scene cannot reuse a request key from different live occupancy rules."""
+    from copy import deepcopy
+    from ..features import analysis_requests
+
+    _, adapter = _modules()
+    scene = _scene(_object("chair"))
+    request = _request(scene)
+    reuse = adapter._FreeSpaceIdentityReuse()
+    fingerprint, initial_key, versions = adapter._run_identity(scene, request, reuse)
+    registry = deepcopy(analysis_requests.load_substitute_registry())
+    registry["operations"]["free_space"]["registry_identity_negative_control"] = True
+    monkeypatch.setattr(analysis_requests, "load_substitute_registry", lambda: registry)
+    current = adapter._run_identity(scene, request, reuse)
+    assert current[0] == fingerprint
+    assert current[1] != initial_key
+    assert current[1] == analysis_requests._request_key(fingerprint, request, versions)
 
 
 @pytest.mark.parametrize("change", ["same", "geometry", "backend"])

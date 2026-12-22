@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, is_dataclass, replace
 from collections.abc import Mapping
 from hashlib import file_digest
+import math
 from pathlib import Path
 
 from .blender_analysis_capture import CanonicalCaptureInput, digest, freeze, plain, is_owned_display, ifc_ancestry
@@ -289,6 +290,30 @@ def source_capture_fingerprint(scene):
                    "sources": [source.to_dict() for source in sorted(scene.source_objects, key=lambda source: source.id)],
                    "openings": [opening.to_dict() for opening in sorted(scene.openings, key=lambda opening: opening.id)],
                    "geometries": [mesh.to_dict() for mesh in sorted(scene.geometries, key=lambda mesh: mesh.id)]})
+
+
+def _same_scene_value(left, right):
+    """Compare complete immutable input facts with the existing finite JSON semantics.
+
+    Record/container traversal avoids materializing two full scene dictionaries
+    and JSON strings. Scalar types and signed zero remain distinct; mapping
+    order is immaterial, while every sequence position remains authoritative.
+    """
+    if isinstance(left, Mapping) and isinstance(right, Mapping):
+        return (left.keys() == right.keys()
+                and all(_same_scene_value(value, right[key]) for key, value in left.items()))
+    if isinstance(left, (tuple, list)) and isinstance(right, (tuple, list)):
+        return len(left) == len(right) and all(
+            _same_scene_value(value, other) for value, other in zip(left, right))
+    if type(left) is not type(right):
+        return False
+    if is_dataclass(left) and not isinstance(left, type):
+        return all(_same_scene_value(getattr(left, item.name), getattr(right, item.name))
+                   for item in fields(left))
+    if type(left) is float:
+        return (math.isfinite(left) and math.isfinite(right) and left == right
+                and (left != 0.0 or math.copysign(1.0, left) == math.copysign(1.0, right)))
+    return (left is None or type(left) in (str, bool, int)) and left == right
 
 
 def numeric_source_facts(scene):
@@ -655,7 +680,7 @@ def load_bonsai_capture(capture, *, plane, support_binding=None, legacy_bindings
     full_fingerprint = source_capture_fingerprint(scene)
     # A capture fingerprint describes stable facts. Volatile observation remains
     # separately available to runtime freshness guards and never affects B4 consent.
-    capture_fingerprint = source_capture_fingerprint(scene)
+    capture_fingerprint = full_fingerprint
     audit = validate_support_binding(scene, support_binding, capture_fingerprint=capture_fingerprint)
     return BonsaiLiveScene(scene, structural_scene, structural_context, freeze(identity_map), freeze(audit),
                            structural_fingerprint, full_fingerprint, capture_fingerprint, freeze(diagnostics))

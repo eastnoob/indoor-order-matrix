@@ -564,7 +564,8 @@ def _activate_legacy_proxies(scene, request):
     return replace(scene, source_objects=tuple(activated.get(source.id, source) for source in scene.source_objects))
 
 
-def _prepare_live_analysis(scene, *, request, domain_geometries, support_binding=None):
+def _prepare_live_analysis(scene, *, request, domain_geometries, support_binding=None,
+                           require_current_support=False):
     """Validate frozen inputs and compose scope without projection or field generation."""
     if request.height_band_datum is not None:
         from .bonsai_space_authoring import validate_captured_slab_datum
@@ -582,8 +583,13 @@ def _prepare_live_analysis(scene, *, request, domain_geometries, support_binding
         existing = [item for item in scene.geometries if item.id == mesh.id]
         if len(existing) > 1 or any(item != mesh for item in existing):
             raise ValueError("domain geometry conflicts with captured source")
+    # No floor consent means no source fingerprint is consumed by this audit.
+    # Current-owner callers require an explicitly selected floor to pass here,
+    # so rejection and effective-request construction share one validation.
     audit = validate_support_binding(scene, support_binding,
-                                     capture_fingerprint=source_capture_fingerprint(scene))
+        capture_fingerprint=None if support_binding is None else source_capture_fingerprint(scene))
+    if require_current_support and support_binding is not None and audit["status"] != "validated":
+        raise ValueError("selected support binding differs from the current source")
     # Support consent changes only request-local occupancy scope. The authored
     # Space identity remains the domain source; a validated floor is an exact
     # boundary member, never a broad slab-class exemption.
@@ -623,6 +629,15 @@ CONTENT_IMPLEMENTATIONS = ("adapters/blender_analysis_session.py", "adapters/ble
 def _content_cache_key(scene, request, binding, support_binding, *, versions=None,
                        implementation_hashes=None, numeric_projection=True):
     """Hash complete preactivation facts separately from current publication tokens."""
+    key, _ = _content_cache_key_and_projection(scene, request, binding, support_binding,
+        versions=versions, implementation_hashes=implementation_hashes,
+        numeric_projection=numeric_projection)
+    return key
+
+
+def _content_cache_key_and_projection(scene, request, binding, support_binding, *, versions=None,
+                                      implementation_hashes=None, numeric_projection=True):
+    """Compute a content key and its complete numerical projection in one pure call."""
     # The old executor fingerprint omits pending legacy and containment/scope facts.
     # Use the full capture recipe before activation can hide any of those inputs.
     projected = numeric_source_facts(scene) if numeric_projection else None
@@ -648,7 +663,9 @@ def _content_cache_key(scene, request, binding, support_binding, *, versions=Non
             # retain their role as consent audit rather than numerical inputs.
             confirmation_facts = {"selected": True,
                 "acknowledged_conflicts": confirmation.get("acknowledged_conflicts", ())}
-    facts = {"identity": (scene.context.to_dict() if projected is None else projected["context"]),
+    # The caller may consume the returned projection; removing publication-only
+    # plane state from this key must not mutate that complete source context.
+    facts = {"identity": (scene.context.to_dict() if projected is None else dict(projected["context"])),
         "sources": ([source.to_dict() for source in scene.source_objects]
                     if projected is None else projected["sources"]),
         "geometries": ([mesh.to_dict() for mesh in scene.geometries]
@@ -678,7 +695,7 @@ def _content_cache_key(scene, request, binding, support_binding, *, versions=Non
         "implementations": implementations}
     normalized = replace(request, plane=replace(request.plane, revision=1))
     fingerprint = digest(requests._semantic_json({"facts": facts, "backend": backend}))
-    return requests._request_key(fingerprint, normalized, versions), versions
+    return (requests._request_key(fingerprint, normalized, versions), versions), projected
 
 
 def _legacy_content_cache_key(scene, request, binding, support_binding):
