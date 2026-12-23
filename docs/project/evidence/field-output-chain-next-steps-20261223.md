@@ -31,6 +31,19 @@ elif batch.status == "failed":
 
 [小型 IFC4](../../../test/test_ifc_evidence_jobs.py)实测经过两次完整调用，整高占用只计算一次，Isovist 和路径共用同一份 Free Space，49 个格心中 2 个占用，47 个站位。缺轴、弯折轴、缺 Scene Grid 执行函数或缺 Grid 方向加工函数时，所有包启动次数为零。成员同时属于两个组时，保留两份组关系，实体只计一次。独立占用替身与支撑板混合覆盖、几何误绑、原件回退和修复后恢复首选表示另有回归。
 
+### 当前实模清单
+
+本机 [可筛选清单](../../../outputs/design/ifc_preflight_20261223/checklist.html) · [文本](../../../outputs/design/ifc_preflight_20261223/checklist.txt) · [JSON](../../../outputs/design/ifc_preflight_20261223/checklist.json)。源文件 `outputs/full-rhino-ifc-2026-09-23/live-rhino-10500-furniture-groups.ifc`，确认记录 `../order_analyzer_group_distance/outputs/design/group_distance_ifc/domain_correction_inspection/confirmed_domain_manifest.json`。本次重验了 S3，面积约 207.241 m²，整高占用，格心间距 0.5 m，眼高 1.5 m。文件入口通过，0 红、22 黄、903 绿，共 925 条，按阶段与原因合并为 26 行。37 组、95 件家具、9 根轴线。95 份 Analysis 均通过 Trend、Form 和视域检查，354 份 Body 通过占用几何核对。站位的实际占用另排除作为支撑和边界的物件。
+
+| 需要关注的事实 | 本次处理 |
+|---|---|
+| 11 面墙无明确 `IsExternal` | 保留受影响的视线未决。可补充实例或类型属性。 |
+| 5 个门窗相关对象的框与玻璃对应不明确 | 保留局部光学状态未决。核对部件与材料绑定。 |
+| 95 件家具原生类别未识别 | 按该文件版本已核实的族映射取得 58 把椅子、37 张桌子。文件变化需重验映射。 |
+| 3 面参与围合的墙无法证明接触处的高度 | 原墙及接触段已核实，Local Trend 记录高度缺值。另有 3 面未用于此次围合，5 面局部高度有依据。 |
+
+墙与门窗同时出现在源文件和视域输入中。黄灯数按检查记录统计。实模检查期间补充的直线参照与精确高度核验另对同一 IFC 全部 9 根轴线和 95 件家具复核，参照适用，源面高度与三角化高度逐件相等。实模仅做预检，整批计算由小型 IFC 验证。实现 `ab9ca91e` 的相关回归合并去重后 639 项通过，含在主目录和既有历史样本中补跑的 19 项。旧缓存指纹断言 `test_legacy_profile_pins_real_current_implementation_bytes` 在基线也失败，保留原有版本约束，未放宽历史缓存复用。
+
 本轮决定将“可见一致度”仅留作研究笔记，暂不实现。观察侧按站位读取现有视线关系的设想也留在下节，Isovist 仍发布现有覆盖率。
 
 实模核对使用 `outputs/design/g5_luna/formal_acceptance_v2/input_manifest.json` 指定的 IFC 和 `native_fresh2` 采集。源文件、采集回执和采集内容的 SHA-256 已逐级核对，前缀分别为 `1c97e93d5c6f`、`d7725951eb08`、`2d961f3369db`。
