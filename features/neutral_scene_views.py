@@ -1274,6 +1274,7 @@ def _is_physical_mass_record(record: Mapping[str, object]) -> bool:
         "grid_axis",
         "analysis_domain",
         "drawing_camera",
+        "non_physical_reference",
     }
 
 
@@ -1291,7 +1292,7 @@ def _is_original_physical_source(source: SourceObject) -> bool:
         "analysis_substitute", "path", "authored_path_hint", "region", "authored_region_hint",
         "entry", "opening", "surface", "grid_axis", "column_axis", "column_grid",
         "analysis_domain", "affordance", "affordance_zone", "space", "container",
-        "project", "site", "building", "storey", "level", "drawing_camera",
+        "project", "site", "building", "storey", "level", "drawing_camera", "non_physical_reference",
     }
 
 
@@ -1312,6 +1313,10 @@ def _resolved_physical_occupancy(
     record_by_id = {str(record["id"]): record for record in records}
     duplicate_record_ids = {key for key, count in Counter(str(record["id"]) for record in records).items() if count > 1}
     scoped_out_reasons = dict(scoped_out_reasons or {})
+    if scene.context.capability_flags.get("evidence_geometry_selection"):
+        for source in scene.source_objects:
+            if source.source_role in ("spatial_container", "spatial_zone", "grid"):
+                scoped_out_reasons.setdefault(source.id, "non_physical_reference")
     for source_id in excluded_record_ids:
         scoped_out_reasons.setdefault(source_id, "selected_analysis_domain_member")
     scoped_ids = set(scoped_out_reasons)
@@ -1361,6 +1366,7 @@ def _resolved_physical_occupancy(
                           "reason": reason, "selected_source_id": target_id,
                           "selected_geometry_refs": list(resolution["selected_geometry"]),
                           "represented_source_ids": list(resolution["coverage"]),
+                          **({"geometry_choice": resolution["geometry_choice"]} if "geometry_choice" in resolution else {}),
                           "representation_provenance": resolution.get("provenance")})
     # Every represented owner must qualify; partial selection is never a complete proxy.
     # Coverage groups can overlap through bad input; propagate refusal to a fixed point

@@ -12,6 +12,7 @@ import numpy as np
 from . import group_form_scale as base
 from . import group_form_scale_v4 as v4
 from . import group_form_scale_v5 as v5
+from .group_form_scale_scene_input import FORM_SELECTION
 
 
 ALGORITHM = "category-jaccard-and-matched-member-similarity/v3"
@@ -20,6 +21,9 @@ CATEGORY_CHANNEL = "group_category_count_similarity"
 PAIRED_CHANNEL = "group_paired_furniture_similarity"
 CATEGORY_SCALE = "group-form-scale.category-count-jaccard/v1"
 PAIRED_SCALE = "group-form-scale.paired-furniture-similarity-trial/v1"
+MEMBER_HEIGHT = "group-form-scale.selected-height/v1"
+MEMBER_EXTENT = "group-form-scale.selected-horizontal-extents/v1"
+MEMBER_DIMENSIONS = "selected-member-up-min-area-extents/v1"
 CATEGORY_METHOD = v5.CATEGORY_METHOD
 ASSIGNMENT_METHOD = "within-category-maximum-same-nominal-model-then-edge-sum/v1"
 EDGE_METHOD = ("qualified occurrence-bound nominal identity gates same-model unit edges; "
@@ -271,9 +275,23 @@ def calculate_group_form_scale_v7(groups, members, *, up, recipe, source_namespa
         pairs=pairs, numeric_pairs=numeric_pairs)
     memo = v4.MetricMemo(reuse=reuse, runtime=runtime, prior=prior_memo if source_fingerprint else None)
     rows, prepared = {}, {}
+    selected = False
     for key, fact in facts.items():
+        member = members.get(key)
+        selection = member.provenance.get("geometry_qualification") if member else None
+        opted_in = isinstance(selection, Mapping) and selection.get("version") == FORM_SELECTION
+        # Equal coordinates do not authorize reuse across a changed source policy.
+        metric_source = ((source_fingerprint, selection["selection_policy"], selection["representation_identifier"])
+                         if opted_in else source_fingerprint)
         rows[key], prepared[key] = v4._prepare(
-            key, members.get(key), families[key], key in needed, up, recipe, source_fingerprint, memo)
+            key, member, families[key], key in needed, up, recipe, metric_source, memo)
+        if opted_in:
+            selected = True
+            # The legacy scale IDs explicitly name Analysis. Publish the actual
+            # representation on each selected member before constructing pairs.
+            rows[key]["representation_identifier"] = selection["representation_identifier"]
+            for dim in v4.DIMS:
+                rows[key][dim]["scale_id"] = MEMBER_HEIGHT if dim == "H" else MEMBER_EXTENT
         rows[key]["category"] = fact
     descriptions = {}
     for group in groups:
@@ -292,5 +310,6 @@ def calculate_group_form_scale_v7(groups, members, *, up, recipe, source_namespa
     return {"groups": descriptions, "pairs": outputs, "recipe": asdict(recipe),
             "diagnostics": {"algorithm": ALGORITHM, "category_method": CATEGORY_METHOD,
                             "assignment_method": ASSIGNMENT_METHOD, "edge_method": EDGE_METHOD,
-                            "dimension_method": base.DIMENSION_METHOD, "numeric_mode": numeric_mode,
+                            "dimension_method": MEMBER_DIMENSIONS if selected else base.DIMENSION_METHOD,
+                            "numeric_mode": numeric_mode,
                             "calibration": CALIBRATION, "surface_moment_order": v4.DEGREE}}

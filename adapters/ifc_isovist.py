@@ -1,12 +1,15 @@
 """Bind a full IFC source to the shared isovist surfaces in world metres."""
 
 from collections import defaultdict
+from dataclasses import replace
 
 import numpy as np
 
-from .ifc_analysis_geometry import _identity_context, read_selected_analysis
+from .ifc_analysis_geometry import (
+    MEMBER_SELECTION, _identity_context, analysis_owner_counts, check_analysis_owner, read_selected_analysis,
+)
 from .ifc_bonsai import (
-    _native_container_type_facts, _native_group_records, _native_length_unit,
+    _is_scene_product, _native_container_type_facts, _native_group_records, _native_length_unit,
     _native_om_properties, _native_property_definition_sources, _native_property_value,
     _native_source_id, _native_world_transform,
 )
@@ -46,11 +49,6 @@ def _representations(product, name):
     """Do not let the geometry kernel silently choose another representation."""
     return tuple(rep for rep in getattr(product.Representation, 'Representations', ())
                  if rep.RepresentationIdentifier == name)
-
-
-def _is_scene_product(product):
-    """Recognize IFC elements and proxies that may contribute sight geometry."""
-    return product.is_a('IfcElement') or product.is_a('IfcProxy')
 
 
 def _wall_status(product, boundary):
@@ -280,12 +278,40 @@ def _isovist_registry():
     raise ValueError('invalid_isovist_selection_policy')
 
 
+def _member_parts(product, source, scale, settings, registry, wall, unverified, owners, source_sha256):
+    """Select one complete product once for both its target and its blocker role."""
+    rejected = None
+    for name in ('Analysis', 'Body'):
+        try:
+            if name == 'Analysis':
+                check_analysis_owner(product, owners)
+            # Materialize before committing any one part. A failed second item
+            # invalidates the entire selection, including its first item.
+            parts = tuple(_parts(product, source, name, scale, settings, registry, wall, unverified))
+            if not parts or len({part.part_id for part in parts}) != len(parts):
+                raise ValueError(f'empty_or_duplicate_{name}_parts')
+            rep, = _representations(product, name)
+            if not any(item.is_a('IfcMappedItem') for item in rep.Items):
+                if {item.id() for item in rep.Items} != {p.provenance['item_id'] for p in parts}:
+                    raise ValueError(f'incomplete_{name}_items')
+        except Exception as error:
+            if name == 'Body':
+                raise ValueError(f'Analysis: {rejected}; Body: {error}') from error
+            rejected = str(error) or type(error).__name__
+            continue
+        return tuple(replace(part, provenance={**part.provenance, 'selection_policy': MEMBER_SELECTION,
+                                               'source_sha256': source_sha256, 'rejected_analysis': rejected})
+                     for part in parts)
+
+
 def build_isovist_scene(model, groups, *, wall_external=None, source_scope_identity=None,
-                        world_frame_identity=None, coverage=None):
+                        world_frame_identity=None, coverage=None, member_body_fallback=False, source_sha256=None):
     """Read full IFC geometry, limiting only publication to admitted original groups.
 
     ``groups`` maps original group IDs to member refs (bare GUID or ifc-object:GUID).
     ``wall_external`` accepts only prequalified boundary bindings keyed by wall ref.
+    ``member_body_fallback`` opts into the preflight selection policy for all
+    furniture, including groups outside the target set that may still block rays.
     Scope/frame identities and coverage are opaque caller-owned evidence; this adapter
     does not infer scene completeness from IFC extents or object counts.
     """
@@ -341,11 +367,14 @@ def build_isovist_scene(model, groups, *, wall_external=None, source_scope_ident
     settings.set('use-world-coords', True)
     settings.set('disable-opening-subtractions', False)
     registry = _isovist_registry()
+    if type(member_body_fallback) is not bool:
+        raise TypeError('member_body_fallback must be boolean')
 
     # Resolve stable identity before type inspection so a malformed product can
     # be isolated without guessing which source its missing geometry belongs to.
     products, classification_failures, identities = {}, {}, {}
-    for product in model.by_type('IfcProduct'):
+    inventory = model.by_type('IfcProduct')
+    for product in inventory:
         source = reference(product)
         if source in identities:
             raise ValueError(f'duplicate product GlobalId: {product.GlobalId}')
@@ -359,6 +388,7 @@ def build_isovist_scene(model, groups, *, wall_external=None, source_scope_ident
             products[source] = product
             classification_failures[source] = error
 
+    owners = analysis_owner_counts(inventory) if member_body_fallback else None
     parts, excluded, missing, openings, missing_bounds = [], {}, {}, {}, {}
     seen = set()
     for source, product in products.items():
@@ -401,14 +431,22 @@ def build_isovist_scene(model, groups, *, wall_external=None, source_scope_ident
             if name == 'Body' and product.Representation is None and product.IsDecomposedBy:
                 continue
             # Publish only complete products, even if a later item fails to decode.
-            selected = tuple(_parts(product, source, name, scale, settings, registry, wall, unverified))
+            if name == 'Analysis' and member_body_fallback:
+                selected = _member_parts(product, source, scale, settings, registry, wall, unverified,
+                                         owners, source_sha256)
+            else:
+                selected = tuple(_parts(product, source, name, scale, settings, registry, wall, unverified))
+                if member_body_fallback and not selected:
+                    raise ValueError('empty_body_geometry')
             parts.extend(selected)
         except Exception as error:
             # IFC and geometry kernels may raise different exception classes for
             # malformed products. Keep that failure at its stable source boundary;
             # scene-wide identity and unit failures occur before this loop.
             missing[source] = f'product_read_failed:{type(error).__name__}:{error}'
-            bounds = _qualified_native_bounds(product, name, scale, source)
+            # A failed alternative may extend beyond the rejected substitute.
+            bounds = (None if member_body_fallback and name == 'Analysis' else
+                      _qualified_native_bounds(product, name, scale, source))
             if bounds is not None:
                 missing_bounds[source] = bounds
     for guid in members - seen:

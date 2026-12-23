@@ -9,14 +9,24 @@ from itertools import chain
 
 from . import blender_analysis_result_wire as wire
 from .bonsai_live import _mesh
-from features.field_core import FieldQuery, _json_value, fingerprint_evidence_dependency
-from features.cache_store import CacheValidationContext
-from features.geometry_substitutes import mass_patch_from_mesh
-from features.geometry_views import plan_projection
-from features.group_distance import (GridDescriptor, GroupDistanceInput, GroupProjection,
-                                     group_distance_input_fingerprints)
-from features.scene_contract import (AnalysisContext, AnalysisDomain, AnalysisPlane,
-                                    MeshGeometry3D, NeutralSceneV2, NEUTRAL_SCENE_V2)
+if "." in (__package__ or ""):
+    from ..features.field_core import FieldQuery, _json_value, fingerprint_evidence_dependency
+    from ..features.cache_store import CacheValidationContext
+    from ..features.geometry_substitutes import mass_patch_from_mesh
+    from ..features.geometry_views import plan_projection
+    from ..features.group_distance import (GridDescriptor, GroupDistanceInput, GroupProjection,
+                                           group_distance_input_fingerprints)
+    from ..features.scene_contract import (AnalysisContext, AnalysisDomain, AnalysisPlane,
+                                          MeshGeometry3D, NeutralSceneV2, NEUTRAL_SCENE_V2)
+else:
+    from features.field_core import FieldQuery, _json_value, fingerprint_evidence_dependency
+    from features.cache_store import CacheValidationContext
+    from features.geometry_substitutes import mass_patch_from_mesh
+    from features.geometry_views import plan_projection
+    from features.group_distance import (GridDescriptor, GroupDistanceInput, GroupProjection,
+                                         group_distance_input_fingerprints)
+    from features.scene_contract import (AnalysisContext, AnalysisDomain, AnalysisPlane,
+                                        MeshGeometry3D, NeutralSceneV2, NEUTRAL_SCENE_V2)
 
 
 def _domain_meshes(capture, request, provenance, raw_meshes):
@@ -107,8 +117,20 @@ def _distance_sample_handoff(snapshot, native_request):
     request = saved["request"]
     if request["geometry_query"]["kind"] not in {"whole_height_projection", "finite_height_band"}:
         raise ValueError("group distance requires a planar mass-projection result")
-    plane = AnalysisPlane.from_dict(wire.plain(request["plane"]))
     meshes = _domain_meshes(capture, request, saved["provenance"], native_request["domain_geometries"])
+    source_identity = {**wire.plain(source), "capture_digest": binding["capture_digest"],
+        "canonical_full_fingerprint": document["identity"]["canonical_full_fingerprint"],
+        "canonical_structural_fingerprint": document["identity"]["canonical_structural_fingerprint"]}
+    return _exact_distance_samples(snapshot, meshes=meshes, confirmation=binding["confirmation_binding"],
+                                   source_identity=source_identity)
+
+
+def _exact_distance_samples(snapshot, *, meshes, confirmation, source_identity):
+    """Decode one authenticated wire result after its adapter verifies source and domain."""
+    document = snapshot.payload
+    saved = document["tables"]["snapshot"]
+    request = saved["request"]
+    plane = AnalysisPlane.from_dict(wire.plain(request["plane"]))
     # These exact confirmed support meshes define the domain. Display fragments,
     # board meshes and colors cannot supply or repair its geometry.
     components = tuple(component for mesh in meshes for component in plan_projection(
@@ -118,13 +140,10 @@ def _distance_sample_handoff(snapshot, native_request):
     query = FieldQuery(**wire.plain(first["query"]))
     analysis_plane = wire.plain(first["query"]["plane"])
     domain = {**wire.plain(request["domain"]), "frame": query.frame, "components": components,
-              "confirmation_binding": wire.plain(binding["confirmation_binding"])}
+              "confirmation_binding": wire.plain(confirmation)}
     candidate = domain["provenance"].get("candidate_version_id", "").split(":")
     domain["selected_candidate_id"] = candidate[1] if len(candidate) > 1 else domain["id"]
     reference = asdict(snapshot.ref)
-    source_identity = {**wire.plain(source), "capture_digest": binding["capture_digest"],
-        "canonical_full_fingerprint": document["identity"]["canonical_full_fingerprint"],
-        "canonical_structural_fingerprint": document["identity"]["canonical_structural_fingerprint"]}
     lattice = wire.plain(document["tables"]["lattice"])
     cells, source_ids, source_indices = [], [], {}
     shared_support_keys = {"frame", "geometry_query", "height_band", "lattice", "plane"}

@@ -63,11 +63,13 @@ def _authenticate(grid_result, current_grid_sources, current_grid_contract, cont
     if any(source.target != {"kind": "furniture_group", "id": group.group_id, "identity": group.group_id}
            for (source, _), group in zip(inputs, groups)):
         raise ValueError("Grid group/target identity binding is invalid")
-    members = [member for group in groups for member in group.source_refs]
-    if (any(not group.source_refs for group in groups)
-            or any(not isinstance(member, str) or not member.strip() for member in members)
-            or len(set(members)) != len(members)):
-        raise ValueError("group member declarations must be unique nonempty identities")
+    # One occurrence may belong to several authored groups. Check uniqueness
+    # within each assignment, preserving each group's authenticated member list.
+    for group in groups:
+        members = group.source_refs
+        if (not members or any(not isinstance(member, str) or not member.strip() for member in members)
+                or len(set(members)) != len(members)):
+            raise ValueError("group member declarations must be unique nonempty identities")
     query = inputs[0][0].query
     if any(source.query != query for source, _ in inputs):
         raise ValueError("Grid groups must share the current query")

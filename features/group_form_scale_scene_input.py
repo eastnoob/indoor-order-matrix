@@ -1,19 +1,85 @@
-"""Qualify existing Analysis/MassPatch substitutes while retaining original members."""
+"""Qualify original members, including explicit preflight surface selections."""
 
 from collections.abc import Mapping
 
-from .field_core import _json_value
+from .field_core import _json_value, fingerprint_evidence_dependency
 from .group_form_scale import MemberGeometry, OVERLAP_POLICY
-from .scene_contract import NeutralSceneV2
+from .scene_contract import MeshGeometry3D, NeutralSceneV2
 
 
 GEOMETRY_FAILURE = "form_scale_geometry_failure"
+FORM_SELECTION = "complete-member-source-surfaces/v1"
+
+
+def _selected_reason(fact, meshes, *, frame, member_id):
+    """Bind an opted-in selection to its actual owner, world geometry and semantics."""
+    name = fact.get("representation_identifier")
+    if (name not in ("Analysis", "Body") or fact.get("original_member_id") != member_id
+            or fact.get("consumer") != "group_form_scale" or fact.get("complete") is not True
+            or fact.get("overlap_policy") != OVERLAP_POLICY or not fact.get("geometry_error")
+            or not fact.get("source_sha256") or not fact.get("selection_policy")):
+        return "incomplete Form selection or wrong original member"
+    if (fact.get("coordinate_space") != "world" or fact.get("transform_applied") is not True
+            or fact.get("frame") != "world" or (frame is not None and frame != fact["frame"])):
+        return "Form selection does not bind the query world frame"
+    # Body belongs to the original. No substitute object, role or repurposed
+    # Analysis identifier is admissible on a fallback.
+    if name == "Body":
+        if (not fact.get("rejected_analysis") or fact.get("substitute_object_id") is not None
+                or fact.get("substitute_kind") is not None or fact.get("analysis_role") is not None):
+            return "Body selection requires original ownership and the rejected Analysis reason"
+    elif (fact.get("substitute_object_id") != member_id + ":analysis"
+          or fact.get("substitute_kind") != "MassPatch" or fact.get("rejected_analysis") is not None
+          or fact.get("analysis_role") != "analysis_geometry_substitute"):
+        return "Analysis selection requires the bound MassPatch owner"
+    for key in ("form_scale_family", "form_scale_category"):
+        semantic = fact.get(key)
+        if (not isinstance(semantic, Mapping) or semantic.get("member_id") != member_id
+                or semantic.get("source_namespace") != fact["source_sha256"]):
+            return "Form semantic evidence does not bind this original and revision"
+    refs = tuple(fact.get("representation_refs", ()))
+    if (len(refs) != 1 or not meshes or any(not isinstance(mesh, MeshGeometry3D) for mesh in meshes)
+            or tuple(fact.get("geometry_refs", ())) != tuple(mesh.id for mesh in meshes)
+            or len(set(mesh.id for mesh in meshes)) != len(meshes)
+            or not {member_id, refs[0], *(mesh.id for mesh in meshes)} <= set(fact.get("source_refs", ()))
+            or any(mesh.source_representation_id != refs[0] or mesh.units != "m" or not mesh.triangle_indices
+                   or mesh.tessellation_settings.get("representation_identifier") != name for mesh in meshes)
+            or fact.get("mesh_fingerprint") != fingerprint_evidence_dependency(meshes)):
+        return "Form selection differs from its qualified surface geometry"
+    return None
+
+
+def selected_form_member(source, qualification):
+    """Use the same detached source surfaces during preflight and numeric dispatch."""
+    if source is None or source.source_role != "furniture":
+        raise ValueError("missing original furniture occurrence")
+    fact = dict(qualification)
+    meshes = tuple(fact.pop("selected_meshes", ()))
+    reason = _qualification_reason(fact, meshes, frame="world", member_id=source.id)
+    if reason:
+        raise ValueError(reason)
+    if (source.source_id != fact["original_source_id"] or source.type_ref != fact["form_scale_family"]["type_ref"]
+            or source.world_transform != fact["world_transform"]
+            or source.provenance.get("source_step_id") != fact["original_step_id"]):
+        raise ValueError("Form selection differs from the current original occurrence")
+    # Direct source extraction keeps referenced vertices that may have been
+    # dropped by generic display tessellation. Never replay a placement here.
+    provenance = {
+        "geometry_qualification": fact, "qualification_reason": None,
+        "source_object": source.to_dict(), "source_identity_refs": (source.id, source.source_id),
+        "source_measure": {key: fact.get(key) for key in ("representation_identifier", "substitute_kind", "overlap_policy")},
+        "form_scale_family": fact["form_scale_family"], "form_scale_category": fact["form_scale_category"],
+        "transform_policy": "selected world-metre meshes, source placement already applied",
+    }
+    return MemberGeometry(source.id, meshes, source.type_ref, None, tuple(fact["source_refs"]), True, provenance)
 
 
 def _qualification_reason(qualification, meshes, *, frame=None, member_id=None):
     """Explain a failed substitute handoff without borrowing another consumer's role."""
     if not isinstance(qualification, Mapping):
         return "explicit Analysis substitute qualification is missing"
+    if qualification.get("version") == FORM_SELECTION:
+        return _selected_reason(qualification, meshes, frame=frame, member_id=member_id)
     for name in ("method", "version", "frame", "original_member_id", "substitute_object_id"):
         if not isinstance(qualification.get(name), str) or not qualification[name].strip():
             return f"Analysis substitute qualification requires {name}"
@@ -54,7 +120,7 @@ def _qualification_reason(qualification, meshes, *, frame=None, member_id=None):
 
 
 def _form_scale_scene_inputs_intrinsic(scene, *, geometry_qualification):
-    """Select only a separately owned Analysis/MassPatch for each original member.
+    """Accept explicit preflight inputs or the historical separate substitute.
 
     Source IFC units and object transforms remain audit facts. Neutral substitute
     vertices already carry applied placement and analysis units. Overlap/internal
@@ -76,6 +142,9 @@ def _form_scale_scene_inputs_intrinsic(scene, *, geometry_qualification):
     for member_id in sorted({ref for group in groups for ref in group.member_refs}):
         source = objects.get(member_id)
         qualification = geometry_qualification.get(member_id)
+        if isinstance(qualification, Mapping) and qualification.get("version") == FORM_SELECTION:
+            members[member_id] = selected_form_member(source, qualification)
+            continue
         substitute_id = qualification.get("substitute_object_id") if isinstance(qualification, Mapping) else None
         substitute = objects.get(substitute_id) if isinstance(substitute_id, str) else None
         requested = qualification.get("geometry_refs", ()) if isinstance(qualification, Mapping) else ()

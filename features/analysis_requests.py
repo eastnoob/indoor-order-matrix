@@ -305,6 +305,14 @@ def _run_identity(scene: NeutralSceneV2, request: AnalysisRequest) -> tuple[str,
                      "coverage": _semantic_json(source.factual_properties.get("OM_PhysicalOccupancy"))}
                     for source in scene.source_objects],
     }
+    if context.capability_flags.get("evidence_geometry_selection"):
+        # Bind the actual occupancy selection and its version independently
+        # from Trend choices or the human-facing checklist.
+        facts["occupancy_choices"] = {
+            source.id: _semantic_json({key: value for key, value in
+                                      source.provenance.get("evidence_geometry", {}).items()
+                                      if key.startswith("physical_occupancy")})
+            for source in scene.source_objects}
     fingerprint = _digest(facts)
     versions = _backend_versions()
     return fingerprint, _request_key(fingerprint, request, versions), versions
@@ -487,17 +495,21 @@ def _occupancy(scene: NeutralSceneV2, request: AnalysisRequest, excluded: set[st
         marker = source.factual_properties.get("analysis_scope_exclusion")
         if isinstance(marker, Mapping) and isinstance(marker.get("reason"), str):
             scoped_out_reasons[source.id] = marker["reason"]
+        if (scene.context.capability_flags.get("evidence_geometry_selection")
+                and source.source_role in ("spatial_container", "spatial_zone", "grid")):
+            scoped_out_reasons[source.id] = "non_physical_reference"
     query_sources = {}
     for source in scene.source_objects if descriptor_usable and isinstance(effective_consumer, str) else ():
-        if source.id in excluded or not _is_original_physical_source(source):
+        if source.id in excluded or source.id in scoped_out_reasons or not _is_original_physical_source(source):
             continue
         bindings = source.factual_properties.get("OM_FunctionSubstitutes")
         required = (any(isinstance(item, Mapping) and item.get("consumer") == effective_consumer
                         for item in bindings) if isinstance(bindings, (list, tuple)) else bindings is not None)
         if required:
-            # Required bindings select geometry before construction; refusals never revive raw owners.
+            # Only an explicitly qualified preflight fallback may revive an
+            # original after a required binding has failed.
             resolution = resolve_source_representation(scene, source.id, operation, query=query)
-            if resolution["status"] != "accepted" or set(resolution["coverage"]) & excluded:
+            if resolution["status"] not in ("accepted", "original") or set(resolution["coverage"]) & excluded:
                 continue
             source = sources[resolution["selected_source"]]
         query_sources[source.id] = source

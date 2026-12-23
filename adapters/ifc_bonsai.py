@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 import importlib
 import math
 from pathlib import Path
@@ -396,6 +397,50 @@ def _is_authored_affordance_zone(entity: object) -> bool:
         getattr(entity, "PredefinedType", None) == "USERDEFINED"
         and getattr(entity, "ObjectType", None) == "OM_AFFORDANCE_ZONE"
     )
+
+
+def _is_scene_product(product):
+    """Recognize the IFC elements and proxies considered for physical geometry."""
+    return product.is_a("IfcElement") or product.is_a("IfcProxy")
+
+
+def _is_mass_candidate(product):
+    """Keep virtual boundaries and subtractive features out of the solid inventory."""
+    return (_is_scene_product(product) and not product.is_a("IfcVirtualElement")
+            and not product.is_a("IfcFeatureElementSubtraction"))
+
+
+def _has_physical_part(entity):
+    """Require a physical descendant before treating an aggregate as a container."""
+    # Empty or cyclic relationships alone cannot establish that a part exists.
+    pending, visited = [entity], set()
+    while pending:
+        parent = pending.pop()
+        if parent.id() in visited:
+            continue
+        visited.add(parent.id())
+        for relation in parent.IsDecomposedBy:
+            for child in relation.RelatedObjects or ():
+                if child is None or not _is_mass_candidate(child):
+                    continue
+                if _native_source_role(child) in ("analysis_substitute", "surface"):
+                    continue
+                # Each child is checked independently, including missing leaf Bodies.
+                if child.Representation is not None or not child.IsDecomposedBy:
+                    return True
+                pending.append(child)
+    return False
+
+
+def _strict_object_role(entity):
+    """Classify otherwise generic IFC products from native type and decomposition facts."""
+    if not _is_mass_candidate(entity):
+        return "non_physical_reference"
+    if entity.is_a("IfcWindow"):
+        return "window"
+    if entity.Representation is None and entity.IsDecomposedBy and _has_physical_part(entity):
+        return "non_physical_reference"
+    return "object"
 
 
 def _native_source_role(entity: object) -> str:
@@ -1379,10 +1424,25 @@ def _native_analysis_domain(
     )
 
 
+def _explicit_mesh(entity, source_id, units, module, representations, identifier):
+    """Keep an explicit representation only when the tessellator read that very record."""
+    candidates = tuple(rep for rep in representations if rep.RepresentationIdentifier == identifier)
+    if len(candidates) == 1 and candidates[0].Items:
+        mesh, failure = _native_mesh_record(entity, source_id, units, module, candidates[0])
+        if mesh is None or mesh.source_representation_id == f"ifc-step:{candidates[0].id()}":
+            return mesh, failure
+    # A backend default can select Analysis when Body is missing. Such a mesh
+    # cannot establish either the original footprint or a qualified fallback.
+    return None, _missing_geometry_uncertainty(
+        source_id, f"Missing, ambiguous or mismatched {identifier} geometry.",
+        details={"representation_identifier": identifier, "candidate_count": len(candidates)})
+
+
 def _scene_from_native_ifc(
     source: object,
     ifc_module: Any,
     analysis_domain_source_id: str | None,
+    *, strict_representations=False,
 ) -> NeutralSceneV2:
     """Build a Neutral Scene from native IFC4 product facts without mutation."""
     units, length_scale, has_explicit_length_unit, unit_metadata = (
@@ -1401,7 +1461,12 @@ def _scene_from_native_ifc(
     extracted_products: list[
         tuple[object, str, tuple[str, ...], tuple[UncertaintyRecord, ...]]
     ] = []
-    for entity in source.by_type("IfcProduct"):
+    products = source.by_type("IfcProduct")
+    if strict_representations:
+        from .ifc_analysis_geometry import analysis_owner_counts, check_analysis_owner
+
+        owner_counts = analysis_owner_counts(products)
+    for entity in products:
         source_id = _native_source_id(entity)
         product_representation = getattr(entity, "Representation", None)
         representations = tuple(
@@ -1423,7 +1488,9 @@ def _scene_from_native_ifc(
             ),
             None,
         )
-        mesh, geometry_uncertainty = _native_mesh_record(
+        mesh, geometry_uncertainty = _explicit_mesh(
+            entity, source_id, units, ifc_module, representations, "Body",
+        ) if strict_representations else _native_mesh_record(
             entity,
             source_id,
             units,
@@ -1443,7 +1510,9 @@ def _scene_from_native_ifc(
         extracted_products.append((entity, source_id, geometry_refs, uncertainties))
         if analysis_representation is not None:
             analysis_source_id = f"{source_id}:analysis"
-            analysis_mesh, analysis_uncertainty = _native_mesh_record(
+            analysis_mesh, analysis_uncertainty = _explicit_mesh(
+                entity, analysis_source_id, units, ifc_module, representations, "Analysis",
+            ) if strict_representations else _native_mesh_record(
                 entity,
                 analysis_source_id,
                 units,
@@ -1491,6 +1560,7 @@ def _scene_from_native_ifc(
         for host_ref in opening.host_refs:
             object_opening_refs.setdefault(host_ref, []).append(opening.id)
     source_objects: list[SourceObject] = []
+    representation_refs = {mesh.id: mesh.source_representation_id for mesh in geometries}
     for entity, source_id, geometry_refs, uncertainties in extracted_products:
         source_class = entity.is_a()
         container_refs, level_ref, type_ref = _native_container_type_facts(entity)
@@ -1513,7 +1583,18 @@ def _scene_from_native_ifc(
             else _native_source_role(entity)
         )
         source_properties = dict(om_properties)
-        if source_role == "analysis_substitute":
+        selection_evidence = {}
+        if strict_representations and source_id.endswith(":analysis"):
+            # The flattened OM map retains the last value only. Preserve any
+            # conflicting native declarations for the actual Trend selector.
+            try:
+                check_analysis_owner(entity, owner_counts)
+            except ValueError as error:
+                selection_evidence["analysis_binding_rejection"] = str(error)
+        if strict_representations and source_role == "object":
+            source_role = _strict_object_role(entity)
+        if source_role == "analysis_substitute" and (
+                not strict_representations or source_id.endswith(":analysis")):
             source_provenance_representation = "Analysis"
             source_properties.setdefault(
                 "OM_AnalysisRepresentation",
@@ -1573,6 +1654,11 @@ def _scene_from_native_ifc(
                     "mesh_coordinate_space": "world" if geometry_refs else None,
                     "mesh_transform_applied": bool(geometry_refs),
                     "world_transform_semantics": "source_factual_placement",
+                    **selection_evidence,
+                    **({"tag": getattr(entity, "Tag", None),
+                        "exact_selected_representation_refs": tuple(
+                            representation_refs[ref] for ref in geometry_refs)}
+                       if strict_representations else {}),
                     **({"representation_identifier": source_provenance_representation} if source_provenance_representation else {}),
                 },
                 uncertainties=object_uncertainties,
@@ -1985,9 +2071,21 @@ def load_ifc_neutral_scene(
     *,
     ifc_module: Any | None = None,
     analysis_domain_source_id: str | None = None,
+    strict_representations: bool = False,
 ) -> NeutralSceneV2:
     """Read IFC4 facts into Neutral Scene v2 without source mutation or analysis."""
     opened = _open_source(source, ifc_module)
+    if strict_representations:
+        if _schema(opened) != "IFC4" or not _is_native_ifc_file(opened):
+            raise ValueError("Explicit representations require a native IFC4 model")
+        module = ifc_module if ifc_module is not None else _load_ifcopenshell()
+        scene = _scene_from_native_ifc(opened, module, analysis_domain_source_id,
+                                       strict_representations=True)
+        projects = opened.by_type("IfcProject")
+        world = dict(scene.context.world_coordinate_system)
+        if len(projects) == 1:
+            world["project_global_id"] = projects[0].GlobalId
+        return replace(scene, context=replace(scene.context, world_coordinate_system=world))
     return _scene_from_source(opened, ifc_module, analysis_domain_source_id)
 
 

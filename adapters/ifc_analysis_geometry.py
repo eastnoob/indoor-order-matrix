@@ -1,6 +1,8 @@
-"""Exact transport of selected IFC Analysis source triangles and provenance."""
+"""Exact transport of selected IFC source triangles and provenance."""
 
 from __future__ import annotations
+
+from collections import Counter
 
 import numpy as np
 
@@ -11,6 +13,38 @@ except ImportError:
 
 EXTRACTION_VERSION = "exact-analysis-source-triangles-world/v3"
 SOURCE_SURFACE_POLICY = "source-surfaces-retain-overlap/v1"
+MEMBER_SELECTION = "ifc-member-analysis-then-body/v1"
+
+
+def analysis_owner_counts(products):
+    """Count possible original owners across both exported Tags and native GlobalIds."""
+    # A Tag shared with another product's GlobalId is ambiguous even if no
+    # other Tag repeats it. An occurrence with both values equal counts once.
+    return Counter(key for product in products
+                   for key in {product.GlobalId, getattr(product, "Tag", None)} if key)
+
+
+def check_analysis_owner(product, owner_counts):
+    """Check declarations at their winning scope before accepting an in-product Analysis."""
+    from .ifc_bonsai import _native_property_definition_sources, _native_property_value
+
+    # The normal OM projection collapses duplicate properties. Here contradictory
+    # declarations must invalidate this substitute even when the last one looks valid.
+    facts = {}
+    for definition, scope, _ in _native_property_definition_sources(product, "OM_AnalysisRepresentation"):
+        for prop in definition.HasProperties:
+            facts.setdefault((scope, prop.Name), []).append(_native_property_value(prop))
+    for key, expected in (("OM_SourceGlobalId", product.GlobalId), ("OM_SubstituteKind", "MassPatch"),
+                          ("OM_AnalysisRole", "analysis_geometry_substitute")):
+        values = facts.get(("occurrence", key), facts.get(("type", key), ()))
+        for value in values:
+            if value == expected:
+                continue
+            # Some exporters identify the original occurrence by a unique Tag.
+            if (key == "OM_SourceGlobalId" and isinstance(value, str) and value.strip()
+                    and value == product.Tag and owner_counts[value] == 1):
+                continue
+            raise ValueError(f"conflicting_analysis_binding:{key}={value!r}")
 
 
 def _entity_ref(entity):
@@ -41,15 +75,18 @@ def _identity_context(rep):
 
 
 def read_exact_analysis_part(part, *, source_id, representation_ref, length_scale, world_transform,
-                             retain_local_witness=False):
-    """Read existing Analysis source triangles without welding or retessellation.
+                             retain_local_witness=False, representation_identifier="Analysis"):
+    """Read existing source triangles without welding or retessellation.
 
     Degeneracy is tested in the exact binary-float source coordinates, before
     units or placement. Every face-referenced coordinate survives for dimensions;
     only exact-zero and exact physical duplicate triangles leave the surface list.
     Other overlapping and internal source surfaces remain; no solid union is made.
     """
-    if part.is_a() != "IfcPolygonalFaceSet":
+    if representation_identifier not in {"Analysis", "Body"}:
+        raise ValueError("invalid IFC surface identifier")
+    body_triangles = representation_identifier == "Body" and part.is_a() == "IfcTriangulatedFaceSet"
+    if not body_triangles and part.is_a() != "IfcPolygonalFaceSet":
         raise ValueError("only direct IfcPolygonalFaceSet source parts are supported")
     if getattr(part, "PnIndex", None) is not None:
         raise ValueError("PnIndex indirection is outside the exact reader")
@@ -62,9 +99,9 @@ def read_exact_analysis_part(part, *, source_id, representation_ref, length_scal
         raise ValueError("source scale and complete placement must be finite and valid")
     if not np.array_equal(matrix[3], (0., 0., 0., 1.)):
         raise ValueError("source placement must be an affine 4x4 matrix")
-    faces = tuple(getattr(part, "Faces", ()) or ())
+    faces = tuple(part.CoordIndex if body_triangles else getattr(part, "Faces", ()) or ())
     if not faces:
-        raise ValueError("source Analysis part has no faces")
+        raise ValueError(f"source {representation_identifier} part has no faces")
 
     # Binary-float denominators are powers of two: a common integer lattice
     # permits exact zero-area tests without epsilon, scaling or float cross loss.
@@ -75,7 +112,7 @@ def read_exact_analysis_part(part, *, source_id, representation_ref, length_scal
     for face_number, face in enumerate(faces, 1):
         if getattr(face, "InnerCoordIndices", None):
             raise ValueError("source face holes are outside the exact reader")
-        indices = tuple(getattr(face, "CoordIndex", ()) or ())
+        indices = tuple(face if body_triangles else getattr(face, "CoordIndex", ()) or ())
         if len(indices) != 3:
             raise ValueError("nontriangular source faces are outside the exact reader")
         if any(isinstance(index, bool) or not isinstance(index, int) or index < 1 or index > len(coordinates) for index in indices):
@@ -95,7 +132,7 @@ def read_exact_analysis_part(part, *, source_id, representation_ref, length_scal
         unique[key] = face_number
         retained.append(triangle)
     if not retained:
-        raise ValueError("source Analysis part has no distinct positive-area triangles")
+        raise ValueError(f"source {representation_identifier} part has no distinct positive-area triangles")
 
     # Preserve source coordinate order, including coordinates referenced only by
     # zero/duplicate faces. Unused pool entries must not enlarge Analysis dimensions.
@@ -126,19 +163,20 @@ def read_exact_analysis_part(part, *, source_id, representation_ref, length_scal
         "overlap_policy": SOURCE_SURFACE_POLICY,
         "overlap_scope": "positive overlapping and internal source faces retained; exact duplicate accounting is per source part; no Boolean union",
     }
+    version = EXTRACTION_VERSION if representation_identifier == "Analysis" else "exact-body-source-triangles-world/v1"
     mesh = MeshGeometry3D(
-        id=f"mesh:ifc-analysis:{source_id}:{representation_ref}:{part.id()}",
+        id=f"mesh:ifc-{representation_identifier.lower()}:{source_id}:{representation_ref}:{part.id()}",
         vertices=tuple(tuple(float(value) for value in point) for point in world),
         triangle_indices=triangles, normals=(), is_manifold=None,
         is_closed=getattr(part, "Closed", None),
-        local_to_world_provenance={"method": EXTRACTION_VERSION, "source_scale_to_metres": scale,
+        local_to_world_provenance={"method": version, "source_scale_to_metres": scale,
                                    "world_transform_applied": True,
                                    "world_transform_with_metre_translation": matrix.tolist(),
                                    "operation": "source coordinates times scale, then placement basis and metre translation exactly once",
                                    **({"form_scale_local_vertices_m": local_m.tolist()} if retain_local_witness else {})},
         source_representation_id=representation_ref,
-        tessellation_settings={"method": "existing Analysis direct source triangles", "version": EXTRACTION_VERSION,
-                               "representation_identifier": "Analysis", "overlap_policy": SOURCE_SURFACE_POLICY,
+        tessellation_settings={"method": f"existing {representation_identifier} direct source triangles", "version": version,
+                               "representation_identifier": representation_identifier, "overlap_policy": SOURCE_SURFACE_POLICY,
                                "surface_accounting": audit}, units="m")
     return mesh, audit
 

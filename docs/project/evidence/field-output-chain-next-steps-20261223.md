@@ -2,9 +2,34 @@
 
 **先把每个包测到的事实读完整。** 固定场景、分析范围、目标类型和通道后，按目标身份取到数值、方向、区间或缺值原因。一个量一张场；两个有独立含义的量可以并排显示。改变选中对象只查记录。这里没有把各包合成布局分数。
 
-## 先查全包输入，再接通 Grid → Scene Grid
+## 全包检查与运行
 
-[全包运行前检查设计](../../superpowers/specs/2026-12-23-ifc-evidence-preflight-design.md)记录了新的运行约定。全部证据包共用一份红黄绿清单。任一红灯禁止整批启动，黄灯附修复建议，替身不合格而原件合格时使用原件并标黄。首版只做检查和运行判断，保留将来接入 Blender 的接口。下文轴网缺失是用于区分 IFC 原始数据与采集交接问题的实际案例。
+[文件入口](../../../adapters/ifc_evidence_preflight.py)覆盖下表 11 类工作，距离拆为直线与路径，合计 12 项。任一红灯阻止**全部**计算和缓存读取。黄灯附建议，运行时保留实际使用的替代来源或未决原因。每项检查只对列出的对象和用途有效。灯色不参与场值。详见[设计](../../superpowers/specs/2026-12-23-ifc-evidence-preflight-design.md)和[实施记录](../../superpowers/plans/2026-12-23-ifc-evidence-preflight.md)。
+
+在项目根目录运行以下命令。`--intended-domain` 指向这份 IFC 的确认清单，旁边需有 `confirmed_domain_result.json`。缺少确认区域时仍可查看源文件问题。若有多套轴网或多块候选支撑楼板，用 `--grid-id` 或 `--support-id` 指定相应的 GlobalId。
+
+```powershell
+pixi run --as-is python -X utf8 -m scripts.design.group_level.check_ifc_evidence room.ifc --intended-domain confirmed_domain_manifest.json --spacing-m 0.5 --eye-height-m 1.5 --text checklist.txt --json checklist.json
+```
+
+退出码 `0` 表示允许整批运行，`1` 表示检查完成且有红灯，`2` 表示检查或命令未完成。文本合并同类行。JSON 的 `items` 是原始明细，`groups` 是合并展示，`counts` 按原始记录计数。界面可按 `packages` 和 `objects` 筛选，整体状态始终取全量 `can_run`。文件命令只检查。实际执行使用同一套输入选项，每次重新核验文件。
+
+```python
+from adapters.ifc_evidence_preflight import run_ifc_batch
+
+batch = run_ifc_batch("room.ifc", intended_domain="confirmed_domain_manifest.json",
+                      cache_directory="outputs/ifc-batch", spacing_m=0.5, eye_height_m=1.5)
+print(batch.report.to_text())
+if batch.status == "completed":
+    grid = batch.outputs["grid"]
+    direction = grid["processed_output"]
+elif batch.status == "failed":
+    print(batch.error)
+```
+
+`blocked` 表示预检拦截，`failed` 表示启动后出错，两者都不交付部分场。Axis、Hierarchy、Form、Grid 和两种距离分别核对加工结果。缺少有效方向、只有一个组、两组不可达等测量结果仍保留包内的缺值原因。
+
+[小型 IFC4](../../../test/test_ifc_evidence_jobs.py)实测经过两次完整调用，整高占用只计算一次，Isovist 和路径共用同一份 Free Space，49 个格心中 2 个占用，47 个站位。缺轴、弯折轴、缺 Scene Grid 执行函数或缺 Grid 方向加工函数时，所有包启动次数为零。成员同时属于两个组时，保留两份组关系，实体只计一次。独立占用替身与支撑板混合覆盖、几何误绑、原件回退和修复后恢复首选表示另有回归。
 
 本轮决定将“可见一致度”仅留作研究笔记，暂不实现。观察侧按站位读取现有视线关系的设想也留在下节，Isovist 仍发布现有覆盖率。
 
@@ -13,9 +38,7 @@
 - [文件直读](../../../adapters/ifc_bonsai.py)还原了 `#17` 的一套轴网，U 轴为 3、2、1，V 轴为 F、E、D、C、B、A。每根轴线有两个端点，放置可靠，原始长度按 0.001 换算为米，轴网读取未报告未决项。
 - Bonsai 的 `capture.json` 里有相同 GlobalId 的 `#17` 对象，状态为 `missing_geometry`。采集未保存 `authored_grids` 和 `authored_grid_axes`，[场景还原](../../../adapters/bonsai_live.py)也没有传入这两项。[当前 Grid 入口](../../../features/current_scope_entry.py)需要这些记录。此前 `group_ports/packages/cold` 下 Grid 未取得参照，Scene Grid 随之缺少上游结果。
 
-建议先让 Bonsai 采集和场景还原复用文件直读的轴网提取规则，逐根核对身份、分支、方向和世界坐标。用新采集在同一 B4 确认范围依次核验 Grid 的组方向偏差、Scene Grid 对上游的引用和组对结果。旧采集保留作对照。此处已核对输入，尚未完成接入或实模重跑。
-
-之后补齐 Form + Scale 所需的成员类型与替身依据，以及路径距离所需的同范围 Free Space 发布。最终按[实模验收计划 G5](../../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#confirmed-region-scope-gate-20261202)在同一底图上逐项展示各场，核对首次计算、重启读取、缺值原因与原始引用。
+当前文件入口已接通轴网、Form 类型与替身、同范围 Free Space 交接。未来接入 Blender 现场时要在现场采集及场景还原中逐项核验，避免磁盘版本覆盖未保存的修改。之后的[实模验收 G5](../../superpowers/plans/2026-10-26-group-attribution-evidence-field-implementation.md#confirmed-region-scope-gate-20261202)仍需在指定范围核对每个场的首次计算、重启读取、缺值原因与原始引用。
 
 ## 暂存的观察点问题
 

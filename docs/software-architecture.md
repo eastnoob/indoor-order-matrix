@@ -7,6 +7,16 @@
 - [欧氏接近度的共享来源](project/evidence/evidence-reuse-implementation.md#接近度加工的共享来源)只改变加工缓存的存法。中位数、线性、对称倒数三种接近度可各自共用一份全场组对引用和成员来源。读取任一组对仍能看到完整依据；逻辑指纹和 Axis 的依赖地址沿用原值。
 - `geometry_views.projected_triangle_components` 统一正式轮廓与 `ifc_local_trend_geometry` 独立验高的逐网格投影规则。轮廓须严格相等，局部高度取自完整三维面与支撑段的接触。墙高策略升至 `related_body_longitudinal_projection_surface_up/2`。
 
+## IFC 文件全包预检与运行
+
+[文件入口](../adapters/ifc_evidence_preflight.py)支持当前 IFC4 和已确认的墙围区域。[命令行](../scripts/design/group_level/check_ifc_evidence.py)只调用 `inspect_ifc`。`FileInspection.report` 可投影为文本和 JSON，保留问题、建议、原件、用途和实际选择。`run_ifc_batch` 每次从文件重新检查，使用同轮准备的输入。历史 JSON 无运行权限。文件入口与 Bonsai 现场采集各自绑定来源，现场采集和 Blender 面板仍按原有入口处理。
+
+1. `ifc_bonsai` 的 `strict_representations=True` 要求原件 `Body` 和内嵌 `Analysis` 分别匹配实际读取的 STEP 记录。[源事实](../adapters/ifc_preflight_facts.py)核对模型身份、单位、原组与成员、类型与类别、门窗、墙属性和轴线交接。轴线在当前平面重用 Grid 的直线资格规则。`ifc_form_facts` 只接受当前版本的类别映射。原件可以参加多个组，Scene Grid 按组核验成员的唯一性。
+2. [几何选择](../features/evidence_geometry_selection.py)按原件和用途核验归属、表示、世界坐标及投影。Trend 和 Local Trend 共用选择。独立 `OM_AnalysisProxy` 通过 [文件绑定](../adapters/ifc_preflight_proxies.py)限定为占用用途，保留其自己的 `Body` 与 `GeneratedProxy` 来源。标量指向一个原件，`IfcPropertyListValue` 给出同时覆盖的原件。普通建筑代理依旧按实体检查。混合覆盖了支撑楼板和室内物件的替身不能用于扣除楼板后的占用，须重新核验原件集合。每份实际选用的占用几何只进入一次。
+3. [范围复核](../adapters/ifc_preflight_scope.py)核对 IFC、确认清单和同目录 `confirmed_domain_result.json`，在当前结构上重放有效确认。只有原记录证明来自同项目、米制且仅平移的 Blender 场景时，才允许用局部坐标与平移分别按 binary32 相加来比对围合轮廓。仍要求轮廓、请求、候选和边界来源匹配。成员投影和墙高继续使用文件原件。已准入的原墙若有明确接触段而仅局部高度无法证明，按 Local Trend 原有规则保留高度未决。缺原墙或支撑依据阻断整批。
+4. [清单](../features/evidence_preflight.py)按规则和消费者检查覆盖。[整批入口](../features/evidence_batch.py)在首次缓存读取前检查全部执行入口、依赖关系、当前来源及红灯。任意一项红灯整批阻断。开始后再发现来源变化或执行失败时停止后续工作，`BatchResult` 不交出部分结果。测量本身的缺值或未决仍按各包定义处理。
+5. [十二项执行](../adapters/ifc_evidence_jobs.py)覆盖[十一类输出](project/evidence/field-output-chain-next-steps-20261223.md)，其中距离分直线和路径，各有均值与相对值。[Free Space](../adapters/ifc_preflight_route.py)核实一块支撑楼板的顶面，按整高投影及格心采样，交给 Isovist 和路径距离。Trend 供 Axis、Hierarchy、Local Trend 和 Grid 核验。Grid 生成方向偏差，Scene Grid 认证同批 Grid 原始发布。Form 使用现有 v7 研究配方。Geometry Relation 保留成员审计。灯色只用于检查，场的单位、权重及通道定义沿用原合同。
+
 **证据包复核补充。** [修复计划中的三项跟进](project/evidence-package-semantic-repair-plan-20261220.md#follow-up-implementation-three-residual-defects-2026-12-20)约定以下接口。
 
 - `BonsaiConfirmedScopeOwner.prepare_form_scale_namespace()` 在已确认的采集快照中读取 `identity.external_dependencies.linked_ifc`，同时核对已有顶层来源。冲突或无合格来源时，Form + Scale 保留类别证据缺失。
@@ -34,6 +44,12 @@ Local Trend 仅在配置 `output_processor` 时加工。`group_local_trend_evide
 证据输出本身按不可变对象缓存 output identity 与 `(target, channel)` 索引；序列化和 `dataclasses.replace` 不带入派生索引。Distance、Axis 端口将首次通过验证的缓存回执直接复用；Local Trend 命中时仅验证一次。Grid 对本次运行用到的有限轴线与角差做一次准备；Scene Grid 将质心端点的已有组并集传给配对距离核。
 
 **.6f 计算复用。** `run_isovist_package` 每次重验 owner、域、会话与原生 IFC。`adapters/isovist_owner.py` 经 `free_space_isovist.py` 将核实楼板后的同一子场景与请求交给 `run_free_space_package`。模型旁缓存从当前输入独立推导原场景与规范场景的身份，按已认证发布的项目来源选择匹配项。接收原场景的平铺条目时保留原来源和单元地址。数值键相同不足以证明来源一致；两种路径均须核对当前请求、完整布尔投影与逐格样本。视域按当前场景、上游证据和配方独立复用，命中可跳过三角面查询准备。
+
+**IFC 文件批次的视域交接。** `adapters/ifc_preflight_consumers.prepare_consumers` 预先核对 Form 和 Isovist 各自选用的 `Analysis` 或 `Body`。整批放行后，`prepare_checked_isovist` 按本次楼板、请求和已发布的 Free Space 逐格核验站位，复用原始发布及预检选中的三角面。只把已准入组交作目标，仍保留域外遮挡物。缺少场景覆盖证明时保留视线未决。
+
+严格文件读取为虚拟物件、普通注释及仅由实体子件表达的装配保留 `non_physical_reference` 角色，预检与实际占用均跳过这些引用，仍逐件检查实体子件。`prepare_checked_local_trend` 保留 Trend 选定的投影与几何引用。只有 Form 读到同版本、同原件和同一 STEP 表示的精确源面时，才复用各部件沿共同上向的坐标范围。源面引用的退化面顶点也计入外廓，未引用的点不计入。范围、版本及几何摘要随 `parts` 一起核验。
+
+**替身归属。** 严格读取 IFC 时，`ifc_analysis_geometry.check_analysis_owner` 保留同一优先级内有冲突的原件身份、替身类别及用途声明。导出 `Tag` 仅在没有其他原件用它作 `Tag` 或 `GlobalId` 时可用于核实归属。`evidence_geometry_selection` 在全场景记录冲突，后续限制组范围时仍沿用核验过的原件，避免域外同名对象消失后错误恢复替身。
 
 **缓存位置和计时。** `run_isovist_ifc.py` 跨输出目录和加密算例共享模型旁缓存，显式 `--cache-dir` 直接复用自由空间平铺目录。无定位参数的 API 不持久化，`use_cache=False` 或 `--no-cache` 关闭两层读写。缓存位置、两层命中与分段耗时不参与证据身份，CLI 的 `manifest.json` 只记一次原生 owner 准备时间。每个算例记录当前域复核、自由空间、模型复核与场景构建、视域计算或重建与证据发布（`visibility_seconds`），以及保存、回读和出图（`publication_seconds`）的耗时，并分别报告两层命中。
 

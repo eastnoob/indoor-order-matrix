@@ -174,9 +174,6 @@ def _neutral_inputs(scene: NeutralSceneV2):
     plane = scene.context.analysis_plane
     view = analysis_scene_view(scene)
     projected_geometry_components = view["_analysis_view"]["projected_geometry_components"]
-    sources_by_id = {}
-    for source in scene.source_objects:
-        sources_by_id.setdefault(source.id, []).append(source)
     objects = []
     for source in scene.source_objects:
         participation = furniture_analysis_participation(source)
@@ -188,16 +185,10 @@ def _neutral_inputs(scene: NeutralSceneV2):
             if participation in ("excluded", "unknown")
             else resolve_function_substitute(scene, source.id, "trend")
         )
-        trend_components = []
-        if trend_resolution["status"] == "accepted":
-            # Trend descriptors may consume only the independently typed
-            # Analysis substitute; the source object's Body projection stays
-            # available for compatibility evidence and audit.
-            substitute_id = trend_resolution["substitute_source_object_id"]
-            targets = sources_by_id.get(str(substitute_id), ())
-            if len(targets) == 1:
-                for geometry_ref in targets[0].geometry_refs:
-                    trend_components.extend(projected_geometry_components.get(geometry_ref, ()))
+        # The resolver keeps the original Body distinct from an independent
+        # Analysis target, even for a group mixing both selected representations.
+        trend_refs = trend_resolution["selected_geometry"] if trend_resolution["status"] == "accepted" else ()
+        trend_components = [part for ref in trend_refs for part in projected_geometry_components.get(ref, ())]
         objects.append(
             {
                 "id": source.id,
@@ -210,12 +201,7 @@ def _neutral_inputs(scene: NeutralSceneV2):
                 "_furniture_analysis_participation": participation,
                 "provenance": dict(source.provenance),
                 "_trend_geometry_components": trend_components,
-                "_trend_geometry_refs": (
-                    list(sources_by_id[str(trend_resolution["substitute_source_object_id"])][0].geometry_refs)
-                    if trend_resolution["status"] == "accepted"
-                    and len(sources_by_id.get(str(trend_resolution["substitute_source_object_id"]), ())) == 1
-                    else []
-                ),
+                "_trend_geometry_refs": list(trend_refs),
                 "_trend_resolution": trend_resolution,
             }
         )
@@ -313,7 +299,7 @@ def _group_geometry(group, object_by_id, tolerance):
         for resolution in resolutions
     )
     has_typed_trend_contract = bool(resolutions) and not legacy_compatibility_fallback
-    # Canonical A must use the same typed Analysis members as C and D. Legacy
+    # Canonical A must use the same selected Trend members as C and D. Legacy
     # dictionary inputs retain their existing A calculation for compatibility.
     direction = (
         _directions(trend_valid)
@@ -371,7 +357,7 @@ def _group_geometry(group, object_by_id, tolerance):
 
 
 def _trend_geometry(group, object_by_id, tolerance):
-    """Collect only typed Analysis geometry and propagate its contract state."""
+    """Collect only verified Trend geometry and propagate its contract state."""
     valid = []
     excluded = []
     statuses = []

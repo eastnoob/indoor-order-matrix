@@ -117,6 +117,10 @@ def resolve_function_substitute(
 ) -> dict[str, object]:
     """Keep the trend caller's result vocabulary over the shared resolver."""
     result = resolve_source_representation(scene, source_object_id, consumer)
+    if consumer == "trend" and result["status"] == "original" and "geometry_choice" in result:
+        # An accepted member binding can now explicitly describe its own Body.
+        # Axis and Grid consume this audit, including the original identity.
+        return {**result, "status": "accepted", "representation_status": "original"}
     if result["status"] == "unresolved":
         result = {**result, "status": result.get("resolver_status", "rejected")}
     return result
@@ -259,6 +263,19 @@ def resolve_source_representation(
     *,
     query: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
+    """Honor a prepared choice only while the source still qualifies for that use."""
+    effective = "physical_occupancy" if operation == "free_space" else operation
+    if scene.context.capability_flags.get("evidence_geometry_selection"):
+        from .evidence_geometry_selection import resolve_prepared_geometry
+
+        result = resolve_prepared_geometry(scene, source_object_id, effective, query)
+        if result is not None:
+            return ({**result, "operation": operation, "input": effective}
+                    if operation == "free_space" else result)
+    return _resolve_declared_representation(scene, source_object_id, operation, query=query)
+
+
+def _resolve_declared_representation(scene, source_object_id, operation, *, query=None):
     """Select a representative; exact-plane eligibility does not certify its section."""
     registry = load_substitute_registry()
     descriptor = registry.get("operations", {}).get(operation)
@@ -287,7 +304,7 @@ def resolve_source_representation(
         upstream = registry.get("operations", {}).get("physical_occupancy")
         if operation == "physical_occupancy" or not isinstance(upstream, Mapping):
             return _unresolved(base, "invalid_operation_input", source_object_id=source_object_id)
-        result = resolve_source_representation(scene, source_object_id, "physical_occupancy", query=query)
+        result = _resolve_declared_representation(scene, source_object_id, "physical_occupancy", query=query)
         return {**result, "operation": operation, "input": "physical_occupancy"}
     base["geometry_query"] = descriptor["geometry_query"]
     if descriptor["geometry_query"] == "exact_world_plane_section":

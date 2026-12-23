@@ -30,7 +30,7 @@ from .field_core import (
     evaluate_evidence_package_freshness, fingerprint_evidence_dependency,
     serialize_evidence_package_output,
 )
-from .group_form_scale_scene_input import GEOMETRY_FAILURE, _qualification_reason
+from .group_form_scale_scene_input import FORM_SELECTION, GEOMETRY_FAILURE, _qualification_reason
 from .package_analysis_context import resolve_package_analysis_context
 from .scene_contract import AuthoredGroup, MeshGeometry3D
 
@@ -138,6 +138,21 @@ def _trial(version):
             V5_OUTPUT_FUNCTION_VERSION: (v5, V5_OBSERVATION_SCHEMA),
             V6_OUTPUT_FUNCTION_VERSION: (v5, V6_OBSERVATION_SCHEMA),
             V7_OUTPUT_FUNCTION_VERSION: (v7, V7_OBSERVATION_SCHEMA)}.get(version, (None, OBSERVATION_SCHEMA))
+
+
+def _representation_source(members):
+    """Describe the selected inventory while leaving historical Analysis receipts intact."""
+    selections = [member.provenance.get("geometry_qualification") for member in members.values()]
+    selected = [fact for fact in selections if isinstance(fact, Mapping) and fact.get("version") == FORM_SELECTION]
+    if not selected:
+        return {}
+    if len(selected) != len(selections):
+        raise ValueError("preflight must qualify every original Form member")
+    names = {fact["representation_identifier"] for fact in selected}
+    return {"representation_identifier": next(iter(names)) if len(names) == 1 else "mixed",
+            "substitute_kind": "MassPatch" if names == {"Analysis"} else None,
+            "selection_version": FORM_SELECTION,
+            "extent_measure": "complete selected source ranges, representation recorded on each member"}
 
 
 def _geometry_payload(geometry):
@@ -344,6 +359,14 @@ def _output_records(context, *, pairs=None, bindings=None, version=OUTPUT_FUNCTI
     recipe = kernel.FormScaleRecipe(**common["recipe"])
     implementation, schema = _trial(version)
     quantity_scales = _quantity_scales()
+    selection = _representation_source(members)
+    if selection:
+        quantity_scales.pop(kernel.HEIGHT_SCALE)
+        quantity_scales.pop(kernel.EXTENT_SCALE)
+        quantity_scales[v7.MEMBER_HEIGHT] = {"units": "m", "value_range": None,
+                                             "meaning": "selected surface range along explicit up"}
+        quantity_scales[v7.MEMBER_EXTENT] = {"units": "m", "value_range": None,
+                                             "meaning": "selected surface horizontal long/short ranges"}
     if implementation:
         source = common["source_identity"]
         # Family namespaces can span revisions. The metric memo binds the entire versioned source.
@@ -373,7 +396,8 @@ def _output_records(context, *, pairs=None, bindings=None, version=OUTPUT_FUNCTI
                   "representation_source": {"representation_identifier": "Analysis", "substitute_kind": "MassPatch",
                                             "overlap_policy": kernel.OVERLAP_POLICY,
                                             "surface_measure": "overlapping/internal source faces retained; not a union exterior",
-                                            "extent_measure": "complete selected Analysis referenced-vertex substitute ranges"}}
+                                            "extent_measure": "complete selected Analysis referenced-vertex substitute ranges",
+                                            **selection}}
     if implementation:
         provenance["calibration"] = implementation.CALIBRATION
     outputs = []
@@ -698,6 +722,11 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity, numer
         if not isinstance(geometry, kernel.MemberGeometry) or member_id != geometry.member_id:
             raise ValueError("member mapping keys must match original MemberGeometry identities")
         qualification = geometry.provenance.get("geometry_qualification")
+        preflight = isinstance(qualification, Mapping) and qualification.get("version") == FORM_SELECTION
+        if preflight and (version != V7_OUTPUT_FUNCTION_VERSION or not numeric_request
+                          or qualification["source_sha256"] != numeric_request["source_namespace"]
+                          or qualification["frame"] != query.frame):
+            raise ValueError("preflight Form selection requires v7 on the qualified revision and frame")
         # Nominal identity needs its own evidence even when no Analysis substitute geometry exists.
         if geometry.variant_ref is not None and (not isinstance(qualification, Mapping)
                                             or qualification.get("variant_qualified") is not True
@@ -710,7 +739,7 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity, numer
                                or set(qualification["source_refs"]) != set(geometry.source_refs)):
                 reason = "Analysis substitute qualification conflicts with completeness or source references"
             if reason:
-                if numeric_request is None:
+                if numeric_request is None or preflight:
                     raise ValueError(reason)
                 geometry = replace(geometry, meshes=(), complete=False,
                                    provenance={**geometry.provenance, GEOMETRY_FAILURE: reason})
@@ -724,6 +753,10 @@ def _inputs(groups, members, *, up, recipe, query, plane, source_identity, numer
         implementation, schema = _trial(version)
         algorithm = implementation.ALGORITHM
         common.update(_trial_methods(recipe, implementation), numeric_request=numeric_request)
+        selection = _representation_source(retained)
+        if selection:
+            common["sampling_method"].update(selection)
+            common["solver_methods"]["dimension_method"] = v7.MEMBER_DIMENSIONS
     sources = []
     for group in sorted(groups, key=lambda item: item.id):
         target = _target(group.id)
@@ -814,7 +847,7 @@ def _run_group_form_scale_intrinsic(groups, members, *, up, recipe, parameter_so
     if any(not isinstance(item, EvidencePackageDependency) for item in dependencies):
         raise TypeError("spatial_context must contain typed EvidencePackageDependency records")
     bindings = _distance_bindings(dependencies, groups, retained, query, source_identity)
-    methods = _trial_methods(recipe, implementation) if implementation else _methods(recipe)
+    methods = {key: common[key] for key in ("sampling_method", "solver_methods")}
     channels = {V6_OUTPUT_FUNCTION_VERSION: V6_CHANNELS, V7_OUTPUT_FUNCTION_VERSION: V7_CHANNELS}.get(
         version, V4_CHANNELS if implementation else CHANNELS)
     algorithm = (implementation or kernel).ALGORITHM

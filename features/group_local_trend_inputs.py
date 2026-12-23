@@ -104,16 +104,17 @@ def _components(scene: Any) -> Mapping[str, tuple[Mapping[str, Any], ...]]:
 
 @dataclass(frozen=True)
 class SelectedMemberAnalysis:
-    """Metric Analysis parts and complete source selection for one original member."""
+    """Metric parts and complete source selection for one original member."""
 
     member_id: str
-    substitute_id: str
+    substitute_id: str | None
     meshes: tuple
     parts: tuple
     failures: tuple
     selected_refs: tuple[str, ...]
     complete: bool
     source_id: str
+    representation: str = "Analysis"
 
     def __post_init__(self):
         """Freeze all analytical selection evidence at the adapter handoff."""
@@ -121,8 +122,39 @@ class SelectedMemberAnalysis:
             raise ValueError("selected Analysis requires an original source product identity")
         if type(self.complete) is not bool:
             raise TypeError("selected Analysis complete must be a boolean")
+        if self.representation not in ("Analysis", "Body") or (
+                self.representation == "Body") != (self.substitute_id is None):
+            raise ValueError("Body and independent Analysis selections require distinct identities")
         for name in ("meshes", "selected_refs", "parts", "failures"):
             object.__setattr__(self, name, _freeze(tuple(getattr(self, name))))
+
+
+def prepared_member_selections(scope):
+    """Use each admitted member's exact prepared representation for Local Trend."""
+    if not isinstance(scope, ConfirmedAnalysisScope):
+        raise TypeError("prepared geometry requires a ConfirmedAnalysisScope")
+    scene = scope.metric_scene
+    members = {member for group in scene.authored_groups if group.id in scope.admitted_group_ids
+               and group.group_role == "furniture_group" for member in group.member_refs}
+    originals = {item.id: item for item in scope.original_scene.source_objects}
+    sources = {item.id: item for item in scene.source_objects}
+    geometries = {item.id: item for item in scene.geometries}
+    selections = []
+    for member in sorted(members):
+        binding = resolve_function_substitute(scene, member, "trend")
+        if binding["status"] != "accepted" or not binding.get("geometry_choice"):
+            raise ValueError(f"missing or stale prepared trend selection for {member}")
+        source = originals.get(member)
+        if source is None or not source.source_id or source.source_id != sources[member].source_id:
+            raise ValueError(f"prepared trend original owner mismatch for {member}")
+        target = sources[binding["selected_source"]]
+        meshes = tuple(geometries[ref] for ref in binding["selected_geometry"])
+        refs = target.provenance.get("exact_selected_representation_refs") or tuple(
+            dict.fromkeys(mesh.source_representation_id or mesh.id for mesh in meshes))
+        selections.append(SelectedMemberAnalysis(
+            member, binding["selected_substitute_id"], meshes, (), (), refs, True,
+            source.source_id, binding["geometry_choice"]["representation"]))
+    return tuple(selections)
 
 
 _GROUP_FACT_REUSE: ContextVar[list[tuple[tuple, tuple[GroupLocalTrendFact, ...]]] | None] = ContextVar(
@@ -141,12 +173,31 @@ def _reuse_group_local_trend_facts():
         _GROUP_FACT_REUSE.reset(token)
 
 
-def _member_height(selection, up):
+def _member_height(selection, up, *, source_sha256=None):
     """Measure one original instance once along the common up using all referenced source vertices."""
     if not selection.meshes or any(mesh.units != "m" for mesh in selection.meshes):
         return None
-    values = [fsum(value * direction for value, direction in zip(vertex, up))
-              for mesh in selection.meshes for vertex in mesh.vertices]
+    if any("referenced_extent_m" in part for part in selection.parts):
+        # The source reader measures every part along this exact up before
+        # display tessellation drops zero-area faces. Combine the outer bounds,
+        # not the individual spans, so gaps between parts remain in the height.
+        levels = []
+        for part in selection.parts:
+            if (part.get("source_id") != selection.source_id
+                    or part.get("representation_identifier") != selection.representation
+                    or (part.get("selected_representation_ref"),) != selection.selected_refs
+                    or (source_sha256 is not None and part.get("source_sha256") != source_sha256)
+                    or part.get("up") != tuple(up) or not part.get("mesh_fingerprint")):
+                return None
+            extent = part.get("referenced_extent_m", ())
+            if len(extent) != 2 or not all(map(isfinite, extent)) or extent[0] > extent[1]:
+                return None
+            levels.extend(extent)
+        return max(levels) - min(levels)
+    values = [fsum(value * direction for value, direction in zip(mesh.vertices[index], up))
+              for mesh in selection.meshes for index in (
+                  {i for face in mesh.triangle_indices for i in face}
+                  if selection.representation == "Body" else range(len(mesh.vertices)))]
     # Exact Analysis meshes have already excluded unreferenced pool vertices and retained
     # coordinates referenced by degenerate faces, which still belong in the physical extent.
     return max(values) - min(values) if values and all(map(isfinite, values)) else None
@@ -290,7 +341,7 @@ def build_group_local_trend_facts(
                 failures.append({"member_id": member_id, "reason": "trend_member_binding_unavailable", "binding": binding})
                 continue
             bindings[member_id] = binding
-            target_id = binding["substitute_source_object_id"]
+            target_id = binding["selected_source"]
             target = source_by_id[target_id]
             source_ids.add(target_id)
             uncovered = [reference for reference in target.geometry_refs
@@ -300,7 +351,9 @@ def build_group_local_trend_facts(
                                 for reference in uncovered)
                 bindings.pop(member_id)
             selection = exact.get(member_id)
-            if selection is None or selection.substitute_id != target_id:
+            choice = binding.get("geometry_choice")
+            if (selection is None or selection.substitute_id != binding["selected_substitute_id"]
+                    or selection.representation != (choice["representation"] if choice else "Analysis")):
                 bindings.pop(member_id, None)
                 failures.append({"member_id": member_id, "reason": "missing_exact_bound_member_analysis"})
                 continue
@@ -314,6 +367,14 @@ def build_group_local_trend_facts(
             selected_meshes = {mesh.id: mesh for mesh in selection.meshes}
             selected_matches = (set(selected_meshes) == set(target.geometry_refs)
                                 and all(meshes_by_geometry.get(reference) == mesh for reference, mesh in selected_meshes.items()))
+            if choice:
+                # A matching object label alone cannot authorize a representation
+                # from another owner or a stale list of selected source items.
+                expected_refs = target.provenance.get("exact_selected_representation_refs") or tuple(
+                    dict.fromkeys(meshes_by_geometry[ref].source_representation_id or ref
+                                  for ref in target.geometry_refs))
+                selected_matches = (selected_matches and len(selection.meshes) == len(target.geometry_refs)
+                                    and selection.selected_refs == expected_refs)
             if not selection.complete or not selected_matches:
                 bindings.pop(member_id, None)
                 failures.append({"member_id": member_id, "reason": "incomplete_or_mismatched_exact_trend_meshes"})
@@ -321,8 +382,10 @@ def build_group_local_trend_facts(
             source_ids.update(selection.selected_refs)
             source_ids.update(item["source_part_ref"] for item in selection.parts if item.get("source_part_ref"))
             failures.extend({**dict(item), "member_id": member_id} for item in selection.failures)
-            height = _member_height(selection, up)
+            height = _member_height(selection, up, source_sha256=scene.context.world_coordinate_system.get("source_sha256"))
             analysis_audits[member_id] = {"selected_source_id": selection.source_id,
+                                         **({"representation": selection.representation,
+                                             "geometry_choice": choice} if choice else {}),
                                          "selected_representation_refs": selection.selected_refs,
                                          "parts": selection.parts, "complete": selection.complete,
                                          "matches_bound_trend_meshes": selected_matches,
@@ -366,5 +429,6 @@ def build_group_local_trend_facts(
     return facts
 
 
-__all__ = ["GroupLocalTrendFact", "SelectedMemberAnalysis", "build_group_local_trend_facts"]
+__all__ = ["GroupLocalTrendFact", "SelectedMemberAnalysis", "build_group_local_trend_facts",
+           "prepared_member_selections"]
 
